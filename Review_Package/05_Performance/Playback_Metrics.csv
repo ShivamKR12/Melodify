@@ -1,0 +1,12 @@
+metric,value,unit,notes
+cold_startup_ms,9118.07,ms,Windows desktop live telemetry
+ttfa_avg_ms,112.017,ms,Real SDL2 PCM local WAV
+buffering_stall_count,0,count,No remote stream in this test
+buffering_total_stall_s,0.0,s,No remote stream in this test
+dsp_realtime_cpu_pct,13.081,%,"10-band EQ + reverb, real audio"
+dsp_chunk_p95_ms,21.755,ms,DSP chunk compute time
+rss_baseline_mb,221.62,MB,Desktop telemetry
+rss_peak_mb,1132.02,MB,Desktop telemetry
+network_bytes,0,bytes,No network playback in this run
+provider_youtube_extract_p95_ms,4316.925,ms,Live provider
+provider_jiosaavn_search_ms,1157.419,ms,Live provider

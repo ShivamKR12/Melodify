@@ -3,7 +3,7 @@
 Executes REAL (non-headless, real SDL2/OpenGL window + real Windows SDL2 audio
 hardware + live provider network probe + adb Android device probe) measurements
 corresponding strictly to GEMINI.md Section 11 Tiers 3 and 4, and writes JSON
-and Markdown reports under `KivyMusicApp/docs/performance/`.
+and Markdown reports under `Melodify/docs/performance/`.
 """
 
 from __future__ import annotations

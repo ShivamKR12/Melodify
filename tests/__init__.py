@@ -1,1 +1,1 @@
-# KivyMusicApp Test Suite
+# Melodify Test Suite

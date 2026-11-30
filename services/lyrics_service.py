@@ -26,7 +26,7 @@ def _http_get_json(url: str, params: dict = None, headers: dict = None, timeout:
     Prefers requests (with bundled CA certs / fallback verify=False) and falls back
     to urllib.request with a permissive SSL context so Android builds never fail on SSL verification.
     """
-    headers = headers or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KivyMusicApp/2.0"}
+    headers = headers or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Melodify/2.0"}
     try:
         import requests
         import urllib3

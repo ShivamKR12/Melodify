@@ -1,4 +1,4 @@
-# KivyMusicApp — Screen Performance Benchmark (both interface modes)
+# Melodify — Screen Performance Benchmark (both interface modes)
 
 Generated: 2026-11-18 · Raw data: `raw_new_20261118.json`, `raw_classic_20261118.json`
 Harness: `tests/benchmark_screen_performance.py` (standalone; not part of the test battery)
@@ -148,7 +148,7 @@ Historical context: `startup_performance_load_spreading_report.md` recorded earl
 ## 7. Reproduction
 
 ```powershell
-cd KivyMusicApp
+cd Melodify
 python -X utf8 tests\benchmark_screen_performance.py new
 python -X utf8 tests\benchmark_screen_performance.py classic
 # optional extras:

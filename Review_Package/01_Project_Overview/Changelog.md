@@ -1,0 +1,36 @@
+# Changelog — recent engineering history
+
+Complete Conventional Commit history is available via `git log`. This is the review-relevant subset (newest first).
+
+| Commit | Date | Change |
+|---|---|---|
+| `c0a7034` | 2026-11-30 | `fix(ui)`: screen-level recycled-row tap fallback (device-unverified) |
+| `a1d5af6` / `4f9c395` / `b5100af` | 2026-11-30 | iterative row-tap and search-pill fixes; tags `v0.1.10`–`v0.1.12` |
+| `a9e8035` | 2026-11-30 | `fix(ui)`: restore library row/chip taps, precise scrolling, state-layer reset, Latin+Devanagari font, compilation filter, Spotify chip removal, JioSaavn badge, lyrics sync offset; tag `v0.1.9` |
+| `2db05b1` | 2026-11-29 | `fix(android)`: use Roboto as default font, stop overriding font styles with Devanagari-only font (`v0.1.8`) |
+| `c0a762e` | 2026-11-29 | `fix(android)`: font rendering, icon nav fallbacks (`v0.1.7`) |
+| `e64048b` | 2026-11-29 | `fix(android)`: One UI media pill, tracklist crash, Unicode fonts, touch invariants (`v0.1.6`) |
+| `4b8e0a7` | 2026-11-29 | `fix(player)`: headphone icon → quality dialog, Android SSL lyrics |
+| `4f253d3` | 2026-11-27 | `chore(release)`: version 0.1.5 |
+| `deec335` | 2026-11-27 | `docs(perf)`: refresh architecture, latency plan, verification |
+| `18dca84` | 2026-11-27 | `fix(content)`: lyrics query rewrite, AI/tutorial filter, single-line queue rows |
+| `fc09062` | 2026-11-27 | `fix(ui)`: stale ripple reset, FAB touch containment, rounded feedback |
+| `ba7e94d` | 2026-11-27 | `perf(dsp)`: lazy `scipy.signal`, −3.1 s cold start |
+| `dca68cc` | 2026-11-27 | `fix(ui)`: mini-player progress inset |
+| `a82b1c7` | 2026-11-27 | `fix(ui)`: replace tofu emoji with Material icons |
+| `fd69e81` | 2026-11-27 | `feat(lyrics)`: full-screen SimpMusic lyrics |
+| `ca0b02f` | 2026-11-27 | `fix(ui)`: centered timeline, inline timestamps |
+| `c1ca328` | 2026-11-27 | `fix(android)`: MediaSession callback on MainLooper, artwork token sync |
+| `7456773` | 2026-11-27 | `refactor(ui)`: remove classic theme and `ui_mode` switcher |
+| `d9592aa` | 2026-11-27 | `feat(android)`: MediaStyle notification, Now Bar, MediaSession callback bridge |
+| `c130ec3` | 2026-11-27 | `fix(android)`: native player priority, YouTube 403 tiers, pinned Search results |
+| `979ec9c` | 2026-11-27 | `fix(android)`: MediaSession proxy crash, scoped-storage logger, DES thread safety |
+| `8038d50` | 2026-11-27 | `feat(core)`: priorities 1–8 — audio DSP, buffering, extraction, recommendations, DB worker, Android lifecycle, telemetry, coordinator decomposition |
+| `32efabc` | 2026-11-22 | `fix(ci)`: pin `requests`/`urllib3`, tag-only workflow |
+| `a653d3d` | 2026-11-22 | `fix(ci)`: KivyMD p4a recipe, remove pycairo dependency |
+| `18a406e` | 2026-11-20 | `ci(android)`: Buildozer + GitHub Actions APK build/release |
+| `14cd553` | 2026-11-20 | `feat(app)`: SimpMusic parity redesigns, optimistic UI, latency work |
+| `3fcb4fd` | 2026-11-17 | `feat(theming)`: dynamic palette extraction |
+| `5e50e8c` | 2026-11-17 | `refactor(ui)`: revert to mobile-only mode |
+
+Regression history: the `v0.1.6–v0.1.8` font changes deliberately changed the global font to Roboto to fix English tofu, which reintroduced Hindi tofu — resolved in `a9e8035` by bundling a single Latin+Devanagari face used only for mixed-script labels. The DSP lazy import in `ba7e94d` initially caused a CPU-telemetry failure because headless defaulted to the NumPy fallback; fixed by explicit SciPy warm-up in the telemetry test.

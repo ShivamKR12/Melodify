@@ -1,16 +1,16 @@
 [app]
 
 # (str) Title of your application
-title = Kivy Music
+title = Melodify
 
 # (str) Package name
-package.name = kivymusicapp
+package.name = melodify
 
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.shivam.music
 
 # (str) Source code where the main.py lives
-source.dir = .
+source.dir = ./Melodify
 
 # (list) Source files to include (let empty to include all the files)
 source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf,otf,json,md
@@ -41,8 +41,8 @@ orientation = portrait
 fullscreen = 0
 
 # (list) Java source & Android resources bundled natively for MediaStyle/MediaSessionCallback
-android.add_src = ./android_src
-android.add_resources = ./android_res/drawable:drawable
+android.add_src = ./Melodify/android_src
+android.add_resources = ./Melodify/android_res/drawable:drawable
 
 # (list) Application services (python-for-android background foreground media service)
 services = MusicPlayback:service/main.py:foreground

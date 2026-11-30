@@ -1,0 +1,861 @@
+2026-11-29 15:28:52 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:28:52 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:28:52 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:28:52 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:28:52 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:31:27 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:31:27 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:31:27 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:31:27 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:31:27 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:31:30 - [INFO   ] Base: Start application main loop
+2026-11-29 15:31:36 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 15:31:44 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:31:44 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:31:44 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-29 15:31:44 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_14748
+2026-11-29 15:31:47 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:31:47 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:31:47 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:31:47 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:31:48 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:31:49 - [INFO   ] Base: Start application main loop
+2026-11-29 15:31:56 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 15:32:01 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:32:01 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:32:01 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:32:01 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:32:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:32:04 - [INFO   ] Base: Start application main loop
+2026-11-29 15:32:09 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 15:32:13 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:32:13 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:32:13 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:32:13 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:32:14 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:32:16 - [INFO   ] Base: Start application main loop
+2026-11-29 15:32:22 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 15:32:25 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:32:25 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:32:25 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:32:25 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:32:25 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:32:29 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-29 15:32:32 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-29 15:32:37 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:32:37 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:32:37 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:32:37 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:33:30 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:33:30 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:33:30 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:33:30 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:33:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:33:39 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:33:39 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:33:39 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:33:39 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:33:39 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:33:44 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-29 15:33:47 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:33:47 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:33:47 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:33:47 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:33:47 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:33:49 - [INFO   ] Base: Start application main loop
+2026-11-29 15:33:52 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 15:34:05 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:34:05 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:34:05 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:34:05 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:34:07 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:34:07 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:34:07 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:34:07 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:34:08 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:34:15 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 15:34:15 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 15:34:19 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 15:34:19 - [WARNING] YouTubeExtractor: YTDLP: [youtube] DOOYSZ5i9AE: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 15:34:19 - [WARNING] YouTubeExtractor: YTDLP: [youtube] PhPYei28U0M: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 15:34:19 - [WARNING] YouTubeExtractor: YTDLP: [youtube] DOOYSZ5i9AE: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 15:34:20 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=PhPYei28U0M tier=android_direct ext=mp4 abr=128 exp=1795968259]
+2026-11-29 15:34:20 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=DOOYSZ5i9AE tier=android_direct ext=mp4 abr=128 exp=1795968259]
+2026-11-29 15:34:20 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=DOOYSZ5i9AE tier=android_direct ext=mp4 abr=128 exp=1795968259]
+2026-11-29 15:34:21 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 15:35:17 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:35:17 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:35:17 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:35:17 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:35:17 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 15:48:54 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 15:48:54 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 15:48:54 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 15:48:54 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 15:48:55 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 16:44:59 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 16:44:59 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 16:44:59 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 16:44:59 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 16:45:00 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys, os; sys.path.insert(0, 'KivyMusicApp'); os.environ['KIVY_HEADLESS']='1'; from main import MusicApp; app = MusicApp(); app.load_all_kv_files(); from views.screens import SettingsScreen; s = SettingsScreen(); items = [c for c in s.walk() if 'RoundedSettingsItem' in type(c).__name__]; print('Count:', len(items)); [c._sync_rounded_radius() for c in items]; print([(c.parent.__class__.__name__, c.radius) for c in items[:6]])
+                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~~^^
+TypeError: MDApp.load_all_kv_files() missing 1 required positional argument: 'path_to_directory'
+2026-11-29 16:45:12 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 16:45:12 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 16:45:12 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 16:45:12 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 16:45:13 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys, os; sys.path.insert(0, 'KivyMusicApp'); os.environ['KIVY_HEADLESS']='1'; from main import MusicApp; app = MusicApp(); app.load_all_kv_files('KivyMusicApp/views'); from views.screens import SettingsScreen; s = SettingsScreen(); items = [c for c in s.walk() if 'RoundedSettingsItem' in type(c).__name__]; print('Count:', len(items)); [c._sync_rounded_radius() for c in items]; print([(c.parent.__class__.__name__, c.radius) for c in items[:6]])
+                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivymd\app.py", line 191, in load_all_kv_files
+    Builder.load_file(path_to_kv_file)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\builder.py", line 310, in load_file
+    return self.load_string(data, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\builder.py", line 377, in load_string
+    parser = Parser(content=string, filename=fn)
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py", line 483, in __init__
+    self.parse(content)
+    ~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py", line 590, in parse
+    self.execute_directives()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py", line 543, in execute_directives
+    kivy.lang.builder.Builder.load_file(ref)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\builder.py", line 308, in load_file
+    with open(filename, 'r', encoding=encoding) as fd:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'views/screens/splash.kv'
+2026-11-29 16:45:28 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 16:45:28 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 16:45:28 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 16:45:28 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 16:45:29 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:29:51 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:29:51 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:29:51 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:29:51 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:29:51 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:29:52 - [INFO   ] Base: Start application main loop
+2026-11-29 18:29:55 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:30:00 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:30:00 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:30:00 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-29 18:30:00 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_10156
+2026-11-29 18:30:01 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:30:01 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:30:01 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:30:01 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:30:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:30:03 - [INFO   ] Base: Start application main loop
+2026-11-29 18:30:11 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:30:15 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:30:15 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:30:15 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:30:15 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:30:16 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:30:18 - [INFO   ] Base: Start application main loop
+2026-11-29 18:30:26 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:30:32 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:30:32 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:30:32 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:30:32 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:30:34 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:30:37 - [INFO   ] Base: Start application main loop
+2026-11-29 18:30:51 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:31:01 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:31:01 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:31:01 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:31:01 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:31:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:31:09 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-29 18:31:12 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-29 18:31:16 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:31:16 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:31:16 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:31:16 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:31:37 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:31:37 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:31:37 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:31:37 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:31:37 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:32:04 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:32:04 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:32:04 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:32:04 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:32:05 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:32:09 - [INFO   ] LyricsService: Lyrics found via LRCLIB: HomeyField - MC SQUARE (query={'track_name': 'HomeyField', 'artist_name': 'MC Square'}, score=8, synced=False)
+2026-11-29 18:32:14 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:32:14 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:32:14 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:32:14 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:32:14 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:32:18 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:32:18 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:32:18 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:32:18 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:32:19 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:32:24 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-29 18:32:26 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 18:32:26 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 18:32:26 - [WARNING] DecoderManager: WavPCMDecoder failed for C:\Users\Shivam\Downloads\android_projects\Pokemon-Android\audio\explosion.wav: unknown format: 17
+2026-11-29 18:32:27 - [INFO   ] LyricsService: Lyrics found via LRCLIB: eXplosion - Black Eyed Peas feat. Anitta (query={'track_name': 'Explosion'}, score=6, synced=True)
+2026-11-29 18:32:27 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:32:27 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:32:27 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:32:27 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:32:28 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:32:29 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 18:32:29 - [WARNING] YouTubeExtractor: YTDLP: [youtube] btvLU4G-rZU: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:32:30 - [INFO   ] Base: Start application main loop
+2026-11-29 18:32:30 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=btvLU4G-rZU tier=android_direct ext=mp4 abr=128 exp=1795978949]
+2026-11-29 18:32:31 - [WARNING] YouTubeExtractor: YTDLP: [youtube] btvLU4G-rZU: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:32:31 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=btvLU4G-rZU tier=android_direct ext=mp4 abr=128 exp=1795978950]
+2026-11-29 18:32:31 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 18:32:36 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:32:53 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:32:53 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:32:53 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:32:53 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:32:54 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:33:06 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 18:33:06 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 18:33:07 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Creation - Sabrina Claudio (query={'track_name': 'Creation'}, score=6, synced=True)
+2026-11-29 18:33:08 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 18:33:10 - [ERROR  ] YouTubeExtractor: YTDLP: ERROR: [youtube] loc_5ce4431: This video is unavailable
+2026-11-29 18:33:10 - [WARNING] YouTubeExtractor: YouTube extract error [tier=android_direct attempt=1/2 code=UNAVAILABLE]: ERROR: [youtube] loc_5ce4431: This video is unavailable
+2026-11-29 18:33:10 - [ERROR  ] AudioEngine: AudioEngine stream/playback error: Track is private or unavailable on YouTube
+2026-11-29 18:33:10 - [ERROR  ] PlayerController: Audio error: Track is private or unavailable on YouTube
+2026-11-29 18:33:10 - [WARNING] PlayerController: Fail-safe queue protection advancing past unplayable track (1/3)
+2026-11-29 18:33:11 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 18:33:11 - [INFO   ] MusicApp: Toast: Track is private or unavailable on YouTube
+2026-11-29 18:33:13 - [ERROR  ] YouTubeExtractor: YTDLP: ERROR: [youtube] loc_5ce4431: This video is unavailable
+2026-11-29 18:33:13 - [WARNING] YouTubeExtractor: YouTube extract error [tier=android_direct attempt=1/2 code=UNAVAILABLE]: ERROR: [youtube] loc_5ce4431: This video is unavailable
+2026-11-29 18:33:13 - [ERROR  ] AudioEngine: AudioEngine stream/playback error: Track is private or unavailable on YouTube
+2026-11-29 18:33:13 - [ERROR  ] PlayerController: Audio error: Track is private or unavailable on YouTube
+2026-11-29 18:33:13 - [WARNING] PlayerController: Fail-safe queue protection advancing past unplayable track (1/3)
+2026-11-29 18:33:14 - [INFO   ] MusicApp: Toast: Track is private or unavailable on YouTube
+2026-11-29 18:33:15 - [ERROR  ] YouTubeExtractor: YTDLP: ERROR: [youtube] loc_155398f: This video is unavailable
+2026-11-29 18:33:15 - [WARNING] YouTubeExtractor: YouTube extract error [tier=android_direct attempt=1/2 code=UNAVAILABLE]: ERROR: [youtube] loc_155398f: This video is unavailable
+2026-11-29 18:33:15 - [ERROR  ] AudioEngine: AudioEngine stream/playback error: Track is private or unavailable on YouTube
+2026-11-29 18:33:16 - [ERROR  ] PlayerController: Audio error: Track is private or unavailable on YouTube
+2026-11-29 18:33:16 - [WARNING] PlayerController: Fail-safe queue protection advancing past unplayable track (2/3)
+2026-11-29 18:33:17 - [INFO   ] MusicApp: Toast: Track is private or unavailable on YouTube
+2026-11-29 18:33:19 - [WARNING] YouTubeExtractor: YTDLP: [youtube] 3zsfx-zgESw: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:33:20 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=3zsfx-zgESw tier=android_direct ext=mp4 abr=128 exp=1795978998]
+2026-11-29 18:33:57 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:33:57 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:33:57 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:33:57 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:33:57 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:35:13 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:35:13 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:35:13 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:35:13 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:35:44 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:35:44 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:35:44 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:35:44 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:35:46 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:35:46 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:35:46 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:35:46 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:35:47 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:35:48 - [INFO   ] Base: Start application main loop
+2026-11-29 18:35:51 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:35:59 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:35:59 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:35:59 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-29 18:35:59 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_10148
+2026-11-29 18:36:02 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:36:02 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:36:02 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:36:02 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:36:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:36:04 - [INFO   ] Base: Start application main loop
+2026-11-29 18:36:08 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:36:11 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:36:11 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:36:11 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:36:11 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:36:12 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:36:13 - [INFO   ] Base: Start application main loop
+2026-11-29 18:36:15 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:36:18 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:36:18 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:36:18 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:36:18 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:36:19 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:36:19 - [INFO   ] Base: Start application main loop
+2026-11-29 18:36:23 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:36:26 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:36:26 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:36:26 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:36:26 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:36:26 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:36:33 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-29 18:36:35 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-29 18:36:39 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:36:39 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:36:39 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:36:39 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:17 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:37:17 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:37:17 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:37:17 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:17 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:37:26 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:37:26 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:37:26 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:37:26 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:26 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:37:29 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-29 18:37:31 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:37:31 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:37:31 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:37:31 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:32 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:37:32 - [INFO   ] Base: Start application main loop
+2026-11-29 18:37:35 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 18:37:48 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:37:48 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:37:48 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:37:48 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:52 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:37:52 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:37:52 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:37:52 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:37:52 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 18:37:57 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 18:37:57 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 18:37:59 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 18:38:00 - [WARNING] YouTubeExtractor: YTDLP: [youtube] r9O7RuB_82E: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:38:01 - [WARNING] YouTubeExtractor: YTDLP: [youtube] D8rcex751dY: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:38:01 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 18:38:01 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=D8rcex751dY tier=android_direct ext=mp4 abr=128 exp=1795979280]
+2026-11-29 18:38:01 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=r9O7RuB_82E tier=android_direct ext=mp4 abr=128 exp=1795979280]
+2026-11-29 18:38:01 - [WARNING] YouTubeExtractor: YTDLP: [youtube] D8rcex751dY: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 18:38:02 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=D8rcex751dY tier=android_direct ext=mp4 abr=128 exp=1795979281]
+2026-11-29 18:38:41 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 18:38:41 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 18:38:41 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 18:38:41 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 18:38:41 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:06:35 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:06:35 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:06:35 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:06:35 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:06:36 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:06:36 - [INFO   ] Base: Start application main loop
+2026-11-29 19:06:40 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:06:45 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:06:45 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:06:45 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-29 19:06:45 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_15652
+2026-11-29 19:06:48 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:06:48 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:06:48 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:06:48 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:06:48 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:06:49 - [INFO   ] Base: Start application main loop
+2026-11-29 19:06:53 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:06:56 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:06:56 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:06:56 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:06:56 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:06:57 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:06:57 - [INFO   ] Base: Start application main loop
+2026-11-29 19:06:59 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:07:02 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:07:02 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:07:02 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:07:02 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:07:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:07:03 - [INFO   ] Base: Start application main loop
+2026-11-29 19:07:08 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:07:11 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:07:11 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:07:11 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:07:11 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:07:11 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:07:15 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-29 19:07:18 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-29 19:07:21 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:07:21 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:07:21 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:07:21 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:07:52 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:07:52 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:07:52 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:07:52 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:07:52 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:07:59 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:07:59 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:07:59 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:07:59 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:07:59 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:08:02 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-29 19:08:07 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:08:07 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:08:07 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:08:07 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:08:08 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:08:09 - [INFO   ] Base: Start application main loop
+2026-11-29 19:08:12 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:08:26 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:08:26 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:08:26 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:08:26 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:08:30 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:08:30 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:08:30 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:08:30 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:08:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:08:36 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 19:08:36 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 19:08:37 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Diljit Dosanjh "Lemonade" (Visualiser) | Drive Thru - Diljit Dosanjh (query={'track_name': 'Diljit Dosanjh "Lemonade"'}, score=3, synced=True)
+2026-11-29 19:08:38 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Diljit Dosanjh "Lemonade" (Visualiser) | Drive Thru - Diljit Dosanjh (query={'track_name': 'Diljit Dosanjh "Lemonade"'}, score=3, synced=True)
+2026-11-29 19:08:38 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Diljit Dosanjh "Lemonade" (Visualiser) | Drive Thru - Diljit Dosanjh (query={'track_name': 'Diljit Dosanjh "Lemonade"'}, score=3, synced=True)
+2026-11-29 19:08:39 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 19:08:41 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 19:08:41 - [WARNING] YouTubeExtractor: YTDLP: [youtube] Sb9SsxBPBEU: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 19:08:41 - [WARNING] YouTubeExtractor: YTDLP: [youtube] PhPYei28U0M: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 19:08:42 - [WARNING] YouTubeExtractor: YTDLP: [youtube] Sb9SsxBPBEU: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 19:08:42 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=PhPYei28U0M tier=android_direct ext=mp4 abr=128 exp=1795981121]
+2026-11-29 19:08:42 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=Sb9SsxBPBEU tier=android_direct ext=mp4 abr=128 exp=1795981121]
+2026-11-29 19:08:42 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=Sb9SsxBPBEU tier=android_direct ext=mp4 abr=128 exp=1795981121]
+2026-11-29 19:09:30 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:09:30 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:09:30 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:09:30 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:09:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:51:35 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:51:35 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:51:35 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:51:35 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:51:36 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:51:39 - [INFO   ] Base: Start application main loop
+2026-11-29 19:51:47 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:51:55 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:51:55 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:51:55 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-29 19:51:55 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_13464
+2026-11-29 19:52:00 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:52:00 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:52:00 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:52:00 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:52:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:52:05 - [INFO   ] Base: Start application main loop
+2026-11-29 19:52:14 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:52:20 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:52:20 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:52:20 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:52:20 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:52:21 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:52:24 - [INFO   ] Base: Start application main loop
+2026-11-29 19:52:30 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:52:35 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:52:35 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:52:35 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:52:35 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:52:37 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:52:39 - [INFO   ] Base: Start application main loop
+2026-11-29 19:52:51 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:52:57 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:52:57 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:52:57 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:52:57 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:52:58 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:53:11 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-29 19:53:18 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-29 19:53:24 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:53:24 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:53:25 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:53:25 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:54:41 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:54:41 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:54:41 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:54:41 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:54:42 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:54:58 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:54:58 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:54:58 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:54:58 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:54:59 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:55:08 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-29 19:55:12 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:55:12 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:55:12 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:55:12 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:55:14 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:55:16 - [INFO   ] Base: Start application main loop
+2026-11-29 19:55:22 - [INFO   ] Base: Leaving application in progress...
+2026-11-29 19:55:43 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:55:43 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:55:43 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:55:43 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:55:48 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:55:48 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:55:48 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:55:48 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:55:49 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 19:56:06 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-29 19:56:06 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-29 19:56:07 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Great Expectation - SIENNA SPIRO (query={'track_name': 'Great Expectation', 'artist_name': 'SIENNA SPIRO'}, score=9, synced=True)
+2026-11-29 19:56:13 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-29 19:56:16 - [WARNING] YouTubeExtractor: YTDLP: [youtube] 2ARMOe6sx4w: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 19:56:17 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-29 19:56:17 - [WARNING] YouTubeExtractor: YTDLP: [youtube] 2ARMOe6sx4w: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-29 19:56:17 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=2ARMOe6sx4w tier=android_direct ext=mp4 abr=128 exp=1795983976]
+2026-11-29 19:56:18 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=2ARMOe6sx4w tier=android_direct ext=mp4 abr=128 exp=1795983976]
+2026-11-29 19:57:59 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 19:57:59 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 19:57:59 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 19:57:59 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 19:58:00 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:50:38 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:50:38 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:50:38 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:50:38 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:50:39 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:50:39 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import os, sys; os.environ['KIVY_HEADLESS']='1'; sys.path.insert(0, 'KivyMusicApp'); from main import MusicApp; app = MusicApp(); app._headless = True; app.build(); sm = app.root.ids.screen_manager; sm.current = 'library'; lib = sm.get_screen('library'); print('library loaded:', bool(lib)); print('recently_added_list data:', len(lib.ids.recently_added_list.data)); print('library_list data:', len(lib.ids.library_list.data))
+                                                                                                                                                            ~~~~~~~~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\main.py", line 321, in build
+    def build(self): return self.bootstrap.build_root()
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\app_core\bootstrap.py", line 283, in build_root
+    root = Builder.load_file(os.path.join("views", "main.kv"))
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\builder.py", line 308, in load_file
+    with open(filename, 'r', encoding=encoding) as fd:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'views\\main.kv'
+2026-11-29 21:50:54 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:50:54 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:50:54 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:50:54 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:50:55 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:50:58 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import os, sys; os.chdir('KivyMusicApp'); os.environ['KIVY_HEADLESS']='1'; sys.path.insert(0, '.'); from main import MusicApp; app = MusicApp(); app._headless = True; app.build(); sm = app.root.ids.screen_manager; sm.current = 'library'; lib = sm.get_screen('library'); print('library loaded:', bool(lib)); print('recently_added_list data:', len(lib.ids.recently_added_list.data)); print('library_list data:', len(lib.ids.library_list.data))
+                                                                                                                                                                                             ^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'ids'
+2026-11-29 21:52:01 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:52:01 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:52:01 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:52:01 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:52:02 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:55:05 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:55:05 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:55:05 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:55:05 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:55:06 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:55:27 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:55:27 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:55:27 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:55:27 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:55:28 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:56:10 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:56:10 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:56:10 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:56:10 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:56:10 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 21:56:51 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 21:56:51 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 21:56:51 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 21:56:51 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 21:56:51 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 22:37:54 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-29 22:37:54 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-29 22:37:54 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-29 22:37:54 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-29 22:37:54 - [INFO   ] GL: NPOT texture support is available
+2026-11-29 22:37:57 - [INFO   ] Base: Start application main loop
+2026-11-29 22:38:12 - [INFO   ] AudioOutput: Opened SDL2 PCM output device id=2 (44100Hz 2ch f32)
+2026-11-29 22:38:13 - [INFO   ] LyricsService: Lyrics found via LRCLIB: 2 Woofer - MC SQUARE (query={'track_name': '2 Woofer', 'artist_name': 'MC SQUARE'}, score=9, synced=True)
+2026-11-29 22:38:13 - [INFO   ] LyricsService: Lyrics found via LRCLIB: 2 Woofer - MC SQUARE (query={'track_name': '2 Woofer', 'artist_name': 'MC SQUARE'}, score=9, synced=True)
+2026-11-29 22:40:05 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 00:58:55 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 00:58:55 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 00:58:55 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 00:58:55 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 00:58:56 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 00:59:34 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 00:59:34 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 00:59:34 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 00:59:34 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 00:59:35 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:04:37 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:04:37 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:04:37 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:04:37 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:04:37 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:04:40 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe.py", line 49, in <module>
+    tap(view)
+    ~~~^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe.py", line 22, in tap
+    assert widget.dispatch("on_touch_down", t), "down not handled"
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: down not handled
+2026-11-30 01:05:30 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:05:30 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:05:30 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:05:30 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:05:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:05:37 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe.py", line 50, in <module>
+    tap(view)
+    ~~~^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe.py", line 22, in tap
+    assert widget.dispatch("on_touch_down", t), "down not handled"
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: down not handled
+2026-11-30 01:07:16 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:07:16 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:07:16 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:07:16 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:07:16 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:07:19 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe2.py", line 51, in <module>
+    grab.dispatch("on_touch_up", t2)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "kivy\\_event.pyx", line 731, in kivy._event.EventDispatcher.dispatch
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\views\components.py", line 621, in on_touch_up
+    return super().on_touch_up(touch)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\views\components.py", line 45, in on_touch_up
+    result = original_up(self, touch, *args)
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivymd\uix\behaviors\ripple_behavior.py", line 476, in on_touch_up
+    return super().on_touch_up(touch)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\uix\behaviors\button.py", line 164, in on_touch_up
+    assert self in touch.ud
+           ^^^^^^^^^^^^^^^^
+AssertionError
+2026-11-30 01:07:38 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:07:38 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:07:38 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:07:38 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:07:39 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:07:41 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\library_touch_probe2.py", line 51, in <module>
+    grab.dispatch("on_touch_up", t2)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "kivy\\_event.pyx", line 731, in kivy._event.EventDispatcher.dispatch
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\views\components.py", line 621, in on_touch_up
+    return super().on_touch_up(touch)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\views\components.py", line 45, in on_touch_up
+    result = original_up(self, touch, *args)
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivymd\uix\behaviors\ripple_behavior.py", line 476, in on_touch_up
+    return super().on_touch_up(touch)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\uix\behaviors\button.py", line 164, in on_touch_up
+    assert self in touch.ud
+           ^^^^^^^^^^^^^^^^
+AssertionError
+2026-11-30 01:08:25 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:08:25 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:08:25 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:08:25 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:08:26 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:08:28 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\touch_debug.py", line 25, in <module>
+    orig_vs = type(vs).on_scroll_start
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'kivy.weakproxy.WeakProxy' has no attribute 'on_scroll_start'
+2026-11-30 01:08:53 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:08:53 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:08:53 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:08:53 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:08:53 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:08:56 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\AppData\Local\Temp\opencode\touch_debug.py", line 27, in <module>
+    orig_vs = type(vs).on_scroll_start
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'kivy.weakproxy.WeakProxy' has no attribute 'on_scroll_start'
+2026-11-30 01:09:29 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:09:29 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:09:29 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:09:29 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:09:30 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:09:30 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:09:30 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:09:30 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:09:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:09:30 - [WARNING] stderr: C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:233: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+2026-11-30 01:09:30 - [WARNING] stderr:   if isinstance(n, ast.Str):
+2026-11-30 01:09:30 - [WARNING] stderr: C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:235: DeprecationWarning: Attribute s is deprecated and will be removed in Python 3.14; use value instead
+2026-11-30 01:09:30 - [WARNING] stderr:   yield from cls.get_names_from_expression(n.s)
+2026-11-30 01:09:30 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:09:31 - [WARNING] stderr: C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\core\image\__init__.py:340: ResourceWarning: unclosed file <_io.BufferedReader name='C:\\Users\\Shivam\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\kivy\\data\\images\\image-loading.zip'>
+2026-11-30 01:09:31 - [WARNING] stderr:   _file = BytesIO(open(filename, 'rb').read())
+2026-11-30 01:09:31 - [WARNING] stderr: ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-11-30 01:09:34 - [WARNING] stderr: ......
+2026-11-30 01:09:34 - [WARNING] stderr: ----------------------------------------------------------------------
+2026-11-30 01:09:34 - [WARNING] stderr: Ran 6 tests in 4.530s
+2026-11-30 01:09:34 - [WARNING] stderr: 
+2026-11-30 01:09:34 - [WARNING] stderr: OK
+2026-11-30 01:11:33 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:11:33 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:11:33 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:11:33 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:11:34 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:11:41 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 162, in main
+    check("bundled Latin+Devanagari font", test_bundled_unicode_font)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 30, in check
+    fn()
+    ~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 66, in test_bundled_unicode_font
+    assert os.path.exists(font) and os.path.getsize(font) > 100_000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+2026-11-30 01:12:26 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:12:26 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:12:26 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:12:26 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:12:26 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:12:32 - [CRITICAL] Crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 164, in main
+    check("search provider chips and source badges", test_search_provider_and_badges)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 30, in check
+    fn()
+    ~~^^
+  File "C:\Users\Shivam\Desktop\Music\KivyMusicApp\tests\test_ui_interaction_regressions.py", line 81, in test_search_provider_and_badges
+    kv = open(os.path.join(ROOT, "KivyMusicApp", "views", "screens", "search.kv"),
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encoding="utf-8").read()
+              ^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Shivam\\Desktop\\Music\\KivyMusicApp\\KivyMusicApp\\views\\screens\\search.kv'
+2026-11-30 01:13:17 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:13:17 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:13:17 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:13:17 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:13:17 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:14:33 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:14:33 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:14:34 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:14:34 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:14:35 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:14:38 - [INFO   ] Base: Start application main loop
+2026-11-30 01:14:46 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 01:14:53 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:14:53 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:14:53 - [INFO   ] MusicApp: Active 5-level log threshold: DEBUG
+2026-11-30 01:14:53 - [INFO   ] TestSubsystem: Unique verification message: VERIFICATION_MARKER_12712
+2026-11-30 01:14:55 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:14:55 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:14:55 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:14:55 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:14:55 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:14:57 - [INFO   ] Base: Start application main loop
+2026-11-30 01:15:01 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 01:15:05 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:15:05 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:15:05 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:15:05 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:15:06 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:15:07 - [INFO   ] Base: Start application main loop
+2026-11-30 01:15:09 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 01:15:13 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:15:13 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:15:13 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:15:13 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:15:13 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:15:15 - [INFO   ] Base: Start application main loop
+2026-11-30 01:15:23 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 01:15:27 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:15:27 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:15:27 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:15:27 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:15:27 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:15:32 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Pop
+2026-11-30 01:15:35 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Pop' -> 16 items
+2026-11-30 01:15:39 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:15:39 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:15:39 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:15:39 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:16:12 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:16:12 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:16:12 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:16:12 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:16:12 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:16:21 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:16:21 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:16:21 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:16:21 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:16:21 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:16:24 - [INFO   ] MusicApp: Mini player dismissed via swipe down gesture.
+2026-11-30 01:16:28 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:16:28 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:16:28 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:16:28 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:16:28 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:16:30 - [INFO   ] Base: Start application main loop
+2026-11-30 01:16:35 - [INFO   ] Base: Leaving application in progress...
+2026-11-30 01:16:57 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:16:57 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:16:57 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:16:57 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:17:00 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:17:00 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:17:00 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:17:00 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:17:00 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:17:06 - [INFO   ] MusicApp: Toast: Shuffle ON: Tracks randomized
+2026-11-30 01:17:06 - [INFO   ] MusicApp: Toast: Repeat: All Tracks in Queue
+2026-11-30 01:17:08 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Islands (kompa desi pasión) (feat. Tanishk Bagchi) - Zahrah S Khan, фрози, Tomo, Tanishk Bagchi (query={'track_name': 'Tanishk Bagchi'}, score=3, synced=True)
+2026-11-30 01:17:08 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Islands (kompa desi pasión) (feat. Tanishk Bagchi) - Zahrah S Khan, фрози, Tomo, Tanishk Bagchi (query={'track_name': 'Tanishk Bagchi'}, score=3, synced=True)
+2026-11-30 01:17:08 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Islands (kompa desi pasión) (feat. Tanishk Bagchi) - Zahrah S Khan, фрози, Tomo, Tanishk Bagchi (query={'track_name': 'Tanishk Bagchi'}, score=3, synced=True)
+2026-11-30 01:17:10 - [INFO   ] MusicApp: [THREAD START] MusicApp._async_yt_search for: Punjabi Hits
+2026-11-30 01:17:11 - [INFO   ] LyricsService: Lyrics found via LRCLIB: 100 - The Game feat. Drake 100 [New Song] (query={'q': 'Billboard Hot 100'}, score=3, synced=True)
+2026-11-30 01:17:11 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._async_yt_search for 'Punjabi Hits' -> 16 items
+2026-11-30 01:17:13 - [WARNING] YouTubeExtractor: YTDLP: [youtube] hJryFtFDuBw: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+2026-11-30 01:17:13 - [INFO   ] YouTubeExtractor: Extracted YouTube audio [vid=hJryFtFDuBw tier=android_direct ext=mp4 abr=128 exp=1796003233]
+2026-11-30 01:17:53 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:17:53 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:17:53 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:17:53 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:17:54 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:23:31 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 01:23:31 - [INFO   ] MusicApp: Logging initialized at: C:\Users\Shivam\Documents\MusicAppLogs\kivy_music_app.log
+2026-11-30 01:23:31 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 01:23:31 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 01:23:32 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 01:23:33 - [INFO   ] Base: Start application main loop
+2026-11-30 01:23:51 - [INFO   ] AudioOutput: Opened SDL2 PCM output device id=2 (44100Hz 2ch f32)
+2026-11-30 01:23:58 - [INFO   ] AudioOutput: Opened SDL2 PCM output device id=2 (44100Hz 2ch f32)
+2026-11-30 01:24:01 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Game Changer (Audio): Yung Sammy | MC Square | One of A Kind - T-Series (query={'q': 'Game Changer : Yung Sammy MC Square'}, score=1, synced=True)
+2026-11-30 01:24:01 - [INFO   ] LyricsService: Lyrics found via LRCLIB: Game Changer (Audio): Yung Sammy | MC Square | One of A Kind - T-Series (query={'q': 'Game Changer : Yung Sammy MC Square'}, score=1, synced=True)
+2026-11-30 01:24:37 - [INFO   ] MusicApp: Toast: Curating Relax mix...
+2026-11-30 01:24:43 - [INFO   ] MusicApp: Toast: Curating Sleep mix...
+2026-11-30 01:24:46 - [INFO   ] MusicApp: Toast: Curating Energize mix...
+2026-11-30 01:26:24 - [INFO   ] Base: Leaving application in progress...

@@ -6,8 +6,8 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-os.chdir(r"C:\Users\Shivam\Desktop\Music\KivyMusicApp")
-sys.path.insert(0, r"C:\Users\Shivam\Desktop\Music\KivyMusicApp")
+os.chdir(r"C:\Users\Shivam\Desktop\Melodify")
+sys.path.insert(0, r"C:\Users\Shivam\Desktop\Melodify")
 
 from kivy.clock import Clock
 from kivy.core.window import Window

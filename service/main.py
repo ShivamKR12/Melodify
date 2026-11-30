@@ -45,7 +45,7 @@ def _build_and_post_notification(service_obj, state: dict, media_token=None) -> 
     BuildVersion = autoclass("android.os.Build$VERSION")
     sdk_int = int(BuildVersion.SDK_INT)
 
-    title = str(state.get("title") or "Kivy Music")
+    title = str(state.get("title") or "Melodify")
     artist = str(state.get("artist") or "Playing Audio")
     album = str(state.get("album") or "")
     art_path = str(state.get("artwork") or "")

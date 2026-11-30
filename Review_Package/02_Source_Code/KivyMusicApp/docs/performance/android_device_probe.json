@@ -1,0 +1,71 @@
+{
+  "package_id": "org.shivam.music.kivymusicapp",
+  "timestamp_utc": "2026-11-27T05:26:22Z",
+  "adb_devices": [
+    "RZCY91AQGKW            device product:a17xins model:SM_A176B device:a17x transport_id:1"
+  ],
+  "device_info": {
+    "serial": "RZCY91AQGKW",
+    "manufacturer": "samsung",
+    "model": "SM-A176B",
+    "android_release": "17",
+    "sdk_int": 37,
+    "abi_list": "arm64-v8a,armeabi-v7a,armeabi",
+    "wm_size": "Physical size: 1080x2340",
+    "wm_density": "Physical density: 450\nOverride density: 454",
+    "audio_flinger_sample_rates": [
+      "48000"
+    ],
+    "audio_flinger_hal_frames": [
+      "192",
+      "480",
+      "960"
+    ],
+    "sdcard_music_file_count": 2
+  },
+  "host_build_capability": {
+    "platform": "win32",
+    "wsl_installed": false,
+    "wsl_detail": "The Windows Subsystem for Linux is not installed. You can install by running 'wsl.exe --install'.\n\n\nFor more information please visit https://aka.ms/wslinstall",
+    "buildozer_on_host": false,
+    "buildozer_version": ""
+  },
+  "apk_installed": true,
+  "device_verification_status": "VERIFIED_ON_DEVICE",
+  "blockers": [],
+  "runtime_metrics": {
+    "launch_probe_window_ms": 5949.91,
+    "gfx_total_frames": 5,
+    "gfx_janky_frames": "2 (40.00%)",
+    "mem_total_pss_kb": 178522,
+    "foreground_service_active": false,
+    "fatal_python_or_java_tracebacks": false,
+    "logcat_tail": [
+      "--------- beginning of main",
+      "11-27 10:56:27.881 23275 23340 I python  : [INFO   ] [Image       ] Providers: img_tex, img_dds, img_sdl2, img_pil (img_ffpyplayer ignored)",
+      "11-27 10:56:27.907 23275 23340 I python  : [INFO   ] [Loader      ] using a thread pool of 2 workers",
+      "11-27 10:56:27.910 23275 23340 I python  : [INFO   ] [KivyMD      ] 2.0.0, git-7456773, 2026-11-27 (installed at \"/data/user/0/org.shivam.music.kivymusicapp/files/app/_python_bundle/site-packages/kivymd/__init__.pyc\")",
+      "11-27 10:56:27.912 23275 23340 I python  : [INFO   ] [Factory     ] 195 symbols loaded",
+      "11-27 10:56:27.917 23275 23340 I python  : [INFO   ] [Text        ] Provider: sdl2",
+      "11-27 10:56:28.119 23275 23340 I python  : [INFO   ] [Window      ] Provider: sdl2",
+      "11-27 10:56:28.151 23275 23340 I python  : [INFO   ] [GL          ] Using the \"OpenGL ES 2\" graphics system",
+      "11-27 10:56:28.152 23275 23340 I python  : [INFO   ] [GL          ] Backend used <sdl2>",
+      "11-27 10:56:28.152 23275 23340 I python  : [INFO   ] [GL          ] OpenGL version <b'OpenGL ES 3.2 v1.r38p1-01eac0-mbs2v41_0.8afb03e9a27ca831737e7b78bf21f6ee'>",
+      "11-27 10:56:28.152 23275 23340 I python  : [INFO   ] [GL          ] OpenGL vendor <b'ARM'>",
+      "11-27 10:56:28.152 23275 23340 I python  : [INFO   ] [GL          ] OpenGL renderer <b'Mali-G68'>",
+      "11-27 10:56:28.153 23275 23340 I python  : [INFO   ] [GL          ] OpenGL parsed version: 3, 2",
+      "11-27 10:56:28.154 23275 23340 I python  : [INFO   ] [GL          ] Texture max size <16383>",
+      "11-27 10:56:28.155 23275 23340 I python  : [INFO   ] [GL          ] Texture max units <64>",
+      "11-27 10:56:28.191 23275 23340 I python  : [INFO   ] [Window      ] auto add sdl2 input provider",
+      "11-27 10:56:28.192 23275 23340 I python  : [INFO   ] [Window      ] virtual keyboard not allowed, single mode, not docked",
+      "11-27 10:56:28.386 23275 23340 I python  : [INFO   ] [Audio       ] Providers: audio_sdl2 (audio_android, audio_ffpyplayer ignored)",
+      "11-27 10:56:28.624 23275 23340 I python  : [INFO   ] [AudioEngine ] Prioritized native SoundAndroidPlayer ahead of SDL2 for Android",
+      "11-27 10:56:28.704 23275 23340 I python  : [INFO   ] [Clipboard   ] Provider: android",
+      "11-27 10:56:28.865 23275 23340 I python  : [INFO   ] [MusicApp    ] --- Application Session Started ---",
+      "11-27 10:56:28.866 23275 23340 I python  : [INFO   ] [MusicApp    ] Logging initialized at: /storage/emulated/0/Android/data/org.shivam.music.kivymusicapp/files/logs/kivy_music_app.log",
+      "11-27 10:56:28.866 23275 23340 I python  : [INFO   ] [MusicApp    ] Active 5-level log threshold: INFO",
+      "11-27 10:56:28.866 23275 23340 I python  : [INFO   ] [MusicApp    ] Initializing MusicApp components...",
+      "11-27 10:56:29.199 23275 23340 I python  : [INFO   ] [GL          ] NPOT texture support is available"
+    ]
+  }
+}

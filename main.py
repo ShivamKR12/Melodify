@@ -1,5 +1,5 @@
 """
-KivyMusicApp Application Shell.
+Melodify Application Shell.
 
 Bootstraps Kivy graphics configuration, system Unicode fonts, Python 3.12+
 safe Animation updates, and MusicApp(MDApp) reactive Kivy properties while

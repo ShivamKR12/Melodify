@@ -1,5 +1,5 @@
 """
-KivyMusicApp Master Test Suite Runner
+Melodify Master Test Suite Runner
 Executes all regression, visual geometry, touch routing, settings persistence,
 lyrics math, and dynamic data tests across clean isolated processes in headless mode.
 """
@@ -38,11 +38,12 @@ TEST_MODULES = [
     ("UI Interaction Regressions (2026-11-27)", "test_ui_interaction_regressions.py"),
     ("Unified Activity/Trace/Metric Telemetry", "test_activity_telemetry.py"),
     ("Engineering Review Phase 1 Fixes", "test_engineering_review_fixes.py"),
+    ("Melodify Unified Naming", "test_naming.py"),
 ]
 
 def main():
     print("=" * 70)
-    print("KIVYMUSICAPP MASTER HEADLESS TEST SUITE")
+    print("MELODIFY MASTER HEADLESS TEST SUITE")
     print(f"Python: {sys.version.split()[0]} | Working Dir: {TEST_DIR}")
     print("=" * 70)
     # Test output is decoded with errors="replace" and can contain U+FFFD; make stdout

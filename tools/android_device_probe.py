@@ -1,7 +1,7 @@
 """Android ADB Hardware & Runtime Device Verification Tool (Priority 7).
 
 Inspects connected Android hardware via `adb` (model, SDK, ABIs, display metrics,
-audio HAL configuration), checks whether `org.shivam.music.kivymusicapp` is built/
+audio HAL configuration), checks whether `org.shivam.music.melodify` is built/
 installed, and either executes live APK launch + `gfxinfo` + `meminfo` + foreground
 service verification OR cleanly reports the exact build/install blocker without
 fabricating runtime metrics.
@@ -18,7 +18,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 
-PACKAGE_ID = "org.shivam.music.kivymusicapp"
+PACKAGE_ID = "org.shivam.music.melodify"
 OUT_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "docs",

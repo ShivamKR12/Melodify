@@ -3,8 +3,8 @@ import sys
 import time
 import tempfile
 
-os.chdir(r"c:\Users\Shivam\Desktop\Music\KivyMusicApp")
-sys.path.insert(0, r"c:\Users\Shivam\Desktop\Music\KivyMusicApp")
+os.chdir(r"c:\Users\Shivam\Desktop\Melodify")
+sys.path.insert(0, r"c:\Users\Shivam\Desktop\Melodify")
 
 os.environ['KIVY_HEADLESS'] = '1'
 

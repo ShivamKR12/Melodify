@@ -1,4 +1,4 @@
-"""Unified activity, metric and trace telemetry for KivyMusicApp.
+"""Unified activity, metric and trace telemetry for Melodify.
 
 Three complementary layers feed one append-only store:
 

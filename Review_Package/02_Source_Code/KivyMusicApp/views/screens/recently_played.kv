@@ -1,0 +1,28 @@
+<RecentlyPlayedScreen>:
+    name: "recently_played"
+    md_bg_color: app.theme_cls.backgroundColor
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            type: "small"
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "arrow-left"
+                    on_release: app.go_back()
+            MDTopAppBarTitle:
+                text: "Recently Played"
+                
+        RecycleView:
+            id: recent_list
+            viewclass: "TrackListItem"
+            data: []
+            RecycleBoxLayout:
+                default_size: None, dp(72)
+                default_size_hint: 1, None
+                size_hint_y: None
+                height: self.minimum_height
+                orientation: 'vertical'
+                spacing: dp(16)
+                padding: ["16dp", "16dp", "16dp", "88dp"]
+

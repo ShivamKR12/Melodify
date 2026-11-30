@@ -1,0 +1,119 @@
+name: Build APK
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buildozer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CCACHE_DIR: ~/.cache/ccache
+
+jobs:
+  build-android:
+    name: Build for Android
+    runs-on: ubuntu-22.04
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Get Date
+      id: get-date
+      run: |
+        echo "date=$(date -u '+%Y%m%d')" >> $GITHUB_OUTPUT
+      shell: bash
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Set up Java JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Install System Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          git zip unzip autoconf libtool pkg-config zlib1g-dev \
+          libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev \
+          build-essential ccache automake ninja-build
+        mkdir -p "$CCACHE_DIR"
+        ccache --set-config=max_size=2G
+        ccache --zero-stats || true
+
+    - name: Install Buildozer, Cython & pin Pip
+      run: |
+        python -m pip install --upgrade "pip<25.0" setuptools wheel
+        python -m pip install "cython<3.0" buildozer==1.5.0
+
+    - name: Verify buildozer.spec and Recipes
+      run: |
+        ls -la buildozer.spec
+        cat buildozer.spec
+        ls -la recipes/kivymd
+        ls -la recipes/materialshapes
+
+    # Global SDK/NDK: date-busted daily so a stale toolchain is not reused for
+    # weeks. Local .buildozer: per-run key so each build saves a fresh entry and
+    # restore-keys falls back to the most recent dist/compiled recipes.
+    - name: Cache Buildozer Global (SDK / NDK / platform-tools)
+      uses: actions/cache@v4
+      with:
+        path: ~/.buildozer
+        key: buildozer-global-${{ runner.os }}-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
+        restore-keys: |
+          buildozer-global-${{ runner.os }}-
+
+    - name: Cache Buildozer Local (dist / build temp)
+      uses: actions/cache@v4
+      with:
+        path: .buildozer
+        key: ${{ runner.os }}-buildozer-${{ github.run_id }}-${{ hashFiles('buildozer.spec') }}
+        restore-keys: |
+          ${{ runner.os }}-buildozer-
+
+    - name: Cache Compiler Objects (ccache)
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ccache
+        key: ${{ runner.os }}-ccache-v1
+        restore-keys: |
+          ${{ runner.os }}-ccache-
+
+    - name: Build with Buildozer (timed)
+      env:
+        USE_CCACHE: '1'
+        CCACHE_MAXSIZE: 2G
+      run: |
+        ccache --show-stats || true
+        time yes | buildozer -v android debug
+        ccache --show-stats || true
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Melodify-APK
+        path: bin/*.apk
+
+    - name: Create GitHub Release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: bin/*.apk
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

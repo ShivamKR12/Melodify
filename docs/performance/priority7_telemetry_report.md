@@ -24,5 +24,5 @@ Generated UTC: `2026-11-26T19:15:39Z`
 
 - Status: **BLOCKED_APK_NOT_INSTALLED**
 - Device: `samsung` `SM-A176B` (`RZCY91AQGKW`), Android SDK `37`, ABIs `arm64-v8a,armeabi-v7a,armeabi`
-- APK Installed (`org.shivam.music.kivymusicapp`): `False`
-- Blockers: `["Package 'org.shivam.music.kivymusicapp' is not installed on SM-A176B (RZCY91AQGKW).", 'Windows host cannot run `buildozer android debug` (WSL distro not installed).']`
+- APK Installed (`org.shivam.music.melodify`): `False`
+- Blockers: `["Package 'org.shivam.music.melodify' is not installed on SM-A176B (RZCY91AQGKW).", 'Windows host cannot run `buildozer android debug` (WSL distro not installed).']`

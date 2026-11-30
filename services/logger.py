@@ -10,7 +10,7 @@ from kivy.logger import Logger as kivy_logger
 # ==============================================================================
 class LogLevel:
     """
-    Canonical 5-Level Logging System for Melodify/KivyMusicApp.
+    Canonical 5-Level Logging System for Melodify/Melodify.
     1. DEBUG    (10) - Detailed diagnostic tracing for debugging
     2. INFO     (20) - Routine operational events and progress indicators
     3. WARNING  (30) - Non-fatal recoverable anomalies or deprecations
@@ -282,7 +282,7 @@ def set_log_level(level):
         _kivy_file_handler.setLevel(level_int)
 
     # 4. Standard Python root logger
-    logging.getLogger("KivyMusicApp").setLevel(level_int)
+    logging.getLogger("Melodify").setLevel(level_int)
     logging.getLogger().setLevel(level_int)
 
 def get_current_log_level_name() -> str:

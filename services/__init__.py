@@ -1,1 +1,1 @@
-"""Services package for KivyMusicApp."""
+"""Services package for Melodify."""

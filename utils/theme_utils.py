@@ -1,5 +1,5 @@
 """
-SimpMusic Dynamic Palette & Material 3 Theming Engine for KivyMusicApp.
+SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify.
 Directly implements the color extraction and theming architecture from D:\\SimpMusic:
 1. SimpMusicPalette Extractor:
    - Fast background-thread palette generation using Pillow (< 15ms).

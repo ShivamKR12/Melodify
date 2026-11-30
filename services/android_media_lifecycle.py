@@ -226,7 +226,7 @@ class AndroidMediaLifecycleCoordinator:
             try:
                 pm = activity.getSystemService(Context.POWER_SERVICE)
                 if pm:
-                    self._wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "KivyMusicApp:PlaybackWakeLock")
+                    self._wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Melodify:PlaybackWakeLock")
             except Exception as w_exc:
                 logger.warning("Android WakeLock setup skipped: %s", w_exc)
 
@@ -378,7 +378,7 @@ class AndroidMediaLifecycleCoordinator:
     ) -> bool:
         """Persist service state and start python-for-android foreground playback service."""
         sig = (
-            str(title or "Kivy Music"),
+            str(title or "Melodify"),
             str(artist or "Playing Audio"),
             bool(is_playing),
             str(album or ""),
@@ -704,7 +704,7 @@ class AndroidMediaLifecycleCoordinator:
             return
         self._last_state_sync_ts = now
 
-        title = getattr(track, "title", "Kivy Music") if track else "Kivy Music"
+        title = getattr(track, "title", "Melodify") if track else "Melodify"
         artist = getattr(track, "artist", "") if track else ""
         album = getattr(track, "album", "") if track else ""
         art_path = self._resolve_artwork_path(getattr(track, "album_art", "") if track else "")

@@ -1,4 +1,4 @@
-# KivyMusicApp — Screen Performance: Fixes Applied & Re-measurement
+# Melodify — Screen Performance: Fixes Applied & Re-measurement
 
 Generated: 2026-11-18 · Harness: `tests/benchmark_screen_performance.py`
 

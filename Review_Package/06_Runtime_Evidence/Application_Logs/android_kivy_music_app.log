@@ -1,0 +1,10 @@
+2026-11-30 15:20:42 - [INFO   ] MusicApp: --- Application Session Started ---
+2026-11-30 15:20:42 - [INFO   ] MusicApp: Logging initialized at: /storage/emulated/0/Android/data/org.shivam.music.kivymusicapp/files/logs/kivy_music_app.log
+2026-11-30 15:20:42 - [INFO   ] MusicApp: Active 5-level log threshold: INFO
+2026-11-30 15:20:42 - [INFO   ] MusicApp: Initializing MusicApp components...
+2026-11-30 15:20:42 - [INFO   ] GL: NPOT texture support is available
+2026-11-30 15:20:44 - [WARNING] Base: Unknown <android> provider
+2026-11-30 15:20:44 - [INFO   ] Base: Start application main loop
+2026-11-30 15:20:48 - [INFO   ] MusicApp: [THREAD SUCCESS] MusicApp._fetch_trending_tracks completed with 20 items
+2026-11-30 15:20:50 - [INFO   ] MusicApp: Android SDK 37 permissions result: {'android.permission.READ_MEDIA_AUDIO': True, 'android.permission.POST_NOTIFICATIONS': True}
+2026-11-30 15:30:48 - [INFO   ] Base: Leaving application in progress...

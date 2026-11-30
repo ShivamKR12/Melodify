@@ -474,7 +474,7 @@ class PoTokenProviderManager:
             @register_provider
             class KivyAppHookPTP(PoTokenProvider):  # type: ignore[misc]
                 PROVIDER_VERSION = "1.0.0"
-                BUG_REPORT_LOCATION = "KivyMusicApp local hook"
+                BUG_REPORT_LOCATION = "Melodify local hook"
                 _SUPPORTED_CLIENTS = ("web", "mweb", "android", "ios", "tv", "web_safari", "android_vr")
                 _SUPPORTED_CONTEXTS = ("gvs", "player", "subs")
 

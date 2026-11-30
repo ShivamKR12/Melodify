@@ -1,0 +1,20 @@
+metric,value,unit,notes
+desktop_frame_count,56,frames,Windows live telemetry
+desktop_frame_p50_ms,29.462,ms,Frame-time distribution
+desktop_frame_p95_ms,2107.399,ms,Frame-time distribution
+desktop_frame_p99_ms,4277.832,ms,Frame-time distribution
+desktop_frame_max_ms,5111.406,ms,Worst frame
+desktop_missed_16ms_pct,71.43,%,40/56 frames missed 16.67 ms
+desktop_jank_33ms_count,26,frames,>33.3 ms
+desktop_avg_fps,2.24,fps,"Average, not a stability measure"
+device_launch_probe_ms,5949.91,ms,SM-A176B v0.1.4
+device_total_frames,5,frames,SM-A176B v0.1.4
+device_janky_frames,2 (40.00%),count (%),SM-A176B v0.1.4
+device_pss_kb,178522,KB,SM-A176B v0.1.4
+palette_extract_ms,5.07,ms,test_simpmusic_color_palette (headless)
+palette_cached_ms,0.0718,ms,Cached retrieval
+device_v0111_frames,6,frames,dumpsys gfxinfo after consolidated pass
+device_v0111_janky_frames,1 (16.67%),count (%),dumpsys gfxinfo
+device_v0111_p50_ms,11,ms,dumpsys gfxinfo
+device_v0111_p95_ms,150,ms,dumpsys gfxinfo
+device_v0111_pss_kb,620489,KB,dumpsys meminfo after playback/lyrics/queue
