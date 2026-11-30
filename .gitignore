@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+music-venv/
+
+# Virtual Environments
+*venv/
+*env/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Audio cache & runtime downloads
+cache/
+*/cache/
+*__pycache__*
+*.opus
+*.m4a
+*.part
+*.ytdl
+
+# Buildozer / Android build artifacts
+.buildozer/
+bin/
+
+# Test outputs
+test_results.json
+
+# OS / Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+*.wav
+*.db-journal
+*.log
+*Logs/
+*.db-wal
+*.db-shm
+*.apk
+
+# OpenCode local state — agents/, commands/ and scripts/ MUST stay tracked
+.opencode/sessions/
+.opencode/logs/
+.opencode/*.log
+.opencode/worktrees/
+
+# Local credentials and yt-dlp cookies — never commit
+.env*
+!.env.example
+cookies.txt
+*.cookies
+*.keystore
+*.jks
+telemetry_token.txt
+
+# Buildozer global toolchain copy (CI caches this, do not commit)
+.buildozer_global/
