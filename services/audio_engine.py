@@ -1170,7 +1170,18 @@ class AudioEngine:
                 if dec_dur > 0 and abs(self.duration - dec_dur) > 1.0:
                     self.duration = dec_dur
                     self._pcm_deck_a.length = dec_dur
-                self.buffer_manager.update_playhead(self.elapsed)
+                # Real decoder starvation: the playhead stops advancing while
+                # playback is active and the track has not ended.
+                prev_elapsed = getattr(self, "_last_progress_elapsed", self.elapsed)
+                stalled = (
+                    not self.paused
+                    and getattr(self, "_has_started_playing", False)
+                    and self.duration > 0
+                    and self.elapsed < self.duration - 0.5
+                    and self.elapsed <= prev_elapsed + 0.001
+                )
+                self._last_progress_elapsed = self.elapsed
+                self.buffer_manager.update_playhead(self.elapsed, decoder_stalled=stalled)
             else:
                 try:
                     pos = getattr(self.player, "get_pos", lambda: None)()

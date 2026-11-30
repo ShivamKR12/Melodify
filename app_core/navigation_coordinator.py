@@ -82,6 +82,21 @@ class NavigationCoordinator:
                 elif screen_name == "settings":
                     app.refresh_cache_size()
 
+    @staticmethod
+    def _sheet_is_open(sheet) -> bool:
+        """KivyMD sheets expose both `state` and a richer `status`.
+
+        Handling every open/animating status fixes Back not dismissing a sheet
+        when `state` has not yet caught up with `status` (or vice versa).
+        """
+        if sheet is None:
+            return False
+        if getattr(sheet, "state", None) == "open":
+            return True
+        return getattr(sheet, "status", None) in (
+            "opening_with_swipe", "opening_with_animation", "opened"
+        )
+
     def _close_open_overlays(self) -> bool:
         app = self.app
         for attr in ("lyrics_sheet", "queue_sheet", "bottom_sheet"):
@@ -92,9 +107,7 @@ class NavigationCoordinator:
             sm = app.root.ids.screen_manager
             if sm.current and sm.has_screen(sm.current):
                 clear_press_feedback(sm.get_screen(sm.current))
-        if hasattr(app, "lyrics_sheet") and app.lyrics_sheet and (
-            app.lyrics_sheet.state == "open" or getattr(app.lyrics_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "lyrics_sheet", None)):
             if hasattr(app, "_lyrics_event") and app._lyrics_event:
                 app._lyrics_event.cancel()
                 app._lyrics_event = None
@@ -106,14 +119,10 @@ class NavigationCoordinator:
                 app._lyrics_scroll_anim = None
             app.lyrics_sheet.set_state("close")
             return True
-        if hasattr(app, "queue_sheet") and app.queue_sheet and (
-            app.queue_sheet.state == "open" or getattr(app.queue_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "queue_sheet", None)):
             app.queue_sheet.set_state("close")
             return True
-        if hasattr(app, "bottom_sheet") and app.bottom_sheet and (
-            app.bottom_sheet.state == "open" or getattr(app.bottom_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "bottom_sheet", None)):
             app.bottom_sheet.set_state("close")
             return True
         for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog"):
@@ -165,15 +174,9 @@ class NavigationCoordinator:
             if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
                 sm = app.root.ids.screen_manager
                 has_overlay = (
-                    (hasattr(app, "lyrics_sheet") and app.lyrics_sheet and (
-                        app.lyrics_sheet.state == "open" or getattr(app.lyrics_sheet, "status", None) == "opening_with_animation"
-                    ))
-                    or (hasattr(app, "queue_sheet") and app.queue_sheet and (
-                        app.queue_sheet.state == "open" or getattr(app.queue_sheet, "status", None) == "opening_with_animation"
-                    ))
-                    or (hasattr(app, "bottom_sheet") and app.bottom_sheet and (
-                        app.bottom_sheet.state == "open" or getattr(app.bottom_sheet, "status", None) == "opening_with_animation"
-                    ))
+                    self._sheet_is_open(getattr(app, "lyrics_sheet", None))
+                    or self._sheet_is_open(getattr(app, "queue_sheet", None))
+                    or self._sheet_is_open(getattr(app, "bottom_sheet", None))
                     or any(
                         getattr(getattr(app, attr, None), "_is_open", False)
                         for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog")

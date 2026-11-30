@@ -147,6 +147,18 @@ def test_fab_consumes_touch():
     assert fab.on_touch_down(t) is True
 
 
+def test_sheet_back_dismissal_states():
+    from app_core.navigation_coordinator import NavigationCoordinator
+
+    is_open = NavigationCoordinator._sheet_is_open
+    assert is_open(None) is False
+    assert is_open(type("S", (), {"state": "open", "status": "opened"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "opened"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "opening_with_animation"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "closed"})()) is False
+    print("[PASS] Back dismisses sheets for all open/animating KivyMD states")
+
+
 def main():
     app = MusicApp()
     app.player_controller.audio_engine.muted = True
@@ -166,6 +178,7 @@ def main():
         check("stale ripple/press state reset", test_clear_press_feedback)
         check("search suggestions debounced", test_search_debounce)
         check("library FAB consumes its own touch", test_fab_consumes_touch)
+        check("sheet Back dismissal state coverage", test_sheet_back_dismissal_states)
         print("ALL UI INTERACTION REGRESSION TESTS PASSED")
     finally:
         app.stop()

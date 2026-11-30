@@ -380,7 +380,9 @@ class AppBootstrap:
 
         def step_3(dt):
             set_status(55, "Preparing interface...")
-            app.populate_home_screen_data()
+            # DB reads for the Home shelves run on a worker; the UI snapshot is
+            # applied back on the main thread before populate_home_screen_data().
+            app.catalog.prefetch_home_db_async(app.populate_home_screen_data)
             if sm.has_screen("library"):
                 lib_screen = sm.get_screen("library")
                 if "library_list" in lib_screen.ids:

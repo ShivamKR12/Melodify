@@ -52,7 +52,8 @@ def test_teardown_lock_and_tls_source_checks():
     assert "with self.lock:\n            self.cancel_event.set()\n            self.cleanup_player()" not in src
     extractor = open(os.path.join(ROOT, "services", "youtube_extractor.py"), encoding="utf-8").read()
     assert '"nocheckcertificate": True' not in extractor
-    print("[PASS] No teardown-under-lock and TLS verification enabled")
+    assert "self.buffer_manager.update_playhead(self.elapsed, decoder_stalled=stalled)" in src
+    print("[PASS] No teardown-under-lock, TLS verification, decoder stall telemetry")
 
 
 if __name__ == "__main__":

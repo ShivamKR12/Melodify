@@ -47,67 +47,9 @@ if "discord" not in md_icons:
     md_icons["discord"] = md_icons.get("controller", md_icons.get("gamepad", "chat"))
 
 
-# Thread-safe & re-entrancy safe Animation._update patch for Python 3.12+
-def _update(self, dt):
-    widgets = self._widgets
-    transition = self._transition
-    calculate = self._calculate
-    for uid in list(widgets.keys()):
-        if uid not in widgets:
-            continue
-        anim_data = widgets[uid]
-        widget = anim_data.get("widget")
-
-        from kivy.weakproxy import WeakProxy
-
-        if isinstance(widget, WeakProxy) and not len(dir(widget)):
-            widgets.pop(uid, None)
-            self._clock_uninstall()
-            if not widgets:
-                self._unregister()
-            continue
-
-        if anim_data.get("time") is None:
-            anim_data["time"] = 0.0
-        else:
-            anim_data["time"] += dt
-
-        progress = min(1.0, anim_data["time"] / self._duration) if self._duration else 1
-        t = transition(progress)
-
-        for key, values in list(anim_data.get("properties", {}).items()):
-            if uid not in widgets or key not in anim_data.get("properties", {}):
-                continue
-            a, b = values
-            value = calculate(a, b, t)
-            try:
-                setattr(widget, key, value)
-            except Exception:
-                pass
-
-        try:
-            self.dispatch("on_progress", widget, progress)
-        except Exception:
-            pass
-
-        if progress >= 1.0:
-            try:
-                self.stop(widget)
-            except Exception:
-                pass
-
-
-Animation._update = _update
-Animation._safe_anim_update = _update
-
-
-def _anim_getattr(self, name):
-    if name in ("_update", "_safe_anim_update", "safe_update"):
-        return self._update
-    raise AttributeError(f"'Animation' object has no attribute '{name}'")
-
-
-Animation.__getattr__ = _anim_getattr
+# Kivy 2.3.1's native Animation implementation is used unmodified. The old
+# global monkeypatch swallowed exceptions across every animation in the app and
+# hid rendering defects; it is deliberately removed (engineering-review item).
 
 # Modular coordinators & repository/system font setup
 from app_core import (

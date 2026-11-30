@@ -10,7 +10,7 @@ Python: 3.13.3 | Working Dir: C:\Users\Shivam\Desktop\Melodify\tests
   [PASS] Unicode and multilingual labels initialize without text corruption.
   [PASS] LyricsScrollView maintains user_scrolling gesture state correctly.
   [ALL PASSED] Lyrics Engine & Math Test Suite Succeeded!
-[PASSED] Lyrics Engine & Centering Math completed successfully in 0.94s
+[PASSED] Lyrics Engine & Centering Math completed successfully in 2.63s
 
 >>> Running: Player Queue & Audio Precision (test_player_queue_and_offline.py)...
 [TEST] Starting Player Queue & Audio Precision Validation...
@@ -18,7 +18,7 @@ Python: 3.13.3 | Working Dir: C:\Users\Shivam\Desktop\Melodify\tests
   [PASS] Custom queue synchronized (3 tracks in queue).
   [PASS] Queue next/previous navigation transitions reliably.
   [ALL PASSED] Player Queue & Audio Precision Test Suite Succeeded!
-[PASSED] Player Queue & Audio Precision completed successfully in 1.42s
+[PASSED] Player Queue & Audio Precision completed successfully in 3.86s
 
 >>> Running: Audio PCM DSP & Buffer State Machine (test_audio_dsp_pipeline.py)...
 ========================================================================
@@ -34,18 +34,18 @@ PRIORITY 1 & 2 REAL AUDIO, PCM DSP & PROGRESSIVE BUFFERING TESTS
   [PASS] Equal-power crossfade prevents correlated clipping while preserving loudness.
 
 --- [Integration] 3. Real WAV / MP3 / Opus / M4A Decoding & Seeking ---
-  [WAV ] dur=3.00s | first_4096_pcm=0.2ms | peak=0.350 | seek_ok=True
-  [MP3 ] dur=3.00s | first_4096_pcm=47.7ms | peak=0.333 | seek_ok=True
-  [OPUS] dur=3.01s | first_4096_pcm=103.1ms | peak=0.354 | seek_ok=True
-  [M4A ] dur=3.00s | first_4096_pcm=51.7ms | peak=0.356 | seek_ok=True
+  [WAV ] dur=3.00s | first_4096_pcm=0.5ms | peak=0.350 | seek_ok=True
+  [MP3 ] dur=3.00s | first_4096_pcm=136.7ms | peak=0.333 | seek_ok=True
+  [OPUS] dur=3.01s | first_4096_pcm=259.1ms | peak=0.354 | seek_ok=True
+  [M4A ] dur=3.00s | first_4096_pcm=148.4ms | peak=0.356 | seek_ok=True
   [PASS] Real WAV, MP3, Opus, and M4A decode cleanly with accurate duration and seek.
 
 --- [Integration] 4. Real HTTP Range BufferManager & Atomic Completion ---
   [PASS] HTTP Range probe, atomic .part promotion, 3-metric telemetry, and cancel cleanup verified.
 
 --- [Integration + Telemetry] 5. Non-Blocking PlayerController & DSP CPU Load ---
-  PlayerController.play() UI-thread return latency: 2.69ms
-  DSP 10-band + Reverb + Limiter 10s telemetry: 47.01ms (0.47% of 1 core)
+  PlayerController.play() UI-thread return latency: 10.04ms
+  DSP 10-band + Reverb + Limiter 10s telemetry: 147.49ms (1.47% of 1 core)
   [PASS] Zero UI-thread blocking on play() and real DSP load within budget.
 
 --- [Device - Windows SDL2 Audio] 6. Real SDL2.dll PCM Device Open/Queue/Close ---
@@ -56,7 +56,7 @@ PRIORITY 1 & 2 REAL AUDIO, PCM DSP & PROGRESSIVE BUFFERING TESTS
   [PASS] Zero leaked open file handles after cleanup_player().
 
 ALL AUDIO & PCM DSP PIPELINE CHECKS PASSED (Desktop Verified; Android Device Unverified).
-[PASSED] Audio PCM DSP & Buffer State Machine completed successfully in 6.34s
+[PASSED] Audio PCM DSP & Buffer State Machine completed successfully in 12.19s
 
 >>> Running: Interactive Widgets Action Binding (test_interactive_widgets_audit.py)...
 [TEST] Starting Interactive Widgets Action Binding Audit...
@@ -65,7 +65,7 @@ ALL AUDIO & PCM DSP PIPELINE CHECKS PASSED (Desktop Verified; Android Device Unv
   [PASS] 100% of app.<method>() bindings in .kv files exist on MusicApp.
   [PASS] 100% of MDI icon names exist in md_icons and zero unsupported emoji/symbol glyphs remain in UI.
   [ALL PASSED] Interactive Widgets Audit Suite Succeeded!
-[PASSED] Interactive Widgets Action Binding completed successfully in 1.45s
+[PASSED] Interactive Widgets Action Binding completed successfully in 4.01s
 
 >>> Running: Settings & SQLite Persistence (test_settings_and_persistence.py)...
 [TEST] Starting Settings & Persistence Validation...
@@ -76,7 +76,7 @@ ALL AUDIO & PCM DSP PIPELINE CHECKS PASSED (Desktop Verified; Android Device Unv
   [PASS] animated_bg toggles and persists to SQLite.
   [PASS] About, Logs, Log Level, and Provider Selector dialogs instantiate without error.
   [ALL PASSED] Settings & Persistence Test Suite Succeeded!
-[PASSED] Settings & SQLite Persistence completed successfully in 7.77s
+[PASSED] Settings & SQLite Persistence completed successfully in 23.16s
 
 >>> Running: SQLite Database Worker, WAL, FK & Unicode (test_db_worker_wal_fk_unicode.py)...
 ========================================================================
@@ -90,10 +90,10 @@ PRIORITY 5 DATABASE WORKER, WAL, FK & UNICODE SANITIZATION TESTS
   [PASS] Legacy schema migrated atomically (v2), WAL/FK active, orphan scrubbed, Unicode lossless.
 
 --- [Integration + Telemetry] 3. Concurrent Readers/Writers & Non-Blocking Optimistic Settings ---
-  [PASS] 40 optimistic UI settings toggles took 0.24ms total; 120 concurrent writes + 160 WAL reads finished with 0 errors.
+  [PASS] 40 optimistic UI settings toggles took 0.85ms total; 120 concurrent writes + 160 WAL reads finished with 0 errors.
 
 ALL DATABASE WORKER, WAL, FK & UNICODE CHECKS PASSED.
-[PASSED] SQLite Database Worker, WAL, FK & Unicode completed successfully in 0.99s
+[PASSED] SQLite Database Worker, WAL, FK & Unicode completed successfully in 3.96s
 
 >>> Running: Android Media Lifecycle & MediaStore Bridges (test_android_media_lifecycle_and_mediastore.py)...
 ========================================================================
@@ -113,7 +113,7 @@ PRIORITY 6 ANDROID LIFECYCLE & SCOPED STORAGE BRIDGE VERIFICATION
   [PASS] Mocked MediaStore ContentResolver + Scoped URI + directory deduplication verified.
 
 ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK Unverified).
-[PASSED] Android Media Lifecycle & MediaStore Bridges completed successfully in 1.72s
+[PASSED] Android Media Lifecycle & MediaStore Bridges completed successfully in 4.68s
 
 >>> Running: 5-Level Logging System & Kivy Wiring (test_five_level_logger.py)...
 [TEST] Starting 5-Level Logging System Validation...
@@ -122,7 +122,7 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
   [PASS] All 5 log levels emit successfully through Kivy core Logger.
   [PASS] Dynamic log level filtering operates with exact threshold compliance.
   [PASS] Unified Kivy log file persistence confirmed on disk.
-[PASSED] 5-Level Logging System & Kivy Wiring completed successfully in 0.17s
+[PASSED] 5-Level Logging System & Kivy Wiring completed successfully in 0.59s
 
 >>> Running: Artwork Cleanliness & Geometry (test_artwork_and_ui_geometry.py)...
 [TEST] Starting Artwork Cleanliness & UI Geometry Validation...
@@ -132,7 +132,7 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
   [PASS] Active mini player has valid non-zero height (72.0dp).
   [PASS] Hidden mini player correctly disabled (touch-stealing prevented).
   [ALL PASSED] Artwork & UI Geometry Test Suite Succeeded!
-[PASSED] Artwork Cleanliness & Geometry completed successfully in 7.98s
+[PASSED] Artwork Cleanliness & Geometry completed successfully in 25.21s
 
 >>> Running: Artist & Album Dynamic Invariants (test_artist_and_album_dynamic.py)...
 [TEST] Starting Artist & Album Dynamic Data Validation...
@@ -140,7 +140,7 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
   [PASS] ArtistAlbumCard instantiates dynamically.
   [PASS] Album screen displays dynamic title, artist, and tracklist.
   [ALL PASSED] Artist & Album Test Suite Succeeded!
-[PASSED] Artist & Album Dynamic Invariants completed successfully in 6.81s
+[PASSED] Artist & Album Dynamic Invariants completed successfully in 18.96s
 
 >>> Running: Podcasts & Trending Invariants (test_podcasts_and_trending.py)...
 [TEST] Starting Podcasts & Trending Validation...
@@ -150,14 +150,14 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
   [PASS] Home music shelves are 100% free of podcasts.
   [PASS] Top Charts playlist opens and synchronizes.
   [ALL PASSED] Podcasts & Trending Test Suite Succeeded!
-[PASSED] Podcasts & Trending Invariants completed successfully in 8.75s
+[PASSED] Podcasts & Trending Invariants completed successfully in 21.38s
 
 >>> Running: Backend & SQLite Integration (test_backend_integration.py)...
 === STARTING BACKEND & DATABASE INTEGRATION TEST BATTERY ===
 
 --- 1. Testing SQLite Database Engine ---
 [PASS] Database Track Add & Get: Track retrieved: {'video_id': 'test_vid_123', 'title': 'Integration Track', 'artist': 'Test Artist', 'url': 'https://example.com/audio', 'local_path': '', 'duration': 240, 'artwork': 'album_art.png', 'source': 'youtube', 'source_id': None, 'bitrate': 128, 'isrc': None, 'media_type': 'song', 'album': None, 'genre': None, 'release_date': None, 'description': None, 'view_count': 0, 'like_count': 0, 'channel': None, 'channel_id': None, 'chapters': None, 'track_number': 0}
-[PASS] Database Add Playlist: Playlists in db: ['" OR ""="', "' OR '1'='1", "' UNION SELECT 1, 'hacked', 3, 4, 5, 6--", "'; DROP TABLE tracks; --", 'Chillwave', 'Dynamic Integration Playlist', 'Dynamic_PL_1794805906465', 'Dynamic_PL_1794805969813', 'Dynamic_PL_1794806235435', 'Dynamic_PL_1794839002146', 'Dynamic_PL_1794842989099', 'Dynamic_PL_1794846069725', 'Dynamic_PL_1794847028986', 'Dynamic_PL_1794847331549', 'Dynamic_PL_1794847761010', 'Dynamic_PL_1794852226146', 'Dynamic_PL_1794852855013', 'Dynamic_PL_1794853944086', 'Dynamic_PL_1794927368138', 'Dynamic_PL_1794927672070', 'Dynamic_PL_1794928423910', 'Dynamic_PL_1794931327570', 'Dynamic_PL_1794939374956', 'Dynamic_PL_1794939848427', 'Dynamic_PL_1794942526693', 'Dynamic_PL_1794944960919', 'Dynamic_PL_1795036408850', 'Dynamic_PL_1795037218768', 'Dynamic_PL_1795037744815', 'Dynamic_PL_1795038360910', 'Dynamic_PL_1795078491603', 'Dynamic_PL_1795095556741', 'Dynamic_PL_1795122126690', 'Dynamic_PL_1795122701979', 'Dynamic_PL_1795179409010', 'Dynamic_PL_1795342007717', 'Dynamic_PL_1795457526999', 'Dynamic_PL_1795460087542', 'Dynamic_PL_1795461449818', 'Dynamic_PL_1795498276390', 'Dynamic_PL_1795503520493', 'Dynamic_PL_1795504926552', 'Dynamic_PL_1795505383433', 'Dynamic_PL_1795506524716', 'Dynamic_PL_1795508073361', 'Dynamic_PL_1795509533625', 'Dynamic_PL_1795510137658', 'Dynamic_PL_1795633108339', 'Dynamic_PL_1795634239512', 'Dynamic_PL_1795634989550', 'Dynamic_PL_1795701925533', 'Dynamic_PL_1795702271322', 'Dynamic_PL_1795714233647', 'Dynamic_PL_1795714494465', 'Dynamic_PL_1795714819764', 'Dynamic_PL_1795716215051', 'Dynamic_PL_1795716980898', 'Dynamic_PL_1795717872011', 'Dynamic_PL_1795718021249', 'Dynamic_PL_1795718733230', 'Dynamic_PL_1795719062396', 'Dynamic_PL_1795719335771', 'Dynamic_PL_1795720645077', 'Dynamic_PL_1795721728092', 'Dynamic_PL_1795724250285', 'Dynamic_PL_1795727679981', 'Dynamic_PL_1795755687725', 'Dynamic_PL_1795758113033', 'Dynamic_PL_1795760590786', 'Dynamic_PL_1795762500807', 'Dynamic_PL_1795763097992', 'Dynamic_PL_1795778635238', 'Dynamic_PL_1795781157007', 'Dynamic_PL_1795781559750', 'Dynamic_PL_1795946551827', 'Dynamic_PL_1795957271468', 'Dynamic_PL_1795957594584', 'Dynamic_PL_1795959437253', 'Dynamic_PL_1795962194734', 'Dynamic_PL_1795981533797', 'Dynamic_PL_1796029828966', 'Dynamic_PL_1796031170918', 'Dynamic_PL_1796033322756', 'Dynamic_PL_1796058755062', 'Dynamic_PL_1796060101979', 'Dynamic_PL_1796060482557', 'Dynamic_PL_1796062698701', 'Favorites', 'Forgotten Favorites', 'Heavy Rotation', 'Late Night', 'New', 'Night Drive 2026', 'Offline Songs', 'On Repeat', 'Podcasts', 'Stress Playlist #0', 'Stress Playlist #1', 'Stress Playlist #10', 'Stress Playlist #11', 'Stress Playlist #12', 'Stress Playlist #13', 'Stress Playlist #14', 'Stress Playlist #15', 'Stress Playlist #16', 'Stress Playlist #17', 'Stress Playlist #18', 'Stress Playlist #19', 'Stress Playlist #2', 'Stress Playlist #20', 'Stress Playlist #21', 'Stress Playlist #22', 'Stress Playlist #23', 'Stress Playlist #24', 'Stress Playlist #25', 'Stress Playlist #26', 'Stress Playlist #27', 'Stress Playlist #28', 'Stress Playlist #29', 'Stress Playlist #3', 'Stress Playlist #30', 'Stress Playlist #31', 'Stress Playlist #32', 'Stress Playlist #33', 'Stress Playlist #34', 'Stress Playlist #35', 'Stress Playlist #36', 'Stress Playlist #37', 'Stress Playlist #38', 'Stress Playlist #39', 'Stress Playlist #4', 'Stress Playlist #40', 'Stress Playlist #41', 'Stress Playlist #42', 'Stress Playlist #43', 'Stress Playlist #44', 'Stress Playlist #45', 'Stress Playlist #46', 'Stress Playlist #47', 'Stress Playlist #48', 'Stress Playlist #49', 'Stress Playlist #5', 'Stress Playlist #50', 'Stress Playlist #51', 'Stress Playlist #52', 'Stress Playlist #53', 'Stress Playlist #54', 'Stress Playlist #55', 'Stress Playlist #56', 'Stress Playlist #57', 'Stress Playlist #58', 'Stress Playlist #59', 'Stress Playlist #6', 'Stress Playlist #60', 'Stress Playlist #61', 'Stress Playlist #62', 'Stress Playlist #63', 'Stress Playlist #64', 'Stress Playlist #65', 'Stress Playlist #66', 'Stress Playlist #67', 'Stress Playlist #68', 'Stress Playlist #69', 'Stress Playlist #7', 'Stress Playlist #70', 'Stress Playlist #71', 'Stress Playlist #72', 'Stress Playlist #73', 'Stress Playlist #74', 'Stress Playlist #75', 'Stress Playlist #76', 'Stress Playlist #77', 'Stress Playlist #78', 'Stress Playlist #79', 'Stress Playlist #8', 'Stress Playlist #80', 'Stress Playlist #81', 'Stress Playlist #82', 'Stress Playlist #83', 'Stress Playlist #84', 'Stress Playlist #85', 'Stress Playlist #86', 'Stress Playlist #87', 'Stress Playlist #88', 'Stress Playlist #89', 'Stress Playlist #9', 'Stress Playlist #90', 'Stress Playlist #91', 'Stress Playlist #92', 'Stress Playlist #93', 'Stress Playlist #94', 'Stress Playlist #95', 'Stress Playlist #96', 'Stress Playlist #97', 'Stress Playlist #98', 'Stress Playlist #99', 'Test Playlist', 'Top Charts', 'Viral Hits Today', 'Workout', 'YouTube Global Top 50', 'Your Daily Mix', '[Spotify] Todays Top Hits', '[Spotify] Today∩┐╜s Top Hits', "admin' --"]
+[PASS] Database Add Playlist: Playlists in db: ['" OR ""="', "' OR '1'='1", "' UNION SELECT 1, 'hacked', 3, 4, 5, 6--", "'; DROP TABLE tracks; --", 'Chillwave', 'Dynamic Integration Playlist', 'Dynamic_PL_1794805906465', 'Dynamic_PL_1794805969813', 'Dynamic_PL_1794806235435', 'Dynamic_PL_1794839002146', 'Dynamic_PL_1794842989099', 'Dynamic_PL_1794846069725', 'Dynamic_PL_1794847028986', 'Dynamic_PL_1794847331549', 'Dynamic_PL_1794847761010', 'Dynamic_PL_1794852226146', 'Dynamic_PL_1794852855013', 'Dynamic_PL_1794853944086', 'Dynamic_PL_1794927368138', 'Dynamic_PL_1794927672070', 'Dynamic_PL_1794928423910', 'Dynamic_PL_1794931327570', 'Dynamic_PL_1794939374956', 'Dynamic_PL_1794939848427', 'Dynamic_PL_1794942526693', 'Dynamic_PL_1794944960919', 'Dynamic_PL_1795036408850', 'Dynamic_PL_1795037218768', 'Dynamic_PL_1795037744815', 'Dynamic_PL_1795038360910', 'Dynamic_PL_1795078491603', 'Dynamic_PL_1795095556741', 'Dynamic_PL_1795122126690', 'Dynamic_PL_1795122701979', 'Dynamic_PL_1795179409010', 'Dynamic_PL_1795342007717', 'Dynamic_PL_1795457526999', 'Dynamic_PL_1795460087542', 'Dynamic_PL_1795461449818', 'Dynamic_PL_1795498276390', 'Dynamic_PL_1795503520493', 'Dynamic_PL_1795504926552', 'Dynamic_PL_1795505383433', 'Dynamic_PL_1795506524716', 'Dynamic_PL_1795508073361', 'Dynamic_PL_1795509533625', 'Dynamic_PL_1795510137658', 'Dynamic_PL_1795633108339', 'Dynamic_PL_1795634239512', 'Dynamic_PL_1795634989550', 'Dynamic_PL_1795701925533', 'Dynamic_PL_1795702271322', 'Dynamic_PL_1795714233647', 'Dynamic_PL_1795714494465', 'Dynamic_PL_1795714819764', 'Dynamic_PL_1795716215051', 'Dynamic_PL_1795716980898', 'Dynamic_PL_1795717872011', 'Dynamic_PL_1795718021249', 'Dynamic_PL_1795718733230', 'Dynamic_PL_1795719062396', 'Dynamic_PL_1795719335771', 'Dynamic_PL_1795720645077', 'Dynamic_PL_1795721728092', 'Dynamic_PL_1795724250285', 'Dynamic_PL_1795727679981', 'Dynamic_PL_1795755687725', 'Dynamic_PL_1795758113033', 'Dynamic_PL_1795760590786', 'Dynamic_PL_1795762500807', 'Dynamic_PL_1795763097992', 'Dynamic_PL_1795778635238', 'Dynamic_PL_1795781157007', 'Dynamic_PL_1795781559750', 'Dynamic_PL_1795946551827', 'Dynamic_PL_1795957271468', 'Dynamic_PL_1795957594584', 'Dynamic_PL_1795959437253', 'Dynamic_PL_1795962194734', 'Dynamic_PL_1795981533797', 'Dynamic_PL_1796029828966', 'Dynamic_PL_1796031170918', 'Dynamic_PL_1796033322756', 'Dynamic_PL_1796058755062', 'Dynamic_PL_1796060101979', 'Dynamic_PL_1796060482557', 'Dynamic_PL_1796062698701', 'Dynamic_PL_1796063485060', 'Favorites', 'Forgotten Favorites', 'Heavy Rotation', 'Late Night', 'New', 'Night Drive 2026', 'Offline Songs', 'On Repeat', 'Podcasts', 'Stress Playlist #0', 'Stress Playlist #1', 'Stress Playlist #10', 'Stress Playlist #11', 'Stress Playlist #12', 'Stress Playlist #13', 'Stress Playlist #14', 'Stress Playlist #15', 'Stress Playlist #16', 'Stress Playlist #17', 'Stress Playlist #18', 'Stress Playlist #19', 'Stress Playlist #2', 'Stress Playlist #20', 'Stress Playlist #21', 'Stress Playlist #22', 'Stress Playlist #23', 'Stress Playlist #24', 'Stress Playlist #25', 'Stress Playlist #26', 'Stress Playlist #27', 'Stress Playlist #28', 'Stress Playlist #29', 'Stress Playlist #3', 'Stress Playlist #30', 'Stress Playlist #31', 'Stress Playlist #32', 'Stress Playlist #33', 'Stress Playlist #34', 'Stress Playlist #35', 'Stress Playlist #36', 'Stress Playlist #37', 'Stress Playlist #38', 'Stress Playlist #39', 'Stress Playlist #4', 'Stress Playlist #40', 'Stress Playlist #41', 'Stress Playlist #42', 'Stress Playlist #43', 'Stress Playlist #44', 'Stress Playlist #45', 'Stress Playlist #46', 'Stress Playlist #47', 'Stress Playlist #48', 'Stress Playlist #49', 'Stress Playlist #5', 'Stress Playlist #50', 'Stress Playlist #51', 'Stress Playlist #52', 'Stress Playlist #53', 'Stress Playlist #54', 'Stress Playlist #55', 'Stress Playlist #56', 'Stress Playlist #57', 'Stress Playlist #58', 'Stress Playlist #59', 'Stress Playlist #6', 'Stress Playlist #60', 'Stress Playlist #61', 'Stress Playlist #62', 'Stress Playlist #63', 'Stress Playlist #64', 'Stress Playlist #65', 'Stress Playlist #66', 'Stress Playlist #67', 'Stress Playlist #68', 'Stress Playlist #69', 'Stress Playlist #7', 'Stress Playlist #70', 'Stress Playlist #71', 'Stress Playlist #72', 'Stress Playlist #73', 'Stress Playlist #74', 'Stress Playlist #75', 'Stress Playlist #76', 'Stress Playlist #77', 'Stress Playlist #78', 'Stress Playlist #79', 'Stress Playlist #8', 'Stress Playlist #80', 'Stress Playlist #81', 'Stress Playlist #82', 'Stress Playlist #83', 'Stress Playlist #84', 'Stress Playlist #85', 'Stress Playlist #86', 'Stress Playlist #87', 'Stress Playlist #88', 'Stress Playlist #89', 'Stress Playlist #9', 'Stress Playlist #90', 'Stress Playlist #91', 'Stress Playlist #92', 'Stress Playlist #93', 'Stress Playlist #94', 'Stress Playlist #95', 'Stress Playlist #96', 'Stress Playlist #97', 'Stress Playlist #98', 'Stress Playlist #99', 'Test Playlist', 'Top Charts', 'Viral Hits Today', 'Workout', 'YouTube Global Top 50', 'Your Daily Mix', '[Spotify] Todays Top Hits', '[Spotify] Today∩┐╜s Top Hits', "admin' --"]
 [PASS] Database Playlist Tracks: Playlist tracks count: 1
 [PASS] Database Favorite Toggle ON: Initial=False, Toggled=True, Now=True
 [PASS] Database Favorite Toggle OFF: Toggled off=False, Now=False
@@ -165,16 +165,16 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
 
 --- 2. Testing AudioEngine State & Callbacks ---
 [PASS] AudioEngine Initialization: AudioEngine initialized cleanly
-[PASS] AudioEngine Player Loaded: engine.player=<services.audio_engine._PCMDeckHandle object at 0x000001F2EFFDBA10>
+[PASS] AudioEngine Player Loaded: engine.player=<services.audio_engine._PCMDeckHandle object at 0x0000020F031EBA10>
 [PASS] AudioEngine Pause State: engine.paused=True
 [PASS] AudioEngine Unpause State: engine.paused=False
 [PASS] AudioEngine Seek: engine.elapsed=0.25
 [PASS] AudioEngine Cleanup: Player cleaned up safely
 
 --- 3. Testing PlayerController & Model Integration ---
-[PASS] PlaylistModel Loads from DB: Loaded 344 tracks from database
-[PASS] Controller Set Track: Active track: Offline | Rashpinder Bhullar | Bhatti Bhariwala | Latest Punjabi Songs 2024 |
-[PASS] Controller Toggle Favorite: Favorite changed from False to True
+[PASS] PlaylistModel Loads from DB: Loaded 345 tracks from database
+[PASS] Controller Set Track: Active track: Baba Marley
+[PASS] Controller Toggle Favorite: Favorite changed from True to False
 [PASS] Controller Shuffle Toggle: Shuffle active
 [PASS] Controller Repeat Toggle: Repeat active
 
@@ -182,12 +182,12 @@ ALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK U
 [PASS] Search Input Populated: Input text: 'Punjabi Pop'
 [PASS] Search Query Persisted to SQLite: SQLite history: ['Punjabi Pop', 'Acoustic Sessions', 'EDM Festival']
 [PASS] Favorites Screen Active: Active screen: favorites
-[PASS] Playlist Created in SQLite: Playlist count before=205, after=206
+[PASS] Playlist Created in SQLite: Playlist count before=206, after=207
 
 ==========================================
 BACKEND INTEGRATION TESTS PASSED (21 / 21)
 ==========================================
-[PASSED] Backend & SQLite Integration completed successfully in 10.33s
+[PASSED] Backend & SQLite Integration completed successfully in 24.76s
 
 >>> Running: Historical Verification Battery (test_battery_fixes.py)...
 ============================================================
@@ -217,8 +217,8 @@ Found 2 MarqueeLabel(s) in mini_player
  PASS: All miniplayer text labels yield touch events to the card, enabling full miniplayer clickability!
 
 --- Test 7: Playlist Screen Empty Gap Collapse & Touch Leak Prevention ---
-Playlist tracks count: 21
-Empty label height with 21 tracks: 0 (opacity: 0)
+Playlist tracks count: 22
+Empty label height with 22 tracks: 0 (opacity: 0)
  PASS: Empty label height collapses to 0, leaving zero blank row gap!
 EmbeddedRecycleView touch down at top bar position returned: False
  PASS: Out-of-bounds touches are strictly blocked from triggering track playback!
@@ -233,8 +233,8 @@ Queue bottomsheet items rendered: 220
 
 --- Test 10: Real Artist Profile Screen ---
 Active artist name: MC Square
-Active artist info: 26 Tracks ΓÇó Verified Discography
-Artist top tracks count: 26
+Active artist info: 25 Tracks ΓÇó Verified Discography
+Artist top tracks count: 25
  PASS: Artist Profile displays 100% real dynamic data from SQLite library!
 
 --- Test 11: Favorites Screen Real Data & Album Art ---
@@ -244,15 +244,15 @@ Favorites track items: 21
  PASS: Favorites screen rendered real data with header album art and centered heart badge!
 
 --- Test 12: Carousel and Miniplayer Artwork Synchronization ---
-Active track: Offline | Rashpinder Bhullar | Bhatti Bhariwala | Latest Punjabi Songs 2024 |
-Miniplayer art: c:\Users\Shivam\Desktop\Melodify\cache\yhZgqIEMfUo.jpg
-Now playing carousel art: c:\Users\Shivam\Desktop\Melodify\cache\yhZgqIEMfUo.jpg
+Active track: Baba Marley
+Miniplayer art: C:\Users\Shivam\Desktop\Melodify\cache\nobEyrFH0Gs.jpg
+Now playing carousel art: C:\Users\Shivam\Desktop\Melodify\cache\nobEyrFH0Gs.jpg
  PASS: Miniplayer and Now Playing carousel artwork are 100% synchronized!
 
 ============================================================
 ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
 ============================================================
-[PASSED] Historical Verification Battery completed successfully in 23.19s
+[PASSED] Historical Verification Battery completed successfully in 49.06s
 
 >>> Running: SimpMusic Features & Dynamic Playlists (test_simpmusic_features_and_dynamic_playlists.py)...
 =================================================================
@@ -264,7 +264,7 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
   [PASS] Enhanced lyrics timing offset, word extraction, and romanization verified.
   [PASS] Play count tracking and dynamic behavioral playlists verified.
   [PASS] Audio crossfade duration setting persisted and restored successfully.
-[PASSED] SimpMusic Features & Dynamic Playlists completed successfully in 0.62s
+[PASSED] SimpMusic Features & Dynamic Playlists completed successfully in 2.11s
 
 >>> Running: Multi-Source Providers (YouTube, Spotify, JioSaavn) (test_multi_source_providers.py)...
 [PASS] Test 1: DES Decrypted 320k URL -> https://aac.saavncdn.com/320/4d91932291471256b3c9313360ebb834_320.mp4
@@ -281,7 +281,7 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
 
 [PASS] Test 7: YouTube Search -> 'Coldplay - Yellow (Official Video)' (id: yKNxeF4KMsY)
 
-[PASS] Test 8: Multi-Source Search -> 6 items, sources: {'jiosaavn', 'youtube'}
+[PASS] Test 8: Multi-Source Search -> 6 items, sources: {'youtube', 'jiosaavn'}
 
 [PASS] Test 9: Stream Arbitration (JioSaavn) -> 320kbps direct CDN URL resolved
 
@@ -292,7 +292,7 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
 [PASS] Test 12: TrackModel & SQLite Source Schema (source, source_id, bitrate, isrc, remote artwork) verified
 
 [PASS] Test 13: Audio header validation verified safely
-[PASSED] Multi-Source Providers (YouTube, Spotify, JioSaavn) completed successfully in 5.62s
+[PASSED] Multi-Source Providers (YouTube, Spotify, JioSaavn) completed successfully in 19.44s
 
 >>> Running: SimpMusic UI/UX Parity & Fluid Transitions (test_simpmusic_ui_ux_parity.py)...
 [PASS] Test 1: Global mipmapping enabled on FitImage, Image, and AsyncImage
@@ -301,17 +301,17 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
 [PASS] Test 4: SimpMusic favorite pink #FF4081 verified across components
 [PASS] Test 5: AnimatedBackground CPU preservation invariant verified
 [PASS] Test 6: PlayerScreen top app bar and controls verified
-[PASSED] SimpMusic UI/UX Parity & Fluid Transitions completed successfully in 6.09s
+[PASSED] SimpMusic UI/UX Parity & Fluid Transitions completed successfully in 15.47s
 
 >>> Running: SimpMusic Dynamic Palette & Theming (test_simpmusic_color_palette.py)...
-[PASS] Test 1: Palette extracted swatches in 1.94ms
-[PASS] Test 2: Cached retrieval completed in 0.0474ms
+[PASS] Test 1: Palette extracted swatches in 5.37ms
+[PASS] Test 2: Cached retrieval completed in 0.1144ms
 [PASS] Test 3: Immersive background adaptively darkened to perceived luminance 0.13 <= 0.40
 [PASS] Test 4: Light theme neutral surfaces & stable base primary verified
 [PASS] Test 5: Dark theme AMOLED neutral surfaces & stable base primary verified
 [PASS] Test 6: Non-existent image fallback safely handled
 [PASS] Test 7: Dynamic artwork palette strictly isolated to Now Playing gradient
-[PASSED] SimpMusic Dynamic Palette & Theming completed successfully in 0.78s
+[PASSED] SimpMusic Dynamic Palette & Theming completed successfully in 2.29s
 
 >>> Running: Mini Player Startup & Swipe Dismiss (test_mini_player_startup_and_swipe_dismiss.py)...
 [TEST] 1. Validating Fresh Startup State...
@@ -324,7 +324,7 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
   [PASS] Swiping down on mini_player collapses it (height=0, disabled=True) and retains current screen
 [TEST] 5. Validating New Track Selection Restores Dismissed Mini Player...
   [PASS] Playing subsequent track un-dismisses and restores mini player cleanly
-[PASSED] Mini Player Startup & Swipe Dismiss completed successfully in 5.60s
+[PASSED] Mini Player Startup & Swipe Dismiss completed successfully in 14.94s
 
 >>> Running: YouTube Buffering & Progressive Streaming (test_youtube_buffering_and_progressive_streaming.py)...
 [TEST] Starting YouTube Buffering & Progressive Streaming Validation...
@@ -334,7 +334,7 @@ ALL 12 AUTOMATED TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
   [PASS] PlayerScreen central buffering badge and play FAB transition reactively.
   [PASS] Mini player button cleanly morphs into YouTube loading circle during buffering.
   [ALL PASSED] YouTube Buffering & Progressive Streaming Validation Succeeded!
-[PASSED] YouTube Buffering & Progressive Streaming completed successfully in 6.49s
+[PASSED] YouTube Buffering & Progressive Streaming completed successfully in 18.37s
 
 >>> Running: YouTube Extraction Resilience & PO-Token Hooks (test_youtube_extraction_resilience.py)...
 ========================================================================
@@ -357,7 +357,7 @@ PRIORITY 3 YOUTUBE EXTRACTION RESILIENCE VERIFICATION
   [PASS] Bounded fail-safe queue handled 5 consecutive errors safely (4 total attempts).
 
 ALL YOUTUBE EXTRACTION RESILIENCE CHECKS PASSED.
-[PASSED] YouTube Extraction Resilience & PO-Token Hooks completed successfully in 3.40s
+[PASSED] YouTube Extraction Resilience & PO-Token Hooks completed successfully in 6.56s
 
 >>> Running: Dynamic Multi-Provider Recommendation Engine (test_dynamic_recommendation_engine.py)...
 === TEST SUITE: Dynamic Multi-Provider Recommendation Engine ===
@@ -368,7 +368,7 @@ ALL YOUTUBE EXTRACTION RESILIENCE CHECKS PASSED.
 Γ£ô Test 5: Listener profile aggregated successfully (Top artist: Dynamic Artist)
 Γ£ô Test 6: All 6 dynamic shelves synthesized with authentic non-empty tracks and kickers
 Γ£ô Test 7: Active mood curation updates shelf titles and kickers dynamically
-Γ£ô Test 8: Dynamic playlist routing returned 8 tracks
+Γ£ô Test 8: Dynamic playlist routing returned 7 tracks
 Γ£ô Test 9: ListenerFeatures & telemetry data contracts verified on get_listener_profile()
 Γ£ô Test 10: Novelty boundary curve strictly monotone (0.000 -> 0.999)
 Γ£ô Test 11: Skip penalty & engagement quality monotonic bounds verified
@@ -376,23 +376,23 @@ ALL YOUTUBE EXTRACTION RESILIENCE CHECKS PASSED.
 Γ£ô Test 13: Score directionality, canonical dedup, skip events & multi-timestamp SQLite velocity verified
 
 ALL DYNAMIC RECOMMENDATION ENGINE TESTS PASSED (13/13)!
-[PASSED] Dynamic Multi-Provider Recommendation Engine completed successfully in 3.62s
+[PASSED] Dynamic Multi-Provider Recommendation Engine completed successfully in 5.70s
 
 >>> Running: Performance Telemetry & Runtime Counters (test_telemetry_service.py)...
 [PASS] Unit: percentiles, bounded frame ring, DSP CPU %, RSS reader
 [PASS] Unit: TTFA token arbitration, buffer deltas, retries, provider counters
-[PASS] Integration AudioEngine PCM: TTFA=31.08ms DSP_CPU=23.826%
+[PASS] Integration AudioEngine PCM: TTFA=201.92ms DSP_CPU=147.642%
 [PASS] Integration Extractor + Buffer telemetry counters
 ALL TELEMETRY SERVICE TESTS PASSED
-[PASSED] Performance Telemetry & Runtime Counters completed successfully in 0.97s
+[PASSED] Performance Telemetry & Runtime Counters completed successfully in 3.22s
 
 >>> Running: Modular App Coordinators & Delegation (test_app_coordinators.py)...
-[PASS] main.py reduced cleanly to 531 lines with 0 duplicate methods
+[PASS] main.py reduced cleanly to 473 lines with 0 duplicate methods
 [PASS] Verified 205 .kv app.<method>() calls exist on MusicApp
 [PASS] Standalone coordinator contracts & MusicRepository passed
 [PASS] MusicApp coordinator composition verified cleanly
 ALL APP COORDINATOR MODULARIZATION TESTS PASSED
-[PASSED] Modular App Coordinators & Delegation completed successfully in 1.79s
+[PASSED] Modular App Coordinators & Delegation completed successfully in 4.79s
 
 >>> Running: Comprehensive 13-Suite UI/UX Audit (test_comprehensive_audit.py)...
 === TEST SUITE 1: NAVIGATION & BACK-STACK INTEGRITY ===
@@ -405,6 +405,8 @@ DEBUG CONTROLLER: sh_ok=True, rep_ok=True, fav_ok=True, next_ok=True, prev_ok=Tr
 [PASS] Player Controller Controls - Shuffle=False, Repeat=True, Fav=True, Next/Prev functional (sh_ok=True, rep_ok=True, fav_ok=True, next_ok=True, prev_ok=True)
 
 === TEST SUITE 3: DIALOGS & SHEET LIFECYCLES ===
+[Toast] Cannot play empty or corrupt file: click.wav
+[Toast] Cannot play empty or corrupt file: click.wav
 [PASS] Dialogs & Track Options Sheet - Cache dialog=True/True, AutoEq profile=Bass Boost, Lyrics item in sheet=True
 
 === TEST SUITE 4: SETTINGS LIST ITEM ROW INTERACTIONS ===
@@ -447,7 +449,7 @@ DEBUG CONTROLLER: sh_ok=True, rep_ok=True, fav_ok=True, next_ok=True, prev_ok=Tr
 COMPREHENSIVE AUDIT: PASSED
 Passed 15 / 15 suites
 ==========================================
-[PASSED] Comprehensive 13-Suite UI/UX Audit completed successfully in 59.95s
+[PASSED] Comprehensive 13-Suite UI/UX Audit completed successfully in 108.74s
 
 >>> Running: UI Interaction Regressions (2026-11-27) (test_ui_interaction_regressions.py)...
 === UI INTERACTION REGRESSION TESTS ===
@@ -460,62 +462,64 @@ Passed 15 / 15 suites
   [PASS] stale ripple/press state reset
   [PASS] search suggestions debounced
   [PASS] library FAB consumes its own touch
+[PASS] Back dismisses sheets for all open/animating KivyMD states
+  [PASS] sheet Back dismissal state coverage
 ALL UI INTERACTION REGRESSION TESTS PASSED
-[PASSED] UI Interaction Regressions (2026-11-27) completed successfully in 10.86s
+[PASSED] UI Interaction Regressions (2026-11-27) completed successfully in 12.29s
 
 >>> Running: Unified Activity/Trace/Metric Telemetry (test_activity_telemetry.py)...
 [PASS] Events, trace parent links, redaction, JSONL + ZIP export
 [PASS] Token-protected /health, /snapshot, /events, /metrics.csv, /download
 [PASS] KV app.<method>() action hook captures explicit actions
 ALL UNIFIED TELEMETRY TESTS PASSED
-[PASSED] Unified Activity/Trace/Metric Telemetry completed successfully in 2.03s
+[PASSED] Unified Activity/Trace/Metric Telemetry completed successfully in 2.87s
 
 >>> Running: Engineering Review Phase 1 Fixes (test_engineering_review_fixes.py)...
 [PASS] Unicode-safe provider matching and canonical dedupe keys
 [PASS] Stale playback callbacks suppressed at execution time
-[PASS] No teardown-under-lock and TLS verification enabled
+[PASS] No teardown-under-lock, TLS verification, decoder stall telemetry
 ALL ENGINEERING REVIEW FIX TESTS PASSED
-[PASSED] Engineering Review Phase 1 Fixes completed successfully in 1.08s
+[PASSED] Engineering Review Phase 1 Fixes completed successfully in 1.84s
 
 >>> Running: Melodify Unified Naming (test_naming.py)...
 [PASS] Buildozer title, package id and version format
 [PASS] Splash and source use the Melodify name exclusively
 [PASS] Dependency lock and CI pins
 ALL MELODIFY NAMING TESTS PASSED
-[PASSED] Melodify Unified Naming completed successfully in 0.09s
+[PASSED] Melodify Unified Naming completed successfully in 0.25s
 
 ======================================================================
 MASTER TEST SUITE SUMMARY
 ======================================================================
-  Lyrics Engine & Centering Math             : PASSED          (0.94s)
-  Player Queue & Audio Precision             : PASSED          (1.42s)
-  Audio PCM DSP & Buffer State Machine       : PASSED          (6.34s)
-  Interactive Widgets Action Binding         : PASSED          (1.45s)
-  Settings & SQLite Persistence              : PASSED          (7.77s)
-  SQLite Database Worker, WAL, FK & Unicode  : PASSED          (0.99s)
-  Android Media Lifecycle & MediaStore Bridges : PASSED          (1.72s)
-  5-Level Logging System & Kivy Wiring       : PASSED          (0.17s)
-  Artwork Cleanliness & Geometry             : PASSED          (7.98s)
-  Artist & Album Dynamic Invariants          : PASSED          (6.81s)
-  Podcasts & Trending Invariants             : PASSED          (8.75s)
-  Backend & SQLite Integration               : PASSED          (10.33s)
-  Historical Verification Battery            : PASSED          (23.19s)
-  SimpMusic Features & Dynamic Playlists     : PASSED          (0.62s)
-  Multi-Source Providers (YouTube, Spotify, JioSaavn) : PASSED          (5.62s)
-  SimpMusic UI/UX Parity & Fluid Transitions : PASSED          (6.09s)
-  SimpMusic Dynamic Palette & Theming        : PASSED          (0.78s)
-  Mini Player Startup & Swipe Dismiss        : PASSED          (5.60s)
-  YouTube Buffering & Progressive Streaming  : PASSED          (6.49s)
-  YouTube Extraction Resilience & PO-Token Hooks : PASSED          (3.40s)
-  Dynamic Multi-Provider Recommendation Engine : PASSED          (3.62s)
-  Performance Telemetry & Runtime Counters   : PASSED          (0.97s)
-  Modular App Coordinators & Delegation      : PASSED          (1.79s)
-  Comprehensive 13-Suite UI/UX Audit         : PASSED          (59.95s)
-  UI Interaction Regressions (2026-11-27)    : PASSED          (10.86s)
-  Unified Activity/Trace/Metric Telemetry    : PASSED          (2.03s)
-  Engineering Review Phase 1 Fixes           : PASSED          (1.08s)
-  Melodify Unified Naming                    : PASSED          (0.09s)
+  Lyrics Engine & Centering Math             : PASSED          (2.63s)
+  Player Queue & Audio Precision             : PASSED          (3.86s)
+  Audio PCM DSP & Buffer State Machine       : PASSED          (12.19s)
+  Interactive Widgets Action Binding         : PASSED          (4.01s)
+  Settings & SQLite Persistence              : PASSED          (23.16s)
+  SQLite Database Worker, WAL, FK & Unicode  : PASSED          (3.96s)
+  Android Media Lifecycle & MediaStore Bridges : PASSED          (4.68s)
+  5-Level Logging System & Kivy Wiring       : PASSED          (0.59s)
+  Artwork Cleanliness & Geometry             : PASSED          (25.21s)
+  Artist & Album Dynamic Invariants          : PASSED          (18.96s)
+  Podcasts & Trending Invariants             : PASSED          (21.38s)
+  Backend & SQLite Integration               : PASSED          (24.76s)
+  Historical Verification Battery            : PASSED          (49.06s)
+  SimpMusic Features & Dynamic Playlists     : PASSED          (2.11s)
+  Multi-Source Providers (YouTube, Spotify, JioSaavn) : PASSED          (19.44s)
+  SimpMusic UI/UX Parity & Fluid Transitions : PASSED          (15.47s)
+  SimpMusic Dynamic Palette & Theming        : PASSED          (2.29s)
+  Mini Player Startup & Swipe Dismiss        : PASSED          (14.94s)
+  YouTube Buffering & Progressive Streaming  : PASSED          (18.37s)
+  YouTube Extraction Resilience & PO-Token Hooks : PASSED          (6.56s)
+  Dynamic Multi-Provider Recommendation Engine : PASSED          (5.70s)
+  Performance Telemetry & Runtime Counters   : PASSED          (3.22s)
+  Modular App Coordinators & Delegation      : PASSED          (4.79s)
+  Comprehensive 13-Suite UI/UX Audit         : PASSED          (108.74s)
+  UI Interaction Regressions (2026-11-27)    : PASSED          (12.29s)
+  Unified Activity/Trace/Metric Telemetry    : PASSED          (2.87s)
+  Engineering Review Phase 1 Fixes           : PASSED          (1.84s)
+  Melodify Unified Naming                    : PASSED          (0.25s)
 ----------------------------------------------------------------------
-Total Execution Time: 186.85s
+Total Execution Time: 413.37s
 OVERALL RESULT: 100% OF TESTS PASSED WITH ZERO CRASHES OR REGRESSIONS!
 ======================================================================

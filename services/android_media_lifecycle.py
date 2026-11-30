@@ -366,6 +366,30 @@ class AndroidMediaLifecycleCoordinator:
     # =========================================================================
     # 2. Foreground Service Lifecycle + WakeLock Management
     # =========================================================================
+    def _confirm_foreground_service(self) -> Optional[bool]:
+        """Confirm a running *foreground* media service via ActivityManager.
+
+        Returns None when the platform cannot answer (desktop/mocked CI), so
+        tests keep working without falsely claiming device verification.
+        """
+        if platform != "android":
+            return None
+        try:
+            from jnius import autoclass
+
+            Context = autoclass("android.content.Context")
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            activity = PythonActivity.mActivity
+            manager = activity.getSystemService(Context.ACTIVITY_SERVICE)
+            for info in manager.getRunningServices(64):
+                name = str(info.service.getClassName() or "")
+                if "Musicplayback" in name or "MusicPlayback" in name:
+                    return bool(info.foreground)
+            return False
+        except Exception as exc:
+            logger.warning("Foreground service confirmation unavailable: %s", exc)
+            return None
+
     def start_foreground_service(
         self,
         title: str,
@@ -406,8 +430,11 @@ class AndroidMediaLifecycleCoordinator:
 
         if self._jni is not None:
             ok = self._jni.start_service(title, artist, is_playing)
-            self.foreground_service_running = bool(ok)
-            return bool(ok)
+            confirmed = self._confirm_foreground_service()
+            # On a real device use the ActivityManager answer; headless mocks
+            # cannot answer, so fall back to the JNI call result for CI.
+            self.foreground_service_running = confirmed if confirmed is not None else bool(ok)
+            return self.foreground_service_running
 
         if platform != "android":
             self.foreground_service_running = False
@@ -420,8 +447,12 @@ class AndroidMediaLifecycleCoordinator:
                 pkg = PythonActivity.mActivity.getPackageName()
                 service_cls = autoclass(f"{pkg}.ServiceMusicplayback")
                 service_cls.start(PythonActivity.mActivity, "")
-                self.foreground_service_running = True
-                logger.info("Started Android ForegroundService MusicPlayback")
+                confirmed = self._confirm_foreground_service()
+                self.foreground_service_running = confirmed if confirmed is not None else True
+                logger.info(
+                    "Android ForegroundService start requested (confirmed=%s)",
+                    self.foreground_service_running,
+                )
                 self._broadcast_media_token()
             return True
         except Exception as exc:

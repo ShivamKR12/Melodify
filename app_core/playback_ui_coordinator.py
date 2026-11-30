@@ -260,7 +260,13 @@ class PlaybackUICoordinator:
             app.queue_sheet = MDBottomSheet(
                 MDBottomSheetDragHandle(
                     MDBottomSheetDragHandleTitle(text="Up Next"),
-                    MDBottomSheetDragHandleButton(icon="close", on_release=lambda x: app.queue_sheet.set_state("close")),
+                    MDBottomSheetDragHandleButton(
+                        icon="close",
+                        on_release=lambda x: app.queue_sheet.set_state("close"),
+                        # Some touch paths do not dispatch on_release for the
+                        # drag-handle button; close directly on touch-up too.
+                        on_touch_up=lambda w, t: app.queue_sheet.set_state("close"),
+                    ),
                     drag_handle_color=app.theme_cls.onSurfaceVariantColor,
                 ),
                 size_hint_y=None,
