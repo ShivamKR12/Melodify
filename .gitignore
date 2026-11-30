@@ -82,3 +82,8 @@ telemetry_token.txt
 
 # Buildozer global toolchain copy (CI caches this, do not commit)
 .buildozer_global/
+
+# Local agent tooling and generated review archive
+.agents/
+*.zip
+
