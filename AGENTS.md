@@ -25,10 +25,10 @@ Working target: **`Melodify/`** — a Kivy/KivyMD 2.0 mobile music app (YouTube/
 - `fonts/NotoSansDevanagari.ttf` (OFL, `fonts/OFL.txt`) covers Latin + Devanagari and is registered as `AppUnicodeFont` for lyrics and song titles; the global KivyMD font stays Roboto.
 
 ## Commands
-- Run: `cd Melodify && python main.py` (desktop preview uses 360x640 reference viewport; Android layouts must remain constraint-based/scrollable for varying aspect ratios & insets).
+- Run: `python main.py` from the workspace root (desktop preview uses 360x640 reference viewport; Android layouts must remain constraint-based/scrollable for varying aspect ratios & insets).
 - Tests are standalone scripts, not pytest. Each sets `KIVY_HEADLESS=1` and `sys.path` itself:
-  - Single: `cd Melodify && python tests/test_lyrics_engine_and_math.py` (**25 suites** configured in `tests/run_all_tests.py`)
-  - Full headless battery: `cd Melodify && python tests/run_all_tests.py` — runs each module in an isolated subprocess; exits nonzero on any failure (verifies logic, DB queries & UI geometry only — supplement with real audio, network & `adb` device checks).
+  - Single: `python tests/test_lyrics_engine_and_math.py` (**28 suites** configured in `tests/run_all_tests.py`)
+  - Full headless battery: `python tests/run_all_tests.py` — runs each module in an isolated subprocess; exits nonzero on any failure (verifies logic, DB queries & UI geometry only — supplement with real audio, network & `adb` device checks).
 - Screen performance benchmark: `cd Melodify && python -X utf8 tests/benchmark_screen_performance.py new [TAG]` — measurement starts before imports; writes raw JSON + Markdown to `docs/performance/`. Keep every historical record.
 - Install: `pip install -r requirements.txt` (repo root; Python 3.13). `ffmpeg` on PATH for desktop audio handling.
 - Android build (Linux/WSL only): `cd Melodify && buildozer android debug`. `buildozer.spec` configures custom `kivymd` / `materialyoucolor` recipes, API 33 / min API 21, `android.add_src = ./android_src`, the `MusicPlayback` foreground service, and permissions `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`, `POST_NOTIFICATIONS`, `READ/WRITE_EXTERNAL_STORAGE`, `READ_MEDIA_AUDIO`, `VIBRATE`, `BLUETOOTH_CONNECT`.

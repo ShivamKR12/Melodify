@@ -32,7 +32,7 @@ Screenshots are tagged `final_v0111_*.png` in `06_Runtime_Evidence/Screenshots/`
 
 - `dumpsys gfxinfo`: 6 frames rendered, 1 janky (16.67%, legacy 2/6 = 33.33%), p50 11 ms, p95 150 ms, p99 150 ms (`05_Performance/device_gfxinfo_v0111.txt`).
 - `dumpsys meminfo`: TOTAL PSS 620,489 KB / RSS 714,818 KB after playback + lyrics + queue sheet (`05_Performance/device_meminfo_v0111.txt`). Earlier baseline probe was 178,522 KB; the increase is likely artwork/texture/cache growth but was not profiled over time.
-- Headless master battery after final source changes: 25/25 passed in 177.11 s (`Test_Execution.txt`).
+- Headless master battery after final source changes: 28/28 passed in 186.85 s in the Melodify workspace (`Test_Execution.txt`).
 
 ## Decision on rebuild
 
