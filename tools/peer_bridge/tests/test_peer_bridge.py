@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -227,7 +228,14 @@ class BidirectionalBridgeTests(unittest.TestCase):
         self.ls_dhruv.server_close()
         self.ls_shivam.shutdown()
         self.ls_shivam.server_close()
-        self._tmp.cleanup()
+        # Windows can briefly keep a handle on the temp workspace after the
+        # git/adb probe subprocesses finish; retry before giving up.
+        for _attempt in range(10):
+            try:
+                self._tmp.cleanup()
+                break
+            except PermissionError:
+                time.sleep(0.2)
 
     def test_auth_required_and_two_way_ask_and_inbox(self) -> None:
         # Unauthorized request must fail

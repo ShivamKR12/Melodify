@@ -13,7 +13,13 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import parse_qs, urlparse
 
-from tools.peer_bridge import __version__
+# Allow direct execution (`python tools/peer_bridge/peer_daemon.py`) as well as
+# import from the repo root; the detached session hook launches it directly.
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from tools.peer_bridge import __version__  # noqa: E402
 from tools.peer_bridge.antigravity_runner import (
     RunnerError,
     ask_local_agent,
