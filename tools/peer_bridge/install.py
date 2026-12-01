@@ -17,6 +17,7 @@ from tools.peer_bridge.config import (  # noqa: E402
     BridgeConfig,
     PeerEntry,
     config_path,
+    get_brain_dir,
     load_config,
     save_config,
 )
@@ -92,6 +93,12 @@ def install_plugin_bundle(
             "melodify-peer-bridge": {
                 "command": py,
                 "args": [mcp_script],
+                "env": {
+                    # Distinct origin so Antigravity calls never look like
+                    # OpenCode calls on the peer side.
+                    "MELODIFY_PEER_BRIDGE_CLIENT": "antigravity",
+                    "MELODIFY_BRAIN_DIR": str(get_brain_dir()),
+                },
             }
         }
     }
@@ -153,6 +160,12 @@ def configure_bridge(
     cfg.workspace_root = str(Path(__file__).resolve().parents[2])
     if cfg.workspace_root not in cfg.allowed_read_roots:
         cfg.allowed_read_roots.insert(0, cfg.workspace_root)
+
+    # The Antigravity brain root (and every conversation beneath it, including
+    # the project's history dir) must be reachable for peer file reads.
+    brain_root = str(get_brain_dir())
+    if brain_root not in cfg.allowed_read_roots:
+        cfg.allowed_read_roots.append(brain_root)
 
     for root in extra_read_roots or []:
         cleaned = root.strip()

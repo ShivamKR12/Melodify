@@ -55,6 +55,43 @@ New-NetFirewallRule -DisplayName "Melodify Peer Bridge (Tailscale)" -Direction I
   - *"Use `ask_peer_agent` to ask Shivam's agent what changed in `D:\SimpMusic` / his latest device findings."*
   - *"Use `send_peer_note` to leave a handoff note for Dhruv's agent."*
 
+## Two local agents (OpenCode + Antigravity) on one PC
+
+Both agents use the **same** machine-level daemon on port `8766`; only one daemon
+runs. They are distinguished by an origin tag so the peer can never confuse a call
+from one agent with the other:
+
+- Antigravity plugin → `MELODIFY_PEER_BRIDGE_CLIENT=antigravity` (set in its
+  `mcp_config.json` by `install.py`).
+- OpenCode MCP server → `MELODIFY_PEER_BRIDGE_CLIENT=opencode`:
+
+```powershell
+opencode mcp add melodify-peer-bridge-opencode --global `
+  --env MELODIFY_PEER_BRIDGE_CLIENT=opencode `
+  --env 'MELODIFY_BRAIN_DIR=C:\Users\Shivam\.gemini\antigravity\brain' `
+  -- python 'C:\Users\Shivam\Desktop\Melodify\tools\peer_bridge\mcp_stdio.py'
+```
+
+Verify with `opencode mcp list` and a `list_peers` call — `client_id` should be
+`opencode` in OpenCode and `antigravity` in Antigravity; `origin` is
+`<node_name>:<client_id>`.
+
+Both clients share one `runtime.json`/`inbox.jsonl` under
+`~/.gemini/melodify_peer_bridge/`. `mcp_stdio.py` only adds Antigravity env values
+when present, so an OpenCode call cannot erase an active Antigravity session's
+runtime (and `backend_ready: false` in OpenCode is expected).
+
+### Antigravity history / brain access
+
+`get_brain_dir()` defaults to `C:\Users\Shivam\.gemini\antigravity\brain` (the
+parent directory). Conversation transcripts are read from
+`<brain>/<conversation_id>/.system_generated/logs/transcript_full.jsonl`, so set
+`MELODIFY_BRAIN_DIR` to the **parent**, not to a single conversation folder.
+`install.py` adds the brain root to `allowed_read_roots`; pass a specific
+conversation folder with `--allow-read-root` as well if you only want a subset
+explicitly listed. Secret-like filenames and `.git` internals remain blocked by
+`security.py` even inside allowed roots.
+
 ## Security Notes
 - Machine config and secrets live in `~/.gemini/melodify_peer_bridge/` (never inside the git repo).
 - All `/v1/*` endpoints require `Authorization: Bearer <token>`.

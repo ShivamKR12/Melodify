@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -163,6 +164,25 @@ TOOLS: List[Dict[str, Any]] = [
 ]
 
 
+def _client_id() -> str:
+    """Identify which local agent (OpenCode or Antigravity) made the call.
+
+    An explicit env var wins. Otherwise Antigravity's own injected variables
+    identify it, and anything else is treated as OpenCode. This tag is sent to
+    the peer as part of `from` so calls from the two agents cannot be confused.
+    """
+    explicit = os.environ.get("MELODIFY_PEER_BRIDGE_CLIENT", "").strip()
+    if explicit:
+        return explicit.lower()
+    if os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip():
+        return "antigravity"
+    return "opencode"
+
+
+def _origin(node_name: str) -> str:
+    return f"{node_name}:{_client_id()}"
+
+
 def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     """Dispatch an MCP tool call and return a JSON-serializable result dict."""
     cfg = load_config()
@@ -171,6 +191,8 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         unread = read_inbox(unread_only=True, limit=0)
         return {
             "node_name": cfg.node_name,
+            "client_id": _client_id(),
+            "origin": _origin(cfg.node_name),
             "local_daemon_running": is_local_daemon_running(cfg.listen_port),
             "listen_port": cfg.listen_port,
             "local_runtime_ready": is_runtime_ready(),
@@ -216,7 +238,7 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         include_git = bool(args.get("include_local_git", True))
         git_ctx = get_workspace_state(cfg.workspace_root) if include_git else {}
         payload = {
-            "from": cfg.node_name,
+            "from": _origin(cfg.node_name),
             "prompt": prompt,
             "model": model,
             "timeout_s": timeout_s,
@@ -237,7 +259,7 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         if not subject or not body:
             raise ValueError("subject and body are required.")
         payload = {
-            "from": cfg.node_name,
+            "from": _origin(cfg.node_name),
             "subject": subject,
             "body": body,
             "git_context": get_workspace_state(cfg.workspace_root),
