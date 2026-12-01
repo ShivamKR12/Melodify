@@ -100,7 +100,9 @@ def _conversation_rpc(
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        # Local Language Server RPC always runs on loopback; never route via system proxy.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=timeout_s) as resp:
             raw = resp.read().decode("utf-8")
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as exc:

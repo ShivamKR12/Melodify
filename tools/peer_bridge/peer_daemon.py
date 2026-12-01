@@ -34,6 +34,13 @@ from tools.peer_bridge.config import (
     load_config,
     read_inbox,
 )
+from tools.peer_bridge.local_sync import (
+    ask_local_peer,
+    claim_workspace,
+    get_sync_status,
+    publish_handoff,
+    release_workspace,
+)
 from tools.peer_bridge.security import (
     redact_sensitive_text,
     resolve_safe_read_path,
@@ -143,8 +150,22 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
         if parsed.path == "/v1/inbox":
             qs = parse_qs(parsed.query)
             unread_only = qs.get("unread_only", ["true"])[0].lower() != "false"
-            items = read_inbox(unread_only=unread_only, limit=50, bridge_dir=bridge_dir)
+            recipient = qs.get("recipient", [""])[0]
+            items = read_inbox(unread_only=unread_only, limit=50, recipient=recipient, bridge_dir=bridge_dir)
             self._send_json(200, {"ok": True, "node": cfg.node_name, "messages": items})
+            return
+
+        if parsed.path == "/v1/sync/status":
+            qs = parse_qs(parsed.query)
+            caller = qs.get("client", [""])[0]
+            status = get_sync_status(
+                client_id=caller,
+                workspace_root=cfg.workspace_root,
+                bridge_dir=bridge_dir,
+                brain_dir=self.server.brain_dir,  # type: ignore[attr-defined]
+            )
+            status["node"] = cfg.node_name
+            self._send_json(200, status)
             return
 
         self._send_json(404, {"ok": False, "error": "not_found"})
@@ -166,6 +187,7 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/v1/message":
             sender = str(body.get("from") or "peer")
+            to_target = str(body.get("to") or "all")
             subject = redact_sensitive_text(str(body.get("subject") or "Note from peer"))[:160]
             content = redact_sensitive_text(str(body.get("body") or "")).strip()
             if not content:
@@ -173,13 +195,110 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                 return
             entry = append_inbox_message(
                 sender=sender,
+                to=to_target,
                 subject=subject,
                 body=content,
-                kind="note",
+                kind=str(body.get("kind") or "note"),
                 metadata=body.get("git_context") if isinstance(body.get("git_context"), dict) else {},
                 bridge_dir=bridge_dir,
             )
             self._send_json(200, {"ok": True, "node": cfg.node_name, "message": entry})
+            return
+
+        if parsed.path == "/v1/local/message":
+            sender = str(body.get("from") or "local")
+            to_target = str(body.get("to") or "all")
+            subject = redact_sensitive_text(str(body.get("subject") or "Local sync note"))[:160]
+            content = redact_sensitive_text(str(body.get("body") or "")).strip()
+            if not content:
+                self._send_json(400, {"ok": False, "error": "body must not be empty"})
+                return
+            entry = append_inbox_message(
+                sender=sender,
+                to=to_target,
+                subject=subject,
+                body=content,
+                kind=str(body.get("kind") or "local_note"),
+                metadata=body.get("metadata") if isinstance(body.get("metadata"), dict) else {},
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200, {"ok": True, "node": cfg.node_name, "message": entry})
+            return
+
+        if parsed.path == "/v1/local/ask":
+            sender = str(body.get("from") or "local")
+            target = str(body.get("target") or "").strip().lower()
+            prompt = str(body.get("prompt") or "").strip()
+            if not prompt:
+                self._send_json(400, {"ok": False, "error": "prompt must not be empty"})
+                return
+            if target not in ("antigravity", "opencode"):
+                self._send_json(400, {"ok": False, "error": "target must be 'antigravity' or 'opencode'"})
+                return
+            res = ask_local_peer(
+                sender=sender,
+                target=target,
+                prompt=prompt,
+                session_id=str(body.get("session_id") or ""),
+                fork=bool(body.get("fork", True)),
+                model=str(body.get("model") or cfg.default_model or "flash"),
+                timeout_s=float(body.get("timeout_s") or 120.0),
+                workspace_root=cfg.workspace_root,
+                bridge_dir=bridge_dir,
+                brain_dir=brain_dir,
+            )
+            status_code = 200 if res.get("status") == "answered" else 202
+            self._send_json(status_code, {"node": cfg.node_name, **res})
+            return
+
+        if parsed.path == "/v1/sync/claim":
+            res = claim_workspace(
+                client=str(body.get("client") or "unknown"),
+                task=str(body.get("task") or ""),
+                files=body.get("files") if isinstance(body.get("files"), list) else None,
+                branch=str(body.get("branch") or ""),
+                worktree=str(body.get("worktree") or ""),
+                session_id=str(body.get("session_id") or ""),
+                mode=str(body.get("mode") or "exclusive"),
+                ttl_minutes=float(body.get("ttl_minutes") or 90.0),
+                force=bool(body.get("force", False)),
+                workspace_root=cfg.workspace_root,
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200 if res.get("ok") else 409, res)
+            return
+
+        if parsed.path == "/v1/sync/release":
+            res = release_workspace(
+                client=str(body.get("client") or "unknown"),
+                files=body.get("files") if isinstance(body.get("files"), list) else None,
+                clear_all=bool(body.get("clear_all", False)),
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200, res)
+            return
+
+        if parsed.path == "/v1/sync/handoff":
+            summary = str(body.get("summary") or "").strip()
+            if not summary:
+                self._send_json(400, {"ok": False, "error": "summary must not be empty"})
+                return
+            res = publish_handoff(
+                from_client=str(body.get("from_client") or "unknown"),
+                to_client=str(body.get("to_client") or "any"),
+                summary=summary,
+                in_progress=str(body.get("in_progress") or ""),
+                next_steps=body.get("next_steps") if isinstance(body.get("next_steps"), list) else None,
+                owned_files=body.get("owned_files") if isinstance(body.get("owned_files"), list) else None,
+                verification=body.get("verification") if isinstance(body.get("verification"), dict) else None,
+                notes=str(body.get("notes") or ""),
+                session_id=str(body.get("session_id") or ""),
+                lock_action=str(body.get("lock_action") or "release"),
+                notify_inbox=bool(body.get("notify_inbox", True)),
+                workspace_root=cfg.workspace_root,
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200, res)
             return
 
         if parsed.path == "/v1/inbox/ack":
@@ -189,6 +308,7 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                 return
             count = ack_inbox(
                 [str(i) for i in ids] if ids else None,
+                recipient=str(body.get("recipient") or ""),
                 bridge_dir=bridge_dir,
             )
             self._send_json(200, {"ok": True, "acked": count})
@@ -348,7 +468,9 @@ class PeerClient:
 
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            # Peer Bridge connects directly to loopback/LAN/Tailscale daemons; bypass HTTP proxy.
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(req, timeout=timeout_s) as resp:
                 raw = resp.read().decode("utf-8")
                 return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as exc:
@@ -385,7 +507,8 @@ def start_server_in_thread(
 def is_local_daemon_running(port: int, timeout_s: float = 0.8) -> bool:
     """Return True if a local peer daemon responds on 127.0.0.1:<port>/health."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{int(port)}/health", timeout=timeout_s) as resp:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f"http://127.0.0.1:{int(port)}/health", timeout=timeout_s) as resp:
             return resp.status == 200
     except (urllib.error.URLError, OSError):
         return False

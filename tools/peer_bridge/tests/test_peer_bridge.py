@@ -18,6 +18,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from unittest import mock
+
 from tools.peer_bridge.config import (  # noqa: E402
     BridgeConfig,
     PeerEntry,
@@ -29,6 +31,16 @@ from tools.peer_bridge.config import (  # noqa: E402
     save_config,
 )
 from tools.peer_bridge.install import install_plugin_bundle  # noqa: E402
+from tools.peer_bridge.local_sync import (  # noqa: E402
+    ask_local_opencode,
+    ask_local_peer,
+    claim_workspace,
+    get_opencode_context,
+    get_sync_status,
+    list_active_claims,
+    publish_handoff,
+    release_workspace,
+)
 from tools.peer_bridge.peer_daemon import PeerClient, start_server_in_thread  # noqa: E402
 from tools.peer_bridge.security import (  # noqa: E402
     frame_peer_prompt,
@@ -310,6 +322,7 @@ class BidirectionalBridgeTests(unittest.TestCase):
             ):
                 env.pop(k, None)
             env["MELODIFY_PEER_BRIDGE_DIR"] = str(bridge_dir)
+            env["MELODIFY_PEER_BRIDGE_NO_DAEMON"] = "1"
             stdin_data = "\n".join(json.dumps(c) for c in calls) + "\n"
             proc = subprocess.run(
                 [sys.executable, str(_REPO_ROOT / "tools" / "peer_bridge" / "mcp_stdio.py")],
@@ -432,6 +445,314 @@ class BidirectionalBridgeTests(unittest.TestCase):
         self.assertTrue((plugin_dir / "hooks.json").exists())
         self.assertTrue((plugin_dir / "skills" / "peer-collab" / "SKILL.md").exists())
         self.assertTrue((plugin_dir / "rules" / "AGENTS.md").exists())
+
+
+class LocalSyncAndRecoveryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.ws = root / "ws"
+        self.ws.mkdir()
+        (self.ws / "main.py").write_text("print('melodify')\n", encoding="utf-8")
+        self.bridge_dir = root / "bridge"
+        self.brain_dir = root / "brain"
+        self.oc_db = root / "opencode.db"
+
+        # Seed a realistic OpenCode sqlite schema with one active session + secret-bearing turn
+        import sqlite3
+        conn = sqlite3.connect(str(self.oc_db))
+        conn.execute(
+            "CREATE TABLE session_v2 (id TEXT, title TEXT, directory TEXT, agent TEXT, model TEXT, time_updated INTEGER, idle_outcome TEXT, time_archived INTEGER)"
+        )
+        conn.execute(
+            "CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, seq INTEGER, time_created INTEGER, time_updated INTEGER, data TEXT)"
+        )
+        conn.execute(
+            "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, NULL)",
+            ("ses_oc_1", "Audit UI", str(self.ws), "build", json.dumps({"id": "hy4-flash"}), 2000, "succeeded"),
+        )
+        conn.execute(
+            "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                "msg_1",
+                "ses_oc_1",
+                "assistant",
+                1,
+                2000,
+                2000,
+                json.dumps({"content": [{"type": "text", "text": "Ready token=secret_oc_123 in playback"}]}),
+            ),
+        )
+        conn.commit()
+        conn.close()
+
+        # Seed Antigravity conversation + LS mock
+        self.ls = _FakeConversationServer("ag-local", self.brain_dir)
+        threading.Thread(target=self.ls.serve_forever, daemon=True).start()
+        self.conv_id = "ag-conv-1"
+        logs_dir = self.brain_dir / self.conv_id / ".system_generated" / "logs"
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        (logs_dir / "transcript.jsonl").write_text(
+            json.dumps({"type": "PLANNER_RESPONSE", "status": "DONE", "content": "Finished CI fix"}) + "\n",
+            encoding="utf-8",
+        )
+        atomic_write_json(
+            runtime_path(self.bridge_dir),
+            {
+                "ls_address": f"127.0.0.1:{self.ls.server_address[1]}",
+                "csrf_token": "ag-csrf",
+                "last_conversation_id": self.conv_id,
+            },
+        )
+        self.cfg = BridgeConfig(
+            node_name="shivam-pc",
+            listen_host="127.0.0.1",
+            listen_port=0,
+            auth_token="local-tok",
+            workspace_root=str(self.ws),
+        )
+        save_config(self.cfg, self.bridge_dir)
+        self.srv, _ = start_server_in_thread(self.cfg, bridge_dir=self.bridge_dir, brain_dir=self.brain_dir)
+        self.port = self.srv.server_address[1]
+
+    def tearDown(self) -> None:
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.ls.shutdown()
+        self.ls.server_close()
+        for _attempt in range(10):
+            try:
+                self._tmp.cleanup()
+                break
+            except PermissionError:
+                time.sleep(0.2)
+
+    def test_targeted_inbox_separation(self) -> None:
+        append_inbox_message(
+            sender="local:antigravity",
+            to="opencode",
+            subject="For OC",
+            body="Claim playback",
+            bridge_dir=self.bridge_dir,
+        )
+        append_inbox_message(
+            sender="local:opencode",
+            to="antigravity",
+            subject="For AG",
+            body="CI log ready",
+            bridge_dir=self.bridge_dir,
+        )
+        append_inbox_message(
+            sender="dhruv-pc",
+            to="all",
+            subject="Broadcast",
+            body="Hello both",
+            bridge_dir=self.bridge_dir,
+        )
+
+        ag_msgs = read_inbox(unread_only=True, recipient="antigravity", bridge_dir=self.bridge_dir)
+        self.assertEqual([m["subject"] for m in ag_msgs], ["For AG", "Broadcast"])
+        # Acking for antigravity must leave opencode's direct note unread!
+        self.assertEqual(ack_inbox(recipient="antigravity", bridge_dir=self.bridge_dir), 2)
+        oc_msgs = read_inbox(unread_only=True, recipient="opencode", bridge_dir=self.bridge_dir)
+        self.assertEqual([m["subject"] for m in oc_msgs], ["For OC"])
+
+    def test_workspace_claim_conflict_takeover_and_handoff(self) -> None:
+        c1 = claim_workspace(
+            client="opencode",
+            task="Prewarm queue",
+            files=["app_core/playback_ui_coordinator.py", "app_core/bootstrap.py"],
+            branch="shivam/consolidated-device-pass",
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertTrue(c1["ok"])
+
+        # Overlapping directory/file claim from antigravity must be blocked
+        blocked = claim_workspace(
+            client="antigravity",
+            task="Edit app_core",
+            files=["app_core/*"],
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertFalse(blocked["ok"])
+        self.assertTrue(blocked["conflict"])
+        self.assertEqual(blocked["conflicts"][0]["held_by"], "opencode")
+
+        # Non-overlapping file claim from antigravity succeeds in parallel!
+        ok_parallel = claim_workspace(
+            client="antigravity",
+            task="CI workflow fix",
+            files=[".github/workflows/build.yml"],
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertTrue(ok_parallel["ok"])
+
+        # Handoff from opencode releases its lock and notifies antigravity
+        ho = publish_handoff(
+            from_client="opencode",
+            to_client="antigravity",
+            summary="A1-A3 ready for battery check",
+            in_progress="Need full test run",
+            next_steps=["Run python tests/run_all_tests.py"],
+            owned_files=["app_core/playback_ui_coordinator.py"],
+            verification={"unit": "passed", "device": "not tested"},
+            lock_action="release",
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertTrue(ho["ok"])
+        self.assertEqual(ho["lock_result"]["released"], 1)
+
+        # Now antigravity can claim app_core/playback_ui_coordinator.py freely
+        c2 = claim_workspace(
+            client="antigravity",
+            task="Verify playback_ui",
+            files=["app_core/playback_ui_coordinator.py"],
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertTrue(c2["ok"])
+        release_workspace(client="antigravity", clear_all=True, bridge_dir=self.bridge_dir)
+        self.assertEqual(list_active_claims(bridge_dir=self.bridge_dir), [])
+
+    def test_opencode_context_and_http_and_mcp_sync_roundtrip(self) -> None:
+        oc_ctx = get_opencode_context(workspace_root=str(self.ws), opencode_db_path=self.oc_db)
+        self.assertTrue(oc_ctx["available"])
+        self.assertEqual(len(oc_ctx["sessions"]), 1)
+        snippet = oc_ctx["sessions"][0]["recent_turns"][0]["snippet"]
+        self.assertNotIn("secret_oc_123", snippet)
+
+        status = get_sync_status(
+            client_id="antigravity",
+            workspace_root=str(self.ws),
+            bridge_dir=self.bridge_dir,
+            brain_dir=self.brain_dir,
+            opencode_db_path=self.oc_db,
+        )
+        self.assertTrue(status["antigravity"]["backend_ready"])
+        self.assertEqual(status["antigravity"]["last_conversation_id"], self.conv_id)
+        self.assertEqual(status["opencode"]["sessions"][0]["id"], "ses_oc_1")
+
+        # HTTP daemon sync routes
+        client = PeerClient(f"http://127.0.0.1:{self.port}", "local-tok")
+        claim_res = client.request_json(
+            "POST",
+            "/v1/sync/claim",
+            payload={"client": "opencode", "task": "Test HTTP claim", "files": ["main.py"]},
+        )
+        self.assertTrue(claim_res["ok"])
+        # OpenCode asking local Antigravity via /v1/local/ask
+        ask_res = client.request_json(
+            "POST",
+            "/v1/local/ask",
+            payload={"from": "local:opencode", "target": "antigravity", "prompt": "What changed in CI?"},
+        )
+        self.assertEqual(ask_res["status"], "answered")
+        self.assertIn("[ag-local reply]", ask_res["reply"])
+
+        # MCP stdio subprocess as OpenCode calling sync_status, send_local_note, and ask_local_peer
+        env = dict(os.environ)
+        for k in ("ANTIGRAVITY_LS_ADDRESS", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_CONVERSATION_ID"):
+            env.pop(k, None)
+        env["MELODIFY_PEER_BRIDGE_DIR"] = str(self.bridge_dir)
+        env["MELODIFY_PEER_BRIDGE_NO_DAEMON"] = "1"
+        env["MELODIFY_BRAIN_DIR"] = str(self.brain_dir)
+        env["MELODIFY_PEER_BRIDGE_CLIENT"] = "opencode"
+        env["OPENCODE_DB_PATH"] = str(self.oc_db)
+
+        calls = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "sync_status", "arguments": {}}},
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "send_local_note", "arguments": {"subject": "Quota low", "body": "Please run tests"}},
+            },
+        ]
+        proc = subprocess.run(
+            [sys.executable, str(_REPO_ROOT / "tools" / "peer_bridge" / "mcp_stdio.py")],
+            input="\n".join(json.dumps(c) for c in calls) + "\n",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=env,
+            timeout=15,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        by_id = {r["id"]: r for r in (json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip())}
+        tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
+        self.assertTrue({"sync_status", "claim_workspace", "release_workspace", "publish_handoff", "send_local_note", "ask_local_peer"} <= tool_names)
+        sync_payload = json.loads(by_id[3]["result"]["content"][0]["text"])
+        self.assertEqual(sync_payload["caller"], "opencode")
+        self.assertEqual(sync_payload["opencode"]["sessions"][0]["id"], "ses_oc_1")
+        note_payload = json.loads(by_id[4]["result"]["content"][0]["text"])
+        self.assertEqual(note_payload["message"]["to"], "antigravity")
+
+    def test_ask_local_opencode_infers_model_spec_and_filters_ag_alias(self) -> None:
+        # Update OC seed row to include providerID + id so model_spec is provider/model
+        import sqlite3
+        conn = sqlite3.connect(str(self.oc_db))
+        conn.execute(
+            "UPDATE session_v2 SET model = ? WHERE id = ?",
+            (json.dumps({"id": "deepseek-v4.1-flash-free", "providerID": "opencode"}), "ses_oc_1"),
+        )
+        conn.commit()
+        conn.close()
+
+        captured = {}
+
+        class _FakeProc:
+            pid = 99999
+            returncode = 0
+
+            def communicate(self, timeout=None):
+                payload = json.dumps({
+                    "type": "text",
+                    "sessionID": "ses_oc_reply_1",
+                    "part": {"type": "text", "text": "OPENCODE_OK"},
+                })
+                return payload + "\n", ""
+
+        def _fake_popen(cmd, **kwargs):
+            captured["cmd"] = cmd
+            captured["kwargs"] = kwargs
+            return _FakeProc()
+
+        with mock.patch("tools.peer_bridge.local_sync.get_workspace_state", return_value={"branch": "shivam/consolidated-device-pass"}), mock.patch("tools.peer_bridge.local_sync.subprocess.Popen", side_effect=_fake_popen):
+            res = ask_local_opencode(
+                sender="local:antigravity",
+                prompt="Check CI status",
+                workspace_root=str(self.ws),
+                opencode_bin="opencode.exe",
+                opencode_db_path=self.oc_db,
+            )
+        self.assertEqual(res["session_id"], "ses_oc_reply_1")
+        self.assertEqual(res["reply"], "OPENCODE_OK")
+        self.assertIn("--auto", captured["cmd"])
+        self.assertIn("--model", captured["cmd"])
+        idx = captured["cmd"].index("--model")
+        self.assertEqual(captured["cmd"][idx + 1], "opencode/deepseek-v4.1-flash-free")
+        self.assertIs(captured["kwargs"].get("stdin"), subprocess.DEVNULL)
+
+        # Calling ask_local_peer(..., target='opencode', model='flash') must not pass Antigravity alias 'flash'
+        with mock.patch("tools.peer_bridge.local_sync.ask_local_opencode") as m_oc:
+            m_oc.return_value = {"session_id": "ses_x", "reply": "ok"}
+            out = ask_local_peer(
+                sender="local:antigravity",
+                target="opencode",
+                prompt="Hi",
+                model="flash",
+                workspace_root=str(self.ws),
+                bridge_dir=self.bridge_dir,
+            )
+            self.assertEqual(out["status"], "answered")
+            self.assertEqual(m_oc.call_args.kwargs["model"], "")
 
 
 if __name__ == "__main__":

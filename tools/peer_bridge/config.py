@@ -163,6 +163,18 @@ def inbox_path(bridge_dir: Optional[Path] = None) -> Path:
     return (bridge_dir or get_bridge_dir()) / "inbox.jsonl"
 
 
+def sync_state_path(bridge_dir: Optional[Path] = None) -> Path:
+    return (bridge_dir or get_bridge_dir()) / "sync_state.json"
+
+
+def handoff_path(bridge_dir: Optional[Path] = None) -> Path:
+    return (bridge_dir or get_bridge_dir()) / "handoff.json"
+
+
+def handoffs_log_path(bridge_dir: Optional[Path] = None) -> Path:
+    return (bridge_dir or get_bridge_dir()) / "handoffs.jsonl"
+
+
 def load_config(bridge_dir: Optional[Path] = None) -> BridgeConfig:
     path = config_path(bridge_dir)
     if not path.exists():
@@ -220,12 +232,24 @@ def save_runtime_from_env(
     return updated
 
 
+def _matches_recipient(item: Dict[str, Any], recipient: str) -> bool:
+    """Return True when an inbox entry is addressed to ``recipient``."""
+    target = (recipient or "").strip().lower()
+    if not target or target in ("any", "*"):
+        return True
+    msg_to = str(item.get("to") or "all").strip().lower()
+    if msg_to in ("", "all", "*"):
+        return True
+    return msg_to == target
+
+
 def append_inbox_message(
     *,
     sender: str,
     subject: str,
     body: str,
     kind: str = "note",
+    to: str = "all",
     metadata: Optional[Dict[str, Any]] = None,
     bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
@@ -235,6 +259,7 @@ def append_inbox_message(
         "timestamp": time.time(),
         "iso_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sender": sender,
+        "to": (to or "all").strip().lower(),
         "kind": kind,
         "subject": subject,
         "body": body,
@@ -254,6 +279,7 @@ def read_inbox(
     *,
     unread_only: bool = True,
     limit: int = 50,
+    recipient: str = "",
     bridge_dir: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
     path = inbox_path(bridge_dir)
@@ -271,6 +297,8 @@ def read_inbox(
             continue
         if unread_only and item.get("read"):
             continue
+        if not _matches_recipient(item, recipient):
+            continue
         items.append(item)
     if limit > 0:
         items = items[-limit:]
@@ -279,9 +307,10 @@ def read_inbox(
 
 def ack_inbox(
     message_ids: Optional[List[str]] = None,
+    recipient: str = "",
     bridge_dir: Optional[Path] = None,
 ) -> int:
-    """Mark specific message IDs (or all unread messages if None) as read."""
+    """Mark specific message IDs (or all matching unread messages if None) as read."""
     path = inbox_path(bridge_dir)
     if not path.exists():
         return 0
@@ -297,7 +326,8 @@ def ack_inbox(
                 item = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if not item.get("read") and (target_set is None or item.get("id") in target_set):
+            matches_id = target_set is None or item.get("id") in target_set
+            if not item.get("read") and matches_id and _matches_recipient(item, recipient):
                 item["read"] = True
                 item["read_at"] = time.time()
                 updated_count += 1

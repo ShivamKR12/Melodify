@@ -25,6 +25,7 @@ from tools.peer_bridge.config import (  # noqa: E402
     read_inbox,
     save_runtime_from_env,
 )
+from tools.peer_bridge.local_sync import get_latest_handoff, list_active_claims  # noqa: E402
 from tools.peer_bridge.peer_daemon import is_local_daemon_running  # noqa: E402
 
 
@@ -47,8 +48,10 @@ def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
         pyw = Path(exe).with_name("pythonw.exe")
         if pyw.exists():
             exe = str(pyw)
-        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(
-            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+        creationflags = (
+            getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
         )
         kwargs["creationflags"] = creationflags
         startupinfo = subprocess.STARTUPINFO()
@@ -61,7 +64,17 @@ def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
     with log_path.open("a", encoding="utf-8") as log_fh:
         kwargs["stdout"] = log_fh
         kwargs["stderr"] = log_fh
-        subprocess.Popen([exe, daemon_script], **kwargs)
+        try:
+            subprocess.Popen([exe, daemon_script], **kwargs)
+        except OSError:
+            if os.name == "nt":
+                # Retry without CREATE_BREAKAWAY_FROM_JOB if the parent Job disallows breakaway.
+                kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(
+                    subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+                )
+                subprocess.Popen([exe, daemon_script], **kwargs)
+            else:
+                raise
     return True
 
 
@@ -78,15 +91,30 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
         except Exception as exc:
             print(f"[session_hook] daemon start skipped: {exc}", file=sys.stderr)
 
-    unread = read_inbox(unread_only=True, limit=10)
-    if not unread:
+    unread = read_inbox(unread_only=True, limit=10, recipient="antigravity")
+    claims = list_active_claims()
+    latest_handoff = get_latest_handoff()
+    notes: list[str] = []
+    if unread:
+        senders = sorted({str(m.get("sender") or "peer") for m in unread})
+        notes.append(
+            f"{len(unread)} unread message(s) for Antigravity from {', '.join(senders)} "
+            f"(call `read_local_inbox`)"
+        )
+    if claims:
+        claim_desc = ", ".join(
+            f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in claims[:3]
+        )
+        notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
+    if latest_handoff and str(latest_handoff.get("from_client") or "") == "opencode":
+        notes.append(
+            f"Latest handoff from OpenCode ({latest_handoff.get('branch') or 'workspace'}): "
+            f"{str(latest_handoff.get('summary') or '')[:120]}"
+        )
+    if not notes:
         return {"injectSteps": []}
 
-    senders = sorted({str(m.get("sender") or "peer") for m in unread})
-    summary = (
-        f"Melodify Peer Bridge ({cfg.node_name}): {len(unread)} unread message(s) "
-        f"from {', '.join(senders)} in your local inbox. Call `read_local_inbox` to view them."
-    )
+    summary = f"Melodify Peer Bridge ({cfg.node_name}): " + " | ".join(notes) + "."
     return {
         "injectSteps": [
             {

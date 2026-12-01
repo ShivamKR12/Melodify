@@ -41,7 +41,21 @@ Working target: **`Melodify/`** — a Kivy/KivyMD 2.0 mobile music app (YouTube/
 - `cache/` is the live yt-dlp download cache (`*.mp3`, thumbnails, `*.json`, `.part` files, `.lrc` lyrics) — not app code; the app does real network downloads by design (GEMINI.md §12 forbids mock content).
 - Bundled `fonts/NotoSansDevanagari.ttf` (OFL) covers Latin + Devanagari and is registered as `AppUnicodeFont` for lyrics/titles; global UI font stays Roboto. Kivy's sdl2 text provider has no Pango fallback, so a single dual-coverage face is required for mixed scripts.
 - Commits follow Conventional Commits with scopes, e.g. `feat(theming):`, `refactor(ui):`, `test(desktop):`.
-- **Research/plan first:** before non-trivial changes, write a short research + plan file under `Melodify/docs/planning/` and save it. Read vendored API docs (`docs/api/*.md`) and installed library sources; do not guess Kivy/KivyMD APIs.
+- **Change process is mandatory:** every change follows research → plan → code → unit tests → deployment → physical testing (optional) → repeat. See "Change process" below.
+
+## Change process (mandatory for every change)
+
+Follow this loop in order for **every** change — code, KV, docs, config, tests, or build files. Do not skip stages; if a stage is genuinely not applicable, state why in the plan file. Keep every artifact so the work is auditable and repeatable.
+
+1. **Research** — read the relevant source, vendored API docs (`docs/api/*.md`) and installed Kivy/KivyMD/library sources; inspect current git state and the existing implementation. Do not guess APIs or re-derive behavior that is already documented in `docs/planning/`, `docs/performance/` or the history dir.
+2. **Plan** — before touching code, write a short research + plan file under `Melodify/docs/planning/` (scope, files to change, design decisions, risks, verification criteria, rollback). For tiny changes this can be a few lines, but the file must exist and be saved.
+3. **Code** — implement in small, reviewable increments. Respect `GEMINI.md` architecture and UI/thread invariants; do not grow `main.py`; do not change behavior the plan did not cover without updating the plan first.
+4. **Unit tests** — add or update standalone headless tests under `tests/` for the changed behavior. Run the affected test first, then the full `python tests/run_all_tests.py`; all suites must pass before proceeding. Record the result in the plan file (Designed vs Implemented vs Verified per `GEMINI.md` §20).
+5. **Deployment** — prepare the deliverable appropriate to the change: update docs/changelog, install deps, desktop run (`python main.py`), and for Android a Linux/WSL `buildozer android debug` build + install (full `pm uninstall` when `buildozer.spec` changed because the debug signing key rotates). Never deploy from a red test battery.
+6. **Physical testing (optional)** — on a real device when the change affects touch, ripple, frame pacing, audio/DSP, fonts/glyphs, or Android lifecycle: batch screenshots + logcat into one consolidated pass and save to the review package. Headless passes alone never prove these; mark them as **not device-verified** until this stage is done.
+7. **Repeat** — feed findings from tests, deployment, or device back into stage 1. Start the next iteration with fresh research, append results alongside previous records (never overwrite historical reports/benchmarks), and converge one issue at a time.
+
+**Exit rule:** a change is done only when stages 1–5 are complete and recorded; stage 6 is optional but, when skipped, must be explicitly labelled "physical testing not performed" in the plan/report.
 
 ## Recurring failure patterns — read before touching UI, touch or threading code
 
@@ -57,3 +71,11 @@ These have each caused repeated regressions; treat them as standing engineering 
 8. **Headless geometry ≠ device proof.** Real device taps, glyphs, ripple reset, scroll feel and frame pacing require `adb` screenshots/logcat; never mark them Verified from headless passes.
 9. **Buildozer debug signing key changes when `buildozer.spec` changes.** Device reinstalls need a full `pm uninstall` (not `-k`) to avoid `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 10. **Prefer one consolidated device pass over repeated APK builds.** Build only for deterministic, user-visible blockers; batch all screenshot/logcat checks into a single run and save them to the review package.
+
+## Dual-agent sync (Antigravity <-> OpenCode on this PC)
+
+Both **Antigravity** (`melodify-peer-bridge`) and **OpenCode** (`melodify-peer-bridge-opencode`) share `tools/peer_bridge/mcp_stdio.py` and the local coordination state under `~/.gemini/melodify_peer_bridge/`:
+
+1. **Inspect before acting:** Call `sync_status()` at session start or after any tool switch to check git branch/dirty files, active file claims (`active_claims`), unread messages (`read_local_inbox`), the latest structured handoff, and live Antigravity/OpenCode context.
+2. **Claim files before editing:** Call `claim_workspace(task=..., files=[...])` before modifying files so neither agent steps on the other's edits. Never overwrite or commit files claimed by the other agent without coordinating via `send_local_note` / `ask_local_peer` (use `force=True` only to take over an abandoned/quota-interrupted session).
+3. **Hand off before switching or stopping:** Call `publish_handoff(...)` (or `release_workspace()`) with summary, in-progress state, ordered next steps, owned files, and 4-tier verification status so the incoming agent recovers seamlessly after a 5-hour quota cutoff or manual handoff. Use `/sync` in OpenCode as a shortcut.
