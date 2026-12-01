@@ -149,6 +149,10 @@ class PerformanceTelemetry:
             self._frame_total_count: int = 0
             self._frame_missed_16ms: int = 0
             self._frame_jank_33ms: int = 0
+            # Higher-refresh budgets. The app is capped at 60 fps today, but
+            # these stay correct if vsync/maxfps are raised later.
+            self._frame_missed_8ms: int = 0
+            self._frame_missed_7ms: int = 0
 
             self._rss_samples_mb: deque[float] = deque(maxlen=1000)
             self._rss_baseline_mb: Optional[float] = None
@@ -268,6 +272,10 @@ class PerformanceTelemetry:
             self._frame_total_count += 1
             if dt_ms > 16.67:
                 self._frame_missed_16ms += 1
+            if dt_ms > 8.33:
+                self._frame_missed_8ms += 1
+            if dt_ms > 6.94:
+                self._frame_missed_7ms += 1
             if dt_ms > 33.33:
                 self._frame_jank_33ms += 1
 
@@ -352,6 +360,10 @@ class PerformanceTelemetry:
                 "total_frames_recorded": total_frames,
                 "missed_16ms_count": self._frame_missed_16ms,
                 "missed_16ms_pct": round((self._frame_missed_16ms / total_frames) * 100.0, 2) if total_frames else 0.0,
+                "missed_8ms_count": self._frame_missed_8ms,
+                "missed_8ms_pct": round((self._frame_missed_8ms / total_frames) * 100.0, 2) if total_frames else 0.0,
+                "missed_7ms_count": self._frame_missed_7ms,
+                "missed_7ms_pct": round((self._frame_missed_7ms / total_frames) * 100.0, 2) if total_frames else 0.0,
                 "jank_33ms_count": self._frame_jank_33ms,
                 "avg_fps": round(1000.0 / avg_dt, 2) if avg_dt > 0.0 else 0.0,
             })

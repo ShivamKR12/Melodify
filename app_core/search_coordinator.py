@@ -24,6 +24,8 @@ class SearchCoordinator:
         self._suggest_event = None
         self._search_trace_id = None
         self._search_query = ""
+        # Keystroke suggestions read this in-memory mirror, never SQLite.
+        self._history_cache: list[str] = []
 
     def clear_search_input(self) -> None:
         app = self.app
@@ -64,6 +66,7 @@ class SearchCoordinator:
                     get_hist = resolve_symbol("get_search_history", db_mod.get_search_history)
                     history = get_hist()
                     if history:
+                        self._history_cache = list(history)
                         search_screen.ids.search_history_list.data = [{"text": q} for q in history]
         except Exception:
             pass
@@ -71,6 +74,7 @@ class SearchCoordinator:
     def clear_search_history(self) -> None:
         app = self.app
         db_mod.clear_search_history_async()
+        self._history_cache = []
         try:
             if hasattr(app, "root") and app.root:
                 search_screen = app.root.ids.screen_manager.get_screen("search")
@@ -120,13 +124,10 @@ class SearchCoordinator:
             return
         q_lower = query.lower()
         matches = []
-        try:
-            get_hist = resolve_symbol("get_search_history", db_mod.get_search_history)
-            for h in get_hist(limit=15):
-                if q_lower in h.lower() and h not in matches:
-                    matches.append(h)
-        except Exception:
-            pass
+        # In-memory mirror populated at startup/load; no DB read on a keystroke.
+        for h in self._history_cache[:15]:
+            if q_lower in h.lower() and h not in matches:
+                matches.append(h)
         for t in getattr(app.playlist_model, "tracks", []):
             t_title = t.title or ""
             t_artist = t.artist or ""
@@ -163,6 +164,8 @@ class SearchCoordinator:
         app.search_state = "results"
         app.search_loading = True
         db_mod.add_search_history_async(q)
+        if q not in self._history_cache:
+            self._history_cache.insert(0, q)
         try:
             search_screen = app.root.ids.screen_manager.get_screen("search")
             if "search_input" in search_screen.ids:
@@ -361,6 +364,14 @@ class SearchCoordinator:
 
     def on_search_results(self, entries: list, query: str) -> None:
         app = self.app
+        # A slower answer from an older query must never overwrite the newer
+        # query's results or clear its loading flag (stale-while-revalidate).
+        active_query = getattr(self, "_search_query", "")
+        if query != active_query:
+            app_logger.debug(
+                f"Ignoring stale search results for '{query}' (active query: '{active_query}')"
+            )
+            return
         get_activity_telemetry().child_event(
             "app_action", "search_completed", parent_id=self._search_trace_id,
             origin="app_core/search_coordinator.py:on_search_results",

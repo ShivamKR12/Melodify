@@ -25,6 +25,15 @@ Work code-fixable items first, batch them into one APK, then run one consolidate
 - [x] `tests/test_loading_effects.py` added (8 checks); master battery now 29 suites, all green. Headless only — sweep clipping/frame pacing still need device proof.
 - [ ] Reduced-motion / pause / 2x speed controls from the demos are deliberately not ported (no Kivy media-query; hidden widgets already stop animating).
 
+## Responsiveness & frame pacing study (2026-12-01)
+- [x] Research saved: `docs/performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md` (source principles + full Melodify code mapping + gaps).
+- [x] `AnimatedBackground` reuses one preallocated vertex buffer; tick output verified identical by `tests/test_performance_principles.py`.
+- [x] Telemetry records 120 Hz (8.33 ms) and 144 Hz (6.94 ms) frame budgets alongside 60 Hz counters.
+- [x] Forgotten favorites + daily mix DB reads folded into the off-thread Home prefetch snapshot.
+- [x] Late search responses from older queries are ignored; suggestions read an in-memory history cache (no SQLite on keystrokes).
+- [x] New suite registered: master battery is now 30 suites, all green (209.18s).
+- [ ] Runtime adaptive bitrate, true LRU caching, cursor pagination, shader/GPU background rewrite and native RenderThread integration remain open; none are device-verified and most need a device build.
+
 ## Build / verification
 - [x] Tagged `v0.1.16` and pushed; CI build running. Warm-cache timing to be read from Actions log.
 - [ ] No new tag yet: loading effects are committed to `main` only. Per `RULES.md` §4, wait for the device to reconnect and batch into one next-version APK with the unverified v0.1.16 fixes.

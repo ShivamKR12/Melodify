@@ -1409,6 +1409,14 @@ class AnimatedBackground(Widget):
         self.cols = 8
         self.rows = 8
         self._t = 0.0
+        # Precompute the normalised grid once. A tick must not allocate ~81
+        # sub-lists on the UI thread just to describe the same vertices.
+        self._grid_uv = [
+            (c / self.cols, r / self.rows)
+            for r in range(self.rows + 1)
+            for c in range(self.cols + 1)
+        ]
+        self._vertex_buf = [0.0] * (len(self._grid_uv) * 6)
 
         with self.canvas.before:
             self._bg_col = Color(0.08, 0.08, 0.12, 1.0)
@@ -1552,66 +1560,73 @@ class AnimatedBackground(Widget):
         ox, oy = self.x, self.y
         t = self._t
 
-        vertices = []
         c1 = self.color_primary
         c2 = self.color_secondary
         c3 = self.color_tertiary
 
         cx, cy = ox + w * 0.5, oy + h * 0.55
 
-        for r in range(self.rows + 1):
-            v = r / self.rows
-            for c in range(self.cols + 1):
-                u = c / self.cols
-                base_x = ox + u * w
-                base_y = oy + v * h
+        # Fill one preallocated buffer instead of allocating ~81 sub-lists per
+        # tick. The formulas and their order are unchanged.
+        vertices = self._vertex_buf
+        for idx, (u, v) in enumerate(self._grid_uv):
+            base_x = ox + u * w
+            base_y = oy + v * h
 
-                if self.variation == "ripple":
-                    # Gentle radial water ripple expanding outward
-                    dx = base_x - cx
-                    dy = base_y - cy
-                    dist = math.hypot(dx, dy)
-                    wave = math.sin(dist * 0.015 - t * 2.0)
-                    wave2 = math.cos((dx + dy) * 0.01 + t * 1.2)
-                    blend = (wave * 0.5 + 0.5) * 0.7 + (wave2 * 0.5 + 0.5) * 0.3
+            if self.variation == "ripple":
+                # Gentle radial water ripple expanding outward
+                dx = base_x - cx
+                dy = base_y - cy
+                dist = math.hypot(dx, dy)
+                wave = math.sin(dist * 0.015 - t * 2.0)
+                wave2 = math.cos((dx + dy) * 0.01 + t * 1.2)
+                blend = (wave * 0.5 + 0.5) * 0.7 + (wave2 * 0.5 + 0.5) * 0.3
 
-                    r_col = c1[0] * blend + c2[0] * (1.0 - blend)
-                    g_col = c1[1] * blend + c2[1] * (1.0 - blend)
-                    b_col = c1[2] * blend + c3[2] * (1.0 - blend)
-                    a_col = min(0.65, (c1[3] + c2[3]) * 0.5 * (0.8 + 0.2 * wave))
+                r_col = c1[0] * blend + c2[0] * (1.0 - blend)
+                g_col = c1[1] * blend + c2[1] * (1.0 - blend)
+                b_col = c1[2] * blend + c3[2] * (1.0 - blend)
+                a_col = min(0.65, (c1[3] + c2[3]) * 0.5 * (0.8 + 0.2 * wave))
 
-                    px = base_x + wave * 3.0
-                    py = base_y + wave2 * 3.0
+                px = base_x + wave * 3.0
+                py = base_y + wave2 * 3.0
 
-                elif self.variation == "aurora":
-                    # Gentle vertical wave ribbons
-                    ribbon = math.sin(u * 3.5 + t * 0.8) + math.cos(v * 2.0 - t * 0.6)
-                    blend = (ribbon * 0.25 + 0.5)
-                    blend = max(0.0, min(1.0, blend))
+            elif self.variation == "aurora":
+                # Gentle vertical wave ribbons
+                ribbon = math.sin(u * 3.5 + t * 0.8) + math.cos(v * 2.0 - t * 0.6)
+                blend = (ribbon * 0.25 + 0.5)
+                blend = max(0.0, min(1.0, blend))
 
-                    r_col = c1[0] * blend + c3[0] * (1.0 - blend)
-                    g_col = c2[1] * blend + c1[1] * (1.0 - blend)
-                    b_col = c3[2] * blend + c2[2] * (1.0 - blend)
-                    a_col = 0.45 + 0.15 * math.sin(t * 0.5 + u * 2.0)
-                    px = base_x + math.sin(v * 4.0 + t) * 4.0
-                    py = base_y
+                r_col = c1[0] * blend + c3[0] * (1.0 - blend)
+                g_col = c2[1] * blend + c1[1] * (1.0 - blend)
+                b_col = c3[2] * blend + c2[2] * (1.0 - blend)
+                a_col = 0.45 + 0.15 * math.sin(t * 0.5 + u * 2.0)
+                px = base_x + math.sin(v * 4.0 + t) * 4.0
+                py = base_y
 
-                else: # "gradient" (Smooth continuous flowing gradient)
-                    rot_x = 0.5 + 0.25 * math.sin(t * 0.6)
-                    rot_y = 0.5 + 0.25 * math.cos(t * 0.5)
-                    dist_to_center = math.hypot(u - rot_x, v - rot_y)
-                    blend = max(0.0, min(1.0, 1.0 - dist_to_center))
+            else: # "gradient" (Smooth continuous flowing gradient)
+                rot_x = 0.5 + 0.25 * math.sin(t * 0.6)
+                rot_y = 0.5 + 0.25 * math.cos(t * 0.5)
+                dist_to_center = math.hypot(u - rot_x, v - rot_y)
+                blend = max(0.0, min(1.0, 1.0 - dist_to_center))
 
-                    r_col = c1[0] * u + c2[0] * (1.0 - u)
-                    g_col = c2[1] * v + c3[1] * (1.0 - v)
-                    b_col = c3[2] * blend + c1[2] * (1.0 - blend)
-                    a_col = 0.50
-                    px = base_x
-                    py = base_y
+                r_col = c1[0] * u + c2[0] * (1.0 - u)
+                g_col = c2[1] * v + c3[1] * (1.0 - v)
+                b_col = c3[2] * blend + c1[2] * (1.0 - blend)
+                a_col = 0.50
+                px = base_x
+                py = base_y
 
-                vertices.extend([px, py, r_col, g_col, b_col, a_col])
+            j = idx * 6
+            vertices[j] = px
+            vertices[j + 1] = py
+            vertices[j + 2] = r_col
+            vertices[j + 3] = g_col
+            vertices[j + 4] = b_col
+            vertices[j + 5] = a_col
 
-        self.mesh.vertices = vertices
+        # A new list object is required so Kivy's ListProperty sees the change
+        # and re-uploads the mesh; that is one allocation per tick, not 81.
+        self.mesh.vertices = vertices.copy()
 
 Factory.register('AnimatedBackground', cls=AnimatedBackground)
 

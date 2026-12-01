@@ -25,13 +25,19 @@ The `02_Source_Code/KivyMusicApp/` folder is a historical snapshot from before t
   1.25s rotation + 1.45s grow/shrink arc, `BUFFERING` caption) and a shimmer
   skeleton loader (clipped 1.65s gradient sweep, reusable card/row/list
   primitives) wired into Home, search, album, podcasts, lyrics and player.
+- **Responsiveness / frame pacing (this pass)** — preserved the full engineering
+  study in `05_Performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md`, mapped
+  every principle to source, and applied five safe fixes: one reusable vertex
+  buffer for `AnimatedBackground` (identical output), 120/144 Hz telemetry frame
+  budgets, Home prefetch for the last two UI-thread shelves, stale search-response
+  suppression, and an in-memory suggestion history cache.
 
 ## Verification by tier (GEMINI.md §20–§25)
 
 | Tier | Status | Evidence |
 |---|---|---|
 | Unit | **Verified** | Math/parser/state suites inside `04_Test_Results/Test_Execution_29_Suites_2026-12-01.txt` |
-| Integration / Headless | **Verified** | `python tests/run_all_tests.py` — **29/29 suites**, 0 crashes, 214.63s |
+| Integration / Headless | **Verified** | `python tests/run_all_tests.py` — **30/30 suites**, 0 crashes, 209.18s |
 | Device | **Partial / historical** | v0.1.13 telemetry export + UI screenshots in `06_Runtime_Evidence`; nothing verified for `eae63f6` |
 | Performance Telemetry | **Desktop only** | startup/TTFA/DSP/frame numbers in `05_Performance`; no new device trace |
 
@@ -59,6 +65,10 @@ clipping on Android, or background media lifecycle.
 ## Research / design records
 
 - `02_Source_Code/KivyMusicApp/docs/planning/` — historical device/telemetry plans.
+- `05_Performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md` — full study and
+  the Melodify implementation/gap map (stale-while-revalidate, caching layers, CDN,
+  async, virtualization, frame budgets, GPU vs CPU rendering, double buffering,
+  progressive work, OS render pipelines, dirty regions, three performance types).
 - Repo `docs/planning/LOADING_EFFECTS_2026-12-01.md` — demo research, Kivy 2.3.1 API
   findings (`dashes`, `StencilView`, texture vs RenderContext) and verification scope.
 - Repo `docs/planning/OPEN_ITEMS_COMPLETION_2026-12-01.md` — open-item checklist.

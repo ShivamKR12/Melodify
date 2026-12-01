@@ -43,6 +43,49 @@ class CatalogCoordinator:
 
     def __init__(self, app: Any):
         self.app = app
+        self._home_db_cache: dict[str, Any] = {}
+
+    def prefetch_home_db(self) -> dict[str, Any]:
+        """Read all Home-shelf data off the UI thread (GEMINI.md §10/§13)."""
+        cache: dict[str, Any] = {}
+        jobs = {
+            "top_artists": (resolve_symbol("get_top_artists", db_mod.get_top_artists), (1,)),
+            "continue": (resolve_symbol("get_continue_listening", db_mod.get_continue_listening), (8,)),
+            "recent": (resolve_symbol("get_recently_played", db_mod.get_recently_played), (15,)),
+            "covers": (resolve_symbol("get_playlist_covers", db_mod.get_playlist_covers), ()),
+            "top_charts": (resolve_symbol("get_playlist_tracks", db_mod.get_playlist_tracks), ("Top Charts",)),
+            "on_repeat": (resolve_symbol("get_on_repeat", db_mod.get_on_repeat), (15,)),
+            "heavy": (resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation), (15,)),
+            "podcasts": (resolve_symbol("load_cache_payload", db_mod.load_cache_payload), ("podcasts_cache",)),
+            "forgotten": (resolve_symbol("get_forgotten_favorites", db_mod.get_forgotten_favorites), (15,)),
+            "daily_mix": (resolve_symbol("get_daily_mix", db_mod.get_daily_mix), (15,)),
+        }
+        for key, (fn, args) in jobs.items():
+            try:
+                cache[key] = fn(*args)
+            except Exception as exc:
+                app_logger.debug(f"Home DB prefetch {key} skipped: {exc}")
+                cache[key] = None
+        if not cache.get("podcasts"):
+            try:
+                cache["podcasts"] = db_mod.get_all_podcasts()
+            except Exception:
+                cache["podcasts"] = None
+        return cache
+
+    def prefetch_home_db_async(self, on_ready=None) -> None:
+        """Prefetch on a worker, then apply the snapshot on the Kivy main thread."""
+        def _worker():
+            snapshot = self.prefetch_home_db()
+
+            def _apply(_dt):
+                self._home_db_cache = snapshot
+                if on_ready:
+                    on_ready()
+
+            Clock.schedule_once(_apply, 0)
+
+        threading.Thread(target=_worker, name="HomeDBPrefetch", daemon=True).start()
 
     @staticmethod
     def get_greeting() -> str:
@@ -229,6 +272,18 @@ class CatalogCoordinator:
             return
         try:
             home = app.root.ids.screen_manager.get_screen("home")
+
+            def _db(key, fn, *args):
+                # Prefer the worker prefetched snapshot; fall back to a direct
+                # read only if prefetch was skipped (e.g. headless startup).
+                if key in self._home_db_cache:
+                    return self._home_db_cache[key]
+                return fn(*args)
+
+            get_top_artists_fn = resolve_symbol("get_top_artists", db_mod.get_top_artists)
+            get_covers_fn = resolve_symbol("get_playlist_covers", db_mod.get_playlist_covers)
+            load_cache_fn = resolve_symbol("load_cache_payload", db_mod.load_cache_payload)
+            get_podcasts_fn = resolve_symbol("get_all_podcasts", db_mod.get_all_podcasts)
             tracks = [t for t in app.playlist_model.tracks if t.media_type != "podcast" and not media_utils.is_podcast_item(t.to_dict())]
             if not tracks:
                 return
@@ -257,11 +312,11 @@ class CatalogCoordinator:
             if "trending_title" in home.ids:
                 home.ids.trending_title.text = "Trending now"
             if "featured_kicker" in home.ids:
-                top_art_rows = db_mod.get_top_artists(limit=1)
+                top_art_rows = _db("top_artists", get_top_artists_fn, 1)
                 top_art = top_art_rows[0]["artist"] if top_art_rows else ""
                 home.ids.featured_kicker.text = f"ARTISTS YOU LOVE • {top_art.upper()}" if top_art else "FROM YOUR LISTENING HISTORY"
             if "featured_title" in home.ids:
-                top_art_rows = db_mod.get_top_artists(limit=1)
+                top_art_rows = _db("top_artists", get_top_artists_fn, 1)
                 top_art = top_art_rows[0]["artist"] if top_art_rows else ""
                 home.ids.featured_title.text = f"Heavy Rotation & Related to {top_art}" if top_art else "Made for you"
             if "forgotten_favorites_kicker" in home.ids:
@@ -309,7 +364,7 @@ class CatalogCoordinator:
 
             quick_picks_tracks = []
             try:
-                for row in get_cont(limit=8):
+                for row in (_db("continue", get_cont, 8) or []):
                     t = _row_track(row)
                     if t and t not in quick_picks_tracks:
                         quick_picks_tracks.append(t)
@@ -323,7 +378,7 @@ class CatalogCoordinator:
 
             listen_again_tracks = []
             try:
-                for row in get_rec_pl(limit=shelf_limit):
+                for row in (_db("recent", get_rec_pl, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in listen_again_tracks:
                         listen_again_tracks.append(t)
@@ -342,7 +397,7 @@ class CatalogCoordinator:
                 {"name": "Top Charts", "subtitle": "Global Billboard Hits", "artwork": "album_art.png"},
             ]
             try:
-                covers = db_mod.get_playlist_covers()
+                covers = _db("covers", get_covers_fn) or {}
                 for p in mood_playlists_data:
                     cov = covers.get(p["name"])
                     if cov:
@@ -355,7 +410,7 @@ class CatalogCoordinator:
 
             trending_tracks = []
             try:
-                for row in get_pl_tr("Top Charts"):
+                for row in (_db("top_charts", get_pl_tr, "Top Charts") or []):
                     t = _row_track(row)
                     if t and t not in trending_tracks:
                         trending_tracks.append(t)
@@ -367,7 +422,7 @@ class CatalogCoordinator:
 
             featured_tracks = []
             try:
-                for row in get_rep(limit=shelf_limit):
+                for row in (_db("on_repeat", get_rep, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in featured_tracks:
                         featured_tracks.append(t)
@@ -375,7 +430,7 @@ class CatalogCoordinator:
                 pass
             if not featured_tracks:
                 try:
-                    for row in get_hvy(limit=shelf_limit):
+                    for row in (_db("heavy", get_hvy, shelf_limit) or []):
                         t = _row_track(row)
                         if t and t not in featured_tracks:
                             featured_tracks.append(t)
@@ -387,9 +442,9 @@ class CatalogCoordinator:
 
             pod_items = []
             try:
-                cached_pods = db_mod.load_cache_payload("podcasts_cache")
+                cached_pods = _db("podcasts", load_cache_fn, "podcasts_cache")
                 if not cached_pods:
-                    cached_pods = db_mod.get_all_podcasts()
+                    cached_pods = get_podcasts_fn()
                 if cached_pods and isinstance(cached_pods, list):
                     for row in cached_pods:
                         if isinstance(row, dict) and (row.get("media_type") == "podcast" or media_utils.is_podcast_item(row)):
@@ -417,7 +472,8 @@ class CatalogCoordinator:
 
             forgotten_tracks = []
             try:
-                for row in db_mod.get_forgotten_favorites(limit=shelf_limit):
+                get_forgotten_fn = resolve_symbol("get_forgotten_favorites", db_mod.get_forgotten_favorites)
+                for row in (_db("forgotten", get_forgotten_fn, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in forgotten_tracks:
                         forgotten_tracks.append(t)
@@ -429,7 +485,8 @@ class CatalogCoordinator:
 
             daily_mix_tracks = []
             try:
-                for row in db_mod.get_daily_mix(limit=shelf_limit):
+                get_mix_fn = resolve_symbol("get_daily_mix", db_mod.get_daily_mix)
+                for row in (_db("daily_mix", get_mix_fn, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in daily_mix_tracks:
                         daily_mix_tracks.append(t)

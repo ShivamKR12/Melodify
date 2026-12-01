@@ -57,6 +57,8 @@ class CatalogCoordinator:
             "on_repeat": (resolve_symbol("get_on_repeat", db_mod.get_on_repeat), (15,)),
             "heavy": (resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation), (15,)),
             "podcasts": (resolve_symbol("load_cache_payload", db_mod.load_cache_payload), ("podcasts_cache",)),
+            "forgotten": (resolve_symbol("get_forgotten_favorites", db_mod.get_forgotten_favorites), (15,)),
+            "daily_mix": (resolve_symbol("get_daily_mix", db_mod.get_daily_mix), (15,)),
         }
         for key, (fn, args) in jobs.items():
             try:
@@ -470,7 +472,8 @@ class CatalogCoordinator:
 
             forgotten_tracks = []
             try:
-                for row in db_mod.get_forgotten_favorites(limit=shelf_limit):
+                get_forgotten_fn = resolve_symbol("get_forgotten_favorites", db_mod.get_forgotten_favorites)
+                for row in (_db("forgotten", get_forgotten_fn, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in forgotten_tracks:
                         forgotten_tracks.append(t)
@@ -482,7 +485,8 @@ class CatalogCoordinator:
 
             daily_mix_tracks = []
             try:
-                for row in db_mod.get_daily_mix(limit=shelf_limit):
+                get_mix_fn = resolve_symbol("get_daily_mix", db_mod.get_daily_mix)
+                for row in (_db("daily_mix", get_mix_fn, shelf_limit) or []):
                     t = _row_track(row)
                     if t and t not in daily_mix_tracks:
                         daily_mix_tracks.append(t)

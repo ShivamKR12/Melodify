@@ -31,6 +31,7 @@ TEST_MODULES = [
     ("Mini Player Startup & Swipe Dismiss", "test_mini_player_startup_and_swipe_dismiss.py"),
     ("YouTube Buffering & Progressive Streaming", "test_youtube_buffering_and_progressive_streaming.py"),
     ("Spinner & Shimmer Loading Effects", "test_loading_effects.py"),
+    ("Performance Principles & Frame Budget", "test_performance_principles.py"),
     ("YouTube Extraction Resilience & PO-Token Hooks", "test_youtube_extraction_resilience.py"),
     ("Dynamic Multi-Provider Recommendation Engine", "test_dynamic_recommendation_engine.py"),
     ("Performance Telemetry & Runtime Counters", "test_telemetry_service.py"),

@@ -59,5 +59,12 @@ TIER DISCIPLINE (GEMINI.md §20-§25):
 Re-run after the theme-aware shimmer refinement (commit on main after eae63f6):
 29/29 suites passed, 0 crashes, total 210.92s. Loading-effects suite 7.57s.
 
-This file records the 29-suite runs after the loading-effects work. The prior
-28-suite baseline log is retained in Test_Execution.txt.
+Final run after the responsiveness/frame-pacing improvements: 30/30 suites passed,
+0 crashes, total 209.18s. New suite "Performance Principles & Frame Budget"
+(test_performance_principles.py, 1.88s) verifies the preallocated AnimatedBackground
+vertex buffer with identical output, 120/144 Hz telemetry counters, Home prefetch
+coverage for forgotten/daily-mix shelves, stale search-response suppression and
+the in-memory suggestion history cache.
+
+This file records the post-loading-effects and performance-principles runs. The
+prior 28-suite baseline log is retained in Test_Execution.txt.
