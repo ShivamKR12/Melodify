@@ -1,60 +1,64 @@
-# KivyMusicApp — Review handoff
+# Melodify — Review handoff
 
-**Project version / commit:** source `c0a7034` on `origin/main` (2026-11-30). Last device-tested APK: **`v0.1.11`**; earlier device passes: v0.1.9, v0.1.10. No APK was built for `c0a7034` at the review deadline.
+**Updated:** 2026-12-01 | **Commit:** `eae63f6` on `origin/main` | **Spec version:** `0.1.16`
+**Last device-tested APK:** `v0.1.13` (telemetry export over WiFi).
+**Tags `v0.1.16`**: pushed; CI build was started but the APK download was interrupted and no device pass was performed.
 
-## Biggest changes since last review
+This package is for a **debug-stage** app. Canonical identity is **Melodify**,
+package `org.shivam.music.melodify`, artifact `melodify-<version>-arm64-v8a-debug.apk`.
+The `02_Source_Code/KivyMusicApp/` folder is a historical snapshot from before the rename and is kept as evidence.
 
-- Decomposed the original ~5.4k-line `main.py` into a 526-line shell + 11 `app_core/` coordinators; WAL single-writer SQLite worker; full PCM/DSP/crossfade/buffering pipeline; hardened extraction; telemetry (`8038d50`).
-- Android MediaSession/MediaStyle/Now Bar bridge and foreground service sources (`d9592aa`, `c1ca328`).
-- Removed classic/desktop UI mode; full-screen SimpMusic lyrics; SimpMusic M3 styling.
-- **This pass (`a9e8035`):** content-quality gate (AI, tutorials, >15-min compilations), restored library row/chip touches, precise non-kinetic scrolling, state-layer/highlight reset, bundled Latin+Devanagari font, lyrics timing-offset fix, Spotify search chip removal, JioSaavn badge correction, music-note default artwork.
+## What changed since the previous handoff
 
-## Issues fixed from the previous review
+- **Unified identity & rules** — single Melodify name, package id, artifact name,
+  `RULES.md`, pinned `requirements.lock.txt`, identical dep pins in Buildozer/CI.
+- **CI** — tag/manual-trigger only, concurrency cancellation, shallow checkout,
+  stable + per-run caches, ccache, pinned `buildozer==1.5.0`, `-j4` build flags.
+- **Telemetry** — structured events, traces, metrics, redaction, rotating JSONL and
+  ZIP export, token-protected `/health`, `/snapshot`, `/events`, `/metrics.csv`,
+  `/download`. Verified on-device at v0.1.13 over WiFi.
+- **Engineering review fixes** — no teardown under lock, stale playback callback
+  suppression, Unicode-safe matching, TLS verification restored, async Home DB
+  prefetch, decoder-stall telemetry, foreground-service confirmation, sheet
+  back/close dismissal, touch/state-layer fixes.
+- **Loading effects (this pass)** — YouTube-style buffering spinner (58dp ring,
+  1.25s rotation + 1.45s grow/shrink arc, `BUFFERING` caption) and a shimmer
+  skeleton loader (clipped 1.65s gradient sweep, reusable card/row/list
+  primitives) wired into Home, search, album, podcasts, lyrics and player.
 
-| Previous issue | Fix |
-|---|---|
-| Hour-long compilations in regulars | `utils/content_filters.py::is_compilation()` applied to DB reads + search; 500 → 331 tracks |
-| Library rows/chips unresponsive | Restored Kivy grab dispatch in `EmbeddedRecycleView`; fixed `DirectionalHorizontalScrollMixin.on_scroll_start` swallowing taps |
-| Scroll overshoot / self-scrolling | `PreciseScrollEffect` on all `MDScrollView`s |
-| Highlight persists after touch-up | `reset_transient_feedback()` on touch-up/off-widget move + `always_release=True` |
-| Hindi lyric tofu & sync drift | Bundled OFL Noto (Latin+Devanagari) as `AppUnicodeFont`; tracker adds timing offset |
-| Spotify chip always empty | Chip removed; metadata/import path retained and documented |
-| "320kbps HD" badge | Badge now "JioSaavn" + HD icon |
-| Blue default artwork | Your 512×512 music-note `album_art.png` included |
-| Headphone crash | `selected_audio_quality` binding fixed; dialog verified headlessly |
+## Verification by tier (GEMINI.md §20–§25)
 
-## Features still incomplete / unverified
+| Tier | Status | Evidence |
+|---|---|---|
+| Unit | **Verified** | Math/parser/state suites inside `04_Test_Results/Test_Execution_29_Suites_2026-12-01.txt` |
+| Integration / Headless | **Verified** | `python tests/run_all_tests.py` — **29/29 suites**, 0 crashes, 214.63s |
+| Device | **Partial / historical** | v0.1.13 telemetry export + UI screenshots in `06_Runtime_Evidence`; nothing verified for `eae63f6` |
+| Performance Telemetry | **Desktop only** | startup/TTFA/DSP/frame numbers in `05_Performance`; no new device trace |
 
-- Row taps in the library remain device-unverified after the final screen-level fallback (`c0a7034`); screenshots of v0.1.9/v0.1.10/v0.1.11 are included.
-- Perfetto trace, frame pacing on-device, battery/energy, long-session memory.
-- Unstable-network, background playback, incoming-call, Bluetooth and process-termination scenarios.
-- Foreground-service runtime activation (`foreground_service_active: false` in last probe).
-- Callback-to-paint interaction harness; fully optimistic `play_selected_track()`.
-- CJK/Cyrillic font fallback beyond the bundled Latin+Devanagari face.
+Headless passes are **not** proof of real audio decoding, GPU frame pacing, sweep
+clipping on Android, or background media lifecycle.
 
-## Current biggest technical concern
+## Open items (no claim of verification)
 
-**Library row taps remain broken on the last device-tested APK (v0.1.11).** Chips work and the search pill is fixed (device-verified), but row taps required a screen-level fallback after v0.1.11 that has not been rebuilt/device-tested. Second concern: frame pacing — desktop p50 29.46 ms with 71.43% frames missed, device 2/5 janky frames, no Perfetto trace.
+- Physical device has been disconnected across recent checks — no v0.1.16/eae63f6
+  APK has been installed. Per `RULES.md` §4, no new tag/build was made for this commit.
+- Device pass still needed: library cards/rows/back, UP NEXT close X/Back, scroll
+  stop, Hindi lyrics, foreground service, telemetry user-action events, WiFi export,
+  screenshots + logcat — batch into one run on the next tagged APK.
+- Perfetto trace, battery/energy, long-session memory, unstable-network recovery
+  and reduced-motion/pause/speed controls from the HTML demos are not implemented
+  or not captured.
+- CI warm-cache timing for v0.1.16 has not been read from the Actions log.
 
-## Testing devices and environments
+## Environments
 
-- Windows 11 (10.0.26300), Python 3.13.3, Kivy 2.3.1, KivyMD 2.0.0, ffpyplayer 4.5.4, SDL2 0.8.0 / GLEW 0.3.1 / Angle 0.4.0.
-- CI: ubuntu-22.04, Python 3.11, Temurin JDK 17, Buildozer (unpinned), compile SDK 33 / min 21 / NDK API 21.
-- Physical device: Samsung Galaxy A17 SM-A176B, Android 17 (SDK 37), arm64-v8a, Mali-G68, 1080×2340 @450 dpi. No emulator.
-- Full details: `03_Environment/Environment_Info.md`.
+- Windows 11, Python 3.13.3, Kivy 2.3.1, KivyMD 2.0.0, ffpyplayer 4.5.4, SDL2/GLEW/Angle.
+- CI: ubuntu-22.04, Python 3.11, Temurin JDK 17, Buildozer 1.5.0, API 33 / min 21 / NDK API 21.
+- Device: Samsung SM-A176B, Android 17 (SDK 37), arm64-v8a, Mali-G68, 1080×2340 @450 dpi. No emulator.
 
-## Performance results
+## Research / design records
 
-- Cold start (headless, first line of code → app ready): 7,782.6 ms → **4,646.1 ms** after lazy SciPy (`import_main` 5,835.5 → 1,821.5 ms).
-- DSP CPU with EQ+reverb: 0.44–1.43% in headless telemetry; desktop live telemetry 13.08% real-time load.
-- Desktop live TTFA 112 ms; device launch probe 5,949.91 ms; device PSS 178,522 KB.
-- Frame pacing: desktop p50 29.462 / p95 2,107.399 ms, 40/56 frames missed >16.67 ms; device 2/5 janky frames.
-- Raw data: `05_Performance/*.csv` and `02_Source_Code/KivyMusicApp/docs/performance/*.json`.
-
-## What would you like me to investigate first?
-
-1. Re-establish the device connection and complete the v0.1.9 runtime probe (touch, scroll, search pill, Hindi lyrics) — highest value because it converts Partially verified → Verified.
-2. Decide whether to build one final APK containing `c0a7034` (row taps) plus a UP NEXT close-button fix; both are device-reproduced blockers.
-3. Capture a Perfetto trace of a stutter and attribute it to Python thread vs GPU vs texture upload; profile the 178 → 620 MB PSS growth.
-4. Prove foreground-service/MediaSession activation on-device and run the background-playback scenario.
-5. Run the unstable-network scenario to measure reconnect/rebuffer/recover behaviour.
+- `02_Source_Code/KivyMusicApp/docs/planning/` — historical device/telemetry plans.
+- Repo `docs/planning/LOADING_EFFECTS_2026-12-01.md` — demo research, Kivy 2.3.1 API
+  findings (`dashes`, `StencilView`, texture vs RenderContext) and verification scope.
+- Repo `docs/planning/OPEN_ITEMS_COMPLETION_2026-12-01.md` — open-item checklist.

@@ -611,6 +611,13 @@
                                         theme_text_color: "Custom"
                                         text_color: app.theme_cls.onSurfaceColor
 
+                            # Skeleton result rows while the query is in flight
+                            MelodifyShimmerTrackList:
+                                id: search_loading_skeleton
+                                opacity: 1 if app.search_loading else 0
+                                height: dp(296) if app.search_loading else 0
+                                disabled: not app.search_loading
+
                             MDLabel:
                                 id: search_no_results_label
                                 text: "No results found"

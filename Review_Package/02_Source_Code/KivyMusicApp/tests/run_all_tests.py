@@ -1,5 +1,5 @@
 """
-KivyMusicApp Master Test Suite Runner
+Melodify Master Test Suite Runner
 Executes all regression, visual geometry, touch routing, settings persistence,
 lyrics math, and dynamic data tests across clean isolated processes in headless mode.
 """
@@ -30,6 +30,7 @@ TEST_MODULES = [
     ("SimpMusic Dynamic Palette & Theming", "test_simpmusic_color_palette.py"),
     ("Mini Player Startup & Swipe Dismiss", "test_mini_player_startup_and_swipe_dismiss.py"),
     ("YouTube Buffering & Progressive Streaming", "test_youtube_buffering_and_progressive_streaming.py"),
+    ("Spinner & Shimmer Loading Effects", "test_loading_effects.py"),
     ("YouTube Extraction Resilience & PO-Token Hooks", "test_youtube_extraction_resilience.py"),
     ("Dynamic Multi-Provider Recommendation Engine", "test_dynamic_recommendation_engine.py"),
     ("Performance Telemetry & Runtime Counters", "test_telemetry_service.py"),
@@ -37,11 +38,13 @@ TEST_MODULES = [
     ("Comprehensive 13-Suite UI/UX Audit", "test_comprehensive_audit.py"),
     ("UI Interaction Regressions (2026-11-27)", "test_ui_interaction_regressions.py"),
     ("Unified Activity/Trace/Metric Telemetry", "test_activity_telemetry.py"),
+    ("Engineering Review Phase 1 Fixes", "test_engineering_review_fixes.py"),
+    ("Melodify Unified Naming", "test_naming.py"),
 ]
 
 def main():
     print("=" * 70)
-    print("KIVYMUSICAPP MASTER HEADLESS TEST SUITE")
+    print("MELODIFY MASTER HEADLESS TEST SUITE")
     print(f"Python: {sys.version.split()[0]} | Working Dir: {TEST_DIR}")
     print("=" * 70)
     # Test output is decoded with errors="replace" and can contain U+FFFD; make stdout

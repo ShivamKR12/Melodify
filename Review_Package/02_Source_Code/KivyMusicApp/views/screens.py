@@ -70,6 +70,7 @@ class PlayerScreen(MDScreen):
 class LyricsScreen(MDScreen):
     has_synced_lyrics = BooleanProperty(False)
     show_offset_controls = BooleanProperty(False)
+    lyrics_loading = BooleanProperty(False)
 
     def toggle_offset_controls(self):
         self.show_offset_controls = not self.show_offset_controls

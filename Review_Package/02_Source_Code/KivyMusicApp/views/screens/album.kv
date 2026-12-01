@@ -127,6 +127,13 @@
                         theme_text_color: "Custom"
                         text_color: app.theme_cls.onSurfaceVariantColor
 
+                # Skeleton placeholders while the tracklist loads
+                MelodifyShimmerTrackList:
+                    id: album_loading_skeleton
+                    opacity: 1 if app.album_loading else 0
+                    height: dp(296) if app.album_loading else 0
+                    disabled: not app.album_loading
+
                 # Real Dynamic Tracklist
                 EmbeddedRecycleView:
                     id: album_tracks_list
