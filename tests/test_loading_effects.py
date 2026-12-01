@@ -67,6 +67,11 @@ def run_test(on_complete=None):
         assert hasattr(shimmer, "base_color") and hasattr(shimmer, "highlight_color")
         assert hasattr(shimmer, "radius") and hasattr(shimmer, "sweep_duration")
         assert shimmer.sweep_duration == 1.65, "Sweep duration should match the demo (1.65s)"
+        light_mode = getattr(app.theme_cls, "theme_style", "Light") == "Light"
+        expected_base = [0.87, 0.87, 0.89, 1.0] if light_mode else [0.141, 0.141, 0.141, 1.0]
+        assert shimmer.base_color == expected_base, (
+            f"Shimmer base color must follow the app theme ({app.theme_cls.theme_style})"
+        )
         shimmer._start_anim()
         assert shimmer._anim is not None, "Shimmer sweep must start"
         shimmer._stop_anim()

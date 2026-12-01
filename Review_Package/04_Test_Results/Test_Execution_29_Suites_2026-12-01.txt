@@ -56,5 +56,8 @@ TIER DISCIPLINE (GEMINI.md §20-§25):
   Device: NOT VERIFIED — physical phone disconnected; no new APK built for this commit.
   Performance telemetry: desktop timings above; no new device trace captured.
 
-This file records the 29-suite run after the loading-effects commit. The prior
+Re-run after the theme-aware shimmer refinement (commit on main after eae63f6):
+29/29 suites passed, 0 crashes, total 210.92s. Loading-effects suite 7.57s.
+
+This file records the 29-suite runs after the loading-effects work. The prior
 28-suite baseline log is retained in Test_Execution.txt.

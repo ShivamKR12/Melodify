@@ -43,7 +43,8 @@
 ### Shimmer (`views/components.py` — `ShimmerLoading`)
 - `StencilView` skeleton with rounded base, clipped 1.65s `in_out_cubic` sweep,
   theme-aware `base_color`/`highlight_color`/`radius`, and the same pause-on-detach
-  lifecycle as the spinner.
+  lifecycle as the spinner. Light mode uses neutral light surfaces instead of the
+  demo's dark skeleton colors, while explicit KV `base_color` values are preserved.
 - Reusable Factory primitives: `MelodifyShimmerLine`, `MelodifyShimmerThumb`,
   `MelodifyShimmerAvatar`, `MelodifyShimmerTrackRow`, `MelodifyShimmerTrackList`,
   `MelodifyShimmerCard`, `MelodifyShimmerShelf`.

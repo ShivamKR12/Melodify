@@ -1727,6 +1727,19 @@ class ShimmerLoading(StencilView):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        # The demo is dark-only; use neutral light-theme surfaces when the app
+        # is in Light mode so skeletons don't read as dark blocks on a light UI.
+        from kivymd.app import MDApp
+
+        app = MDApp.get_running_app()
+        theme = getattr(app, "theme_cls", None)
+        if (
+            theme is not None
+            and getattr(theme, "theme_style", "Light") == "Light"
+            and "base_color" not in kwargs
+        ):
+            self.base_color = [0.87, 0.87, 0.89, 1.0]
+            self.highlight_color = [1, 1, 1, 0.55]
         self._shimmer_tex = self._build_shimmer_texture()
         self.bind(base_color=self._on_colors, highlight_color=self._on_colors)
         if self.auto_start:
