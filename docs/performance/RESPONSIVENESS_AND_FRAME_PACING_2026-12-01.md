@@ -253,7 +253,7 @@ All are pure Python, require no native/Android changes, and are covered by the
 `KIVY_HEADLESS=1` suite:
 
 - Precompute the `AnimatedBackground` UV grid and reuse one vertex buffer, so a
-  tick no longer allocates 81 subm lists. (Computation hygiene; **visual parity
+  tick no longer allocates 81 sub-lists. (Computation hygiene; **visual parity
   still needs a device screenshot**.)
 - Add 120 Hz / 144 Hz frame-budget counters to telemetry (additive only).
 - Fold `forgotten` / `daily_mix` into the Home DB prefetch snapshot.
