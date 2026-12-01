@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 import urllib.error
@@ -24,16 +25,22 @@ class RunnerError(RuntimeError):
 
 
 def _run_short_cmd(args: List[str], cwd: str, timeout_s: float = 3.0) -> tuple[int, str]:
+    kwargs: Dict[str, Any] = {
+        "cwd": cwd or None,
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "timeout": timeout_s,
+    }
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        startupinfo = subprocess.STARTUPINFO()
+        startupinfo.dwFlags |= getattr(subprocess, "STARTF_USESHOWWINDOW", 0)
+        startupinfo.wShowWindow = getattr(subprocess, "SW_HIDE", 0)
+        kwargs["startupinfo"] = startupinfo
     try:
-        proc = subprocess.run(
-            args,
-            cwd=cwd or None,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_s,
-        )
+        proc = subprocess.run(args, **kwargs)
         return proc.returncode, (proc.stdout or "").strip()
     except (OSError, subprocess.SubprocessError):
         return 1, ""

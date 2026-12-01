@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -56,13 +57,22 @@ def default_plugin_dir() -> Path:
     return (Path.home() / ".gemini" / "config" / "plugins" / PLUGIN_DIR_NAME).resolve()
 
 
+def _preferred_python(python_exe: Optional[str]) -> str:
+    py = python_exe or sys.executable
+    if os.name == "nt" and not python_exe:
+        pyw = Path(py).with_name("pythonw.exe")
+        if pyw.exists():
+            return str(pyw)
+    return py
+
+
 def install_plugin_bundle(
     plugin_dir: Optional[Path] = None,
     python_exe: Optional[str] = None,
 ) -> Path:
     """Write the Antigravity plugin files pointing to this repo's peer_bridge scripts."""
     target = plugin_dir or default_plugin_dir()
-    py = python_exe or sys.executable
+    py = _preferred_python(python_exe)
     tools_dir = Path(__file__).resolve().parent
     mcp_script = str(tools_dir / "mcp_stdio.py")
     hook_script = str(tools_dir / "session_hook.py")

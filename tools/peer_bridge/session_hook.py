@@ -42,20 +42,26 @@ def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
         "stdin": subprocess.DEVNULL,
         "close_fds": True,
     }
+    exe = sys.executable
     if os.name == "nt":
-        creationflags = (
-            getattr(subprocess, "DETACHED_PROCESS", 0)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        pyw = Path(exe).with_name("pythonw.exe")
+        if pyw.exists():
+            exe = str(pyw)
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
         )
         kwargs["creationflags"] = creationflags
+        startupinfo = subprocess.STARTUPINFO()
+        startupinfo.dwFlags |= getattr(subprocess, "STARTF_USESHOWWINDOW", 0)
+        startupinfo.wShowWindow = getattr(subprocess, "SW_HIDE", 0)
+        kwargs["startupinfo"] = startupinfo
     else:
         kwargs["start_new_session"] = True
 
     with log_path.open("a", encoding="utf-8") as log_fh:
         kwargs["stdout"] = log_fh
         kwargs["stderr"] = log_fh
-        subprocess.Popen([sys.executable, daemon_script], **kwargs)
+        subprocess.Popen([exe, daemon_script], **kwargs)
     return True
 
 
