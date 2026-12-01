@@ -14,8 +14,8 @@ if git diff --cached --quiet -- app_core controllers models services utils views
 fi
 
 if command -v python >/dev/null 2>&1; then
-    python tools/kb_sync.py sync --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
+    python tools/kb_sync.py sync --seed-git --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
 elif command -v python3 >/dev/null 2>&1; then
-    python3 tools/kb_sync.py sync --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
+    python3 tools/kb_sync.py sync --seed-git --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
 fi
 exit 0

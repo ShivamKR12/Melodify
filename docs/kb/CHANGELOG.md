@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-02 01:45:42` | `5dc20be` | `kb_rules, tests, peer_bridge` | **docs(kb): unify rules/skills and add auto-updating living Knowledge Base** — _Why: replace scattered dated reports and fragmented rule files with canonical AGENTS.md + .agents/skills/ + AST-synced docs/kb/ via core.hooksPath .githooks and publish_handoff._ | `.githooks/commit-msg`, `.githooks/pre-commit`, `AGENTS.md`, `docs/archive/performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md`, `docs/archive/performance/SCREEN_PERFORMANCE_REPORT.md` (+44) |
 | `2026-12-02 01:30:23` | `2239112` | `peer_bridge, tests` | **chore(peer-bridge): pin runtime to Melodify and add migration handoff** | `docs/handoff/ANTIGRAVITY_MIGRATION_HANDOFF_2026-12-02.md`, `tools/peer_bridge/config.py`, `tools/peer_bridge/session_hook.py`, `tools/peer_bridge/tests/test_peer_bridge.py` |
 | `2026-12-02 01:09:09` | `042205a` | `kb_rules, peer_bridge, tests` | **feat(peer-bridge): add Antigravity <-> OpenCode sync, locks, and handoff recovery** | `.opencode/commands/sync.md`, `AGENTS.md`, `docs/planning/LOCAL_AGENT_SYNC_2026-12-02.md`, `tools/peer_bridge/antigravity_runner.py`, `tools/peer_bridge/config.py` (+6) |
 | `2026-12-02 00:35:31` | `97ab32b` | `ci` | **fix(ci): use explicit CCACHE_DIR path and upgrade setup-java to v5** | `.github/workflows/build.yml`, `docs/planning/CI_PATH_AND_SKIP_UPDATE_FIX_2026-12-01.md` |
