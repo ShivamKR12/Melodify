@@ -165,6 +165,7 @@ class MusicApp(MDApp):
 
     search_state = StringProperty("empty")
     search_loading = BooleanProperty(False)
+    home_loading = BooleanProperty(False)
     active_search_provider = StringProperty("all")
     search_placeholder = StringProperty("Search for songs...")
 

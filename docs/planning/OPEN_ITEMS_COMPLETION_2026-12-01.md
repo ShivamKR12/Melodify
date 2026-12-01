@@ -19,9 +19,16 @@ Work code-fixable items first, batch them into one APK, then run one consolidate
 - [x] Target API 33 → 36: **decision recorded** — keep 33 for this debug APK; switch to 36 before any Play release (avoids unnecessary SDK cache invalidation now).
 - [x] Platform feature matrix documented in `Review_Package/01_Project_Overview/Known_Issues.md`.
 
+## Loading effects (HTML demos → Kivy)
+- [x] YouTube-style buffering spinner (58dp ring, 1.25s rotation, 1.45s grow/shrink arc via `dashes`, `BUFFERING` caption) applied to all existing loading states.
+- [x] Shimmer skeleton loader (1.65s clipped gradient sweep + reusable card/row/list primitives) applied to Home, search, album, podcasts and lyrics loading states.
+- [x] `tests/test_loading_effects.py` added (8 checks); master battery now 29 suites, all green. Headless only — sweep clipping/frame pacing still need device proof.
+- [ ] Reduced-motion / pause / 2x speed controls from the demos are deliberately not ported (no Kivy media-query; hidden widgets already stop animating).
+
 ## Build / verification
-- [ ] Tag a Melodify APK after fixes (v0.1.16) and measure warm CI cache.
-- [ ] Device: install, telemetry user-action events, WiFi export, library cards/rows/back, scroll stop, Hindi lyrics, foreground service, screenshots/logcat.
+- [x] Tagged `v0.1.16` and pushed; CI build running. Warm-cache timing to be read from Actions log.
+- [ ] No new tag yet: loading effects are committed to `main` only. Per `RULES.md` §4, wait for the device to reconnect and batch into one next-version APK with the unverified v0.1.16 fixes.
+- [ ] Device: install v0.1.16, telemetry user-action events, WiFi export, library cards/rows/back, UP NEXT close X/Back, scroll stop, Hindi lyrics, foreground service, screenshots/logcat — blocked until phone reconnects.
 - [ ] Refresh Review_Package + ZIP with new evidence.
 
 ## Notes

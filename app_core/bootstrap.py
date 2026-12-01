@@ -382,7 +382,15 @@ class AppBootstrap:
             set_status(55, "Preparing interface...")
             # DB reads for the Home shelves run on a worker; the UI snapshot is
             # applied back on the main thread before populate_home_screen_data().
-            app.catalog.prefetch_home_db_async(app.populate_home_screen_data)
+            # Show the shimmer skeleton until the DB snapshot is applied on the
+            # main thread (prefetch_home_db_async schedules on_ready there).
+            app.home_loading = True
+
+            def _home_ready():
+                app.home_loading = False
+                app.populate_home_screen_data()
+
+            app.catalog.prefetch_home_db_async(_home_ready)
             if sm.has_screen("library"):
                 lib_screen = sm.get_screen("library")
                 if "library_list" in lib_screen.ids:

@@ -114,6 +114,7 @@ class LyricsCoordinator:
             self._cleanup_sheet_timers(reset_scroll_top=True)
             box.clear_widgets()
             lyrics_screen.has_synced_lyrics = False
+            lyrics_screen.lyrics_loading = False
             app._fullscreen_lyrics_key = None
             app._active_parsed_lyrics = []
             app._lyric_line_widgets = []
@@ -336,10 +337,13 @@ class LyricsCoordinator:
         synced = getattr(track, "synced_lyrics", "").strip()
         plain = getattr(track, "lyrics", "").strip()
         if synced or (plain and "dummy lyrics" not in plain.lower() and "fetching lyrics" not in plain.lower()):
+            if lyrics_screen is not None:
+                lyrics_screen.lyrics_loading = False
             populate_lyrics(synced, plain)
         else:
             if lyrics_screen is not None:
                 lyrics_screen.has_synced_lyrics = False
+                lyrics_screen.lyrics_loading = True
             box.add_widget(
                 MDLabel(
                     text="Fetching synchronized lyrics...",
@@ -355,6 +359,8 @@ class LyricsCoordinator:
             )
 
             def on_fetched(res):
+                if lyrics_screen is not None:
+                    lyrics_screen.lyrics_loading = False
                 track.lyrics = getattr(res, "plain", str(res))
                 track.synced_lyrics = getattr(res, "synced", "")
                 if app.player_controller.active_track is not track:

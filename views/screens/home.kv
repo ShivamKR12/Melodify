@@ -498,6 +498,81 @@
                         spacing: dp(16)
                         padding: [dp(16), dp(12)]
 
+        # Shimmer skeleton shown until the off-thread Home DB snapshot is applied.
+        # Last-but-one child so the floating top bar stays above it.
+        MDBoxLayout:
+            id: home_loading_skeleton
+            orientation: "vertical"
+            size_hint: 1, 1
+            md_bg_color: app.theme_cls.backgroundColor
+            opacity: 1 if app.home_loading else 0
+            disabled: not app.home_loading
+            padding: ["0dp", "68dp", "0dp", "96dp"]
+            spacing: "18dp"
+
+            MDBoxLayout:
+                orientation: "vertical"
+                adaptive_height: True
+                padding: ["16dp", "0dp", "16dp", "0dp"]
+                spacing: "8dp"
+                MelodifyShimmerLine:
+                    width: dp(110)
+                    height: dp(10)
+                MelodifyShimmerLine:
+                    width: dp(200)
+                    height: dp(26)
+                    radius: [dp(8)]
+
+            DirectionalHorizontalScrollView:
+                size_hint_y: None
+                height: "48dp"
+                do_scroll_y: False
+                do_scroll_x: True
+                bar_width: "2dp"
+                MDBoxLayout:
+                    adaptive_size: True
+                    height: "48dp"
+                    padding: ["8dp", "8dp", "8dp", "8dp"]
+                    spacing: "8dp"
+                    MelodifyShimmerLine:
+                        width: dp(64)
+                        height: dp(32)
+                        radius: [dp(16)]
+                    MelodifyShimmerLine:
+                        width: dp(72)
+                        height: dp(32)
+                        radius: [dp(16)]
+                    MelodifyShimmerLine:
+                        width: dp(68)
+                        height: dp(32)
+                        radius: [dp(16)]
+                    MelodifyShimmerLine:
+                        width: dp(80)
+                        height: dp(32)
+                        radius: [dp(16)]
+
+            MDBoxLayout:
+                orientation: "vertical"
+                adaptive_height: True
+                padding: ["16dp", "0dp", "16dp", "0dp"]
+                spacing: "8dp"
+                MelodifyShimmerLine:
+                    width: dp(190)
+                    height: dp(17)
+                ShimmerLoading:
+                    size_hint: None, None
+                    size: dp(328), dp(148)
+                    pos_hint: {"center_x": .5}
+                    radius: [dp(13)]
+
+            MelodifyShimmerLine:
+                size_hint: None, None
+                width: dp(190)
+                height: dp(17)
+                pos_hint: {"x": .08}
+
+            MelodifyShimmerShelf:
+
         # Floating top bar: transparent over the gradient, opaque once content scrolls under it
         MDBoxLayout:
             id: home_top_bar

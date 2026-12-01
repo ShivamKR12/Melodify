@@ -13,6 +13,7 @@ from kivymd.uix.button import MDIconButton, MDFabButton
 from kivymd.uix.slider import MDSlider
 from kivymd.uix.scrollview import MDScrollView, StretchOverScrollStencil
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.stencilview import StencilView
 from kivy.uix.widget import Widget
 from kivy.graphics import Color, Ellipse, Rectangle, Mesh, Line, RoundedRectangle, PushMatrix, PopMatrix, Rotate
 from kivy.core.image import Image as CoreImage
@@ -1247,51 +1248,75 @@ class YouTubeLoadingCircle(Widget):
     YouTube-style continuous rotating loading and buffering spinner:
     - Continuous 360-degree smooth linear rotation (no stutter, no dot-based jumping).
     - Polished circular open arc with rounded caps ('round').
-    - Fully reactive: starts rotation when active=True and visible; stops when inactive/hidden to preserve CPU & battery.
+    - Arc grows and shrinks like YouTube's buffering spinner (dasharray/dashoffset animation).
+    - Fully reactive: starts rotation when active=True and visible; stops when inactive/hidden.
     - Adaptable sizing and colors (defaults to theme primaryColor or clean white).
     """
     angle = NumericProperty(0)
-    line_width = NumericProperty(dp(3.5))
+    arc_progress = NumericProperty(0)  # 0 to 1 for dash array animation
+    arc_angle = NumericProperty(0)  # For dash_offset animation
+    line_width = NumericProperty(dp(4.2))
     color = ColorProperty([1, 1, 1, 0.95])
     active = BooleanProperty(True)
+    _anim_rot = None
+    _anim_arc = None
+    _anim_angle = None
 
     def __init__(self, **kwargs):
         kwargs.setdefault('size_hint', (None, None))
-        kwargs.setdefault('size', (dp(40), dp(40)))
+        kwargs.setdefault('size', (dp(58), dp(58)))
         super().__init__(**kwargs)
-        self._anim = None
+        self._anim_rot = None
+        self._anim_arc = None
+        self._anim_angle = None
         self.bind(active=self._on_active, opacity=self._on_visibility, parent=self._on_parent)
-        Clock.schedule_once(lambda dt: self._start_anim() if (self.active and self.opacity > 0) else None, 0)
+        Clock.schedule_once(lambda dt: self._start_anims() if (self.active and self.opacity > 0) else None, 0)
 
-    def _start_anim(self):
-        self._stop_anim()
-        self.angle = 0
-        self._anim = Animation(angle=-360, duration=0.85, t='linear')
-        self._anim.repeat = True
-        self._anim.start(self)
+    def _start_anims(self):
+        self._stop_anims()
+        self.arc_progress = 0
+        self.arc_angle = 0
+        # Continuous rotation (1.25s per full rotation like YouTube)
+        self._anim_rot = Animation(angle=-360, duration=1.25, t='linear')
+        self._anim_rot.repeat = True
+        self._anim_rot.start(self)
+        # Arc grow/shrink cycle (1.45s like YouTube)
+        self._anim_arc = Animation(arc_progress=1, duration=1.45, t='in_out_cubic')
+        self._anim_arc.repeat = True
+        self._anim_arc.start(self)
+        # Arc angle for dash_offset (full circle over 1.45s)
+        self._anim_angle = Animation(arc_angle=360, duration=1.45, t='linear')
+        self._anim_angle.repeat = True
+        self._anim_angle.start(self)
 
-    def _stop_anim(self):
-        if self._anim:
-            self._anim.stop(self)
-            self._anim = None
+    def _stop_anims(self):
+        if self._anim_rot:
+            self._anim_rot.stop(self)
+            self._anim_rot = None
+        if self._anim_arc:
+            self._anim_arc.stop(self)
+            self._anim_arc = None
+        if self._anim_angle:
+            self._anim_angle.stop(self)
+            self._anim_angle = None
 
     def _on_active(self, instance, value):
         if value and self.opacity > 0 and self.parent:
-            self._start_anim()
+            self._start_anims()
         else:
-            self._stop_anim()
+            self._stop_anims()
 
     def _on_visibility(self, instance, value):
         if value > 0 and self.active and self.parent:
-            self._start_anim()
+            self._start_anims()
         else:
-            self._stop_anim()
+            self._stop_anims()
 
     def _on_parent(self, instance, value):
         if value is None:
-            self._stop_anim()
+            self._stop_anims()
         elif self.active and self.opacity > 0:
-            self._start_anim()
+            self._start_anims()
 
 
 Builder.load_string('''
@@ -1303,11 +1328,35 @@ Builder.load_string('''
             origin: root.center
         Color:
             rgba: root.color
+        # Faint full track
         Line:
-            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height)/2 - root.line_width), 0, 280)
+            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 360)
             width: root.line_width
             cap: 'round'
+            dashes: [0.001, 360]
+        # YouTube-style growing/shrinking arc with rounded caps
+        Line:
+            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 280)
+            width: root.line_width
+            cap: 'round'
+            dashes: [max(dp(1), root.arc_progress * 280), max(dp(1), (1.0 - root.arc_progress) * 280)]
+            dash_offset: -root.arc_angle * 0.1
         PopMatrix
+
+<ShimmerLoading>:
+    canvas.after:
+        Color:
+            rgba: root.base_color
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: root.radius
+        Color:
+            rgba: (1, 1, 1, 1)
+        Rectangle:
+            texture: root._shimmer_tex
+            pos: (self.x - self.width * 0.5 + root._progress * self.width * 2.0), self.y
+            size: (self.width * 0.5, self.height)
 
 <PlayerTimelineSlider>:
     canvas:
@@ -1656,5 +1705,160 @@ class SleeveFanWidget(Widget):
                         dash_offset=dp(3.5),
                     )
                 PopMatrix()
+
+
+class ShimmerLoading(StencilView):
+    """Skeleton placeholder with a looping shimmer sweep.
+
+    A small pre-baked gradient texture provides the soft highlight band, so the
+    effect needs no shader/RenderContext at runtime and stays cheap on Android.
+    The band sweeps left-to-right on a configurable loop and stops when the
+    widget is detached or explicitly disabled via ``auto_start``.
+    """
+
+    base_color = ColorProperty([0.141, 0.141, 0.141, 1.0])
+    highlight_color = ColorProperty([1, 1, 1, 0.12])
+    radius = ListProperty([dp(6)])
+    sweep_duration = NumericProperty(1.65)
+    auto_start = BooleanProperty(True)
+    _progress = NumericProperty(0)
+    _shimmer_tex = ObjectProperty(None)
+    _anim = None
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self._shimmer_tex = self._build_shimmer_texture()
+        self.bind(base_color=self._on_colors, highlight_color=self._on_colors)
+        if self.auto_start:
+            Clock.schedule_once(lambda dt: self._start_anim(), 0)
+
+    def _build_shimmer_texture(self):
+        """Build a 64x1 gradient texture: transparent -> highlight -> transparent."""
+        from kivy.graphics.texture import Texture
+
+        width = 64
+        r, g, b, a = self.highlight_color
+        buf = bytearray()
+        for i in range(width):
+            t = i / (width - 1)
+            alpha = (1.0 - abs(2.0 * t - 1.0)) ** 1.5
+            buf.extend(
+                (
+                    int(max(0.0, min(1.0, r)) * 255),
+                    int(max(0.0, min(1.0, g)) * 255),
+                    int(max(0.0, min(1.0, b)) * 255),
+                    int(max(0.0, min(1.0, a)) * alpha * 255),
+                )
+            )
+        tex = Texture.create(size=(width, 1), colorfmt="rgba")
+        tex.blit_buffer(bytes(buf), colorfmt="rgba", bufferfmt="ubyte")
+        return tex
+
+    def _on_colors(self, instance, value):
+        self._shimmer_tex = self._build_shimmer_texture()
+
+    def _start_anim(self):
+        self._stop_anim()
+        self._progress = 0
+        self._anim = Animation(
+            _progress=1, duration=max(0.1, self.sweep_duration), t="in_out_cubic"
+        )
+        self._anim.repeat = True
+        self._anim.start(self)
+
+    def _stop_anim(self):
+        if self._anim:
+            self._anim.stop(self)
+            self._anim = None
+
+    def on_parent(self, instance, parent):
+        if parent is None:
+            self._stop_anim()
+        elif self.auto_start:
+            self._start_anim()
+
+
+Factory.register('ShimmerLoading', cls=ShimmerLoading)
+
+# Reusable skeleton primitives matching the shimmer demo (hero / thumbnail /
+# avatar / text lines). Registered after ShimmerLoading so the dynamic classes
+# can resolve their base at parse time.
+Builder.load_string('''
+<MelodifyShimmerLine@ShimmerLoading>:
+    size_hint: None, None
+    height: dp(10)
+    radius: [dp(5)]
+
+<MelodifyShimmerThumb@ShimmerLoading>:
+    size_hint: None, None
+    size: dp(56), dp(56)
+    radius: [dp(8)]
+
+<MelodifyShimmerAvatar@ShimmerLoading>:
+    size_hint: None, None
+    size: dp(34), dp(34)
+    radius: [dp(17)]
+
+<MelodifyShimmerTrackRow@MDBoxLayout>:
+    orientation: "horizontal"
+    adaptive_height: True
+    padding: ["16dp", "6dp", "16dp", "6dp"]
+    spacing: "12dp"
+    MelodifyShimmerThumb:
+    MDBoxLayout:
+        orientation: "vertical"
+        adaptive_height: True
+        spacing: "6dp"
+        pos_hint: {"center_y": .5}
+        MelodifyShimmerLine:
+            width: dp(180)
+        MelodifyShimmerLine:
+            width: dp(110)
+            height: dp(8)
+
+<MelodifyShimmerTrackList@MDBoxLayout>:
+    orientation: "vertical"
+    size_hint_y: None
+    spacing: dp(8)
+    MelodifyShimmerTrackRow:
+    MelodifyShimmerTrackRow:
+    MelodifyShimmerTrackRow:
+    MelodifyShimmerTrackRow:
+
+<MelodifyShimmerCard@MDBoxLayout>:
+    orientation: "vertical"
+    size_hint_x: None
+    width: dp(140)
+    adaptive_height: True
+    spacing: dp(8)
+    ShimmerLoading:
+        size_hint: None, None
+        size: dp(140), dp(80)
+        radius: [dp(10)]
+    MDBoxLayout:
+        orientation: "horizontal"
+        adaptive_height: True
+        spacing: dp(8)
+        MelodifyShimmerAvatar:
+        MDBoxLayout:
+            orientation: "vertical"
+            adaptive_height: True
+            spacing: dp(6)
+            pos_hint: {"center_y": .5}
+            MelodifyShimmerLine:
+                width: dp(80)
+            MelodifyShimmerLine:
+                width: dp(52)
+                height: dp(8)
+
+<MelodifyShimmerShelf@MDBoxLayout>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: dp(148)
+    padding: ["16dp", "0dp", "16dp", "0dp"]
+    spacing: dp(12)
+    MelodifyShimmerCard:
+    MelodifyShimmerCard:
+''')
 
 

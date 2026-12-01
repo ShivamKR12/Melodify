@@ -137,6 +137,44 @@
                         padding: ["16dp", "150dp", "16dp", "150dp"]
                         spacing: "12dp"
 
+                # Shimmer skeleton while synced lyrics are being fetched
+                MDBoxLayout:
+                    id: lyrics_loading_skeleton
+                    orientation: "vertical"
+                    size_hint: 1, 1
+                    md_bg_color: [0.06, 0.06, 0.09, 0.94]
+                    opacity: 1 if root.lyrics_loading else 0
+                    disabled: not root.lyrics_loading
+                    padding: ["16dp", "150dp", "16dp", "150dp"]
+                    spacing: "18dp"
+
+                    MelodifyShimmerLine:
+                        size_hint: None, None
+                        width: dp(180)
+                        height: dp(22)
+                        pos_hint: {"center_x": .5}
+                        radius: [dp(8)]
+                    MelodifyShimmerLine:
+                        size_hint: None, None
+                        width: dp(290)
+                        height: dp(16)
+                        pos_hint: {"center_x": .5}
+                    MelodifyShimmerLine:
+                        size_hint: None, None
+                        width: dp(240)
+                        height: dp(16)
+                        pos_hint: {"center_x": .5}
+                    MelodifyShimmerLine:
+                        size_hint: None, None
+                        width: dp(300)
+                        height: dp(16)
+                        pos_hint: {"center_x": .5}
+                    MelodifyShimmerLine:
+                        size_hint: None, None
+                        width: dp(160)
+                        height: dp(16)
+                        pos_hint: {"center_x": .5}
+
                 # Floating Timing Offset Button (visible when synced lyrics are active & pill collapsed)
                 MDCard:
                     id: lyrics_offset_trigger
