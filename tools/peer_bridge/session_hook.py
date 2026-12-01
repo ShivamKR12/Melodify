@@ -95,6 +95,16 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
     claims = list_active_claims()
     latest_handoff = get_latest_handoff()
     notes: list[str] = []
+    env_pid = os.environ.get("ANTIGRAVITY_PROJECT_ID", "").strip()
+    hook_cwd = str(stdin_payload.get("cwd") or os.getcwd()).replace("\\", "/").lower()
+    cfg_root = str(cfg.workspace_root or "").replace("\\", "/").lower()
+    if (cfg.pinned_project_id and env_pid and env_pid != cfg.pinned_project_id) or (
+        cfg_root and "desktop/music" in hook_cwd and "desktop/music" not in cfg_root
+    ):
+        notes.append(
+            f"LEGACY WORKSPACE WARNING: Session started outside {cfg.workspace_root}; "
+            f"stop working in legacy Desktop\\Music and switch to {cfg.workspace_root}."
+        )
     if unread:
         senders = sorted({str(m.get("sender") or "peer") for m in unread})
         notes.append(

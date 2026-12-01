@@ -26,9 +26,11 @@ from tools.peer_bridge.config import (  # noqa: E402
     ack_inbox,
     append_inbox_message,
     atomic_write_json,
+    load_runtime,
     read_inbox,
     runtime_path,
     save_config,
+    save_runtime_from_env,
 )
 from tools.peer_bridge.install import install_plugin_bundle  # noqa: E402
 from tools.peer_bridge.local_sync import (  # noqa: E402
@@ -753,6 +755,35 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
             )
             self.assertEqual(out["status"], "answered")
             self.assertEqual(m_oc.call_args.kwargs["model"], "")
+
+    def test_pinned_project_id_blocks_legacy_override(self) -> None:
+        cfg = BridgeConfig(
+            node_name="shivam-pc",
+            listen_host="127.0.0.1",
+            listen_port=0,
+            auth_token="local-tok",
+            workspace_root=str(self.ws),
+            pinned_project_id="proj-melodify",
+        )
+        save_config(cfg, self.bridge_dir)
+        atomic_write_json(
+            runtime_path(self.bridge_dir),
+            {"project_id": "proj-melodify", "last_conversation_id": "conv-melodify"},
+        )
+        with mock.patch.dict(
+            os.environ,
+            {
+                "ANTIGRAVITY_LS_ADDRESS": "127.0.0.1:59999",
+                "ANTIGRAVITY_CSRF_TOKEN": "new-csrf",
+                "ANTIGRAVITY_PROJECT_ID": "proj-legacy-music",
+                "ANTIGRAVITY_CONVERSATION_ID": "conv-legacy-music",
+            },
+        ):
+            save_runtime_from_env(extra={"last_conversation_id": "conv-legacy-music"}, bridge_dir=self.bridge_dir)
+        rt = load_runtime(self.bridge_dir)
+        self.assertEqual(rt["project_id"], "proj-melodify")
+        self.assertEqual(rt["last_conversation_id"], "conv-melodify")
+        self.assertEqual(rt["csrf_token"], "new-csrf")
 
 
 if __name__ == "__main__":

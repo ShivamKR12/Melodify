@@ -87,6 +87,7 @@ class BridgeConfig:
     allowed_read_roots: List[str] = field(default_factory=list)
     agent_backend: str = "auto"  # "auto" | "conversation_service" | "inbox"
     default_model: str = "flash"
+    pinned_project_id: str = ""
     peers: Dict[str, PeerEntry] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -103,6 +104,7 @@ class BridgeConfig:
             "allowed_read_roots": list(self.allowed_read_roots),
             "agent_backend": self.agent_backend,
             "default_model": self.default_model,
+            "pinned_project_id": self.pinned_project_id,
             "peers": {k: v.to_dict() for k, v in self.peers.items()},
         }
 
@@ -125,6 +127,7 @@ class BridgeConfig:
             ],
             agent_backend=str(data.get("agent_backend") or "auto"),
             default_model=str(data.get("default_model") or "flash"),
+            pinned_project_id=str(data.get("pinned_project_id") or "").strip(),
             peers=peers,
         )
 
@@ -210,20 +213,30 @@ def save_runtime_from_env(
     project_id = os.environ.get("ANTIGRAVITY_PROJECT_ID", "").strip()
     conversation_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "").strip()
 
+    cfg = load_config(bridge_dir)
+    pinned_pid = (cfg.pinned_project_id or "").strip()
     existing = load_runtime(bridge_dir)
     updated = dict(existing)
     if ls_address:
         updated["ls_address"] = ls_address
     if csrf_token:
         updated["csrf_token"] = csrf_token
-    if project_id:
-        updated["project_id"] = project_id
-    if conversation_id:
-        updated["last_conversation_id"] = conversation_id
+
+    legacy_caller = bool(pinned_pid and project_id and project_id != pinned_pid)
+    if pinned_pid and not updated.get("project_id"):
+        updated["project_id"] = pinned_pid
+    if not legacy_caller:
+        if project_id:
+            updated["project_id"] = project_id
+        if conversation_id:
+            updated["last_conversation_id"] = conversation_id
     if extra:
         for k, v in extra.items():
-            if v:
-                updated[k] = v
+            if not v:
+                continue
+            if legacy_caller and k in ("last_conversation_id", "project_id"):
+                continue
+            updated[k] = v
 
     if updated:
         updated["updated_at"] = time.time()
