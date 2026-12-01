@@ -10,16 +10,16 @@ package.name = melodify
 package.domain = org.shivam.music
 
 # (str) Source code where the main.py lives
-source.dir = ./Melodify
+source.dir = .
 
 # (list) Source files to include (let empty to include all the files)
 source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf,otf,json,md
 
 # (list) List of directory to exclude (let empty to not exclude anything)
-source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, docs, recipes, android_src, android_res
+source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, docs, recipes, android_src, android_res, Review_Package, tools, telemetry, .agents, .github, .opencode
 
 # (list) List of exclusions using pattern matching
-source.exclude_patterns = tests/*, cache/*, bin/*, *.db, *.db-journal, *.db-wal, *.db-shm, test_tone.wav
+source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, telemetry/*, .agents/*, .github/*, .opencode/*, *.db, *.db-journal, *.db-wal, *.db-shm, *.zip, *.apk, test_tone.wav
 
 # (str) Application versioning (method 1)
 version = 0.1.16
@@ -41,8 +41,8 @@ orientation = portrait
 fullscreen = 0
 
 # (list) Java source & Android resources bundled natively for MediaStyle/MediaSessionCallback
-android.add_src = ./Melodify/android_src
-android.add_resources = ./Melodify/android_res/drawable:drawable
+android.add_src = ./android_src
+android.add_resources = ./android_res/drawable:drawable
 
 # (list) Application services (python-for-android background foreground media service)
 services = MusicPlayback:service/main.py:foreground
@@ -68,8 +68,8 @@ android.allow_backup = True
 # (bool) If True, then automatically accept SDK license
 android.accept_sdk_license = True
 
-# (bool) Skip SDK/platform update checks on every CI build (toolchain is cached)
-android.skip_update = True
+# (bool) Keep False so missing SDK/build-tools components (e.g. aidl) install cleanly on cold CI caches
+android.skip_update = False
 
 [build-flags]
 # (str) Parallel compilation flags for GitHub runners (4+ cores / 16 GB RAM)

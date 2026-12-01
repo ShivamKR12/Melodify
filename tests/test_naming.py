@@ -11,13 +11,38 @@ def _read(rel):
 
 
 def test_buildozer_identity():
+    import configparser
+
     spec = _read("buildozer.spec")
     assert "title = Melodify" in spec
     assert "package.name = melodify" in spec
     assert "package.domain = org.shivam.music" in spec
     assert re.search(r"^version = \d+\.\d+\.\d+$", spec, re.MULTILINE)
     assert "org.shivam.music.kivymusicapp" not in spec
-    print("[PASS] Buildozer title, package id and version format")
+
+    cfg = configparser.ConfigParser()
+    cfg.read(os.path.join(ROOT, "buildozer.spec"), encoding="utf-8")
+    source_dir = cfg.get("app", "source.dir")
+    assert source_dir == ".", f"Expected root source.dir='.', got {source_dir!r}"
+    assert os.path.isfile(os.path.join(ROOT, source_dir, "main.py"))
+
+    for key in ("p4a.local_recipes", "android.add_src"):
+        rel = cfg.get("app", key).strip()
+        assert os.path.isdir(os.path.join(ROOT, rel)), f"Missing {key}: {rel}"
+
+    res_entry = cfg.get("app", "android.add_resources").strip().split(":")[0]
+    assert os.path.isdir(os.path.join(ROOT, res_entry)), f"Missing resource dir: {res_entry}"
+
+    skip_update = cfg.get("app", "android.skip_update", fallback="False").strip().lower()
+    assert skip_update in ("false", "0", "no"), (
+        f"android.skip_update must be False so cold CI installs build-tools/aidl, got {skip_update!r}"
+    )
+
+    excludes = {d.strip() for d in cfg.get("app", "source.exclude_dirs").split(",") if d.strip()}
+    for required_exclude in ("Review_Package", "tools", "tests", ".github", ".opencode"):
+        assert required_exclude in excludes, f"Missing {required_exclude} from source.exclude_dirs"
+
+    print("[PASS] Buildozer title, package id, root paths, exclusions, skip_update and version format")
 
 
 def test_splash_and_source_naming():

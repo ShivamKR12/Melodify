@@ -26,10 +26,27 @@ jobs:
       with:
         fetch-depth: 1
 
-    - name: Get Date
-      id: get-date
+    - name: Get Date & Toolchain Hash
+      id: meta
       run: |
-        echo "date=$(date -u '+%Y%m%d')" >> $GITHUB_OUTPUT
+        echo "date=$(date -u '+%Y%m%d')" >> "$GITHUB_OUTPUT"
+        hash=$(python - <<'PY'
+        import glob, hashlib, os
+        h = hashlib.sha256()
+        with open('buildozer.spec', 'r', encoding='utf-8') as fh:
+            for line in fh:
+                if line.lstrip().startswith('version') and '=' in line:
+                    continue
+                h.update(line.encode('utf-8'))
+        for path in sorted(glob.glob('recipes/**/*', recursive=True)):
+            if os.path.isfile(path):
+                h.update(path.encode('utf-8'))
+                with open(path, 'rb') as rf:
+                    h.update(rf.read())
+        print(h.hexdigest()[:16])
+        PY
+        )
+        echo "hash=$hash" >> "$GITHUB_OUTPUT"
       shell: bash
 
     - name: Set up Python 3.11
@@ -60,21 +77,19 @@ jobs:
         python -m pip install --upgrade "pip<25.0" setuptools wheel
         python -m pip install "cython<3.0" buildozer==1.5.0
 
-    - name: Verify buildozer.spec and Recipes
+    - name: Verify buildozer.spec, Paths and Recipes
       run: |
-        ls -la buildozer.spec
+        ls -la buildozer.spec main.py service/main.py android_src android_res/drawable
         cat buildozer.spec
-        ls -la recipes/kivymd
-        ls -la recipes/materialshapes
+        ls -la recipes/kivymd recipes/materialshapes recipes/materialyoucolor
 
-    # Global SDK/NDK: date-busted daily so a stale toolchain is not reused for
-    # weeks. Local .buildozer: per-run key so each build saves a fresh entry and
-    # restore-keys falls back to the most recent dist/compiled recipes.
+    # Global SDK/NDK: date-busted daily + version-independent toolchain hash.
+    # Local .buildozer: per-run key with prefix restore-keys so compiled dist/recipes reuse across version bumps.
     - name: Cache Buildozer Global (SDK / NDK / platform-tools)
       uses: actions/cache@v4
       with:
         path: ~/.buildozer
-        key: buildozer-global-${{ runner.os }}-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
+        key: buildozer-global-${{ runner.os }}-${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.hash }}
         restore-keys: |
           buildozer-global-${{ runner.os }}-
 
@@ -82,7 +97,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: .buildozer
-        key: ${{ runner.os }}-buildozer-${{ github.run_id }}-${{ hashFiles('buildozer.spec') }}
+        key: ${{ runner.os }}-buildozer-${{ github.run_id }}-${{ steps.meta.outputs.hash }}
         restore-keys: |
           ${{ runner.os }}-buildozer-
 
@@ -98,6 +113,7 @@ jobs:
       env:
         USE_CCACHE: '1'
         CCACHE_MAXSIZE: 2G
+        MAKEFLAGS: -j4
       run: |
         ccache --show-stats || true
         time yes | buildozer -v android debug
