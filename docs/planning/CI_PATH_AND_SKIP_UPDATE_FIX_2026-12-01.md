@@ -21,5 +21,11 @@
 4. Run `python tests/test_naming.py`, `python tests/test_android_media_lifecycle_and_mediastore.py`, and `python tests/run_all_tests.py` in `C:\Users\Shivam\Desktop\Melodify`.
 
 ## Verification tier
-- **Unit / Integration (headless):** `tests/test_naming.py`, `tests/test_android_media_lifecycle_and_mediastore.py`, full `tests/run_all_tests.py`, and local YAML validation.
-- **CI / Device:** Workflow run verification requires pushing/dispatching on GitHub Actions; device APK test remains gated on hardware connection.
+- **Unit / Integration (headless):** `tests/test_naming.py`, `tests/test_android_media_lifecycle_and_mediastore.py`, full `tests/run_all_tests.py` (`30/30` passed in `299.28s` at `2686219`), and local YAML validation.
+- **CI (Ubuntu 22.04):**
+  - Run `46625833124` (`workflow_dispatch`, cold cache) **succeeded** in `17m14s` (`Build with Buildozer (timed)`: `15m38.228s`), producing `melodify-0.1.16-arm64-v8a-debug.apk` (`31,592,993` bytes) and saving global + local `.buildozer` caches.
+  - Follow-up log audit of `46625833124` caught two CI-only issues:
+    1. `CCACHE_DIR: ~/.cache/ccache` was not tilde-expanded inside quotes (`mkdir -p "$CCACHE_DIR"` / p4a subdirs), resulting in `0/0` ccache hits/misses and an `actions/cache@v4` `Path Validation Error` when saving ccache. Fixed in `.github/workflows/build.yml` using explicit `/home/runner/.cache/ccache`.
+    2. `actions/setup-java@v4` logged a deprecation warning; bumped to `actions/setup-java@v5`.
+  - A warm-cache CI run after pushing this workflow patch is needed to measure warm speed + ccache hit rate.
+- **Device:** APK install and on-device runtime pass remain pending (`adb devices` unattached).
