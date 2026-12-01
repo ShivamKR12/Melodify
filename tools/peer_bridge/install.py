@@ -12,6 +12,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parents[2])
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from tools.peer_bridge import __version__  # noqa: E402
 from tools.peer_bridge.config import (  # noqa: E402
     DEFAULT_PORT,
     BridgeConfig,
@@ -72,6 +73,7 @@ def install_plugin_bundle(
 
     plugin_json = {
         "name": PLUGIN_DIR_NAME,
+        "version": __version__,
         "displayName": "Melodify Peer Bridge",
         "description": (
             "Bidirectional agent-to-agent bridge between collaborators' Antigravity "
