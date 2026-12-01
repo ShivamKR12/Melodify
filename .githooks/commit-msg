@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Record commit subject, Why/rationale lines, subsystems, and files into docs/kb/CHANGELOG (fail-open).
+if [ "${MELODIFY_SKIP_KB_SYNC:-0}" = "1" ]; then
+    exit 0
+fi
+
+MSG_FILE="${1:-}"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+    exit 0
+fi
+
+GIT_DIR="$(git rev-parse --git-dir 2>/dev/null || true)"
+if [ -n "$GIT_DIR" ] && { [ -f "$GIT_DIR/MERGE_HEAD" ] || [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ]; }; then
+    exit 0
+fi
+
+if command -v python >/dev/null 2>&1; then
+    python tools/kb_sync.py record-pending --msg-file "$MSG_FILE" --stage >/dev/null 2>&1 || echo "[kb_sync] commit-msg warning: changelog skipped" >&2
+elif command -v python3 >/dev/null 2>&1; then
+    python3 tools/kb_sync.py record-pending --msg-file "$MSG_FILE" --stage >/dev/null 2>&1 || echo "[kb_sync] commit-msg warning: changelog skipped" >&2
+fi
+exit 0

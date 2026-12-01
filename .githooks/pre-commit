@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# Auto-update docs/kb/ARCHITECTURE.md and docs/kb/INDEX.md on code commits (fail-open).
+if [ "${MELODIFY_SKIP_KB_SYNC:-0}" = "1" ]; then
+    exit 0
+fi
+
+GIT_DIR="$(git rev-parse --git-dir 2>/dev/null || true)"
+if [ -n "$GIT_DIR" ] && { [ -f "$GIT_DIR/MERGE_HEAD" ] || [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ]; }; then
+    exit 0
+fi
+
+if git diff --cached --quiet -- app_core controllers models services utils views main.py service tests tools AGENTS.md GEMINI.md .agents .opencode buildozer.spec .github; then
+    exit 0
+fi
+
+if command -v python >/dev/null 2>&1; then
+    python tools/kb_sync.py sync --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
+elif command -v python3 >/dev/null 2>&1; then
+    python3 tools/kb_sync.py sync --stage >/dev/null 2>&1 || echo "[kb_sync] pre-commit warning: KB sync skipped" >&2
+fi
+exit 0

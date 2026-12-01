@@ -407,6 +407,15 @@ def publish_handoff(
             bridge_dir=bridge_dir,
         )
 
+    try:
+        kb_root = Path(ws_root)
+        if (kb_root / "docs" / "kb" / "INDEX.md").exists() and (kb_root / "tools" / "kb_sync.py").exists():
+            from tools.kb_sync import sync_kb  # type: ignore
+
+            sync_kb(repo_root=kb_root, stage=False, seed_git=False)
+    except Exception:
+        pass
+
     return {
         "ok": True,
         "handoff": entry,

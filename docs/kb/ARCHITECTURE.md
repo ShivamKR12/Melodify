@@ -1,0 +1,120 @@
+# Melodify — Living Architecture & Invariants
+
+> Prose sections explain boundaries and *why* modules exist; the auto-generated AST/glob section below is updated automatically by `tools/kb_sync.py`.
+
+## Architectural Boundaries & Data Flow
+
+1. **UI & Coordinators (`main.py` -> `app_core/` -> `views/`):**
+   - `main.py` is strictly a thin Kivy `MDApp` shell holding properties, startup hooks, and thin delegation methods (`DEC-002`). Never add business logic to `main.py`.
+   - Business logic lives cleanly in single-responsibility coordinators (`app_core/bootstrap.py`, `state.py`, `service_container.py`, `lifecycle.py`, `navigation_coordinator.py`, `settings_coordinator.py`, `playback_ui_coordinator.py`, `lyrics_coordinator.py`, `playlist_options_coordinator.py`, `catalog_coordinator.py`, `search_coordinator.py`).
+   - Views are declarative `.kv` screens under `views/screens/` loaded lazily by `LazyScreenManager` (`views/components.py`), mobile-only (`360x640dp` baseline, constraint-based/scrollable for arbitrary aspect ratios, cutouts, and font scaling).
+
+2. **Audio & Streaming Pipeline (`controllers/` -> `services/`):**
+   - Queue/state transitions: `controllers/player_controller.py`.
+   - Desktop PCM DSP path (`services/audio_engine.py`): `decoder_manager.py` -> `dsp_pipeline.py` (10-band RBJ EQ + AutoEq, equal-power crossfade + soft limiter) -> `audio_output.py`. `scipy.signal` stays lazy-imported in `dsp_pipeline.py` to avoid ~2.5s cold-start penalty.
+   - Android playback path: `AndroidAudioEffectBridge` (`services/android_audio_fx.py`) + native foreground service (`service/main.py`, `android_src/org/shivam/music/MediaSessionBridge.java`, mirrored via `services/android_media_lifecycle.py`).
+   - Buffering & extraction: `services/buffer_manager.py` (Range streaming + playable buffer/safety metrics, atomic completion before marking downloaded) + `services/youtube_extractor.py` (multi-client selection, PO-token hook, signed URL expiry refresh, secret redaction).
+   - Providers: `music_provider_router.py` arbitrates `jiosaavn_provider.py` (320kbps audio), `youtube_provider.py`, and `spotify_provider.py` (**metadata-only**, resolved to JioSaavn/YouTube audio). `utils/content_filters.py` excludes AI/tutorial/>15-min compilations globally.
+
+3. **Persistence & Non-Blocking Concurrency (`models/`):**
+   - SQLite runs in WAL mode with `PRAGMA foreign_keys = ON`, `busy_timeout = 5000`, and a dedicated single-writer daemon thread (`models/db_worker.py`) (`DEC-006`).
+   - UI threads update optimistic caches synchronously and enqueue writes cleanly; never execute UI/OpenGL calls on background threads (`Clock.schedule_once` only).
+
+4. **Telemetry & Dual-Agent Tooling (`services/`, `tools/`):**
+   - `services/activity_telemetry.py` + `telemetry_service.py` + `telemetry_http.py` track performance counters, frame budgets (60/120/144 Hz), and ADB/LAN diagnostics.
+   - `tools/peer_bridge/` synchronizes Antigravity <-> OpenCode locally (`127.0.0.1:8766`, `~/.gemini/melodify_peer_bridge/`) plus optional remote peer sync (`dhruv-pc`).
+   - `tools/kb_sync.py` + `.githooks/` keep `docs/kb/` aligned automatically with code changes.
+
+<!-- kb:auto:start -->
+_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 63 Python modules, 21 KV screens, 0 master test suites._
+
+### Shell Entry
+- `main.py` (474L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
+
+### App Coordinators (`app_core/`)
+- `app_core/bootstrap.py` (588L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(refresh_home_header_texture, refresh_player_background_texture, build_root, on_start, start_warmup_pipeline...), `resolve_and_register_system_fonts()`
+- `app_core/catalog_coordinator.py` (1410L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
+- `app_core/lifecycle.py` (121L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
+- `app_core/lyrics_coordinator.py` (537L) — Synchronized Lyrics Coordinator (Full-Screen SimpMusic View & Inline Player Card). — Symbols: `LyricsCoordinator`(_cleanup_sheet_timers, on_player_time_change, _close_legacy_sheet_if_open, show_lyrics_sheet, show_lyrics...)
+- `app_core/navigation_coordinator.py` (217L) — Navigation Coordinator (ScreenManager stack, transitions, hardware back & nav bar). — Symbols: `NavigationCoordinator`(switch_screen, _sheet_is_open, _close_open_overlays, go_back, on_keyboard...)
+- `app_core/playback_ui_coordinator.py` (528L) — Playback UI, Carousel, File Picker, Queue Sheet, Volume & Listen Together Coordinator. — Symbols: `PlaybackUICoordinator`(on_player_playing_change, on_active_track_change, ensure_player_carousel, sync_player_carousel_track, on_carousel_index...)
+- `app_core/playlist_options_coordinator.py` (838L) — Playlists, Track Options Sheet, Offline Download & Spotify Import Coordinator. — Symbols: `PlaylistOptionsCoordinator`(show_add_playlist_dialog, show_import_spotify_dialog, import_spotify_playlist, open_playlist, fetch_playlist_tracks_async...)
+- `app_core/search_coordinator.py` (458L) — Multi-Source Search, History, Autocomplete Suggestions & Direct URL Extraction Coordinator. — Symbols: `SearchCoordinator`(clear_search_input, set_search_provider, load_search_history_from_db, clear_search_history, clear_search_results...)
+- `app_core/service_container.py` (99L) — Service Container & Music Repository Boundary (GEMINI.md Section 3). — Symbols: `MusicRepository`(init_storage, get_all_tracks, get_playlist_tracks, get_recently_played, get_recently_added), `ServiceContainer`(initialize_core_services, wire_player_stack, provider_router, recommendation_engine), `resolve_symbol()`
+- `app_core/settings_coordinator.py` (706L) — Settings, Audio Calibration, Storage Cache, Logging & Preference Dialogs Coordinator. — Symbols: `SettingsCoordinator`(toggle_wifi_only, set_wifi_only, toggle_dark_mode, toggle_theme_style, toggle_extract_artwork_colors...)
+- `app_core/state.py` (164L) — Application State Schema, Presets & Persisted Settings Hydration. — Symbols: `AppState`(init_ui_handles, hydrate_settings_from_db)
+
+### Controllers (`controllers/`)
+- `controllers/player_controller.py` (643L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...)
+
+### Data Models & DB Worker (`models/`)
+- `models/database.py` (1401L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `get_db_worker_status()`, `init_db()`
+- `models/db_worker.py` (331L) — Dedicated Single-Writer SQLite Database Worker & Unicode-Safe Text Sanitizer (Priority 5). — Symbols: `DatabaseWorker`(get_active_path, set_db_path, _ensure_started_locked, _get_writer_conn, _run_loop...), `sanitize_text()`, `configure_connection()`
+- `models/track_model.py` (251L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
+
+### Services & Audio/Providers (`services/`)
+- `services/activity_telemetry.py` (530L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`
+- `services/android_audio_fx.py` (96L) — Android Hardware AudioEffect Integration (Equalizer & PresetReverb via pyjnius). — Symbols: `AndroidAudioEffectBridge`(attach, apply, release)
+- `services/android_media_lifecycle.py` (963L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
+- `services/audio_engine.py` (1458L) — Audio Engine & Playback Coordinator. — Symbols: `_PCMDeckHandle`(volume, volume, play, stop, unload...), `AudioEngine`(_handle_buffer_metrics, _cache_path_from_id, resolve_and_play_track, _schedule_if_current, start_play...), `get_cache_dir()`, `extract_video_id()`
+- `services/audio_output.py` (260L) — PCM Hardware Audio Output Backends. — Symbols: `_SDL_AudioSpec`, `BasePCMOutput`(write, queued_seconds, played_seconds, reset_frame_counter, pause...), `SDL2PCMOutput`(write, queued_seconds, pause, resume, flush...), `NullPCMOutput`(_drain_elapsed, write, queued_seconds, pause, resume...), `create_pcm_output()`
+- `services/autoeq_service.py` (68L) — AutoEq Headphone Correction Profiles Service. — Symbols: `get_all_autoeq_profiles()`, `get_autoeq_profile_names()`, `get_autoeq_curve()`, `search_autoeq_profiles()`
+- `services/buffer_manager.py` (365L) — Progressive Streaming & Atomic Download Buffer Manager (Priority 2 Subsystem). — Symbols: `_HTTPStatusError`, `BufferState`, `BufferMetrics`, `BufferManager`(reset, set_state, update_playhead, update_download_progress, mark_completed...), `is_valid_audio_header()`
+- `services/decoder_manager.py` (372L) — Audio Decoder Manager. — Symbols: `BasePCMDecoder`(read_frames, seek, close), `FFmpegPCMDecoder`(_open_at, _terminate_proc_instance, read_frames, seek, close), `WavPCMDecoder`(read_frames, _decode_pcm_bytes, seek, close), `DecoderManager`(has_ffmpeg, can_decode_pcm, open_stream), `probe_duration_seconds()`
+- `services/discord_rpc_service.py` (117L) — Discord Rich Presence (RPC) Service for Melodify. — Symbols: `DiscordRPCService`(_init_rpc_async, update_track, clear, close)
+- `services/dsp_pipeline.py` (379L) — Real-Time PCM Digital Signal Processing (DSP) Pipeline. — Symbols: `DSPPipeline`(_alloc_reverb_buffers_locked, set_eq_bands, get_eq_bands, reset_state, _rebuild_filters_locked...), `ensure_scipy_loaded_async()`, `ensure_scipy_loaded()`, `design_peaking_biquad()`, `apply_headroom_limiter()`, `mix_crossfade()`
+- `services/jiosaavn_provider.py` (286L) — JioSaavn Music Provider. — Symbols: `JioSaavnProvider`(_get_des_cipher, _decrypt_media_url, _clean_text, _upgrade_artwork, search...)
+- `services/listen_together_service.py` (361L) — Listen Together Real-Time Synchronization Service. — Symbols: `ListenTogetherService`(create_room, join_room, broadcast_playback_sync, add_demo_peer, leave_room...)
+- `services/logger.py` (357L) — Symbols: `LogLevel`(from_str, to_str, all_names), `ScopedLogger`(_fmt, debug, info, warning, warn...), `StreamToLogger`(write, flush), `get_public_log_dir()`, `get_logger()`, `set_log_level()`
+- `services/lyrics_service.py` (378L) — Symbols: `LyricsResult`, `strip_lrc_tags()`, `parse_lrc()`, `parse_lrc_words()`, `romanize_text()`, `find_active_line_index()`
+- `services/music_provider_base.py` (44L) — Base Music Provider Interface. — Symbols: `BaseMusicProvider`(search, get_track_details, get_stream_url, get_playlist)
+- `services/music_provider_router.py` (241L) — Music Provider Router & Stream Arbitration Engine. — Symbols: `MusicProviderRouter`(_timed_provider_call, search, resolve_stream, import_spotify_playlist)
+- `services/recommendation_engine.py` (645L) — Dynamic Multi-Provider Recommendation & Discovery Engine. — Symbols: `DynamicRecommendationEngine`(get_time_context, get_location_context, get_mood_context, get_listener_profile, fetch_spotify_chart...)
+- `services/recommendation_scoring.py` (432L) — Explicit Data Contracts & Tested Mathematical Ranking Functions for Recommendations — Symbols: `TrackFeatures`, `ListenerFeatures`, `RecommendationScoreBreakdown`, `compute_recency_novelty()`, `compute_recent_recall()`, `compute_skip_penalty()`
+- `services/sponsorblock_service.py` (103L) — SponsorBlock API Integration Service. — Symbols: `SponsorBlockService`(fetch_segments_async, get_skip_target, clear_cache)
+- `services/spotify_provider.py` (211L) — Spotify Music & Metadata Provider. — Symbols: `SpotifyProvider`(extract_spotify_id, _extract_next_data, get_playlist, get_track_details, search...)
+- `services/telemetry_http.py` (177L) — Token-protected local/LAN HTTP export for the unified telemetry store. — Symbols: `TelemetryHTTPServer`(_token_path, _load_or_create_token, start, stop, info)
+- `services/telemetry_service.py` (451L) — Runtime performance and reliability telemetry collector. — Symbols: `PerformanceTelemetry`(reset, record_startup_stage, mark_cold_startup_complete, begin_play_request, mark_first_audio...), `read_process_rss_mb()`, `get_telemetry()`
+- `services/youtube_extractor.py` (893L) — Hardened YouTube Extraction Pipeline (Priority 3 Subsystem). — Symbols: `YtdlpLogBridge`(debug, warning, error, snapshot_messages), `ExtractionErrorCode`, `YouTubeExtractionError`, `PoTokenProviderManager`(register_callback, set_server_url, set_static_token, clear, _read_settings_tokens...), `ClientTier`, `_CachedStreamEntry`
+- `services/youtube_provider.py` (127L) — YouTube Music Provider. — Symbols: `YouTubeProvider`(extract_video_id, search, get_track_details, get_stream_url, get_playlist)
+
+### Utilities (`utils/`)
+- `utils/content_filters.py` (89L) — Content-quality filters for recommendations, shelves, search and queues. — Symbols: `is_ai_generated()`, `is_non_music_video()`, `is_compilation()`, `filter_tracks()`
+- `utils/des.py` (852L) — A pure python implementation of the DES and TRIPLE DES encryption algorithms. — Symbols: `_baseDes`(getKey, setKey, getMode, setMode, getPadding...), `des`(setKey, crypt, encrypt, decrypt), `triple_des`(setKey, setMode, setPadding, setPadMode, setIV...)
+- `utils/haptics.py` (86L) — Lightweight cross-platform haptic feedback. — Symbols: `vibrate()`, `tick()`, `confirm()`, `swipe()`
+- `utils/interaction_state.py` (93L) — Reset transient button/ripple feedback when a screen or overlay is dismissed. — Symbols: `reset_transient_feedback()`, `clear_press_feedback()`
+- `utils/local_audio_utils.py` (923L) — Symbols: `is_channel_or_junk()`, `clean_tags()`, `parse_audio_name()`, `extract_embedded_artwork()`, `find_folder_artwork()`
+- `utils/media_utils.py` (393L) — Symbols: `format_time()`, `get_cache_dir()`, `extract_video_id()`, `is_podcast_item()`, `parse_complete_media_metadata()`
+- `utils/motion.py` (53L) — Cheap render-only micro-interactions (icon pop, snap-back helpers). — Symbols: `_PopTransform`(_origin, _sync_origin), `pop_widget()`
+- `utils/text_normalization.py` (29L) — Unicode-safe text normalization for cross-provider matching. — Symbols: `normalize_text()`, `titles_match()`
+- `utils/theme_utils.py` (311L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`
+
+### Views Python (`views/`)
+- `views/components.py` (1892L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up), `LyricsScrollView`(on_touch_down, on_touch_move, on_touch_up)
+- `views/screens.py` (208L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
+
+### Android Native Service & Java
+- `service/main.py` (219L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
+
+### Tooling (`tools/`)
+- `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
+- `tools/kb_sync.py` (679L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
+- `tools/peer_bridge/antigravity_runner.py` (231L) — Antigravity ConversationService runner and git/adb workspace inspector. — Symbols: `RunnerError`, `get_workspace_state()`, `extract_final_reply_from_transcript()`, `is_runtime_ready()`, `ask_local_agent()`
+- `tools/peer_bridge/config.py` (353L) — Local configuration, runtime state, and persistent inbox for Peer Bridge. — Symbols: `PeerEntry`(to_dict, from_dict), `BridgeConfig`(to_dict, from_dict, resolve_peer), `get_bridge_dir()`, `get_brain_dir()`, `default_workspace_root()`, `atomic_write_json()`
+- `tools/peer_bridge/install.py` (281L) — Installer for the Melodify Peer Bridge Antigravity plugin and local config. — Symbols: `default_plugin_dir()`, `install_plugin_bundle()`, `configure_bridge()`, `main()`
+- `tools/peer_bridge/local_sync.py` (909L) — Same-machine coordination, lock leases, context inspection, and handoffs between Antigravity and OpenCode. — Symbols: `list_active_claims()`, `claim_workspace()`, `release_workspace()`, `get_latest_handoff()`, `publish_handoff()`
+- `tools/peer_bridge/mcp_stdio.py` (715L) — Stdio MCP server exposing bidirectional Peer Bridge tools to Antigravity. — Symbols: `handle_tool_call()`, `process_rpc_message()`, `main()`
+- `tools/peer_bridge/peer_daemon.py` (545L) — Symmetric HTTP daemon and client for Antigravity Peer Bridge. — Symbols: `PeerBridgeHTTPServer`, `PeerBridgeHandler`(log_message, _send_json, _read_json_body, _require_auth, do_GET...), `PeerClient`(request_json), `start_server_in_thread()`, `is_local_daemon_running()`, `main()`
+- `tools/peer_bridge/security.py` (130L) — Authentication, path allowlisting, prompt framing, and redaction. — Symbols: `verify_bearer_token()`, `redact_sensitive_text()`, `is_blocked_path()`, `resolve_safe_read_path()`, `frame_peer_prompt()`
+- `tools/peer_bridge/session_hook.py` (168L) — Antigravity SessionStart hook for Melodify Peer Bridge. — Symbols: `run_hook()`, `main()`
+- `tools/peer_bridge/tests/test_peer_bridge.py` (790L) — Unit and bidirectional integration tests for Melodify Peer Bridge. — Symbols: `_FakeConversationServer`, `_FakeConversationHandler`(log_message, do_POST), `SecurityTests`(test_bearer_token_verification, test_redaction, test_safe_read_path_blocks_traversal_and_secrets, test_frame_peer_prompt_includes_read_only_guardrail), `BidirectionalBridgeTests`(setUp, tearDown, test_auth_required_and_two_way_ask_and_inbox, test_ask_falls_back_to_inbox_when_runtime_missing, test_mcp_stdio_end_to_end_both_directions...), `LocalSyncAndRecoveryTests`(setUp, tearDown, test_targeted_inbox_separation, test_workspace_claim_conflict_takeover_and_handoff, test_opencode_context_and_http_and_mcp_sync_roundtrip...)
+
+### UI Screens (`views/screens/*.kv`, 21)
+- `album.kv`, `analytics.kv`, `artist.kv`, `auth.kv`, `browse.kv`, `equalizer.kv`, `favorites.kv`, `home.kv`, `library.kv`, `listen_together.kv`, `lyrics.kv`, `mood.kv`, `notifications.kv`, `player.kv`, `playlist.kv`, `podcasts.kv`, `recently_played.kv`, `search.kv`, `settings.kv`, `splash.kv`, `wrapped.kv`
+
+### Android Native Bridges (`android_src/`)
+- `android_src/org/shivam/music/MediaSessionBridge.java`
+
+### Tests (`tests/run_all_tests.py` + standalone, 33 scripts)
+- Additional standalone suites: `tests/test_activity_telemetry.py`, `tests/test_android_media_lifecycle_and_mediastore.py`, `tests/test_app_coordinators.py`, `tests/test_artist_and_album_dynamic.py`, `tests/test_artwork_and_ui_geometry.py`, `tests/test_audio_dsp_pipeline.py`, `tests/test_backend_integration.py`, `tests/test_battery_fixes.py`, `tests/test_comprehensive_audit.py`, `tests/test_db_worker_wal_fk_unicode.py`, `tests/test_dynamic_recommendation_engine.py`, `tests/test_engineering_review_fixes.py`, `tests/test_five_level_logger.py`, `tests/test_interactive_widgets_audit.py`, `tests/test_kb_sync.py`, `tests/test_loading_effects.py`, `tests/test_lyrics_engine_and_math.py`, `tests/test_mini_player_startup_and_swipe_dismiss.py`, `tests/test_multi_source_providers.py`, `tests/test_naming.py`, `tests/test_performance_principles.py`, `tests/test_player_queue_and_offline.py`, `tests/test_podcasts_and_trending.py`, `tests/test_screen_touch_fallback.py`, `tests/test_settings_and_persistence.py`, `tests/test_simpmusic_color_palette.py`, `tests/test_simpmusic_features_and_dynamic_playlists.py`, `tests/test_simpmusic_ui_ux_parity.py`, `tests/test_telemetry_service.py`, `tests/test_ui_interaction_regressions.py`, `tests/test_youtube_buffering_and_progressive_streaming.py`, `tests/test_youtube_extraction_resilience.py`, `tools/peer_bridge/tests/test_peer_bridge.py`
+<!-- kb:auto:end -->
