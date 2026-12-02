@@ -87,3 +87,9 @@ telemetry_token.txt
 .agents/
 *.zip
 
+# Runtime telemetry event logs (desktop runs / headless tests)
+telemetry/
+
+# Large local agent session exports (handoff metadata stays in docs/handoff/*.md)
+docs/handoff/SESSION_EXPORT_*.json
+

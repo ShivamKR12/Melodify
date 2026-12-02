@@ -2,6 +2,8 @@
 
 These rules must be strictly followed when working on this workspace:
 
+> **Canonical rulebook:** [`AGENTS.md`](AGENTS.md) is the single authoritative source (read by both Antigravity and OpenCode). This file keeps numbered §1–§26 anchors and must stay in sync with it; `python tools/kb_sync.py check-rules` verifies parity.
+
 ## 1. API Documentation First
 **Always read the API markdown files** before making any changes related to the core libraries. Do not guess API methods or configuration options. Use the specific tool to read these files when needed:
 - `docs/api/kivy_api.md` (for Kivy UI and Core API)
@@ -139,3 +141,19 @@ Resist expanding parallel 80%-complete features. Prioritize stabilizing the core
 6. **Priority 6:** Implement real Android native media lifecycle (`ForegroundService`, `MediaSession`, audio focus, `MediaStore`).
 7. **Priority 7:** Introduce real Device-level & Performance Telemetry testing (`adb`, Perfetto/profiler metrics).
 8. **Priority 8:** Decompose `main.py` incrementally into clean coordinators & repository boundaries.
+
+---
+
+## 26. Mandatory Change Process (research → plan → code → unit tests → deployment → physical testing → repeat)
+
+Every change — code, KV, docs, config, tests, or build files — follows this loop in order. Do not skip stages; if a stage is genuinely not applicable, record why in the plan file. Keep every artifact so work is auditable and repeatable.
+
+1. **Research:** read the relevant source, vendored API docs (`docs/api/*.md`) and installed library sources; inspect current git state and existing implementation. Never guess Kivy/KivyMD APIs or re-derive facts already documented in `docs/planning/`, `docs/performance/`, or the history dir.
+2. **Plan:** before touching code, save a short research + plan file under `Melodify/docs/planning/` containing scope, files to change, design decisions, risks, verification criteria, and rollback. Tiny changes may be a few lines, but the file must exist before implementation.
+3. **Code:** implement in small, reviewable increments. Respect §3 architecture and §6–§19 UI/thread invariants; do not grow `main.py`; update the plan if behavior outside it becomes necessary.
+4. **Unit tests:** add/update standalone headless tests in `tests/`; run the affected test, then the full `python tests/run_all_tests.py` (all suites must pass). Record Designed vs Implemented vs Verified per §20 in the plan file.
+5. **Deployment:** prepare the deliverable — docs/changelog, deps, desktop run (`python main.py`), Android `buildozer android debug` on Linux/WSL with full `pm uninstall` when `buildozer.spec` changed (debug key rotates). Never deploy from a red battery.
+6. **Physical testing (optional):** for touch/ripple/frame pacing/audio/DSP/fonts/Android lifecycle changes, batch real-device screenshots + logcat into one consolidated pass and save to the review package. Headless passes never prove these; mark them "not device-verified" until done.
+7. **Repeat:** feed findings from tests/deployment/device into fresh research; append new results alongside previous records (never overwrite historical reports/benchmarks) and converge one issue at a time.
+
+**Exit rule:** stages 1–5 must be complete and recorded; stage 6 is optional but when skipped must be explicitly labelled "physical testing not performed" in the plan/report.
