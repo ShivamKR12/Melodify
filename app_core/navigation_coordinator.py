@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from kivy.clock import Clock
+
 from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
 from utils.interaction_state import clear_press_feedback
@@ -68,7 +70,9 @@ class NavigationCoordinator:
                     sm.current = screen_name
                 app.sync_nav_bar(screen_name)
                 if screen_name == "player":
-                    app.ensure_player_carousel()
+                    # Carousel construction is heavy on first visit; keep the tap
+                    # path optimistic and build it on the next frame.
+                    Clock.schedule_once(lambda dt: app.ensure_player_carousel(), 0)
                 elif screen_name == "lyrics":
                     app.populate_fullscreen_lyrics(force=True)
                 elif screen_name == "recently_played":

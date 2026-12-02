@@ -179,25 +179,39 @@ class PlaybackUICoordinator:
         app_logger.info("Mini player dismissed via swipe down gesture.")
 
     def play_selected_track(self, track) -> None:
+        """Optimistic path (T9): make the player visible in the same frame as the tap.
+        Model/queue/engine work is deferred to the next Kivy frame so it cannot block
+        touch-to-paint feedback."""
         app = self.app
         app.mini_player_dismissed = False
         app.mini_player_visible = True
-        app.ensure_player_carousel()
-        if track not in app.playlist_model.tracks:
-            app.playlist_model.add_track(track)
-        matched_queue_track = None
-        if hasattr(app, "active_playlist_tracks") and app.active_playlist_tracks:
-            for pt in app.active_playlist_tracks:
-                if pt == track or (getattr(pt, "video_id", None) and pt.video_id == getattr(track, "video_id", None)):
-                    matched_queue_track = pt
-                    break
-        if matched_queue_track:
-            app.player_controller.set_custom_queue(app.active_playlist_tracks, start_track=matched_queue_track)
-            track = matched_queue_track
-        app.player_controller.set_track(track)
         app.switch_screen("player")
-        app.player_controller.play()
-        app.sync_player_carousel_track(track)
+        Clock.schedule_once(lambda dt: self._complete_play_selected_track(track), 0)
+
+    def _complete_play_selected_track(self, track) -> None:
+        """Main-thread continuation: real model/queue/engine work after the UI painted."""
+        app = self.app
+        try:
+            app.ensure_player_carousel()
+            if track not in app.playlist_model.tracks:
+                app.playlist_model.add_track(track)
+            matched_queue_track = None
+            if hasattr(app, "active_playlist_tracks") and app.active_playlist_tracks:
+                for pt in app.active_playlist_tracks:
+                    if pt == track or (getattr(pt, "video_id", None) and pt.video_id == getattr(track, "video_id", None)):
+                        matched_queue_track = pt
+                        break
+            if matched_queue_track:
+                app.player_controller.set_custom_queue(app.active_playlist_tracks, start_track=matched_queue_track)
+                track = matched_queue_track
+            app.player_controller.set_track(track)
+            app.player_controller.play()
+            app.sync_player_carousel_track(track)
+            # The active track changed the queue key; refresh cached Up Next rows
+            # in an idle slot so the next sheet tap stays inside the animation budget.
+            Clock.schedule_once(lambda dt: self.prewarm_queue_sheet(), 0.1)
+        except Exception as exc:
+            app_logger.error(f"play_selected_track continuation failed: {exc}")
 
     def file_manager_open(self) -> None:
         app = self.app
@@ -247,7 +261,8 @@ class PlaybackUICoordinator:
         if self.app.file_manager:
             self.app.file_manager.close()
 
-    def show_queue_sheet(self) -> None:
+    def _ensure_queue_sheet(self):
+        """Create the cached Up Next sheet without opening it."""
         app = self.app
         from kivymd.uix.bottomsheet import (
             MDBottomSheet,
@@ -282,6 +297,11 @@ class PlaybackUICoordinator:
 
         app.queue_sheet.width = Window.width
         app.queue_sheet.x = 0
+        return app.queue_sheet
+
+    def show_queue_sheet(self) -> None:
+        app = self.app
+        self._ensure_queue_sheet()
 
         if hasattr(app, "player_controller") and app.player_controller and app.player_controller.queue:
             tracks = list(app.player_controller.queue)
@@ -291,6 +311,39 @@ class PlaybackUICoordinator:
             tracks = []
 
         active = app.player_controller.active_track if hasattr(app, "player_controller") else None
+        render_key = (tuple(getattr(t, "video_id", "") for t in tracks),
+                      getattr(active, "video_id", None))
+        if getattr(app, "_queue_render_key", None) != render_key:
+            self._build_queue_rows(tracks, active)
+            app._queue_render_key = render_key
+        app.queue_sheet.set_state("open")
+
+    def prewarm_queue_sheet(self, tracks=None, active=None) -> None:
+        """Build Up Next rows during idle time so the first tap is not blocked."""
+        app = self.app
+        try:
+            if not hasattr(app, "queue_sheet") or not app.queue_sheet:
+                self._ensure_queue_sheet()
+            if tracks is None:
+                if hasattr(app, "player_controller") and app.player_controller.queue:
+                    tracks = list(app.player_controller.queue)
+                elif getattr(app, "playlist_model", None) and app.playlist_model.tracks:
+                    tracks = list(app.playlist_model.tracks)
+                else:
+                    tracks = []
+            if active is None:
+                active = app.player_controller.active_track if hasattr(app, "player_controller") else None
+            render_key = (tuple(getattr(t, "video_id", "") for t in tracks),
+                          getattr(active, "video_id", None))
+            if getattr(app, "_queue_render_key", None) != render_key:
+                self._build_queue_rows(tracks, active)
+                app._queue_render_key = render_key
+        except Exception as exc:
+            app_logger.debug(f"queue prewarm: {exc}")
+
+    def _build_queue_rows(self, tracks, active) -> None:
+        """Rebuild the cached queue rows (main thread only)."""
+        app = self.app
         app.queue_box.clear_widgets()
 
         def build_queue_item(tr):
@@ -344,7 +397,6 @@ class PlaybackUICoordinator:
 
         if len(tracks) > batch_size:
             Clock.schedule_once(lambda dt: add_queue_chunks(batch_size), 0.03)
-        app.queue_sheet.set_state("open")
 
     def set_volume(self, val: float) -> None:
         app = self.app

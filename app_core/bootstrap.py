@@ -341,6 +341,12 @@ class AppBootstrap:
             sm.current = "home"
             app.sync_nav_bar("home")
             get_telemetry().mark_cold_startup_complete()
+            # Headless benchmarks use the same idle prewarm so measured first taps
+            # reflect the real (non-headless) app after splash dismissal.
+            Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0)
+            Clock.schedule_once(
+                lambda dt: sm.get_screen("player") if not sm.has_screen("player") else None, 0
+            )
             return
 
         if not sm.has_screen("splash"):
@@ -456,6 +462,14 @@ class AppBootstrap:
                     sm.transition = prev_trans
                     app.sync_nav_bar("home")
                     Clock.schedule_once(app._stage_4_background_tasks, 0.2)
+                    # Up Next rows are expensive; prepare them shortly after Home appears
+                    # (not after the long screen-prewarm chain) so the first tap is fast.
+                    Clock.schedule_once(
+                        lambda dt: self.app.playback_ui.prewarm_queue_sheet(), 0
+                    )
+                    Clock.schedule_once(
+                        lambda dt: sm.get_screen("player") if not sm.has_screen("player") else None, 0
+                    )
                     self.deferred_screen_prewarm(sm)
 
             fade_anim.bind(on_complete=lambda *args: Clock.schedule_once(_on_fade_complete, 0))
@@ -466,12 +480,21 @@ class AppBootstrap:
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0) -> None:
         """Instantiates one non-critical screen per idle tick after splash dismissal."""
         if names is None:
+            # Heaviest widget trees first (settings/equalizer/listen_together cost
+            # 300-400 ms each on first visit); still off the startup critical path.
             names = [
-                "settings", "favorites", "notifications", "playlist", "artist",
-                "album", "analytics", "recently_played", "browse", "podcasts",
-                "mood", "equalizer", "listen_together",
+                "settings", "equalizer", "listen_together", "favorites",
+                "notifications", "playlist", "artist", "album", "analytics",
+                "recently_played", "browse", "podcasts", "mood",
             ]
         if index >= len(names):
+            # Queue sheet rows are expensive to build; prepare them in an idle slot
+            # so the first Up Next tap stays inside the 200 ms animation budget.
+            try:
+                if hasattr(self.app, "playback_ui") and self.app.playback_ui:
+                    self.app.playback_ui.prewarm_queue_sheet()
+            except Exception as e:
+                app_logger.debug(f"Queue sheet prewarm: {e}")
             return
         try:
             if not sm.has_screen(names[index]):
