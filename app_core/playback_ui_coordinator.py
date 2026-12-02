@@ -166,7 +166,7 @@ class PlaybackUICoordinator:
         if index is None or getattr(app, "_updating_carousel", False):
             return
         if index == 0:
-            app.player_controller.previous_track()
+            app.player_controller.prev_track()
         elif index == 2:
             app.player_controller.next_track()
 

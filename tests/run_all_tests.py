@@ -29,6 +29,7 @@ TEST_MODULES = [
     ("SimpMusic UI/UX Parity & Fluid Transitions", "test_simpmusic_ui_ux_parity.py"),
     ("SimpMusic Dynamic Palette & Theming", "test_simpmusic_color_palette.py"),
     ("Mini Player Startup & Swipe Dismiss", "test_mini_player_startup_and_swipe_dismiss.py"),
+    ("Screen Touch Fallback (P0 crash guard)", "test_screen_touch_fallback.py"),
     ("YouTube Buffering & Progressive Streaming", "test_youtube_buffering_and_progressive_streaming.py"),
     ("Spinner & Shimmer Loading Effects", "test_loading_effects.py"),
     ("Performance Principles & Frame Budget", "test_performance_principles.py"),

@@ -7,13 +7,20 @@ from kivy.properties import StringProperty, NumericProperty, BooleanProperty
 from kivy.clock import Clock
 
 
-def dispatch_recycled_row_tap(screen, touch, start, recycle_view_ids):
+def dispatch_recycled_row_tap(screen, touch, start):
     """Screen-level tap fallback for rows inside nested ScrollViews.
 
     The parent ScrollView can consume a tap before a `RecycleView` row receives
     its own `on_touch_up`, leaving `ButtonBehavior.on_release` undispatched.
     Screens receive the touch in window coordinates, so a collision test here
     is reliable. Only fires if the row did not already handle the release.
+
+    Note: this used to take a `recycle_view_ids` argument that limited the scan
+    to specific RecycleViews. `694b91f` replaced that with `screen.walk()` and
+    left the parameter dead; the caller was never updated, which raised
+    `TypeError` inside ScreenManager's touch dispatch and killed the process on
+    every tap (device-verified 2026-12-02). Keep the signature in sync with the
+    call site and covered by `tests/test_screen_touch_fallback.py`.
     """
     if start is None:
         return False

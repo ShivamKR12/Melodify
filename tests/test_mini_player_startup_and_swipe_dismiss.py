@@ -81,6 +81,22 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         self.app.player_controller.audio_engine.muted = True
         self.app.player_controller.audio_engine.volume = 0.0
 
+    def _settle(self, predicate, frames: int = 60) -> bool:
+        """Advance Kivy frames until `predicate()` holds (or the budget runs out).
+
+        KV bindings update properties immediately, but the layout pass that moves
+        the widgets lands on a later frame. Headless `Clock.tick()` advances by
+        real elapsed time, so a fixed frame count is not reproducible across
+        machines; settling on the observable value is.
+        """
+        if predicate():
+            return True
+        for _ in range(frames):
+            Clock.tick()
+            if predicate():
+                return True
+        return predicate()
+
     def test_01_fresh_startup_state(self):
         """Test fresh startup: no track selected, mini player hidden and disabled."""
         print("[TEST] 1. Validating Fresh Startup State...")
@@ -144,12 +160,22 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         """Test downward swipe on mini player card dismisses it, pauses playback, and stays on home screen."""
         print("[TEST] 4. Validating Swipe-Down Dismissal...")
         self.app.switch_screen("home")
-        Clock.tick()
 
         mini_p = self.root.ids.mini_player
+        # The KV binding sets height from `app.mini_player_visible` + current screen,
+        # but the parent's layout pass lands on a following frame. A single
+        # Clock.tick() is not guaranteed to be enough, which made this test fail
+        # intermittently: the card still had zero height, so `collide_point`
+        # rejected the touch and the swipe never armed. Settle on the binding
+        # value instead of guessing a frame count.
+        self.assertTrue(
+            self._settle(lambda: mini_p.height >= 72.0),
+            f"mini_player must expand to 72dp on home before the swipe, got {mini_p.height}",
+        )
+
         card = [c for c in mini_p.children if type(c).__name__ == "MiniPlayerCard"][0]
 
-        # Simulate downward swipe: starting at cy, moving to cy - 40dp (downwards in screen coordinates)
+        # Simulate downward swipe: starting at cy, moving to cy - 25dp (downwards in screen coordinates)
         cx, cy = card.center
         touch = DummyTouch(cx, cy + dp(10))
         card.on_touch_down(touch)
@@ -165,7 +191,10 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         # Mini player must now be dismissed
         self.assertFalse(self.app.mini_player_visible, "mini_player_visible must be False after swipe down")
         self.assertTrue(self.app.mini_player_dismissed, "mini_player_dismissed must be True after swipe down")
-        self.assertEqual(mini_p.height, 0, f"mini_player height must collapse to 0, got {mini_p.height}")
+        self.assertTrue(
+            self._settle(lambda: mini_p.height == 0),
+            f"mini_player height must collapse to 0, got {mini_p.height}",
+        )
         self.assertTrue(mini_p.disabled, "mini_player must be disabled after dismissal")
 
         # Must NOT have switched to player screen
@@ -178,12 +207,17 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         print("[TEST] 5. Validating New Track Selection Restores Dismissed Mini Player...")
         self.assertTrue(self.app.mini_player_dismissed, "Precondition: mini_player must be dismissed")
 
+        # Use a synthetic track: this test only asserts the optimistic UI state, and
+        # pulling a row out of the test playlist made it depend on whichever fake
+        # `test_mini_*` entry happened to be second, which then hit YouTube
+        # extraction and failed the assertion for reasons unrelated to the mini player.
         new_track = TrackModel(
             video_id="test_mini_02",
             title="Test Song Two",
             artist="Artist Two",
-            duration=180
+            duration=180,
         )
+
         self.app.play_selected_track(new_track)
         Clock.tick()
 
@@ -191,11 +225,12 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         self.assertTrue(self.app.mini_player_visible, "mini_player_visible must be restored to True")
 
         self.app.switch_screen("home")
-        Clock.tick()
 
         mini_p = self.root.ids.mini_player
-        self.assertEqual(mini_p.height, 72.0, "mini_player height must be restored to 72dp")
-        self.assertFalse(mini_p.disabled, "mini_player must be re-enabled")
+        self.assertTrue(
+            self._settle(lambda: mini_p.height >= 72.0 and not mini_p.disabled),
+            f"mini_player must be restored to 72dp and enabled, got height={mini_p.height} disabled={mini_p.disabled}",
+        )
         print("  [PASS] Playing subsequent track un-dismisses and restores mini player cleanly")
 
 if __name__ == "__main__":
