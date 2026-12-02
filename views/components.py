@@ -44,8 +44,20 @@ def _install_touch_feedback_reset(cls):
     original_move = cls.on_touch_move
 
     def on_touch_up(self, touch, *args):
+        # ButtonBehavior only dispatches `on_release` for a gesture it owns.
+        # A parent ScrollView that takes over the drag leaves `on_release`
+        # undispatched, so stamping unconditionally made the screen-level
+        # fallback in views/screens.py believe the row had already fired and
+        # the tap was lost (device-verified 2026-12-02).
+        #
+        # The stamp must also share Kivy's clock: `touch.time_start` comes from
+        # `time.time()`, while `time.monotonic()` uses a different epoch, so the
+        # fallback's `_last_release_time >= touch.time_start` guard was always
+        # false and every normal tap dispatched `on_release` twice.
+        owns_gesture = getattr(touch, "grab_current", None) is self
         result = original_up(self, touch, *args)
-        self._last_release_time = time.monotonic()
+        if owns_gesture:
+            self._last_release_time = getattr(touch, "time_start", time.time())
         if getattr(touch, "grab_current", None) is self or (
             self.collide_point(*touch.pos) and not getattr(self, "disabled", False)
         ):
@@ -509,6 +521,11 @@ class EmbeddedRecycleView(RecycleView):
                     continue
                 if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
                     return handled  # already fired through normal ButtonBehavior
+                # Stamp before dispatching so the screen-level fallback in
+                # views/screens.py does not replay this release (the row never
+                # grabbed the touch, so `TrackListItem.on_release` has no
+                # `last_touch` to stamp from).
+                view._last_release_time = getattr(touch, "time_start", time.time())
                 view.dispatch("on_release")
                 return True
         return handled
@@ -659,7 +676,12 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         from kivymd.app import MDApp
         from utils import haptics
 
-        self._last_release_time = time.monotonic()
+        # Share the clock used by `touch.time_start` (see
+        # _install_touch_feedback_reset): a monotonic stamp can never satisfy
+        # the fallback's duplicate guard in views/screens.py.
+        touch = getattr(self, "last_touch", None)
+        if touch is not None:
+            self._last_release_time = getattr(touch, "time_start", time.time())
         haptics.tick()
         app = MDApp.get_running_app()
         if self.track_obj:
@@ -680,6 +702,39 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
                     album_art=self.artwork or "album_art.png",
                 )
             app.play_selected_track(matched)
+
+
+class QueueListItem(RecycleDataViewBehavior, MDListItem):
+    """Virtualized Up Next row (RecycleView viewclass).
+
+    The queue sheet used to build one MDListItem per track eagerly. With a
+    350+ track library that cost ~25 s of KivyMD widget construction (ripple
+    FBOs, theming, labels) and blocked the UI thread; RecycleView only builds
+    the handful of rows that are actually visible.
+    """
+
+    title = StringProperty("")
+    artist = StringProperty("")
+    duration = StringProperty("")
+    artwork = StringProperty("album_art.png")
+    is_active = BooleanProperty(False)
+    track_obj = ObjectProperty(None, allownone=True)
+
+    def on_release(self):
+        from kivymd.app import MDApp
+
+        app = MDApp.get_running_app()
+        try:
+            if getattr(app, "queue_sheet", None):
+                app.queue_sheet.set_state("close")
+        except Exception:
+            pass
+        if self.track_obj:
+            app.play_selected_track(self.track_obj)
+
+
+Factory.register("QueueListItem", cls=QueueListItem)
+
 
 class SearchHistoryItem(MDListItem):
     text = StringProperty("")
@@ -892,6 +947,42 @@ Builder.load_string('''
         disabled: not bool(root.source_icon)
         size: (dp(24), dp(24)) if root.source_icon else (0, 0)
         width: dp(24) if root.source_icon else 0
+
+<QueueListItem>:
+    radius: [12, 12, 12, 12]
+    md_bg_color: app.theme_cls.surfaceContainerHighestColor if root.is_active else app.theme_cls.surfaceContainerColor
+    ripple_behavior: True
+
+    MDListItemLeadingAvatar:
+        source: root.artwork if root.artwork else "album_art.png"
+        radius: [dp(8), dp(8), dp(8), dp(8)]
+        size_hint: None, None
+        size: "40dp", "40dp"
+        disabled: True
+
+    MDListItemHeadlineText:
+        text: root.title
+        bold: root.is_active
+        max_lines: 1
+        shorten: True
+        font_name: app.resolved_unicode_font_name
+        theme_text_color: "Custom" if root.is_active else "Primary"
+        text_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceColor
+
+    MDListItemSupportingText:
+        text: (root.artist + " • " + root.duration) if root.duration else root.artist
+        max_lines: 1
+        shorten: True
+        font_name: app.resolved_unicode_font_name
+
+    MDListItemTrailingIcon:
+        icon: "volume-high" if root.is_active else ""
+        theme_icon_color: "Custom" if root.is_active else "Primary"
+        icon_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceVariantColor
+        opacity: 1 if root.is_active else 0
+        disabled: not root.is_active
+        size: (dp(24), dp(24)) if root.is_active else (0, 0)
+        width: dp(24) if root.is_active else 0
 
 <SearchHistoryItem>:
     MDListItemLeadingIcon:

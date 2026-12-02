@@ -503,7 +503,13 @@
         MDBoxLayout:
             id: home_loading_skeleton
             orientation: "vertical"
-            size_hint: 1, 1
+            # Kivy's Widget.on_touch_down returns True for a *disabled* widget
+            # that collides, so `disabled: True` alone does not make a hidden
+            # overlay touch-transparent: this full-size skeleton swallowed every
+            # tap on Home (quick picks, Play all and the bottom nav were all
+            # dead on device, 2026-12-02). Collapse the size when hidden.
+            size_hint: None, None
+            size: (root.width, root.height) if app.home_loading else (0, 0)
             md_bg_color: app.theme_cls.backgroundColor
             opacity: 1 if app.home_loading else 0
             disabled: not app.home_loading

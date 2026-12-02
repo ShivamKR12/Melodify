@@ -546,6 +546,12 @@ class ComprehensiveAuditRunner:
             {"video_id": "v3", "title": "Song Spot", "artist": "Art3", "source": "spotify", "media_type": "song", "duration": 210},
             {"video_id": "v4", "title": "Pod Show", "artist": "Host", "source": "youtube", "media_type": "podcast", "duration": 600},
         ]
+        # `on_search_results` deliberately drops results whose query is not the
+        # active one (stale-while-revalidate). Suite 6 leaves "Punjabi Hits" as
+        # the active query, so claim "test" before injecting deterministic rows;
+        # otherwise the guard rejects them and the rows left in the list are
+        # real (possibly non-ASCII) network results.
+        self.app.search_coord._search_query = "test"
         self.app._on_search_results(sample_entries, "test")
         pump_events(self.app, 6)
         row_widgets = [w for w in search_scr.ids.search_results_list.walk() if isinstance(w, TrackListItem)]
@@ -572,10 +578,14 @@ class ComprehensiveAuditRunner:
         self.app.show_queue_sheet()
         pump_events(self.app, 8)
         queue_rows_ok = False
-        if self.app.queue_box:
-            has_tofu_arrow = any("▶" in getattr(c, "text", "") for row in self.app.queue_box.children for c in row.walk())
-            has_vol_icon = any(getattr(c, "icon", "") == "volume-high" for row in self.app.queue_box.children for c in row.walk())
-            queue_rows_ok = (not has_tofu_arrow) and has_vol_icon
+        queue_data = list(getattr(self.app.queue_box, "data", []) or [])
+        if queue_data:
+            has_tofu_arrow = any(
+                "▶" in str(row.get("title", "")) or "▶" in str(row.get("artist", ""))
+                for row in queue_data
+            )
+            has_active_row = any(bool(row.get("is_active")) for row in queue_data)
+            queue_rows_ok = (not has_tofu_arrow) and has_active_row
         self.app.go_back()
         pump_events(self.app, 4)
 

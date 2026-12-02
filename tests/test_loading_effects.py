@@ -125,8 +125,16 @@ def run_test(on_complete=None):
         home_skeleton = home.ids["home_loading_skeleton"]
         app.home_loading = True
         assert home_skeleton.opacity == 1 and home_skeleton.disabled is False
+        assert home_skeleton.width > 0 and home_skeleton.height > 0, (
+            "the visible Home skeleton must cover the screen while loading"
+        )
         app.home_loading = False
         assert home_skeleton.opacity == 0 and home_skeleton.disabled is True
+        assert home_skeleton.width == 0 and home_skeleton.height == 0, (
+            "a hidden full-size overlay still swallows every touch in Kivy "
+            "(Widget.on_touch_down returns True for disabled colliders); "
+            "collapse its size instead"
+        )
         results["home_skeleton"] = True
         print("  [PASS] Home skeleton reacts to home_loading prefetch flag.")
 
@@ -139,8 +147,17 @@ def run_test(on_complete=None):
         assert lyrics_skeleton.opacity == 1 and lyrics_skeleton.disabled is False
         lyrics.lyrics_loading = False
         assert lyrics_skeleton.opacity == 0 and lyrics_skeleton.disabled is True
+        assert lyrics_skeleton.width == 0 and lyrics_skeleton.height == 0, (
+            "the hidden lyrics overlay must collapse so it cannot consume taps"
+        )
         results["lyrics_skeleton"] = True
         print("  [PASS] Lyrics skeleton reacts to lyrics_loading flag.")
+
+        # 5b. No invisible disabled widget may keep a non-zero area. Kivy's
+        # Widget.on_touch_down returns True for a disabled collider, so such a
+        # widget silently blocks every tap underneath it. This is the root
+        # cause of the 2026-12-02 device regression (Home was fully dead).
+        # Checked at the end (below) once the Player screen exists too.
 
         # 6. Player BUFFERING caption
         app.switch_screen("player")
@@ -149,6 +166,33 @@ def run_test(on_complete=None):
         assert player.ids.buffering_caption.text == "BUFFERING", "Caption must read BUFFERING"
         results["buffering_caption"] = True
         print("  [PASS] Player buffering badge renders the BUFFERING caption.")
+
+        def _reachable(widget):
+            node = widget.parent
+            # The root Window is its own parent, so stop there explicitly.
+            while node is not None and node is not node.parent:
+                if getattr(node, "disabled", False):
+                    return False  # an ancestor already swallows the touch
+                if node.width <= 0 or node.height <= 0:
+                    return False  # a zero-size ancestor never collides
+                node = node.parent
+            return True
+
+        blockers = [
+            f"{type(w).__name__}#{getattr(w, 'id', '') or '-'} size={tuple(w.size)} "
+            f"parent={type(w.parent).__name__}#{getattr(w.parent, 'id', '') or '-'}"
+            for w in app.root.walk()
+            if getattr(w, "disabled", False)
+            and getattr(w, "opacity", 1) == 0
+            and w.width > 0
+            and w.height > 0
+            and _reachable(w)
+        ]
+        assert not blockers, (
+            "invisible disabled widgets still collide with touches: " + ", ".join(blockers)
+        )
+        results["no_invisible_touch_blockers"] = True
+        print("  [PASS] No hidden disabled overlay keeps a touch-blocking area.")
 
         print("  [ALL PASSED] Loading Effects Validation Succeeded!")
         app.stop()

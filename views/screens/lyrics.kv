@@ -141,7 +141,11 @@
                 MDBoxLayout:
                     id: lyrics_loading_skeleton
                     orientation: "vertical"
-                    size_hint: 1, 1
+                    # Same touch invariant as home_loading_skeleton: a disabled
+                    # full-size overlay still consumes every touch in Kivy, so
+                    # it must collapse to zero area when hidden.
+                    size_hint: None, None
+                    size: (root.width, root.height) if root.lyrics_loading else (0, 0)
                     md_bg_color: [0.06, 0.06, 0.09, 0.94]
                     opacity: 1 if root.lyrics_loading else 0
                     disabled: not root.lyrics_loading
@@ -180,7 +184,9 @@
                     id: lyrics_offset_trigger
                     style: "filled"
                     size_hint: None, None
-                    size: dp(48), dp(48)
+                    # Zero area while hidden: a disabled collider still swallows
+                    # touches in Kivy, leaving an invisible dead zone.
+                    size: (dp(48), dp(48)) if (root.has_synced_lyrics and not root.show_offset_controls) else (0, 0)
                     radius: [dp(24)]
                     pos_hint: {"right": 0.96, "y": 0.03}
                     theme_bg_color: "Custom"
@@ -203,8 +209,9 @@
                     id: lyrics_offset_pill
                     style: "filled"
                     size_hint: None, None
-                    size: self.minimum_width, dp(48)
-                    height: "48dp"
+                    # Same invariant as lyrics_offset_trigger: collapse when
+                    # hidden so the pill cannot consume taps.
+                    size: (self.minimum_width, dp(48)) if (root.has_synced_lyrics and root.show_offset_controls) else (0, 0)
                     radius: [dp(24)]
                     pos_hint: {"right": 0.96, "y": 0.03}
                     theme_bg_color: "Custom"

@@ -86,17 +86,30 @@ def _redact(value: Any, depth: int = 0) -> Any:
     return str(type(value).__name__)
 
 
-def _origin(skip: int = 2) -> str:
-    """Return the first non-telemetry stack frame as ``file:line:function``."""
+def _origin() -> str:
+    """Return the first non-telemetry stack frame as ``file:line:function``.
+
+    Uses ``sys._getframe`` rather than ``traceback.extract_stack``: extracting
+    a stack resolves source lines through linecache, which costs ~0.5-1 ms per
+    event. Because every settings toggle, tap and playback transition emits
+    telemetry, that overhead showed up directly on the UI thread (40
+    ``set_setting`` calls measured 35 ms in a loaded test). Walking raw frames
+    is a few microseconds and never touches disk.
+    """
     try:
-        frames = traceback.extract_stack()
-        for frame in reversed(frames[:-skip]):
-            path = (frame.filename or "").replace("\\", "/")
-            if "/activity_telemetry.py" in path or "/telemetry_http.py" in path:
-                continue
-            if "/kivy/_event" in path:
-                continue
-            return f"{os.path.basename(path)}:{frame.lineno}:{frame.name}"
+        frame = sys._getframe(1)
+        while frame is not None:
+            path = (frame.f_code.co_filename or "").replace("\\", "/")
+            if (
+                "/activity_telemetry.py" not in path
+                and "/telemetry_http.py" not in path
+                and "/kivy/_event" not in path
+            ):
+                return (
+                    f"{os.path.basename(path)}:"
+                    f"{frame.f_lineno}:{frame.f_code.co_name}"
+                )
+            frame = frame.f_back
     except Exception:
         pass
     return "unknown:0:unknown"

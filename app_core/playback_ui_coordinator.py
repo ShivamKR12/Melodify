@@ -17,15 +17,6 @@ from kivymd.uix.dialog import (
     MDDialogSupportingText,
 )
 from kivymd.uix.filemanager import MDFileManager
-from kivymd.uix.list import (
-    MDList,
-    MDListItem,
-    MDListItemHeadlineText,
-    MDListItemLeadingAvatar,
-    MDListItemSupportingText,
-    MDListItemTrailingIcon,
-)
-from kivymd.uix.scrollview import MDScrollView
 
 from app_core.service_container import resolve_symbol
 from models.track_model import TrackModel
@@ -264,12 +255,16 @@ class PlaybackUICoordinator:
     def _ensure_queue_sheet(self):
         """Create the cached Up Next sheet without opening it."""
         app = self.app
+        from kivy.uix.recycleboxlayout import RecycleBoxLayout
+        from kivy.uix.recycleview import RecycleView
         from kivymd.uix.bottomsheet import (
             MDBottomSheet,
             MDBottomSheetDragHandle,
             MDBottomSheetDragHandleButton,
             MDBottomSheetDragHandleTitle,
         )
+
+        from views.components import QueueListItem
 
         if not hasattr(app, "queue_sheet") or not app.queue_sheet:
             app.queue_sheet = MDBottomSheet(
@@ -289,10 +284,26 @@ class PlaybackUICoordinator:
                 opening_time=0.2,
                 closing_time=0.15,
             )
-            app.queue_scroll = MDScrollView(size_hint=(1, 1), do_scroll_x=False)
-            app.queue_box = MDList()
-            app.queue_scroll.add_widget(app.queue_box)
-            app.queue_sheet.add_widget(app.queue_scroll)
+            # Virtualized queue: only the visible rows are instantiated. The old
+            # MDList built one MDListItem per track (~70 ms each, ~25 s for a
+            # 350-track library) and blocked the UI thread.
+            app.queue_box = RecycleView(size_hint=(1, 1), do_scroll_x=False)
+            layout = RecycleBoxLayout(
+                default_size=(None, dp(72)),
+                default_size_hint=(1, None),
+                size_hint_y=None,
+                # RecycleBoxLayout defaults to horizontal; without this the
+                # minimum_height is one row tall and every row is instantiated.
+                orientation="vertical",
+            )
+            # KV idiom `height: self.minimum_height` on the *layout*: it is the
+            # virtual content area the RecycleView scrolls. Binding the RV's own
+            # height would make the viewport as tall as every row and defeat
+            # virtualization (all 353 rows get instantiated at once).
+            layout.bind(minimum_height=layout.setter("height"))
+            app.queue_box.add_widget(layout)
+            app.queue_box.viewclass = QueueListItem
+            app.queue_sheet.add_widget(app.queue_box)
             Window.add_widget(app.queue_sheet)
 
         app.queue_sheet.width = Window.width
@@ -342,61 +353,26 @@ class PlaybackUICoordinator:
             app_logger.debug(f"queue prewarm: {exc}")
 
     def _build_queue_rows(self, tracks, active) -> None:
-        """Rebuild the cached queue rows (main thread only)."""
+        """Rebuild the cached queue rows (main thread only).
+
+        Assigning ``RecycleView.data`` only builds plain dicts; KivyMD row
+        widgets are created lazily for the visible viewport. The previous
+        eager builder instantiated one MDListItem per track (~70 ms each,
+        ~25 s for a 350-track library) and froze the UI thread.
+        """
         app = self.app
-        app.queue_box.clear_widgets()
-
-        def build_queue_item(tr):
-            is_active = (tr == active)
+        rows = []
+        for tr in tracks:
             art = tr.album_art if (tr.album_art and os.path.exists(tr.album_art)) else "album_art.png"
-            row_children = [
-                MDListItemLeadingAvatar(source=art, radius=[dp(8)] * 4, disabled=True),
-                MDListItemHeadlineText(
-                    text=tr.title,
-                    bold=is_active,
-                    max_lines=1,
-                    shorten=True,
-                    font_name=app.resolved_unicode_font_name,
-                    theme_text_color="Custom" if is_active else "Primary",
-                    text_color=app.theme_cls.primaryColor if is_active else app.theme_cls.onSurfaceColor,
-                ),
-                MDListItemSupportingText(
-                    text=f"{tr.artist} • {tr.formatted_duration}",
-                    max_lines=1,
-                    shorten=True,
-                    font_name=app.resolved_unicode_font_name,
-                ),
-            ]
-            if is_active:
-                row_children.append(
-                    MDListItemTrailingIcon(
-                        icon="volume-high",
-                        theme_icon_color="Custom",
-                        icon_color=app.theme_cls.primaryColor,
-                    )
-                )
-            return MDListItem(
-                *row_children,
-                on_release=lambda x, t=tr: (app.queue_sheet.set_state("close"), app.play_selected_track(t)),
-                radius=[dp(12)] * 4,
-                md_bg_color=app.theme_cls.surfaceContainerHighestColor if is_active else app.theme_cls.surfaceContainerColor,
-            )
-
-        batch_size = 20
-        for tr in tracks[:batch_size]:
-            app.queue_box.add_widget(build_queue_item(tr))
-
-        def add_queue_chunks(start_idx):
-            if start_idx >= len(tracks):
-                return
-            end_idx = min(start_idx + batch_size, len(tracks))
-            for tr in tracks[start_idx:end_idx]:
-                app.queue_box.add_widget(build_queue_item(tr))
-            if end_idx < len(tracks):
-                Clock.schedule_once(lambda dt: add_queue_chunks(end_idx), 0.03)
-
-        if len(tracks) > batch_size:
-            Clock.schedule_once(lambda dt: add_queue_chunks(batch_size), 0.03)
+            rows.append({
+                "title": tr.title,
+                "artist": tr.artist,
+                "duration": tr.formatted_duration,
+                "artwork": art,
+                "is_active": bool(active is not None and tr == active),
+                "track_obj": tr,
+            })
+        app.queue_box.data = rows
 
     def set_volume(self, val: float) -> None:
         app = self.app

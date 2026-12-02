@@ -92,7 +92,10 @@
                             MDCard:
                                 id: player_buffering_badge
                                 size_hint: None, None
-                                size: dp(88), dp(84)
+                                # Zero area while hidden: a disabled widget that
+                                # collides still swallows taps in Kivy, which
+                                # put an 88x84 dead zone over the artwork.
+                                size: (dp(88), dp(84)) if (app.player_controller and app.player_controller.is_loading) else (0, 0)
                                 radius: [dp(20)]
                                 pos_hint: {"center_x": .5, "center_y": .5}
                                 theme_bg_color: "Custom"
@@ -578,7 +581,12 @@
 
                     MDButton:
                         style: "text"
-                        adaptive_size: True
+                        # MDButton has no `adaptive_size` property (Kivy accepts
+                        # unknown KV attributes silently), so the old flag was a
+                        # no-op and the hidden button kept a 100x40 footprint.
+                        # A disabled collider still swallows taps in Kivy, so
+                        # collapse the height when the description is short.
+                        height: dp(40) if (app.player_controller and app.player_controller.active_track and len(app.player_controller.active_track.description) > 180) else 0
                         pos_hint: {"right": 1}
                         opacity: 1 if (app.player_controller and app.player_controller.active_track and len(app.player_controller.active_track.description) > 180) else 0
                         disabled: not (app.player_controller and app.player_controller.active_track and len(app.player_controller.active_track.description) > 180)

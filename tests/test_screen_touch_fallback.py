@@ -60,6 +60,7 @@ class DummyTouch:
         self.ox = x
         self.oy = y
         self.ud = {}
+        self.uid = id(self)
         self.grab_current = None
         self.grab_list = []
         self.device = "mouse"
@@ -230,6 +231,94 @@ class TestScreenTouchFallback(unittest.TestCase):
         screen.dispatch("on_touch_up", touch)
 
         self.assertEqual(probe.release_count, 0)
+        manager.remove_widget(screen)
+
+    # ------------------------------------------------ release bookkeeping
+    def test_normal_tap_dispatches_release_exactly_once(self):
+        """A normal tap must not be replayed by the fallback.
+
+        `_last_release_time` used to be stamped with `time.monotonic()` while
+        the fallback compares it against `touch.time_start` (Kivy's wall
+        clock), so the duplicate guard was always false and every tap fired
+        `on_release` twice.
+        """
+        from kivymd.uix.card import MDCard
+
+        import views.components  # noqa: F401  installs the touch-feedback patch
+
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.add_widget(screen)
+        card = MDCard(pos=(50, 50), size=(100, 100))
+        releases = []
+        card.bind(on_release=lambda *_: releases.append(1))
+        screen.add_widget(card)
+
+        touch = DummyTouch(100, 100)
+        screen.dispatch("on_touch_down", touch)
+        self.assertIs(touch.grab_current, card, "MDCard must own the gesture")
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(len(releases), 1, "a normal tap must release exactly once")
+        manager.remove_widget(screen)
+
+    def test_parent_grabbed_touch_still_dispatches_release(self):
+        """A ScrollView that grabs the gesture must not defeat the fallback.
+
+        Stamping `_last_release_time` on every touch-up made the fallback think
+        the row had already released, so taps inside nested scroll views were
+        silently dropped on device (2026-12-02).
+        """
+        from kivymd.uix.card import MDCard
+
+        import views.components  # noqa: F401  installs the touch-feedback patch
+
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.add_widget(screen)
+        card = MDCard(pos=(50, 50), size=(100, 100))
+        releases = []
+        card.bind(on_release=lambda *_: releases.append(1))
+        screen.add_widget(card)
+
+        touch = DummyTouch(100, 100)
+        screen.dispatch("on_touch_down", touch)
+        self.assertIs(touch.grab_current, card)
+        touch.grab(Widget())  # parent ScrollView takes over the gesture
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(len(releases), 1, "the screen fallback must restore the swallowed tap")
+        manager.remove_widget(screen)
+
+    def test_embedded_list_fallback_is_not_replayed_by_screen(self):
+        """The embedded-list fallback and the screen fallback must agree.
+
+        `EmbeddedRecycleView.on_scroll_start` returns False, so its rows never
+        grab the touch and the RV dispatches `on_release` itself. The screen
+        fallback then used to dispatch it a second time because the row had no
+        `last_touch` to stamp `_last_release_time` from (double playback).
+        """
+        from kivymd.uix.card import MDCard
+
+        import views.components  # noqa: F401  installs the touch-feedback patch
+        from views.components import EmbeddedRecycleView
+
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.add_widget(screen)
+        rv = EmbeddedRecycleView(pos=(0, 0), size=(300, 300))
+        screen.add_widget(rv)
+        row = MDCard(pos=(0, 0), size=(100, 100))
+        row.track_obj = object()
+        releases = []
+        row.bind(on_release=lambda *_: releases.append(1))
+        rv.add_widget(row)
+
+        touch = DummyTouch(50, 50)
+        screen.dispatch("on_touch_down", touch)
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(len(releases), 1, "a row tap must play exactly once")
         manager.remove_widget(screen)
 
 

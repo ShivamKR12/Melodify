@@ -139,13 +139,19 @@ print(" PASS: Dynamic Artwork Theming toggle functions cleanly with instant stat
 
 # 9. Test Up Next Bottomsheet with Offline Songs
 print("\n--- Test 9: Up Next Bottomsheet with Offline Songs ---")
+t0 = time.perf_counter()
 app.show_queue_sheet()
+queue_build_ms = (time.perf_counter() - t0) * 1000.0
 for i in range(10):
     Clock.tick()
 assert hasattr(app, "queue_box"), "queue_box not found"
-print(f"Queue bottomsheet items rendered: {len(app.queue_box.children)}")
-assert len(app.queue_box.children) > 0, "Queue bottomsheet rendered 0 items!"
-print(" PASS: Up Next bottomsheet populated successfully with real track items!")
+queue_rows = list(getattr(app.queue_box, "data", []) or [])
+print(f"Queue bottomsheet rows: {len(queue_rows)} (data build {queue_build_ms:.1f} ms)")
+assert len(queue_rows) > 0, "Queue bottomsheet rendered 0 items!"
+# The old eager MDList builder spent ~8 s constructing the first 20 rows of a
+# 350+ track library. RecycleView must only build dicts up front.
+assert queue_build_ms < 1500.0, f"Queue sheet data build too slow: {queue_build_ms:.1f} ms"
+print(" PASS: Up Next bottomsheet populated successfully with virtualized real track items!")
 app.queue_sheet.set_state("close")
 
 # 10. Test Real Artist Profile Screen
