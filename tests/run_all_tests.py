@@ -40,6 +40,7 @@ TEST_MODULES = [
     ("Comprehensive 13-Suite UI/UX Audit", "test_comprehensive_audit.py"),
     ("UI Interaction Regressions (2026-11-27)", "test_ui_interaction_regressions.py"),
     ("Unified Activity/Trace/Metric Telemetry", "test_activity_telemetry.py"),
+    ("Telemetry Coverage Contract (taps + domain events)", "test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "test_engineering_review_fixes.py"),
     ("Melodify Unified Naming", "test_naming.py"),
 ]

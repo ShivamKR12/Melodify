@@ -16,6 +16,7 @@ from services.jiosaavn_provider import JioSaavnProvider
 from services.spotify_provider import SpotifyProvider
 from services.logger import get_logger
 from services.telemetry_service import get_telemetry
+from services.activity_telemetry import log_event
 
 logger = get_logger("MusicRouter")
 from models.database import (
@@ -50,12 +51,17 @@ class MusicProviderRouter:
             res = fn(*args, **kwargs)
             lat = (time.perf_counter() - t0) * 1000.0
             get_telemetry().record_provider_outcome(provider_name, operation, True, lat)
+            log_event("provider", "request", provider=provider_name, operation=operation,
+                      ok=True, latency_ms=round(lat, 1),
+                      result_count=len(res) if isinstance(res, (list, tuple, dict)) else 0)
             return res
         except Exception as exc:
             lat = (time.perf_counter() - t0) * 1000.0
             get_telemetry().record_provider_outcome(
                 provider_name, operation, False, lat, type(exc).__name__,
             )
+            log_event("provider", "request", provider=provider_name, operation=operation,
+                      ok=False, latency_ms=round(lat, 1), error=type(exc).__name__)
             raise
 
     def search(self, query: str, provider: str = "all", limit: int = 20) -> List[Dict[str, Any]]:

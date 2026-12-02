@@ -10,6 +10,19 @@ from services.logger import get_logger
 
 logger = get_logger("LyricsService")
 
+
+def _lyrics_event(found: bool, source: str, synced: bool = False,
+                  video_id: str = "", title: str = "") -> None:
+    """Record a lyrics lookup without letting telemetry break playback."""
+    try:
+        from services.activity_telemetry import log_event
+
+        log_event("lyrics", "lyrics_fetch", found=bool(found), source=source,
+                  synced=bool(synced), video_id=str(video_id or ""),
+                  title=str(title or "")[:80])
+    except Exception:
+        pass
+
 def _get_ssl_context():
     """Returns a permissive SSL context for Android/cross-platform HTTPS requests."""
     try:
@@ -277,6 +290,8 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                 with open(lrc_path, 'r', encoding='utf-8', errors='ignore') as f:
                     content = f.read().strip()
                     if len(content) > 10:
+                        _lyrics_event(True, "sidecar", synced=True,
+                                      video_id=video_id, title=title)
                         return LyricsResult(plain=strip_lrc_tags(content), synced=content)
             except Exception:
                 pass
@@ -285,6 +300,8 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
     if video_id:
         cached = get_cached_lyrics(video_id, cache_dir)
         if cached:
+            _lyrics_event(True, "cache", synced=bool(getattr(cached, "synced", "")),
+                          video_id=video_id, title=title)
             return cached
 
     clean_t = clean_song_title(title)
@@ -342,6 +359,8 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                         item.get("trackName"), item.get("artistName"), params,
                         _candidate_score(item), bool(synced),
                     )
+                    _lyrics_event(True, "lrclib", synced=bool(synced),
+                                  video_id=video_id, title=title)
                     return LyricsResult(plain=plain, synced=synced)
         except Exception as exc:
             logger.debug("LRCLIB query %s failed: %s", params, exc)
@@ -358,11 +377,14 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                     if video_id:
                         save_cached_lyrics(video_id, lyrics_ovh, None, cache_dir)
                     logger.info("Lyrics found via Lyrics.ovh for %s - %s", clean_t, clean_a)
+                    _lyrics_event(True, "lyrics.ovh", synced=False,
+                                  video_id=video_id, title=title)
                     return LyricsResult(plain=lyrics_ovh, synced="")
         except Exception as ovh_exc:
             logger.debug("Lyrics.ovh query failed: %s", ovh_exc)
 
     logger.debug("No lyrics found for title=%r artist=%r", title, artist)
+    _lyrics_event(False, "none", video_id=video_id, title=title)
     return LyricsResult(plain="No lyrics found for this track.", synced="")
 
 def fetch_lyrics_async(title: str, artist: str = "", video_id: str = None, cache_dir: str = None, on_success=None, local_path: str = None):

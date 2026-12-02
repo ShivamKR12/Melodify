@@ -87,3 +87,12 @@
 - **Decision:**
   - `AGENTS.md` is canonical rules + process (with `GEMINI.md` & `.agents/rules/` checked by `tools/kb_sync.py`); `.agents/skills/*` is the single shared skill tree; `.opencode/` holds OpenCode-only agent/command shims.
   - Replace ad-hoc report files with `docs/kb/` (`INDEX.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `OPEN_ITEMS.md`, `CHANGELOG.md`/`changelog.jsonl`, `ARCHIVE_INDEX.md`), auto-updated via AST-only `tools/kb_sync.py`, fail-open `.githooks/{pre-commit,commit-msg}` (`core.hooksPath .githooks`), and `publish_handoff()`. Historical reports stay byte-identical under `docs/archive/` (`docs/api/` & `docs/performance/*.json` untouched).
+
+### DEC-014 – Telemetry Capture Point: Window Gestures + Source-Level Domain Events
+- **Status:** Active (`2026-12-02`, OI-008)
+- **Why:** The device event log contained **zero** `user_action` rows. `_install_dispatch_hook()` assigned to `EventDispatcher.dispatch`, but `EventDispatcher` is a Cython extension type: the assignment raised, `except Exception: pass` hid it, and the hook reported itself as installed while capturing nothing. KV-only wrapping also missed controller-direct handlers, and domain changes (playback, settings, extraction) had no events at all.
+- **Decision:**
+  1. Capture gestures at the **Window** (`Window.bind(on_touch_down/move/up)`) – a pure-Python dispatcher that sees every pointer event regardless of widget class – and resolve the target widget once per gesture from the tree. Record `tap` / `long_press` / `swipe` with widget class/id/text/screen.
+  2. Keep `install_app_action_hook()` for `app.<method>()` KV bindings (185 call sites) and instrument controller-direct `app.player_controller.<method>()` handlers **at source** (`INSTRUMENTED_CONTROLLER_METHODS`) so events carry domain meaning and are not double-counted by a wrapper.
+  3. Emit implicit domain events from single choke points: `PlayerController` (playback/buffer/download/error), `models.database.set_setting` (all settings), `models.database` playlist/offline-resync helpers, `YouTubeExtractor` (cache/hit/fail), `MusicProviderRouter._timed_provider_call` (all provider calls), `LyricsService.fetch_lyrics_sync` (cache/remote/miss), and app lifecycle hooks.
+  4. Never silently swallow hook installation failures again: `touch_hook_active` / `touch_hook_error` are exposed and written into the `app_on_start` event; `tests/test_telemetry_coverage.py` locks the KV handler census and asserts real tap/swipe/orphan-touch behavior.

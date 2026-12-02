@@ -59,6 +59,13 @@ class PlayerScreen(MDScreen):
 
     def toggle_description(self):
         self.is_description_expanded = not self.is_description_expanded
+        try:
+            from services.activity_telemetry import log_event
+
+            log_event("user_action", "track_description_toggled",
+                      expanded=bool(self.is_description_expanded))
+        except Exception:
+            pass
 
     def on_enter(self, *args):
         super().on_enter(*args)
@@ -81,6 +88,13 @@ class LyricsScreen(MDScreen):
 
     def toggle_offset_controls(self):
         self.show_offset_controls = not self.show_offset_controls
+        try:
+            from services.activity_telemetry import log_event
+
+            log_event("user_action", "lyrics_offset_controls_toggled",
+                      visible=bool(self.show_offset_controls))
+        except Exception:
+            pass
 
     def on_enter(self, *args):
         super().on_enter(*args)

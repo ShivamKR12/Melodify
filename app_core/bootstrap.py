@@ -309,7 +309,11 @@ class AppBootstrap:
             app._telemetry_http.start()
         app._telemetry_wrapped_actions = install_app_action_hook(app)
         telemetry.record("lifecycle", "app_on_start", origin="app_core/bootstrap.py:on_start",
-                         attrs={"wrapped_kv_actions": app._telemetry_wrapped_actions})
+                         attrs={
+                             "wrapped_kv_actions": app._telemetry_wrapped_actions,
+                             "touch_hook": telemetry.touch_hook_active,
+                             "touch_hook_error": telemetry.touch_hook_error,
+                         })
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
             Clock.schedule_interval(app._telemetry_sample_frame, 0)

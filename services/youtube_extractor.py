@@ -30,6 +30,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from services.logger import get_logger
 from services.telemetry_service import get_telemetry
+from services.activity_telemetry import log_event
 
 logger = get_logger("YouTubeExtractor")
 
@@ -706,6 +707,8 @@ class YouTubeExtractor:
         if not force_refresh and vid and vid != "unknown":
             cached = self.get_cached_stream(vid, leeway_sec=90.0)
             if cached:
+                log_event("extract", "stream_cache_hit", video_id=vid,
+                          tier=str(cached.get("client_tier", "")))
                 return cached
 
         t_op = time.perf_counter()
@@ -772,6 +775,10 @@ class YouTubeExtractor:
                     get_telemetry().record_provider_outcome(
                         "youtube", "extract_stream", True, (time.perf_counter() - t_op) * 1000.0,
                     )
+                    log_event("extract", "stream_extracted", video_id=vid,
+                              tier=tier.name, ext=validated.get("ext", ""),
+                              abr=validated.get("abr", ""),
+                              elapsed_ms=round((time.perf_counter() - t_op) * 1000.0, 1))
                     return validated
 
                 # Format validation failed or info was empty -> inspect bridge messages for real reason
@@ -803,6 +810,9 @@ class YouTubeExtractor:
         get_telemetry().record_provider_outcome(
             "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0, last_err.code,
         )
+        log_event("extract", "stream_extraction_failed", video_id=vid,
+                  code=str(getattr(last_err, "code", "")),
+                  elapsed_ms=round((time.perf_counter() - t_op) * 1000.0, 1))
         raise last_err
 
     def extract_metadata(

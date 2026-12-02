@@ -34,6 +34,25 @@ from utils.content_filters import filter_tracks as _filter_tracks
 logger = get_logger("Database")
 
 DB_LOCK = threading.RLock()
+
+
+def _activity_event(category: str, event: str, **attrs: Any) -> None:
+    """Emit a structured activity event from DB code without a hard import cycle.
+
+    ``models.database`` is imported by nearly every layer (including
+    ``services.activity_telemetry``'s own consumers), so the telemetry import
+    stays lazy and failures are swallowed: persistence must never fail because
+    observability did. ``event`` is not named ``name`` so attrs can carry a
+    playlist name.
+    """
+    try:
+        from services.activity_telemetry import log_event
+
+        log_event(category, event, **attrs)
+    except Exception:
+        pass
+
+
 CURRENT_SCHEMA_VERSION = 2
 
 _SETTINGS_LOCK = threading.RLock()
@@ -974,7 +993,10 @@ def add_playlist(name):
         except sqlite3.IntegrityError:
             return None
 
-    return _WORKER.submit_write(_write, wait=True)
+    created = _WORKER.submit_write(_write, wait=True)
+    _activity_event("library", "playlist_created", name=clean_name,
+                    created=bool(created))
+    return created
 
 
 def delete_playlist(name):
@@ -987,7 +1009,9 @@ def delete_playlist(name):
         conn.execute("DELETE FROM playlists WHERE id = ?", (pid,))
         return True
 
-    return _WORKER.submit_write(_write, wait=True)
+    result = _WORKER.submit_write(_write, wait=True)
+    _activity_event("library", "playlist_deleted", name=name, deleted=bool(result))
+    return result
 
 
 def get_playlist_tracks(playlist_name, media_type=None):
@@ -1051,6 +1075,14 @@ def set_setting(key, value, flush: bool = False):
     val_str = str(value) if value is not None else ""
     with _SETTINGS_LOCK:
         _SETTINGS_CACHE[key] = val_str
+    try:
+        # One choke point covers every user-visible setting (theme, crossfade,
+        # provider, EQ, telemetry, SponsorBlock, AI filter, ...).
+        from services.activity_telemetry import log_event
+
+        log_event("settings", "setting_changed", key=str(key), value=val_str[:120])
+    except Exception:
+        pass
 
     def _write(conn: sqlite3.Connection) -> bool:
         conn.execute(
@@ -1162,7 +1194,10 @@ def add_track_to_playlist(playlist_name, video_id, track_meta=None):
         return True
 
     try:
-        return bool(_WORKER.submit_write(_write, wait=True))
+        added = bool(_WORKER.submit_write(_write, wait=True))
+        _activity_event("library", "playlist_track_added", playlist=str(playlist_name),
+                        video_id=str(video_id or ""), added=added)
+        return added
     except Exception as e:
         logger.error("add_track_to_playlist error (%s -> %s): %s", video_id, playlist_name, e)
         return False
@@ -1179,7 +1214,10 @@ def remove_track_from_playlist(playlist_name, video_id):
         )
         return True
 
-    return bool(_WORKER.submit_write(_write, wait=True))
+    removed = bool(_WORKER.submit_write(_write, wait=True))
+    _activity_event("library", "playlist_track_removed", playlist=str(playlist_name),
+                    video_id=str(video_id or ""), removed=removed)
+    return removed
 
 
 def is_favorite(video_id):
@@ -1272,7 +1310,10 @@ def clear_playlist_tracks(playlist_name):
         conn.execute("DELETE FROM playlist_tracks WHERE playlist_id = ?", (row["id"],))
         return True
 
-    return bool(_WORKER.submit_write(_write, wait=True))
+    cleared = bool(_WORKER.submit_write(_write, wait=True))
+    _activity_event("library", "playlist_cleared", playlist=str(playlist_name),
+                    cleared=cleared)
+    return cleared
 
 
 def clean_and_resync_offline_tracks(cache_dir=None):
@@ -1366,7 +1407,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
             )
         return len(canonical_tracks)
 
-    return _WORKER.submit_write(_apply_offline_sync, wait=True)
+    synced = _WORKER.submit_write(_apply_offline_sync, wait=True)
+    _activity_event("library", "offline_resync", scanned=len(scanned_tracks),
+                    kept=len(canonical_tracks), removed=len(delete_vids),
+                    synced=synced)
+    return synced
 
 # ---- Content-quality gate: keep tutorials/AI songs out of every track read ----
 def _apply_content_quality_filter(fn):

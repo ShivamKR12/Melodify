@@ -32,13 +32,25 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, Optional
 
 from services.telemetry_service import get_telemetry
-from services.youtube_extractor import redact_sensitive_text
 
 _SECRET_KEY_PARTS = (
     "token", "secret", "password", "cookie", "authorization", "signature",
     "po_token", "sig", "api_key", "apikey", "credential",
 )
 _HIGH_VOLUME_EVENTS = ("on_text", "on_touch_move", "on_scroll_move", "on_progress")
+
+# KV handlers of the form ``app.<obj>.<method>()`` call the controller directly
+# and bypass ``install_app_action_hook``. They are instrumented at their source
+# instead so the event carries domain meaning (playback/favorite) rather than a
+# generic tap. ``tests/test_telemetry_coverage.py`` locks this contract.
+INSTRUMENTED_CONTROLLER_METHODS = frozenset({
+    "player_controller.toggle_play",
+    "player_controller.toggle_favorite",
+    "player_controller.prev_track",
+    "player_controller.next_track",
+    "player_controller.toggle_shuffle",
+    "player_controller.toggle_repeat",
+})
 
 
 def _utc_now() -> str:
@@ -62,6 +74,10 @@ def _redact(value: Any, depth: int = 0) -> Any:
         return [_redact(v, depth + 1) for v in list(value)[:50]]
     if isinstance(value, (str, bytes)):
         try:
+            # Imported lazily: youtube_extractor itself emits activity events, so
+            # a module-level import here would create a cycle.
+            from services.youtube_extractor import redact_sensitive_text
+
             return redact_sensitive_text(value)
         except Exception:
             return "<redaction-failed>"
@@ -106,6 +122,11 @@ class ActivityTelemetry:
         self._base_dir = base_dir or self._default_dir()
         self._started = False
         self._dispatch_hook_installed = False
+        # Window-level gesture capture (see _install_touch_hook). Kept explicit
+        # so startup telemetry can report whether capture is actually live.
+        self._touch_hook_active = False
+        self._touch_hook_error = ""
+        self._tap_slop_px = None
 
     @staticmethod
     def _default_dir() -> str:
@@ -143,10 +164,13 @@ class ActivityTelemetry:
             target=self._writer_loop, name="telemetry-writer", daemon=True
         )
         self._writer_thread.start()
-        self._install_dispatch_hook()
+        self._install_touch_hook()
         self._install_excepthooks()
         self.record("lifecycle", "telemetry_started", origin=_origin(), attrs={
-            "session_id": self._session_id, "base_dir": self._base_dir
+            "session_id": self._session_id,
+            "base_dir": self._base_dir,
+            "touch_hook": self._touch_hook_active,
+            "touch_hook_error": self._touch_hook_error,
         })
         return self._session_id
 
@@ -172,6 +196,15 @@ class ActivityTelemetry:
     @property
     def enabled(self) -> bool:
         return self._enabled
+
+    @property
+    def touch_hook_active(self) -> bool:
+        """True when the Window gesture hook is installed and capturing."""
+        return self._touch_hook_active
+
+    @property
+    def touch_hook_error(self) -> str:
+        return self._touch_hook_error
 
     @property
     def http_enabled(self) -> bool:
@@ -229,7 +262,7 @@ class ActivityTelemetry:
         attrs: Optional[Dict[str, Any]] = None,
         level: str = "info",
     ) -> Optional[Dict[str, Any]]:
-        if not self._enabled or name in _HIGH_VOLUME_EVENTS:
+        if not self._enabled or str(name).rsplit(".", 1)[-1] in _HIGH_VOLUME_EVENTS:
             return None
         with self._lock:
             self._seq += 1
@@ -299,36 +332,175 @@ class ActivityTelemetry:
         return entry
 
     # ---------------------------------------------------------------- hook setup
-    def _install_dispatch_hook(self) -> None:
-        if self._dispatch_hook_installed:
+    def _install_touch_hook(self) -> None:
+        """Record every completed tap / swipe / long-press gesture.
+
+        Why the Window and not ``EventDispatcher.dispatch``? ``EventDispatcher``
+        is a Cython extension type: assigning to ``EventDispatcher.dispatch``
+        raises, and the previous implementation swallowed that exception, so the
+        hook reported success while capturing nothing (the 2026-12-02 device
+        log had **zero** ``user_action`` rows). ``Window`` is a plain Python
+        class and fires ``on_touch_down/move/up`` for every pointer event,
+        which makes it the reliable, widget-class-agnostic capture point.
+        """
+        if self._touch_hook_active:
             return
         try:
-            from kivy.event import EventDispatcher
+            from kivy.core.window import Window
 
-            original = EventDispatcher.dispatch
+            Window.bind(
+                on_touch_down=self._on_window_touch_down,
+                on_touch_move=self._on_window_touch_move,
+                on_touch_up=self._on_window_touch_up,
+            )
+            self._touch_hook_active = True
+            self._touch_hook_error = ""
+        except Exception as exc:
+            # Never silent again: surface the failure in ``touch_hook_error``
+            # and persist it as an event so the device log cannot lie.
+            self._touch_hook_active = False
+            self._touch_hook_error = f"{type(exc).__name__}: {exc}"
+            self.record(
+                "error", "touch_hook_install_failed", level="warning",
+                attrs={"error": self._touch_hook_error},
+            )
 
-            def traced_dispatch(self, event, *args, **kwargs):
-                if event in ("on_press", "on_release", "on_active"):
-                    try:
-                        label = getattr(self, "id", "") or getattr(self, "text", "") or ""
-                        tid = self.start_trace(f"ui:{event}:{type(self).__name__}")
-                        self.record("user_action", f"{type(self).__name__}.{event}",
-                                    origin=_origin(), trace_id=tid,
-                                    attrs={"widget_id": label, "class": type(self).__name__})
-                    except Exception:
-                        pass
-                    result = original(self, event, *args, **kwargs)
-                    try:
-                        self.end_trace(tid, f"ui:{event}")
-                    except Exception:
-                        pass
-                    return result
-                return original(self, event, *args, **kwargs)
+    def _install_dispatch_hook(self) -> None:
+        """Deprecated alias retained for callers written before the Window hook."""
+        self._install_touch_hook()
 
-            EventDispatcher.dispatch = traced_dispatch
-            self._dispatch_hook_installed = True
+    def _tap_slop(self) -> float:
+        if self._tap_slop_px is None:
+            try:
+                from kivy.metrics import dp
+
+                self._tap_slop_px = float(dp(12))
+            except Exception:
+                self._tap_slop_px = 12.0
+        return self._tap_slop_px
+
+    def _on_window_touch_down(self, _window, touch) -> None:
+        try:
+            if not getattr(touch, "is_touch", True):
+                return
+            ud = touch.ud
+            if "_tel_down_t" in ud:
+                return  # duplicate down for the same gesture
+            ud["_tel_down_pos"] = (float(touch.x), float(touch.y))
+            ud["_tel_down_t"] = time.perf_counter()
+            ud["_tel_moved"] = 0.0
         except Exception:
             pass
+
+    def _on_window_touch_move(self, _window, touch) -> None:
+        try:
+            start = touch.ud.get("_tel_down_pos")
+            if start is None:
+                return
+            dist = ((touch.x - start[0]) ** 2 + (touch.y - start[1]) ** 2) ** 0.5
+            touch.ud["_tel_moved"] = max(float(touch.ud.get("_tel_moved", 0.0)), dist)
+        except Exception:
+            pass
+
+    def _on_window_touch_up(self, _window, touch) -> None:
+        try:
+            ud = getattr(touch, "ud", None)
+            if not ud:
+                return
+            t0 = ud.pop("_tel_down_t", None)
+            if t0 is None:
+                return
+            start = ud.pop("_tel_down_pos", (touch.x, touch.y))
+            moved = float(ud.pop("_tel_moved", 0.0))
+            duration_ms = (time.perf_counter() - t0) * 1000.0
+            dx = float(touch.x) - start[0]
+            dy = float(touch.y) - start[1]
+
+            attrs = self._describe_widget(self._pick_touch_target(touch.x, touch.y))
+            attrs.update({
+                "dx": round(dx, 1),
+                "dy": round(dy, 1),
+                "duration_ms": round(duration_ms, 1),
+            })
+
+            if moved <= self._tap_slop():
+                name = "long_press" if duration_ms >= 600.0 else "tap"
+            else:
+                name = "swipe"
+                if abs(dx) >= abs(dy):
+                    attrs["direction"] = "right" if dx > 0 else "left"
+                else:
+                    attrs["direction"] = "up" if dy > 0 else "down"
+            self.record("user_action", name, attrs=attrs)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _deepest_widget(widget, x, y):
+        """Return the topmost widget containing ``(x, y)`` in parent coordinates.
+
+        Mirrors ``Widget.on_touch_down`` exactly: collide in parent space, then
+        transform into local space before descending into children.
+        """
+        try:
+            if not widget.collide_point(x, y):
+                return None
+            lx, ly = widget.to_local(x, y)
+            for child in widget.children:
+                hit = ActivityTelemetry._deepest_widget(child, lx, ly)
+                if hit is not None:
+                    return hit
+            return widget
+        except Exception:
+            return None
+
+    def _pick_touch_target(self, x, y):
+        try:
+            from kivy.core.window import Window
+
+            for root in Window.children:
+                hit = self._deepest_widget(root, x, y)
+                if hit is not None:
+                    return hit
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def _describe_widget(widget) -> Dict[str, Any]:
+        """Describe the tappable ancestor so events are readable in the log."""
+        if widget is None:
+            return {}
+        node = widget
+        # WindowBase.parent returns itself, so bound the walk explicitly.
+        for _ in range(32):
+            if node is None or hasattr(node, "on_release") or hasattr(node, "on_press"):
+                break
+            parent = getattr(node, "parent", None)
+            node = None if parent is node else parent
+        if node is None:
+            node = widget
+        screen = ""
+        probe = widget
+        for _ in range(32):
+            if probe is None:
+                break
+            manager = getattr(probe, "manager", None)
+            if manager is not None:
+                screen = getattr(manager, "current", "") or ""
+                break
+            parent = getattr(probe, "parent", None)
+            probe = None if parent is probe else parent
+        text = getattr(node, "text", "") or getattr(node, "title", "")
+        icon = getattr(node, "icon", "")
+        return {
+            "widget": type(node).__name__,
+            "id": str(getattr(node, "id", "") or ""),
+            "text": str(text)[:60],
+            "icon": str(icon)[:40],
+            "screen": str(screen),
+            "disabled": bool(getattr(node, "disabled", False)),
+        }
 
     def _install_excepthooks(self) -> None:
         original = getattr(sys, "excepthook", None)
@@ -486,7 +658,8 @@ def install_app_action_hook(app: Any, kv_dir: Optional[str] = None) -> int:
             for filename in files:
                 if not filename.endswith(".kv"):
                     continue
-                text = open(os.path.join(root, filename), "r", encoding="utf-8", errors="replace").read()
+                with open(os.path.join(root, filename), "r", encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
                 names.update(re.findall(r"\bapp\.([A-Za-z_]\w*)\s*\(", text))
     except Exception:
         return 0
@@ -518,13 +691,25 @@ def install_app_action_hook(app: Any, kv_dir: Optional[str] = None) -> int:
     return wrapped
 
 
-_GLOBAL: Optional[ActivityTelemetry] = None
-_GLOBAL_LOCK = threading.Lock()
-
-
 def get_activity_telemetry() -> ActivityTelemetry:
     global _GLOBAL
     with _GLOBAL_LOCK:
         if _GLOBAL is None:
             _GLOBAL = ActivityTelemetry()
         return _GLOBAL
+
+
+def log_event(category: str, event: str, **attrs: Any) -> None:
+    """Fire-and-forget structured event for implicit app activity.
+
+    Safe to call from any thread (including DB workers, extractor threads and
+    audio callbacks): the record path only appends to an in-memory deque and a
+    bounded queue, and never raises. Callers should not need a try/except.
+
+    The second parameter is named ``event`` (not ``name``) so callers may pass
+    ``name=...`` as a free-form attribute, e.g. a playlist name.
+    """
+    try:
+        get_activity_telemetry().record(category, event, attrs=attrs or None)
+    except Exception:
+        pass
