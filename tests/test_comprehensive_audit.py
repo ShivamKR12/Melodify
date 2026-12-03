@@ -2,8 +2,10 @@ import os
 import sys
 
 # Set directory to Melodify
-os.chdir(r"c:\Users\Shivam\Desktop\Melodify")
-sys.path.insert(0, r"c:\Users\Shivam\Desktop\Melodify")
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+os.chdir(REPO_ROOT)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 os.environ['KIVY_HEADLESS'] = '1'
 

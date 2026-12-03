@@ -748,8 +748,9 @@ def ask_local_opencode(
     timeout_s: float = 120.0,
     opencode_bin: str = "",
     opencode_db_path: Optional[Path] = None,
+    bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Query local OpenCode CLI safely, reusing a persistent session for the sender."""
+    """Query local OpenCode CLI safely, reusing a single persistent bridge session when no session_id is given."""
     exe = _resolve_opencode_executable(opencode_bin)
     if not exe:
         raise RunnerError("opencode_unavailable", "OpenCode CLI was not found on PATH.")
@@ -761,14 +762,17 @@ def ask_local_opencode(
         git_context=get_workspace_state(ws_root),
     )
 
-    # Get or create persistent session for this sender
-    qm = QuotaManager()
-    persistent = qm.get_or_create_session(f"opencode:{sender}")
-    
-    # Use persistent session_id if not explicitly provided
-    effective_session_id = session_id or persistent.session_id
-    effective_model = model or persistent.model or ""
-    
+    channel = f"opencode:{sender}"
+    with QuotaManager(quota_dir=bridge_dir) as qm:
+        persistent = qm.get_or_create_session(channel)
+        persisted_sid = persistent.session_id
+        persisted_model = persistent.model
+
+    explicit_sid = (session_id or "").strip()
+    using_persistent = not explicit_sid and bool(persisted_sid)
+    effective_session_id = explicit_sid or persisted_sid
+    effective_model = (model or "").strip() or (persisted_model if "/" in persisted_model else "")
+
     if not effective_model and not effective_session_id:
         ctx = get_opencode_context(
             workspace_root=ws_root,
@@ -780,62 +784,76 @@ def ask_local_opencode(
         if sessions:
             effective_model = str(sessions[0].get("model_spec") or "").strip()
 
-    cmd = [exe, "run", "--auto", "--format", "json"]
-    if effective_model:
-        cmd.extend(["--model", effective_model])
-    if effective_session_id:
-        cmd.extend(["--session", effective_session_id])
-        if fork:
-            cmd.append("--fork")
-    else:
-        cmd.extend(["--archived", "--title", f"[Bridge: {sender}]"])
-    cmd.append(framed)
+    def _run_opencode(target_sid: str, do_fork: bool) -> tuple[int, str, str]:
+        cmd = [exe, "run", "--auto", "--format", "json"]
+        if effective_model:
+            cmd.extend(["--model", effective_model])
+        if target_sid:
+            cmd.extend(["--session", target_sid])
+            if do_fork:
+                cmd.append("--fork")
+        else:
+            cmd.extend(["--archived", "--title", f"[Bridge: {sender}]"])
+        cmd.append(framed)
 
-    popen_kwargs: Dict[str, Any] = {
-        "cwd": ws_root,
-        "stdin": subprocess.DEVNULL,
-        "stdout": subprocess.PIPE,
-        "stderr": subprocess.PIPE,
-        "text": True,
-        "encoding": "utf-8",
-        "errors": "replace",
-    }
-    if os.name == "nt":
-        popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        popen_kwargs: Dict[str, Any] = {
+            "cwd": ws_root,
+            "stdin": subprocess.DEVNULL,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.PIPE,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+        }
+        if os.name == "nt":
+            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-    effective_timeout = max(15.0, float(timeout_s))
-    try:
-        proc = subprocess.Popen(cmd, **popen_kwargs)
-    except OSError as exc:
-        raise RunnerError("opencode_exec_failed", str(exc)) from exc
-
-    try:
-        stdout_text, stderr_text = proc.communicate(timeout=effective_timeout)
-    except subprocess.TimeoutExpired as exc:
-        _kill_process_tree(proc.pid)
+        effective_timeout = max(15.0, float(timeout_s))
         try:
-            proc.kill()
-            proc.wait(timeout=2.0)
-        except Exception:
-            pass
-        raise RunnerError("opencode_timeout", f"OpenCode did not respond within {timeout_s:.0f}s.") from exc
+            proc = subprocess.Popen(cmd, **popen_kwargs)
+        except OSError as exc:
+            raise RunnerError("opencode_exec_failed", str(exc)) from exc
 
-    if proc.returncode != 0:
-        detail = redact_sensitive_text((stderr_text or stdout_text or "")[:300])
-        raise RunnerError("opencode_error", f"opencode run exited {proc.returncode}: {detail}")
+        try:
+            stdout_text, stderr_text = proc.communicate(timeout=effective_timeout)
+        except subprocess.TimeoutExpired as exc:
+            _kill_process_tree(proc.pid)
+            try:
+                proc.kill()
+                proc.wait(timeout=2.0)
+            except Exception:
+                pass
+            raise RunnerError("opencode_timeout", f"OpenCode did not respond within {timeout_s:.0f}s.") from exc
+        return proc.returncode, stdout_text or "", stderr_text or ""
 
-    sid, reply = _parse_opencode_run_json(stdout_text or "")
+    # Dedicated bridge sessions reuse the same session in-place (no --fork);
+    # explicit caller session IDs keep fork=True protection by default.
+    should_fork = bool(explicit_sid and fork)
+    rc, stdout_text, stderr_text = _run_opencode(effective_session_id, should_fork)
+
+    if rc != 0 and using_persistent:
+        with QuotaManager(quota_dir=bridge_dir) as qm:
+            qm.clear_persistent_session(channel)
+        effective_session_id = ""
+        rc, stdout_text, stderr_text = _run_opencode("", False)
+
+    if rc != 0:
+        detail = redact_sensitive_text((stderr_text or stdout_text)[:300])
+        raise RunnerError("opencode_error", f"opencode run exited {rc}: {detail}")
+
+    sid, reply = _parse_opencode_run_json(stdout_text)
     if not reply:
-        reply = redact_sensitive_text((stdout_text or "").strip())[-1500:]
-    
-    # Persist session for reuse
-    effective_sid = sid or session_id or persistent.session_id
-    qm.set_persistent_session(
-        client=f"opencode:{sender}",
-        session_id=effective_sid,
-        model=effective_model or ""
-    )
-    
+        reply = redact_sensitive_text(stdout_text.strip())[-1500:]
+
+    effective_sid = sid or effective_session_id
+    if not explicit_sid and effective_sid:
+        with QuotaManager(quota_dir=bridge_dir) as qm:
+            qm.set_persistent_session(
+                client=channel,
+                session_id=effective_sid,
+                model=effective_model or "",
+            )
+
     return {
         "session_id": effective_sid,
         "reply": redact_sensitive_text(reply),
@@ -904,6 +922,7 @@ def ask_local_peer(
             model=opencode_model,
             workspace_root=ws_root,
             timeout_s=timeout_s,
+            bridge_dir=bridge_dir,
         )
         return {"ok": True, "status": "answered", "target": "opencode", **res}
     except RunnerError as exc:

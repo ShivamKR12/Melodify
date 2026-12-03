@@ -109,13 +109,13 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
         senders = sorted({str(m.get("sender") or "peer") for m in unread})
         notes.append(
             f"{len(unread)} unread message(s) for Antigravity from {', '.join(senders)} "
-            f"(call `read_local_inbox`)"
+            f"(call `coordinate_local(action=\"read\")`)"
         )
     if claims:
         claim_desc = ", ".join(
             f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in claims[:3]
         )
-        notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
+        notes.append(f"Active workspace claim(s): {claim_desc} (call `get_status()`)")
     if latest_handoff and str(latest_handoff.get("from_client") or "") == "opencode":
         notes.append(
             f"Latest handoff from OpenCode ({latest_handoff.get('branch') or 'workspace'}): "

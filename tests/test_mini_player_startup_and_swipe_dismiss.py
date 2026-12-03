@@ -131,10 +131,15 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         Clock.tick()
 
         mini_p = self.root.ids.mini_player
-        self.assertEqual(mini_p.height, 72.0, f"mini_player height must be 72dp when active, got {mini_p.height}")
+        self.assertAlmostEqual(
+            mini_p.height,
+            dp(72),
+            delta=0.5,
+            msg=f"mini_player height must be dp(72) ({dp(72)}) when active, got {mini_p.height}",
+        )
         self.assertEqual(mini_p.opacity, 1.0, f"mini_player opacity must be 1.0 when active, got {mini_p.opacity}")
         self.assertFalse(mini_p.disabled, "mini_player must be enabled when active")
-        print("  [PASS] Track played: mini_player opens with height 72dp and disabled=False")
+        print(f"  [PASS] Track played: mini_player opens with height {mini_p.height} (dp(72)) and disabled=False")
 
     def test_03_tap_on_mini_player_opens_player_screen(self):
         """Test tap on mini player card (without downward movement) switches to PlayerScreen."""
@@ -169,8 +174,8 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         # rejected the touch and the swipe never armed. Settle on the binding
         # value instead of guessing a frame count.
         self.assertTrue(
-            self._settle(lambda: mini_p.height >= 72.0),
-            f"mini_player must expand to 72dp on home before the swipe, got {mini_p.height}",
+            self._settle(lambda: mini_p.height >= dp(72) - 0.5),
+            f"mini_player must expand to dp(72) ({dp(72)}) on home before the swipe, got {mini_p.height}",
         )
 
         card = [c for c in mini_p.children if type(c).__name__ == "MiniPlayerCard"][0]
@@ -228,8 +233,8 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
 
         mini_p = self.root.ids.mini_player
         self.assertTrue(
-            self._settle(lambda: mini_p.height >= 72.0 and not mini_p.disabled),
-            f"mini_player must be restored to 72dp and enabled, got height={mini_p.height} disabled={mini_p.disabled}",
+            self._settle(lambda: mini_p.height >= dp(72) - 0.5 and not mini_p.disabled),
+            f"mini_player must be restored to dp(72) ({dp(72)}) and enabled, got height={mini_p.height} disabled={mini_p.disabled}",
         )
         print("  [PASS] Playing subsequent track un-dismisses and restores mini player cleanly")
 

@@ -6,8 +6,10 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-os.chdir(r"C:\Users\Shivam\Desktop\Melodify")
-sys.path.insert(0, r"C:\Users\Shivam\Desktop\Melodify")
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+os.chdir(REPO_ROOT)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 from kivy.clock import Clock
 from kivy.core.window import Window

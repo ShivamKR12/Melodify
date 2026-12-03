@@ -90,6 +90,15 @@ def test_unit_percentiles_frame_pacing_and_thread_safety():
     rss = snap["memory_rss_mb"]
     assert rss["current_mb"] is not None and rss["current_mb"] > 5.0, rss
     assert read_process_rss_mb() is not None
+    # Verify fallback path still resolves RSS when psutil is not installed
+    import services.telemetry_service as _ts
+    orig_psutil = _ts.psutil
+    try:
+        _ts.psutil = None
+        fallback_rss = read_process_rss_mb()
+        assert fallback_rss is not None and fallback_rss > 5.0, fallback_rss
+    finally:
+        _ts.psutil = orig_psutil
     print("[PASS] Unit: percentiles, bounded frame ring, DSP CPU %, RSS reader")
 
 

@@ -60,13 +60,15 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "action": {"type": "string", "enum": ["read", "send", "ask"], "description": "Operation."},
-                "subject": {"type": "string", "description": "Subject (required for send/ask)."},
-                "body": {"type": "string", "description": "Body (required for send/ask)."},
+                "subject": {"type": "string", "description": "Subject (required for send)."},
+                "body": {"type": "string", "description": "Body (required for send; optional fallback for ask)."},
+                "prompt": {"type": "string", "description": "Question/prompt for peer agent (ask action)."},
                 "target": {"type": "string", "enum": ["opencode", "antigravity", "all"], "description": "Target agent (default: opposite)."},
                 "unread_only": {"type": "boolean", "description": "Filter unread only (read action). Default: true."},
                 "mark_read": {"type": "boolean", "description": "Mark messages read (read action). Default: false."},
-                "session_id": {"type": "string", "description": "OpenCode session ID (ask action)."},
-                "fork": {"type": "boolean", "description": "Fork session before ask (default: true)."},
+                "include_all": {"type": "boolean", "description": "Include messages for all recipients (read action). Default: false."},
+                "session_id": {"type": "string", "description": "Explicit OpenCode session ID (ask action)."},
+                "fork": {"type": "boolean", "description": "Fork explicit session_id before ask (default: true when session_id set, false for dedicated bridge session)."},
                 "model": {"type": "string", "description": "Model alias for Antigravity (default: flash)."},
                 "timeout_s": {"type": "integer", "description": "Timeout seconds (default: 120)."},
             },
@@ -191,25 +193,33 @@ def _tool_get_status(args: dict) -> str:
     ]
 
     # Local status
-    unread = read_inbox(unread_only=True, limit=0)
-    sync = get_sync_status(client_id=_client_id(), workspace_root=cfg.workspace_root)
+    caller = _client_id()
+    unread = read_inbox(unread_only=True, limit=0, recipient=caller)
+    sync = get_sync_status(client_id=caller, workspace_root=cfg.workspace_root)
 
     sections = {}
 
     if "node" in fields:
         sections["node"] = cfg.node_name
     if "client" in fields:
-        sections["client"] = _client_id()
+        sections["client"] = caller
     if "daemon" in fields:
         sections["daemon"] = "running" if is_local_daemon_running(cfg.listen_port) else "stopped"
     if "runtime" in fields:
         sections["runtime"] = "ready" if is_runtime_ready() else "not_ready"
     if "git" in fields:
-        git = sync.get("git", {})
-        sections["git"] = f"branch={git.get('branch','?')} head={git.get('head','?')[:8]} dirty={git.get('dirty',False)}"
+        ws = sync.get("workspace", {})
+        branch = ws.get("branch") or "?"
+        head = (ws.get("head_sha") or "?")[:8]
+        dirty_cnt = ws.get("dirty_count", 0)
+        sections["git"] = f"branch={branch} head={head} dirty={dirty_cnt}"
     if "claims" in fields:
         claims = sync.get("active_claims", [])
-        sections["claims"] = f"{len(claims)} active"
+        if claims:
+            summary = ", ".join(f"{c.get('client')}:{c.get('id')}" for c in claims[:3])
+            sections["claims"] = f"{len(claims)} active ({summary})"
+        else:
+            sections["claims"] = "0 active"
     if "handoff" in fields:
         handoff = sync.get("latest_handoff")
         sections["handoff"] = handoff.get("summary", "none")[:80] if handoff else "none"
@@ -252,20 +262,23 @@ def _tool_coordinate_local(args: dict) -> str:
                 "id": m.get("id"),
                 "from": m.get("sender"),
                 "kind": m.get("kind"),
-                "subject": m.get("subject", "")[:60],
-                "body": m.get("body", "")[:120],
-                "read": m.get("read", False),
+                "subject": " ".join(str(m.get("subject", "")).split())[:80],
+                "body": " ".join(str(m.get("body", "")).split())[:400],
+                "read": True if mark_read else m.get("read", False),
             }
             for m in msgs
         ]
-        return _fmt_tsv(rows, ["id", "from", "kind", "subject", "body", "read"], len(rows))
+        out = _fmt_tsv(rows, ["id", "from", "kind", "subject", "body", "read"], len(rows))
+        if mark_read:
+            out += f"\nAcked: {acked}"
+        return out
 
     if action == "send":
         subject = redact_sensitive_text(str(args.get("subject") or "").strip())[:160]
         body = redact_sensitive_text(str(args.get("body") or "").strip())
         if not subject or not body:
             return "Error: subject and body required."
-        target = str(args.get("to") or ("opencode" if caller == "antigravity" else "antigravity")).strip().lower()
+        target = str(args.get("target") or args.get("to") or ("opencode" if caller == "antigravity" else "antigravity")).strip().lower()
         entry = append_inbox_message(
             sender=f"local:{caller}",
             to=target,
@@ -277,21 +290,25 @@ def _tool_coordinate_local(args: dict) -> str:
         return f"Sent to {target}: {entry.get('id')}"
 
     if action == "ask":
-        prompt = str(args.get("prompt") or "").strip()
+        prompt = str(args.get("prompt") or args.get("body") or "").strip()
         if not prompt:
-            return "Error: prompt required."
+            return "Error: prompt or body required."
         target = str(args.get("target") or ("opencode" if caller == "antigravity" else "antigravity")).strip().lower()
+        session_id = str(args.get("session_id") or "").strip()
+        fork = bool(args["fork"]) if "fork" in args else bool(session_id)
         res = ask_local_peer(
             sender=f"local:{caller}",
             target=target,
             prompt=prompt,
-            session_id=str(args.get("session_id") or ""),
-            fork=bool(args.get("fork", True)),
+            session_id=session_id,
+            fork=fork,
             model=str(args.get("model") or cfg.default_model or "flash"),
             timeout_s=float(args.get("timeout_s") or 120.0),
             workspace_root=cfg.workspace_root,
         )
-        return str(res.get("answer", res))
+        if res.get("status") == "queued_in_inbox":
+            return f"Queued in {target} inbox ({res.get('message_id')}): {res.get('error_code')} - {res.get('error_detail')}"
+        return str(res.get("reply") or res.get("answer") or json.dumps(res))
 
     return f"Error: unknown local action '{action}'"
 
@@ -332,7 +349,7 @@ def _tool_coordinate_remote(args: dict) -> str:
             "git_context": git_ctx,
         }
         res = client.request_json("POST", "/v1/ask", payload=payload, timeout_s=max(15.0, timeout_s + 15.0))
-        return str(res.get("answer", res))
+        return str(res.get("reply") or res.get("answer") or json.dumps(res))
 
     if action == "read_file":
         path = str(args.get("path") or "").strip()
@@ -375,7 +392,10 @@ def _tool_manage_workspace(args: dict) -> str:
             force=bool(args.get("force", False)),
             workspace_root=cfg.workspace_root,
         )
-        return f"Claimed: {res.get('claim_id')} ({res.get('mode')})"
+        if not res.get("ok"):
+            return f"Conflict: {res.get('message') or res}"
+        claim = res.get("claim") or {}
+        return f"Claimed: {claim.get('id')} ({claim.get('mode')}) on {','.join(claim.get('files') or ['*'])}"
 
     if action == "release":
         files = args.get("files") if isinstance(args.get("files"), list) else None
@@ -401,52 +421,40 @@ def _tool_manage_workspace(args: dict) -> str:
             notify_inbox=bool(args.get("notify_inbox", True)),
             workspace_root=cfg.workspace_root,
         )
-        return f"Handoff saved: {res.get('handoff_id')}"
+        ho = res.get("handoff") or {}
+        released = (res.get("lock_result") or {}).get("released", 0)
+        return f"Handoff saved: {ho.get('id')} (released={released})"
 
     return f"Error: unknown workspace action '{action}'"
 
 
 def _tool_run_script(args: dict) -> str:
     """Sandboxed code execution - the ultimate token saver for complex queries."""
-    code = args["code"]
+    code = str(args["code"])
     timeout_s = int(args.get("timeout_s") or 30)
-
-    # Prepare execution context
     cfg = load_config()
     workspace_root = cfg.workspace_root
     client_id = _client_id()
 
-    # Restricted globals - only what we explicitly allow
-    allowed_globals = {
-        "cfg": cfg,
-        "workspace_root": workspace_root,
-        "client_id": client_id,
-        "load_config": load_config,
-        "read_inbox": read_inbox,
-        "ack_inbox": ack_inbox,
-        "append_inbox_message": append_inbox_message,
-        "get_workspace_state": get_workspace_state,
-        "get_sync_status": get_sync_status,
-        "claim_workspace": claim_workspace,
-        "release_workspace": release_workspace,
-        "publish_handoff": publish_handoff,
-        "ask_local_peer": ask_local_peer,
-        "is_runtime_ready": is_runtime_ready,
-        "is_local_daemon_running": is_local_daemon_running,
-        "PeerClient": PeerClient,
-        "redact_sensitive_text": redact_sensitive_text,
-        "json": json,
-        "os": os,
-        "sys": sys,
-        "Path": Path,
-    }
-
     import subprocess
     import tempfile
 
-    # Write script to temp file for isolation
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
-        f.write(code)
+    prelude = (
+        "import json, os, sys\n"
+        "from pathlib import Path\n"
+        f"sys.path.insert(0, { _REPO_ROOT!r })\n"
+        "from tools.peer_bridge.antigravity_runner import get_workspace_state, is_runtime_ready\n"
+        "from tools.peer_bridge.config import ack_inbox, append_inbox_message, load_config, read_inbox\n"
+        "from tools.peer_bridge.local_sync import ask_local_peer, claim_workspace, get_sync_status, publish_handoff, release_workspace\n"
+        "from tools.peer_bridge.peer_daemon import PeerClient, is_local_daemon_running\n"
+        "from tools.peer_bridge.security import redact_sensitive_text\n"
+        "cfg = load_config()\n"
+        "workspace_root = cfg.workspace_root\n"
+        f"client_id = { client_id!r }\n"
+    )
+
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".py", encoding="utf-8", delete=False) as f:
+        f.write(prelude + "\n" + code + "\n")
         script_path = f.name
 
     try:
@@ -454,16 +462,18 @@ def _tool_run_script(args: dict) -> str:
             [sys.executable, script_path],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout_s,
-            cwd=workspace_root,
-            env={**os.environ, "PYTHONPATH": workspace_root},
+            cwd=workspace_root or _REPO_ROOT,
+            env={**os.environ, "PYTHONPATH": workspace_root or _REPO_ROOT},
         )
         output = result.stdout.strip()
         if result.stderr:
             output += f"\n[stderr] {result.stderr.strip()}"
         if result.returncode != 0:
             output += f"\n[exit code {result.returncode}]"
-        return output[:10000]  # Hard cap output
+        return output[:10000]
     except subprocess.TimeoutExpired:
         return f"Error: timeout after {timeout_s}s"
     except Exception as e:
