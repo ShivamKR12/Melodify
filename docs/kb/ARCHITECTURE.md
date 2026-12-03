@@ -26,7 +26,7 @@
    - `tools/kb_sync.py` + `.githooks/` keep `docs/kb/` aligned automatically with code changes.
 
 <!-- kb:auto:start -->
-_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 63 Python modules, 21 KV screens, 0 master test suites._
+_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 64 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
 - `main.py` (474L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
@@ -99,12 +99,13 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 63 Python 
 ### Tooling (`tools/`)
 - `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
 - `tools/kb_sync.py` (679L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
-- `tools/peer_bridge/antigravity_runner.py` (231L) — Antigravity ConversationService runner and git/adb workspace inspector. — Symbols: `RunnerError`, `get_workspace_state()`, `extract_final_reply_from_transcript()`, `is_runtime_ready()`, `ask_local_agent()`
+- `tools/peer_bridge/antigravity_runner.py` (257L) — Antigravity ConversationService runner and git/adb workspace inspector. — Symbols: `RunnerError`, `get_workspace_state()`, `extract_final_reply_from_transcript()`, `is_runtime_ready()`, `ask_local_agent()`
 - `tools/peer_bridge/config.py` (353L) — Local configuration, runtime state, and persistent inbox for Peer Bridge. — Symbols: `PeerEntry`(to_dict, from_dict), `BridgeConfig`(to_dict, from_dict, resolve_peer), `get_bridge_dir()`, `get_brain_dir()`, `default_workspace_root()`, `atomic_write_json()`
 - `tools/peer_bridge/install.py` (281L) — Installer for the Melodify Peer Bridge Antigravity plugin and local config. — Symbols: `default_plugin_dir()`, `install_plugin_bundle()`, `configure_bridge()`, `main()`
-- `tools/peer_bridge/local_sync.py` (909L) — Same-machine coordination, lock leases, context inspection, and handoffs between Antigravity and OpenCode. — Symbols: `list_active_claims()`, `claim_workspace()`, `release_workspace()`, `get_latest_handoff()`, `publish_handoff()`
-- `tools/peer_bridge/mcp_stdio.py` (715L) — Stdio MCP server exposing bidirectional Peer Bridge tools to Antigravity. — Symbols: `handle_tool_call()`, `process_rpc_message()`, `main()`
+- `tools/peer_bridge/local_sync.py` (926L) — Same-machine coordination, lock leases, context inspection, and handoffs between Antigravity and OpenCode. — Symbols: `list_active_claims()`, `claim_workspace()`, `release_workspace()`, `get_latest_handoff()`, `publish_handoff()`
+- `tools/peer_bridge/mcp_stdio.py` (585L) — Ultra-lean MCP server for Melodify Peer Bridge (Antigravity <-> OpenCode). — Symbols: `handle_tool_call()`, `process_rpc_message()`, `main()`
 - `tools/peer_bridge/peer_daemon.py` (545L) — Symmetric HTTP daemon and client for Antigravity Peer Bridge. — Symbols: `PeerBridgeHTTPServer`, `PeerBridgeHandler`(log_message, _send_json, _read_json_body, _require_auth, do_GET...), `PeerClient`(request_json), `start_server_in_thread()`, `is_local_daemon_running()`, `main()`
+- `tools/peer_bridge/quota_manager.py` (331L) — Daily Model Quota Manager with Auto-Switch & Context Compression Support. — Symbols: `ModelInfo`, `UsageRecord`, `QuotaState`, `PersistentSession`, `QuotaManager`(_get_model_info, _check_reset, record_tokens, get_remaining, set_active_model...), `get_backup_chain()`
 - `tools/peer_bridge/security.py` (130L) — Authentication, path allowlisting, prompt framing, and redaction. — Symbols: `verify_bearer_token()`, `redact_sensitive_text()`, `is_blocked_path()`, `resolve_safe_read_path()`, `frame_peer_prompt()`
 - `tools/peer_bridge/session_hook.py` (168L) — Antigravity SessionStart hook for Melodify Peer Bridge. — Symbols: `run_hook()`, `main()`
 - `tools/peer_bridge/tests/test_peer_bridge.py` (790L) — Unit and bidirectional integration tests for Melodify Peer Bridge. — Symbols: `_FakeConversationServer`, `_FakeConversationHandler`(log_message, do_POST), `SecurityTests`(test_bearer_token_verification, test_redaction, test_safe_read_path_blocks_traversal_and_secrets, test_frame_peer_prompt_includes_read_only_guardrail), `BidirectionalBridgeTests`(setUp, tearDown, test_auth_required_and_two_way_ask_and_inbox, test_ask_falls_back_to_inbox_when_runtime_missing, test_mcp_stdio_end_to_end_both_directions...), `LocalSyncAndRecoveryTests`(setUp, tearDown, test_targeted_inbox_separation, test_workspace_claim_conflict_takeover_and_handoff, test_opencode_context_and_http_and_mcp_sync_roundtrip...)

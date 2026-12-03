@@ -35,6 +35,7 @@ from tools.peer_bridge.config import (
     read_inbox,
     sync_state_path,
 )
+from tools.peer_bridge.quota_manager import QuotaManager
 from tools.peer_bridge.security import frame_peer_prompt, redact_sensitive_text
 
 DEFAULT_CLAIM_TTL_MINUTES = 90.0
@@ -748,7 +749,7 @@ def ask_local_opencode(
     opencode_bin: str = "",
     opencode_db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Query local OpenCode CLI safely without clobbering the user's open session."""
+    """Query local OpenCode CLI safely, reusing a persistent session for the sender."""
     exe = _resolve_opencode_executable(opencode_bin)
     if not exe:
         raise RunnerError("opencode_unavailable", "OpenCode CLI was not found on PATH.")
@@ -760,8 +761,15 @@ def ask_local_opencode(
         git_context=get_workspace_state(ws_root),
     )
 
-    resolved_model = (model or "").strip()
-    if not resolved_model and not session_id:
+    # Get or create persistent session for this sender
+    qm = QuotaManager()
+    persistent = qm.get_or_create_session(f"opencode:{sender}")
+    
+    # Use persistent session_id if not explicitly provided
+    effective_session_id = session_id or persistent.session_id
+    effective_model = model or persistent.model or ""
+    
+    if not effective_model and not effective_session_id:
         ctx = get_opencode_context(
             workspace_root=ws_root,
             opencode_db_path=opencode_db_path,
@@ -770,13 +778,13 @@ def ask_local_opencode(
         )
         sessions = ctx.get("sessions") or []
         if sessions:
-            resolved_model = str(sessions[0].get("model_spec") or "").strip()
+            effective_model = str(sessions[0].get("model_spec") or "").strip()
 
     cmd = [exe, "run", "--auto", "--format", "json"]
-    if resolved_model:
-        cmd.extend(["--model", resolved_model])
-    if session_id:
-        cmd.extend(["--session", session_id])
+    if effective_model:
+        cmd.extend(["--model", effective_model])
+    if effective_session_id:
+        cmd.extend(["--session", effective_session_id])
         if fork:
             cmd.append("--fork")
     else:
@@ -819,8 +827,17 @@ def ask_local_opencode(
     sid, reply = _parse_opencode_run_json(stdout_text or "")
     if not reply:
         reply = redact_sensitive_text((stdout_text or "").strip())[-1500:]
+    
+    # Persist session for reuse
+    effective_sid = sid or session_id or persistent.session_id
+    qm.set_persistent_session(
+        client=f"opencode:{sender}",
+        session_id=effective_sid,
+        model=effective_model or ""
+    )
+    
     return {
-        "session_id": sid or session_id,
+        "session_id": effective_sid,
         "reply": redact_sensitive_text(reply),
     }
 

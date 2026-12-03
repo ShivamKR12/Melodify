@@ -161,7 +161,7 @@ def ask_local_agent(
     bridge_dir: Optional[Path] = None,
     brain_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Create a tagged peer conversation in Antigravity, wait for completion, and extract reply."""
+    """Create or continue a tagged peer conversation in Antigravity, wait for completion, and extract reply."""
     rt = load_runtime(bridge_dir)
     ls_address = str(rt.get("ls_address") or "").strip()
     csrf_token = str(rt.get("csrf_token") or "").strip()
@@ -173,22 +173,39 @@ def ask_local_agent(
             "No active Antigravity Language Server session registered in runtime.json.",
         )
 
+    # Check for persistent session to continue
+    from tools.peer_bridge.quota_manager import QuotaManager
+    qm = QuotaManager()
+    persistent = qm.get_persistent_session(f"antigravity:{sender}")
+    conversation_id = persistent.conversation_id if persistent else ""
+
     short_title = " ".join(prompt.strip().split())[:52] or "Peer query"
     framed = frame_peer_prompt(sender=sender, prompt=prompt, git_context=git_context)
-    create_payload: Dict[str, Any] = {
-        "title": f"[Peer: {sender}] {short_title}",
-        "tags": ["peer-bridge", f"from-{sender}"],
-        "model": model or "flash",
-        "prompt": [{"text": framed}],
-    }
-    if project_id:
-        create_payload["projectId"] = project_id
 
-    created = _conversation_rpc(ls_address, csrf_token, "CreateConversation", create_payload)
-    conv = created.get("conversation") if isinstance(created.get("conversation"), dict) else created
-    cid = str((conv or {}).get("id") or "").strip()
-    if not cid:
-        raise RunnerError("create_failed", f"CreateConversation did not return a conversation id: {created}")
+    if conversation_id:
+        # Continue existing conversation
+        send_payload = {
+            "conversationId": conversation_id,
+            "prompt": [{"text": framed}],
+        }
+        _conversation_rpc(ls_address, csrf_token, "SendMessage", send_payload)
+        cid = conversation_id
+    else:
+        # Create new conversation
+        create_payload: Dict[str, Any] = {
+            "title": f"[Peer: {sender}] {short_title}",
+            "tags": ["peer-bridge", f"from-{sender}"],
+            "model": model or "flash",
+            "prompt": [{"text": framed}],
+        }
+        if project_id:
+            create_payload["projectId"] = project_id
+
+        created = _conversation_rpc(ls_address, csrf_token, "CreateConversation", create_payload)
+        conv = created.get("conversation") if isinstance(created.get("conversation"), dict) else created
+        cid = str((conv or {}).get("id") or "").strip()
+        if not cid:
+            raise RunnerError("create_failed", f"CreateConversation did not return a conversation id: {created}")
 
     deadline = time.monotonic() + max(5.0, float(timeout_s))
     last_state = "RUN_STATE_RUNNING"
@@ -223,6 +240,15 @@ def ask_local_agent(
 
     if not reply:
         reply = str((info.get("state") or {}).get("summary") or "").strip()
+
+    # Persist session for reuse
+    from tools.peer_bridge.quota_manager import QuotaManager
+    qm = QuotaManager()
+    qm.set_persistent_session(
+        client=f"antigravity:{sender}",
+        conversation_id=cid,
+        model=model or ""
+    )
 
     return {
         "conversation_id": cid,

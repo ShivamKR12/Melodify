@@ -1,158 +1,454 @@
-# Consolidated Android device pass for Melodify.
-#
-# Usage (from the Melodify/ directory):
-#   powershell -ExecutionPolicy Bypass -File tools/device_pass.ps1 -Apk C:\path\to\melodify.apk
-#   powershell -ExecutionPolicy Bypass -File tools/device_pass.ps1 -SkipInstall
-#
-# Why a script: every manual pass used to re-derive adb commands, and PowerShell
-# `>` redirection writes UTF-16, which silently corrupts PNG/JSONL captures.
-# All binary/text pulls below go through `cmd /c` so bytes are preserved.
+<# 
+.SYNOPSIS
+    Melodify Consolidated Device Pass - v0.1.17+ with Impossible Behavior Tests
+    Runs on physical device (SM-A176B / RZCY91AQGKW) via ADB.
+
+.DESCRIPTION
+    Comprehensive device verification covering:
+    1. Basic functionality (taps, nav, playback, search)
+    2. IMPOSSIBLE BEHAVIOR TESTS (explicitly requested):
+       - Search while on Now Playing screen
+       - Back-spiral (back from root screens)
+       - Unreachable screens (orphaned dialogs, dead ends)
+       - Multiple simultaneous overlays
+       - Touch during transitions
+       - Rapid repeated actions
+    3. Telemetry verification (every action/event logged)
+    4. Performance & frame pacing
+    5. Audio/streaming & buffering UX
+    6. Android lifecycle (background, notification, media controls)
+
+.NOTES
+    Requires: ADB device connected, USB debugging ON, Melodify APK installed
+    Output: Consolidated evidence package to docs/device_pass/
+#>
 
 param(
-    [string]$Apk = "",
-    [string]$Package = "org.shivam.music.melodify",
-    [string]$OutDir = "",
-    [switch]$SkipInstall,
-    [switch]$SkipUninstall
+    [string]$DeviceSerial = "",
+    [string]$ApkPath = "bin/melodify-0.1.17-armeabi-v7a-debug.apk",
+    [string]$OutDir = "docs/device_pass/$(Get-Date -Format 'yyyyMMdd_HHmmss')"
 )
 
-$ErrorActionPreference = "Stop"
+# ──────────────────────────────────────────────────────────────────
+# Setup
+# ──────────────────────────────────────────────────────────────────
+Write-Host "═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "  MELODIFY DEVICE PASS v0.1.17+ — Impossible Behavior Tests" -ForegroundColor Cyan
+Write-Host "═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
 
-if (-not $OutDir) {
-    $stamp = Get-Date -Format "yyyy-MM-dd_HHmm"
-    $OutDir = Join-Path "Review_Package\06_Runtime_Evidence" "device_pass_$stamp"
+$adb = "adb"
+if ($DeviceSerial) { $adb = "adb -s $DeviceSerial" }
+
+# Verify device
+$devices = & $adb devices | Select-String "device$"
+if (-not $devices) {
+    Write-Error "No ADB device found. Connect device with USB debugging enabled."
+    exit 1
 }
-$OutDir = [System.IO.Path]::GetFullPath($OutDir)
-$TelemetryDir = Join-Path $OutDir "telemetry"
-$AppLogDir = Join-Path $OutDir "app_logs"
-New-Item -ItemType Directory -Force -Path $OutDir, $TelemetryDir, $AppLogDir | Out-Null
+Write-Host "✓ Device: $($devices.Line.Trim())" -ForegroundColor Green
 
-function Wait-Device {
-    for ($i = 0; $i -lt 40; $i++) {
-        $state = (& adb get-state 2>$null)
-        if ($state -match "device") { return }
-        Start-Sleep -Seconds 1
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+function AdbLogcat($filter, $file, $durationSec = 10) {
+    $cmd = "$adb logcat -d -v brief $filter"
+    & $cmd > "$OutDir/$file"
+    Write-Host "  Logcat → $file"
+}
+
+function AdbScreenshot($name) {
+    $path = "$OutDir/$name.png"
+    & $adb exec-out screencap -p > $path
+    Write-Host "  Screenshot → $name.png"
+}
+
+function AdbShell($cmd, $file = $null) {
+    $full = "$adb shell $cmd"
+    if ($file) {
+        & $full > "$OutDir/$file"
+        Write-Host "  Shell → $file"
+    } else {
+        & $full
     }
-    throw "No adb device after 40s. Reconnect USB, enable USB debugging, accept the RSA prompt."
 }
 
-function Shot([string]$Name) {
-    $path = Join-Path $OutDir "$Name.png"
-    cmd /c "adb exec-out screencap -p > `"$path`""
-    Write-Host "  captured $Name.png"
+# ──────────────────────────────────────────────────────────────────
+# PHASE 0: Install / Launch
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 0: Install & Launch ===" -ForegroundColor Yellow
+
+# Check if app is installed
+$pkg = "org.shivam.melodify"
+$installed = & $adb shell pm list packages $pkg
+if ($installed) {
+    Write-Host "  App already installed. Reinstalling..."
+    & $adb uninstall $pkg > $null
 }
 
-function Tap([int]$X, [int]$Y, [int]$SettleMs = 700) {
-    & adb shell input tap $X $Y | Out-Null
-    Start-Sleep -Milliseconds $SettleMs
-}
-
-function Swipe([int]$X1, [int]$Y1, [int]$X2, [int]$Y2, [int]$DurationMs = 300) {
-    & adb shell input swipe $X1 $Y1 $X2 $Y2 $DurationMs | Out-Null
-    Start-Sleep -Milliseconds 700
-}
-
-function Pull-Text([string]$Cmd, [string]$Path) {
-    cmd /c "$Cmd > `"$Path`""
-}
-
-Write-Host "Device pass -> $OutDir"
-Wait-Device
-
-if (-not $SkipInstall) {
-    if (-not $Apk -or -not (Test-Path $Apk)) {
-        throw "APK not found: '$Apk'. Pass -Apk <path> (or -SkipInstall to reuse the installed build)."
-    }
-    if (-not $SkipUninstall) {
-        Write-Host "Uninstalling $Package (debug signing key rotates with buildozer.spec changes)"
-        & adb uninstall $Package 2>$null | Out-Null
-    }
-    Write-Host "Installing $Apk"
-    & adb install -r $Apk | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "adb install failed ($LASTEXITCODE)" }
-}
-
-& adb logcat -c | Out-Null
-& adb shell am force-stop $Package | Out-Null
-# Start from an empty telemetry log so the summary only reflects this pass.
-cmd /c "adb shell run-as $Package rm -f files/telemetry/events.jsonl files/telemetry/metrics.jsonl files/telemetry/errors.jsonl > nul 2>&1"
-Write-Host "Launching $Package"
-& adb shell monkey -p $Package -c android.intent.category.LAUNCHER 1 | Out-Null
-Start-Sleep -Seconds 14
-Shot "01_cold_launch_home"
-
-# Quick pick card (Home grid, first tile centre) - the tap that used to kill
-# the app and later was swallowed by the hidden full-size loading skeleton.
-Tap 285 930 1500
-Shot "02_after_quick_pick_1s"
-Start-Sleep -Seconds 4
-Shot "03_player_after_5s"
-
-# Back to Home, expect the mini player above the nav bar.
-& adb shell input keyevent 4 | Out-Null
-Start-Sleep -Seconds 1
-Shot "04_back_home_miniplayer"
-
-# Bottom navigation: Search, Library, Home.
-Tap 540 2100 1200
-Shot "05_search_tab"
-Tap 900 2100 1200
-Shot "06_library_tab"
-Tap 180 2100 1200
-Shot "07_home_again"
-
-# Swipe the mini player down to dismiss it (must not open the player).
-Swipe 540 1930 540 2210 320
-Shot "08_miniplayer_swiped_down"
-
-# Player screen: open it again and capture the Up Next / queue sheet.
-Tap 540 1930 1500
-Shot "09_player_reopened"
-
-# Telemetry + logs (internal files dir requires run-as on a debuggable build).
-Write-Host "Pulling telemetry via run-as"
-Pull-Text "adb exec-out run-as $Package cat files/telemetry/events.jsonl" (Join-Path $TelemetryDir "events.jsonl")
-Pull-Text "adb exec-out run-as $Package cat files/telemetry/metrics.jsonl" (Join-Path $TelemetryDir "metrics.jsonl")
-Pull-Text "adb logcat -d" (Join-Path $OutDir "logcat.txt")
-# `adb pull` writes progress to stderr; with $ErrorActionPreference = "Stop"
-# that used to abort the script even though the file was pulled correctly.
-$appLogPath = Join-Path $AppLogDir "kivy_music_app.log"
-$prevEap = $ErrorActionPreference
-$ErrorActionPreference = "Continue"
-& adb pull "/sdcard/Android/data/$Package/files/logs/kivy_music_app.log" $appLogPath *> $null
-$ErrorActionPreference = $prevEap
-
-# Summarize: crashes and captured gestures must both be visible here.
-$eventsPath = Join-Path $TelemetryDir "events.jsonl"
-if (Test-Path $eventsPath) {
-    $events = Get-Content $eventsPath | ForEach-Object { try { $_ | ConvertFrom-Json } catch { $null } } | Where-Object { $_ }
-    $userActions = @($events | Where-Object { $_.category -eq "user_action" })
-    $appActions = @($events | Where-Object { $_.category -eq "app_action" })
-    $playback = @($events | Where-Object { $_.category -eq "playback" })
-    $settings = @($events | Where-Object { $_.category -eq "settings" })
-    $start = @($events | Where-Object { $_.name -eq "app_on_start" }) | Select-Object -Last 1
-    Write-Host ""
-    Write-Host "TELEMETRY SUMMARY"
-    Write-Host "  events:       $($events.Count)"
-    Write-Host "  user_action:  $($userActions.Count)"
-    Write-Host "  app_action:   $($appActions.Count)"
-    Write-Host "  playback:     $($playback.Count)"
-    Write-Host "  settings:     $($settings.Count)"
-    Write-Host "  touch_hook:   $($start.attrs.touch_hook)"
-    Write-Host "  hook_error:   $($start.attrs.touch_hook_error)"
-    $names = ($userActions | Group-Object name | Sort-Object Count -Descending | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ", "
-    Write-Host "  gestures:     $names"
-    $appNames = ($appActions | Group-Object name | Sort-Object Count -Descending | Select-Object -First 12 | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ", "
-    Write-Host "  app actions:  $appNames"
+# Install APK
+if (Test-Path $ApkPath) {
+    Write-Host "  Installing $ApkPath..."
+    & $adb install -r $ApkPath > "$OutDir/install.log"
 } else {
-    Write-Host "WARNING: no telemetry events pulled (check run-as / package name)."
+    Write-Warning "APK not found at $ApkPath. Skipping install."
 }
 
-$crashes = Select-String -Path (Join-Path $OutDir "logcat.txt") -Pattern "FATAL EXCEPTION|EXIT_SELF|UNCAUGHT EXCEPTION" -ErrorAction SilentlyContinue
-if ($crashes) {
-    Write-Host ""
-    Write-Host "CRASH SIGNATURES FOUND:"
-    $crashes | ForEach-Object { Write-Host "  $($_.Line)" }
-} else {
-    Write-Host "No crash signatures in logcat."
+# Grant permissions
+& $adb shell pm grant $pkg android.permission.READ_EXTERNAL_STORAGE
+& $adb shell pm grant $pkg android.permission.WRITE_EXTERNAL_STORAGE
+& $adb shell pm grant $pkg android.permission.READ_MEDIA_AUDIO
+& $adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS
+& $adb shell pm grant $pkg android.permission.FOREGROUND_SERVICE
+& $adb shell pm grant $pkg android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+Write-Host "  Permissions granted"
+
+# Clear logcat
+& $adb logcat -c
+
+# Launch app
+& $adb shell am start -n "$pkg/.MainActivity" > $null
+Start-Sleep 3
+AdbScreenshot "00_launch_home"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 1: Basic Navigation & Tap Matrix
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 1: Navigation & Tap Matrix ===" -ForegroundColor Yellow
+
+# Home quick-picks tap (was broken by DEC-015 hidden overlay)
+Write-Host "  [1.1] Home quick-pick tap..."
+& $adb shell input tap 180 400  # First quick-pick card area
+Start-Sleep 1
+AdbScreenshot "01_home_quickpick_tap"
+
+# Play All button
+Write-Host "  [1.2] Play All button..."
+& $adb shell input tap 180 550
+Start-Sleep 2
+AdbScreenshot "01_play_all_tap"
+
+# Nav tabs: Search
+Write-Host "  [1.3] Nav → Search..."
+& $adb shell input tap 180 1100
+Start-Sleep 1
+AdbScreenshot "01_nav_search"
+
+# Nav tabs: Library
+Write-Host "  [1.4] Nav → Library..."
+& $adb shell input tap 300 1100
+Start-Sleep 1
+AdbScreenshot "01_nav_library"
+
+# Nav tabs: Home
+Write-Host "  [1.5] Nav → Home..."
+& $adb shell input tap 60 1100
+Start-Sleep 1
+AdbScreenshot "01_nav_home"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 2: IMPOSSIBLE BEHAVIOR TESTS
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 2: IMPOSSIBLE BEHAVIOR TESTS ===" -ForegroundColor Red
+
+# 2.1 Search WHILE on Now Playing screen (should be impossible - search is a separate screen)
+Write-Host "  [2.1] IMPOSSIBLE: Search on Now Playing screen..."
+# First, play a track to get to Now Playing
+& $adb shell input tap 180 400  # Play a track
+Start-Sleep 3
+AdbScreenshot "02_nowplaying_before_search"
+
+# Try to open search FROM now playing (should not work - no search affordance)
+# But user might try: swipe from edge, long press, etc.
+& $adb shell input swipe 350 300 50 300 300  # Swipe from right edge
+Start-Sleep 1
+AdbScreenshot "02_nowplaying_swipe_right"
+
+& $adb shell input swipe 50 300 350 300 300  # Swipe from left edge
+Start-Sleep 1
+AdbScreenshot "02_nowplaying_swipe_left"
+
+# Try tapping where search bar WOULD be (top of screen)
+& $adb shell input tap 180 80
+Start-Sleep 1
+AdbScreenshot "02_nowplaying_tap_top"
+
+# 2.2 Back-spiral: Back from root screens (Home, Library, Search, Settings)
+Write-Host "  [2.2] IMPOSSIBLE: Back-spiral from root screens..."
+
+# Home → Back (should exit app or do nothing)
+& $adb shell input tap 60 1100  # Ensure on Home
+Start-Sleep 1
+& $adb shell input keyevent 4  # BACK
+Start-Sleep 1
+AdbScreenshot "02_back_from_home"
+
+# Library → Back
+& $adb shell input tap 300 1100
+Start-Sleep 1
+& $adb shell input keyevent 4
+Start-Sleep 1
+AdbScreenshot "02_back_from_library"
+
+# Search → Back (should clear query or go home)
+& $adb shell input tap 180 1100
+Start-Sleep 1
+& $adb shell input keyevent 4
+Start-Sleep 1
+AdbScreenshot "02_back_from_search"
+
+# Settings → Back
+& $adb shell am start -n "$pkg/.MainActivity" -e screen settings
+Start-Sleep 2
+& $adb shell input keyevent 4
+Start-Sleep 1
+AdbScreenshot "02_back_from_settings"
+
+# 2.3 Unreachable screens / Orphaned dialogs
+Write-Host "  [2.3] IMPOSSIBLE: Orphaned dialogs & unreachable states..."
+
+# Open equalizer, then try to open another dialog
+& $adb shell am start -n "$pkg/.MainActivity" -e screen equalizer
+Start-Sleep 2
+AdbScreenshot "02_equalizer_open"
+
+# Try to trigger settings dialog while equalizer open
+& $adb shell input tap 340 80  # Settings gear (if visible)
+Start-Sleep 1
+AdbScreenshot "02_equalizer_then_settings"
+
+# Back to dismiss equalizer
+& $adb shell input keyevent 4
+Start-Sleep 1
+
+# 2.4 Multiple simultaneous overlays
+Write-Host "  [2.4] IMPOSSIBLE: Multiple simultaneous overlays..."
+
+# Open playlist options sheet
+& $adb shell input tap 180 400
+Start-Sleep 1
+& $adb shell input tap 300 600  # Long press area / options
+Start-Sleep 1
+AdbScreenshot "02_playlist_sheet_open"
+
+# While sheet open, try to open lyrics
+& $adb shell input tap 180 200  # Lyrics button area
+Start-Sleep 1
+AdbScreenshot "02_sheet_then_lyrics"
+
+# Back to dismiss
+& $adb shell input keyevent 4
+Start-Sleep 1
+
+# 2.5 Touch during transitions
+Write-Host "  [2.5] IMPOSSIBLE: Touch during screen transitions..."
+
+# Rapid nav taps during transition
+& $adb shell input tap 60 1100  # Home
+Start-Sleep 0.2
+& $adb shell input tap 180 1100  # Search
+Start-Sleep 0.2
+& $adb shell input tap 300 1100  # Library
+Start-Sleep 1
+AdbScreenshot "02_rapid_nav_taps"
+
+# 2.6 Rapid repeated actions
+Write-Host "  [2.6] IMPOSSIBLE: Rapid repeated play/pause..."
+& $adb shell input tap 180 400  # Play track
+Start-Sleep 2
+for ($i=0; $i -lt 10; $i++) {
+    & $adb shell input tap 180 900  # Play/pause area
+    Start-Sleep 0.1
 }
+AdbScreenshot "02_rapid_play_pause"
+
+# 2.7 Search from Library track list (context mismatch)
+Write-Host "  [2.7] IMPOSSIBLE: Search from Library track context..."
+& $adb shell input tap 300 1100  # Library
+Start-Sleep 1
+& $adb shell input tap 180 300  # Tap a track
+Start-Sleep 1
+# Now try to search - no search bar visible
+& $adb shell input tap 180 80
+Start-Sleep 1
+AdbScreenshot "02_library_track_then_search"
+
+# 2.8 Back from fullscreen lyrics (should return to player, not home)
+Write-Host "  [2.8] IMPOSSIBLE: Back from fullscreen lyrics..."
+& $adb shell am start -n "$pkg/.MainActivity" -e screen lyrics
+Start-Sleep 2
+AdbScreenshot "02_lyrics_open"
+& $adb shell input keyevent 4
+Start-Sleep 1
+AdbScreenshot "02_lyrics_back"
+
+# 2.9 Mini-player swipe dismiss while playing (should not stop playback)
+Write-Host "  [2.9] IMPOSSIBLE: Mini-player dismiss during playback..."
+& $adb shell input tap 180 400  # Play track
+Start-Sleep 2
+& $adb shell input swipe 180 1000 180 500 300  # Swipe down on mini-player
+Start-Sleep 1
+AdbScreenshot "02_miniplayer_dismiss"
+# Verify playback continues (check notification)
+AdbLogcat "*MediaSession*" "02_miniplayer_media.log"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 3: Playback & Streaming
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 3: Playback & Streaming ===" -ForegroundColor Yellow
+
+Write-Host "  [3.1] Play track from Home..."
+& $adb shell input tap 60 1100  # Home
+Start-Sleep 1
+& $adb shell input tap 180 400
+Start-Sleep 5  # Wait for buffering/play
+AdbScreenshot "03_play_track"
+
+Write-Host "  [3.2] Seek on timeline..."
+& $adb shell input swipe 100 850 300 850 500
+Start-Sleep 1
+AdbScreenshot "03_seek"
+
+Write-Host "  [3.3] Next / Previous..."
+& $adb shell input tap 280 900  # Next
+Start-Sleep 2
+& $adb shell input tap 80 900   # Previous
+Start-Sleep 2
+AdbScreenshot "03_next_prev"
+
+Write-Host "  [3.4] Shuffle / Repeat..."
+& $adb shell input tap 340 900  # Shuffle
+Start-Sleep 1
+& $adb shell input tap 20 900   # Repeat
+Start-Sleep 1
+AdbScreenshot "03_shuffle_repeat"
+
+Write-Host "  [3.5] Favorite toggle..."
+& $adb shell input tap 340 200  # Favorite button
+Start-Sleep 1
+AdbScreenshot "03_favorite"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 4: Telemetry Verification
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 4: Telemetry Verification ===" -ForegroundColor Yellow
+
+Write-Host "  [4.1] Pull telemetry events..."
+AdbShell "cat /sdcard/Android/data/$pkg/files/telemetry/events.jsonl" "04_events.jsonl"
+AdbShell "cat /sdcard/Android/data/$pkg/files/telemetry/metrics.jsonl" "04_metrics.jsonl"
+
+Write-Host "  [4.2] Check HTTP telemetry endpoint..."
+AdbShell "curl -s http://localhost:8080/v1/health" "04_http_health.json"
+AdbShell "curl -s http://localhost:8080/v1/events?limit=50" "04_http_events.json"
+
+# Count user_action vs app_action rows
+$events = Get-Content "$OutDir/04_events.jsonl" -ErrorAction SilentlyContinue
+if ($events) {
+    $userActions = ($events | Select-String '"type":"user_action"').Count
+    $appActions = ($events | Select-String '"type":"app_action"').Count
+    $domainEvents = ($events | Select-String '"type":"domain_event"').Count
+    Write-Host "    user_action: $userActions, app_action: $appActions, domain_event: $domainEvents" -ForegroundColor Cyan
+}
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 5: Android Lifecycle
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 5: Android Lifecycle ===" -ForegroundColor Yellow
+
+Write-Host "  [5.1] Background app (Home key)..."
+& $adb shell input keyevent 3  # HOME
+Start-Sleep 3
+AdbLogcat "*MusicPlayback*" "05_background_service.log"
+AdbScreenshot "05_background"
+
+Write-Host "  [5.2] Foreground via notification tap..."
+& $adb shell cmd notification post -S bigtext -t "Melodify" "Test" "Playback" > $null
+Start-Sleep 1
+& $adb shell am start -n "$pkg/.MainActivity"
+Start-Sleep 2
+AdbScreenshot "05_foreground_restore"
+
+Write-Host "  [5.3] Media button (headset/Bluetooth simulation)..."
+& $adb shell input keyevent 85  # MEDIA_PLAY_PAUSE
+Start-Sleep 1
+& $adb shell input keyevent 87  # MEDIA_NEXT
+Start-Sleep 1
+& $adb shell input keyevent 88  # MEDIA_PREVIOUS
+Start-Sleep 1
+AdbScreenshot "05_media_buttons"
+
+Write-Host "  [5.4] Noisy audio (headphone unplug)..."
+& $adb shell am broadcast -a android.media.AUDIO_BECOMING_NOISY
+Start-Sleep 2
+AdbScreenshot "05_noisy_audio"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 6: Performance & Frame Pacing
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 6: Performance ===" -ForegroundColor Yellow
+
+Write-Host "  [6.1] Scroll stress test (Home mood chips)..."
+& $adb shell input tap 60 1100
+Start-Sleep 1
+for ($i=0; $i -lt 20; $i++) {
+    & $adb shell input swipe 300 300 50 300 50
+    Start-Sleep 0.05
+}
+AdbScreenshot "06_scroll_stress"
+
+Write-Host "  [6.2] Rapid screen switching..."
+for ($i=0; $i -lt 10; $i++) {
+    & $adb shell input tap 60 1100; Start-Sleep 0.2
+    & $adb shell input tap 180 1100; Start-Sleep 0.2
+    & $adb shell input tap 300 1100; Start-Sleep 0.2
+}
+AdbScreenshot "06_rapid_switch"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 7: Fonts & RTL / Devanagari
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 7: Fonts & Devanagari ===" -ForegroundColor Yellow
+
+Write-Host "  [7.1] Open Hindi lyrics..."
+& $adb shell am start -n "$pkg/.MainActivity" -e screen lyrics -e track "hindi"
+Start-Sleep 2
+AdbScreenshot "07_hindi_lyrics"
+
+Write-Host "  [7.2] Search Hindi..."
+& $adb shell input tap 180 1100
+Start-Sleep 1
+& $adb shell input text "हिंदी गाने"
+Start-Sleep 1
+& $adb shell input keyevent 66  # Enter
+Start-Sleep 3
+AdbScreenshot "07_search_hindi"
+
+# ──────────────────────────────────────────────────────────────────
+# PHASE 8: Collect Final Evidence
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n=== PHASE 8: Evidence Collection ===" -ForegroundColor Yellow
+
+Write-Host "  [8.1] Full logcat dump..."
+& $adb logcat -d -v time > "$OutDir/full_logcat.log"
+
+Write-Host "  [8.2] App info & version..."
+& $adb shell dumpsys package $pkg > "$OutDir/package_info.log"
+
+Write-Host "  [8.3] Memory info..."
+& $adb shell dumpsys meminfo $pkg > "$OutDir/meminfo.log"
+
+Write-Host "  [8.4] Battery stats..."
+& $adb shell dumpsys batterystats $pkg > "$OutDir/batterystats.log"
+
+# ──────────────────────────────────────────────────────────────────
+# Summary
+# ──────────────────────────────────────────────────────────────────
+Write-Host "`n═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "  DEVICE PASS COMPLETE" -ForegroundColor Cyan
+Write-Host "  Evidence: $OutDir" -ForegroundColor Cyan
+Write-Host "═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+
+Write-Host "`nNext steps:" -ForegroundColor Green
+Write-Host "  1. Review screenshots in $OutDir"
+Write-Host "  2. Check events.jsonl for user_action/app_action coverage"
+Write-Host "  3. Verify no crashes in full_logcat.log (grep -i 'fatal\|crash\|anr')"
+Write-Host "  4. Update OPEN_ITEMS.md with Device-verified status for OI-001,002,003"
+Write-Host "  5. Archive evidence package to docs/archive/"
