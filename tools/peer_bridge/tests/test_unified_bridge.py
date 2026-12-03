@@ -344,6 +344,61 @@ class AndroidStudioAndSdkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             android_tools.android_logcat(filter_tag="bad;rm -rf")
 
+    def test_android_profiling_and_debug_tools_local_and_peer(self) -> None:
+        def fake_cmd(args, cwd=".", timeout_s=3.0):
+            joined = " ".join(args)
+            if "pidof -s" in joined:
+                return 0, "3210\n"
+            if "dumpsys cpuinfo" in joined:
+                return 0, "CPU usage 12% org.shivam.music\nAuthorization: Bearer leak_tok\n"
+            if "dumpsys meminfo" in joined:
+                return 0, "TOTAL 45000K\n"
+            if "dumpsys gfxinfo" in joined:
+                return 0, "RAM: 12000K\n"
+            if "dumpsys batterystats" in joined:
+                return 0, "Battery history\n"
+            if "dumpsys netstats" in joined:
+                return 0, "Network stats\n"
+            if "ps -T -p" in joined:
+                return 0, "USER PID TID S NAME\nu0_a123 3210 3210 S org.shivam.music\nu0_a123 3210 3214 S RenderThread\n"
+            if "debuggerd -b" in joined:
+                return 0, "stack #00 pc abcdef\n"
+            if "dumpsys package" in joined:
+                return 0, "Package [org.shivam.music]\n  flags=[DEBUGGABLE HAS_CODE] versionName=0.1.16\n"
+            if "resolve-activity" in joined:
+                return 0, "org.shivam.music/.MainActivity\n"
+            if "jdwp" in joined:
+                return 0, "3210\n"
+            return 1, ""
+
+        with mock.patch.object(android_tools, "find_adb_executable", return_value="adb"), mock.patch.object(
+            android_tools, "_run_short_cmd", side_effect=fake_cmd
+        ):
+            profile = handle_tool_call(
+                "android_app_profile",
+                {"peer": "shivam", "package": "org.shivam.music", "sections": ["cpu", "memory"], "max_lines": 5},
+                bridge_dir=self.dir_dhruv,
+            )
+            self.assertTrue(profile["ok"])
+            self.assertEqual(profile["pid"], "3210")
+            self.assertNotIn("leak_tok", "\n".join(profile["sections"]["cpu"]["lines"]))
+
+            threads = handle_tool_call(
+                "android_java_threads",
+                {"peer": "shivam", "include_native": True},
+                bridge_dir=self.dir_dhruv,
+            )
+            self.assertEqual(threads["count"], 2)
+            self.assertTrue(threads["native_backtrace"]["ok"])
+
+            debug = handle_tool_call("android_debug_attach_info", {"peer": "shivam"}, bridge_dir=self.dir_dhruv)
+            self.assertTrue(debug["debuggable"])
+            self.assertIn("am start -D", debug["commands"]["start_suspended"])
+            self.assertIn("jdwp:3210", debug["commands"]["forward_jdwp"])
+
+        with self.assertRaises(ValueError):
+            android_tools.android_app_profile(package="bad;rm -rf")
+
     def test_install_android_studio_mcp_preserves_existing_servers(self) -> None:
         studio_dir = Path(self._tmp.name) / "AndroidStudio2026.1.4"
         studio_dir.mkdir(parents=True)

@@ -106,6 +106,12 @@ explicitly listed. Secret-like filenames and `.git` internals remain blocked by
    - Run `python tools/peer_bridge/install.py --android-studio` (or `OneClick_Connect_PeerBridge.bat`) to register `mcp_stdio.py` (`MELODIFY_PEER_BRIDGE_CLIENT=android-studio`) in `%APPDATA%\Google\AndroidStudio*\mcp.json`.
    - Use `android_devices`, `android_logcat`, `android_media_session`, `android_apk_summary`, `ide_status`, `ide_tools`, `ide_call` locally or across PCs (`peer="<alias>"`).
 
+   **Android/Java profiling & debugging (OI-013):** the same MCP tools work from Android Studio Gemini over `http://127.0.0.1:8766/mcp` and from OpenCode/Antigravity over stdio:
+   - `android_app_profile` — bounded, redacted CPU/memory/GPU/battery/network snapshot via `adb shell dumpsys`; pass `sections: ["cpu","memory"]` to narrow it and `max_lines` to cap each section.
+   - `android_java_threads` — `ps -T` thread table for the app PID; set `include_native: true` for a bounded `debuggerd -b` backtrace. Java stack frames still require Android Studio's debugger (the tool returns the exact steps).
+   - `android_debug_attach_info` — package/component/PID, `DEBUGGABLE` flag, JDWP PIDs, and ready-to-paste `am start -D` / `adb forward tcp:5005 jdwp:<pid>` commands plus Studio attach steps.
+   - Example: `{"tool":"android_app_profile","arguments":{"package":"org.shivam.music","sections":["cpu","memory"],"max_lines":40}}`. All commands are read-only by default and output is capped + redacted; no apk install or app restart happens implicitly.
+
 3. **Direct `git`, `gh`, and `adb` CLI Tools (`git_exec`, `gh_exec`, `adb_exec`):**
    - Run `git`, `gh`, and `adb` locally or on a peer PC with `shell=False`, hidden Windows execution, redacted output, and configurable `cli_access_mode` (`full` by default).
 

@@ -120,3 +120,11 @@
   - Bind `minimum_height` to the **layout's own** `height` (`layout.bind(minimum_height=layout.setter("height"))`, the KV `height: self.minimum_height` idiom). Binding it to the `RecycleView`'s height makes the scroll view as tall as all content, so no scrolling and all rows are visible.
   - `RecycleView.viewclass` must be assigned after the layout manager is added (`add_widget(layout)`), because the alias writes through to `layout_manager.viewclass`.
 - **Test contract:** tests read `app.queue_box.data` (list of dicts with `title`, `artist`, `duration`, `artwork`, `is_active`, `track_obj`) instead of walking `queue_box.children`; `test_battery_fixes.py` also asserts the data build stays under 1.5 s (the old first call took ~8 s).
+
+### DEC-019 — Android Visibility Comes From Bounded adb Snapshots Through the Peer Bridge
+- **Status:** Active (`2026-12-04`, OI-013)
+- **Why:** The user wants deeper profiling/debugging of the Android/Java side, but Android Studio's JetBrains MCP Server endpoint is not reachable (`ide_mcp_connected: false`) and no Studio profiler SDK is exposed to the agents. The peer-bridge MCP *is* already registered in Android Studio's `mcp.json`, and `adb` plus the connected `SM_A176B` device are available headlessly.
+- **Decision:** Add three adb-backed MCP tools — `android_app_profile`, `android_java_threads`, `android_debug_attach_info` — to `android_tools.py`, exposed via `mcp_stdio.py` (stdio + remote peer routing) and `peer_daemon.py` (`/v1/android/*`). Each result is bounded, redacted, and read-only; Java stack capture is guidance + optional SIGQUIT (never automatic), and Studio attach steps are returned as text.
+- **Rejected alternative:** embedding Android Studio's profiler APIs or auto-clicking the GUI — not scriptable here, and would make the tools host-specific.
+- **Gotchas:** `dumpsys` output is unbounded (cap per-section lines); `pidof -s` is absent on older devices (fall back to `ps -A`); package/serial/flags must be token-validated before reaching a shell; no `am profile`/`kill -3` by default.
+- **Verification contract:** unit tests mock `_run_short_cmd` and assert redaction + bounded output; live adb run against `SM_A176B` proves command shape only — an Android Studio GUI profiling session is **not** verified headlessly.
