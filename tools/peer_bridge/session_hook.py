@@ -1,19 +1,20 @@
-"""Antigravity SessionStart hook for Melodify Peer Bridge.
+"""Antigravity SessionStart and PreInvocation hook for Melodify Peer Bridge.
 
 Responsibilities:
-1. Refresh ~/.gemini/melodify_peer_bridge/runtime.json with active Language Server info.
-2. Ensure peer_daemon.py is running detached in the background.
-3. Surface any unread peer inbox messages as a SessionStart systemMessage.
+1. SessionStart: Refresh runtime.json, ensure peer_daemon.py is running, and surface unread
+   messages, active workspace claims, and handoffs.
+2. PreInvocation: Fast local check (<5ms) injecting newly arrived sync reminders or claims.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 _REPO_ROOT = str(Path(__file__).resolve().parents[2])
 if _REPO_ROOT not in sys.path:
@@ -26,7 +27,8 @@ from tools.peer_bridge.config import (  # noqa: E402
     save_runtime_from_env,
 )
 from tools.peer_bridge.local_sync import get_latest_handoff, list_active_claims  # noqa: E402
-from tools.peer_bridge.peer_daemon import is_local_daemon_running  # noqa: E402
+from tools.peer_bridge.peer_client import is_local_daemon_running  # noqa: E402
+from tools.peer_bridge.sync_manager import build_hook_reminder_text  # noqa: E402
 
 
 def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
@@ -78,13 +80,33 @@ def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
     return True
 
 
-def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
+def run_hook(stdin_payload: Dict[str, Any], event: str = "session_start") -> Dict[str, Any]:
+    cfg = load_config()
+    if event == "pre_invocation":
+        notes: List[str] = []
+        reminder = build_hook_reminder_text(
+            cfg,
+            recipient="antigravity",
+            only_new_for_pre_invocation=True,
+        )
+        if reminder:
+            notes.append(reminder)
+        claims = [c for c in list_active_claims() if str(c.get("client") or "").lower() != "antigravity"]
+        if claims:
+            claim_desc = ", ".join(
+                f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in claims[:3]
+            )
+            notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
+        inject: List[Dict[str, Any]] = (
+            [{"systemMessage": {"systemMessage": " | ".join(notes)}}] if notes else []
+        )
+        return {"injectSteps": inject, "terminationBehavior": ""}
+
     extra: Dict[str, Any] = {}
     if stdin_payload.get("conversationId"):
         extra["last_conversation_id"] = str(stdin_payload["conversationId"])
     save_runtime_from_env(extra=extra)
 
-    cfg = load_config()
     if os.environ.get("MELODIFY_PEER_BRIDGE_NO_DAEMON", "") != "1":
         try:
             _ensure_daemon_running(cfg.listen_port, cfg.workspace_root)
@@ -94,7 +116,7 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
     unread = read_inbox(unread_only=True, limit=10, recipient="antigravity")
     claims = list_active_claims()
     latest_handoff = get_latest_handoff()
-    notes: list[str] = []
+    notes = []
     env_pid = os.environ.get("ANTIGRAVITY_PROJECT_ID", "").strip()
     hook_cwd = str(stdin_payload.get("cwd") or os.getcwd()).replace("\\", "/").lower()
     cfg_root = str(cfg.workspace_root or "").replace("\\", "/").lower()
@@ -116,9 +138,10 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
             f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in claims[:3]
         )
         notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
-    if latest_handoff and str(latest_handoff.get("from_client") or "") == "opencode":
+    if latest_handoff and str(latest_handoff.get("from_client") or "") in ("opencode", "android-studio"):
         notes.append(
-            f"Latest handoff from OpenCode ({latest_handoff.get('branch') or 'workspace'}): "
+            f"Latest handoff from {latest_handoff.get('from_client')} "
+            f"({latest_handoff.get('branch') or 'workspace'}): "
             f"{str(latest_handoff.get('summary') or '')[:120]}"
         )
     if not notes:
@@ -136,7 +159,16 @@ def run_hook(stdin_payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Antigravity hook for Melodify Peer Bridge.")
+    parser.add_argument(
+        "--event",
+        choices=["session_start", "pre_invocation"],
+        default="session_start",
+        help="Hook lifecycle event",
+    )
+    args = parser.parse_args(argv)
+
     raw = ""
     try:
         if not sys.stdin.isatty():
@@ -154,10 +186,14 @@ def main() -> int:
             payload = {}
 
     try:
-        output = run_hook(payload)
+        output = run_hook(payload, event=args.event)
     except Exception as exc:
         print(f"[session_hook] error: {exc}", file=sys.stderr)
-        output = {"injectSteps": []}
+        output = (
+            {"injectSteps": [], "terminationBehavior": ""}
+            if args.event == "pre_invocation"
+            else {"injectSteps": []}
+        )
 
     sys.stdout.write(json.dumps(output) + "\n")
     sys.stdout.flush()

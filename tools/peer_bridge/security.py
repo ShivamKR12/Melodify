@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import re
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 _SECRET_PATTERNS = [
     re.compile(r"(?i)(authorization\s*:\s*bearer\s+)([^\s\"']+)"),
@@ -112,12 +112,25 @@ def frame_peer_prompt(
     prompt: str,
     git_context: Optional[Dict[str, Any]] = None,
     mode: str = "read_only",
+    history: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
-    """Wrap an incoming peer request with provenance and strict read-only rules."""
+    """Wrap an incoming peer request with provenance, rolling history, and read-only rules."""
     ctx = git_context or {}
     branch = str(ctx.get("branch") or "unknown")
     commit = str(ctx.get("head_sha") or "unknown")[:12]
     safe_prompt = redact_sensitive_text(prompt).strip()
+
+    history_block = ""
+    if history:
+        lines = ["[RECENT PEER CONVERSATION HISTORY]"]
+        for idx, turn in enumerate(history[-6:], start=1):
+            q = redact_sensitive_text(str(turn.get("prompt") or "")).strip()[:500]
+            a = redact_sensitive_text(str(turn.get("reply") or "")).strip()[:800]
+            if q or a:
+                lines.append(f"Turn {idx} Ask: {q}")
+                lines.append(f"Turn {idx} Reply: {a}")
+        if len(lines) > 1:
+            history_block = "\n".join(lines) + "\n\n"
 
     return (
         f"[PEER AGENT REQUEST]\n"
@@ -126,5 +139,6 @@ def frame_peer_prompt(
         f"Policy: {mode.upper()} — Answer concisely and accurately using files/state on this PC. "
         f"Do NOT modify, create, or delete files, do NOT run destructive or git-mutating commands, "
         f"and do NOT output credentials, tokens, cookies, or .env contents.\n\n"
+        f"{history_block}"
         f"Request:\n{safe_prompt}\n"
     )

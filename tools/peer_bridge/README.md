@@ -92,8 +92,25 @@ conversation folder with `--allow-read-root` as well if you only want a subset
 explicitly listed. Secret-like filenames and `.git` internals remain blocked by
 `security.py` even inside allowed roots.
 
+## Unified 5-Agent Features (Antigravity + OpenCode + Android Studio across both PCs)
+
+1. **Same-PC Locks, Handoffs & Persistent Sessions (`local_sync.py`, `opencode_session.py`):**
+   - `sync_status`, `claim_workspace`, `release_workspace`, `publish_handoff`, `send_local_note`, `ask_local_peer` coordinate Antigravity, OpenCode, and Android Studio on each PC without file collisions.
+   - `opencode_chat`, `opencode_session_status`, `opencode_session_reset` pin a single persistent OpenCode session (`ses_peer_bridge_pinned`) instead of opening new chats.
+   - `ask_local_agent` preserves rolling per-sender history (`threads/<sender>.jsonl`) and auto-archives transient `CreateConversation` chats.
+
+2. **Android Studio & Android SDK Support (`ide_bridge.py`, `android_tools.py`):**
+   - Run `python tools/peer_bridge/install.py --android-studio` to register `http://127.0.0.1:8766/mcp` (Streamable HTTP `/mcp` + Bearer auth) in `%APPDATA%\Google\AndroidStudio*\mcp.json`.
+   - Use `android_devices`, `android_logcat`, `android_media_session`, `android_apk_summary`, `ide_status`, `ide_tools`, `ide_call` locally or across PCs (`peer="<alias>"`).
+
+3. **Direct `git`, `gh`, and `adb` CLI Tools (`git_exec`, `gh_exec`, `adb_exec`):**
+   - Run `git`, `gh`, and `adb` locally or on a peer PC with `shell=False`, hidden Windows execution, redacted output, and configurable `cli_access_mode` (`full` by default).
+
+4. **Automatic Two-Way Sync Reminders (`sync_manager.py`, `sync_with_peers`):**
+   - `peer_daemon.py` runs a background watcher (`sync_poll_interval_s = 45`) that exchanges lightweight `sync_reminder` notes on commit/branch/WIP changes; `SessionStart` and `PreInvocation` surface unread reminders and active claims automatically.
+
 ## Security Notes
 - Machine config and secrets live in `~/.gemini/melodify_peer_bridge/` (never inside the git repo).
-- All `/v1/*` endpoints require `Authorization: Bearer <token>`.
+- All `/v1/*` and `/mcp` endpoints require `Authorization: Bearer <token>`.
 - Incoming `ask_peer_agent` prompts are wrapped with strict **read-only** instructions.
 - `read_peer_file` restricts reads to `allowed_read_roots`, blocks `.env*`, `cookies.txt`, `*.db`, `*.keystore`, `*token*`, `.git/`, and redacts credential patterns.

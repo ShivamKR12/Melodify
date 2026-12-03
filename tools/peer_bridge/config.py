@@ -88,6 +88,15 @@ class BridgeConfig:
     agent_backend: str = "auto"  # "auto" | "conversation_service" | "inbox"
     default_model: str = "flash"
     pinned_project_id: str = ""
+    android_studio_mcp_url: str = ""
+    android_studio_mcp_token: str = ""
+    android_sdk_root: str = ""
+    allow_ide_actions: bool = False
+    cli_access_mode: str = "full"  # "full" | "verify" | "read_only" | "disabled"
+    allow_destructive_cli: bool = False
+    auto_sync_reminders: bool = True
+    sync_poll_interval_s: int = 45
+    sync_dirty_cooldown_s: int = 300
     peers: Dict[str, PeerEntry] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -105,6 +114,15 @@ class BridgeConfig:
             "agent_backend": self.agent_backend,
             "default_model": self.default_model,
             "pinned_project_id": self.pinned_project_id,
+            "android_studio_mcp_url": self.android_studio_mcp_url,
+            "android_studio_mcp_token": self.android_studio_mcp_token,
+            "android_sdk_root": self.android_sdk_root,
+            "allow_ide_actions": bool(self.allow_ide_actions),
+            "cli_access_mode": self.cli_access_mode,
+            "allow_destructive_cli": bool(self.allow_destructive_cli),
+            "auto_sync_reminders": bool(self.auto_sync_reminders),
+            "sync_poll_interval_s": int(self.sync_poll_interval_s),
+            "sync_dirty_cooldown_s": int(self.sync_dirty_cooldown_s),
             "peers": {k: v.to_dict() for k, v in self.peers.items()},
         }
 
@@ -128,6 +146,15 @@ class BridgeConfig:
             agent_backend=str(data.get("agent_backend") or "auto"),
             default_model=str(data.get("default_model") or "flash"),
             pinned_project_id=str(data.get("pinned_project_id") or "").strip(),
+            android_studio_mcp_url=str(data.get("android_studio_mcp_url") or "").rstrip("/"),
+            android_studio_mcp_token=str(data.get("android_studio_mcp_token") or ""),
+            android_sdk_root=str(data.get("android_sdk_root") or ""),
+            allow_ide_actions=bool(data.get("allow_ide_actions", False)),
+            cli_access_mode=str(data.get("cli_access_mode") or "full"),
+            allow_destructive_cli=bool(data.get("allow_destructive_cli", False)),
+            auto_sync_reminders=bool(data.get("auto_sync_reminders", True)),
+            sync_poll_interval_s=int(data.get("sync_poll_interval_s") or 45),
+            sync_dirty_cooldown_s=int(data.get("sync_dirty_cooldown_s") or 300),
             peers=peers,
         )
 
@@ -168,6 +195,10 @@ def inbox_path(bridge_dir: Optional[Path] = None) -> Path:
 
 def sync_state_path(bridge_dir: Optional[Path] = None) -> Path:
     return (bridge_dir or get_bridge_dir()) / "sync_state.json"
+
+
+def peer_sync_state_path(bridge_dir: Optional[Path] = None) -> Path:
+    return (bridge_dir or get_bridge_dir()) / "peer_sync_state.json"
 
 
 def handoff_path(bridge_dir: Optional[Path] = None) -> Path:

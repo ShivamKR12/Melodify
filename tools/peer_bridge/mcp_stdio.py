@@ -21,6 +21,14 @@ from tools.peer_bridge.config import (  # noqa: E402
     read_inbox,
     save_runtime_from_env,
 )
+from tools.peer_bridge.android_tools import (  # noqa: E402
+    android_apk_summary,
+    android_devices,
+    android_logcat,
+    android_media_session,
+)
+from tools.peer_bridge.cli_tools import run_cli_tool  # noqa: E402
+from tools.peer_bridge.ide_bridge import ide_call_tool, ide_list_tools, ide_status  # noqa: E402
 from tools.peer_bridge.local_sync import (  # noqa: E402
     ask_local_peer,
     claim_workspace,
@@ -28,8 +36,14 @@ from tools.peer_bridge.local_sync import (  # noqa: E402
     publish_handoff,
     release_workspace,
 )
-from tools.peer_bridge.peer_daemon import PeerClient, is_local_daemon_running  # noqa: E402
+from tools.peer_bridge.opencode_session import (  # noqa: E402
+    prompt_pinned_session,
+    reset_pinned_session,
+    session_status as opencode_pinned_session_status,
+)
+from tools.peer_bridge.peer_client import PeerClient, is_local_daemon_running  # noqa: E402
 from tools.peer_bridge.security import redact_sensitive_text  # noqa: E402
+from tools.peer_bridge.sync_manager import sync_with_peers  # noqa: E402
 
 TOOLS: List[Dict[str, Any]] = [
     {
@@ -78,6 +92,11 @@ TOOLS: List[Dict[str, Any]] = [
                 "peer": {
                     "type": "string",
                     "description": "Peer name (optional when only one peer is configured).",
+                },
+                "target": {
+                    "type": "string",
+                    "enum": ["antigravity", "opencode"],
+                    "description": "Target agent on the peer PC (default: 'antigravity'; pass 'opencode' to prompt the peer's OpenCode session directly).",
                 },
                 "model": {
                     "type": "string",
@@ -148,13 +167,18 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "sync_status",
         "description": (
-            "Inspect unified same-PC coordination state between Antigravity and OpenCode: "
-            "git branch/HEAD/dirty files, active file/workspace claims, latest handoff checkpoint, "
-            "unread messages for this client, and live session context from both Antigravity and OpenCode."
+            "Inspect unified coordination state between Antigravity, OpenCode, and Android Studio "
+            "(locally, or on a named remote peer PC): git branch/HEAD/dirty files, active file/workspace "
+            "claims, latest handoff checkpoint, unread messages, and live session context."
         ),
         "inputSchema": {
             "type": "object",
-            "properties": {},
+            "properties": {
+                "peer": {
+                    "type": "string",
+                    "description": "Optional remote peer name to inspect instead of this local PC.",
+                },
+            },
             "additionalProperties": False,
         },
     },
@@ -162,7 +186,7 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "claim_workspace",
         "description": (
             "Claim ownership of files or directories in the workspace before editing so Antigravity "
-            "and OpenCode do not collide. Returns conflict details if the other agent holds an overlapping lock."
+            "and OpenCode do not collide. Pass `peer` to claim on a remote peer PC."
         ),
         "inputSchema": {
             "type": "object",
@@ -201,6 +225,10 @@ TOOLS: List[Dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Take over an overlapping claim (use only when recovering from quota/abandoned turn).",
                 },
+                "peer": {
+                    "type": "string",
+                    "description": "Optional remote peer name.",
+                },
             },
             "required": ["task"],
             "additionalProperties": False,
@@ -223,6 +251,10 @@ TOOLS: List[Dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Release all claims held by this agent (default: true if files omitted).",
                 },
+                "peer": {
+                    "type": "string",
+                    "description": "Optional remote peer name.",
+                },
             },
             "additionalProperties": False,
         },
@@ -231,7 +263,7 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "publish_handoff",
         "description": (
             "Save a structured cross-tool handoff checkpoint (git state, summary, in-progress work, next steps, "
-            "owned files, verification tiers) so OpenCode or Antigravity can seamlessly continue after quota/switch."
+            "owned files, verification tiers) so OpenCode, Antigravity, or Android Studio can seamlessly continue."
         ),
         "inputSchema": {
             "type": "object",
@@ -242,7 +274,7 @@ TOOLS: List[Dict[str, Any]] = [
                 },
                 "to_client": {
                     "type": "string",
-                    "enum": ["opencode", "antigravity", "any"],
+                    "enum": ["opencode", "antigravity", "android-studio", "any"],
                     "description": "Intended receiving tool (default: 'any').",
                 },
                 "in_progress": {
@@ -279,6 +311,10 @@ TOOLS: List[Dict[str, Any]] = [
                 "notify_inbox": {
                     "type": "boolean",
                     "description": "Also send a local inbox notification to the receiving agent (default: true).",
+                },
+                "peer": {
+                    "type": "string",
+                    "description": "Optional remote peer name.",
                 },
             },
             "required": ["summary"],
@@ -379,16 +415,217 @@ TOOLS: List[Dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "opencode_chat",
+        "description": (
+            "Send a prompt to the persistent pinned local OpenCode HTTP session (single continuous thread "
+            "instead of spawning a new session)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "prompt": {
+                    "type": "string",
+                    "description": "Message or question for the local pinned OpenCode session.",
+                },
+                "base_url": {
+                    "type": "string",
+                    "description": "Optional OpenCode server URL override.",
+                },
+            },
+            "required": ["prompt"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "opencode_session_status",
+        "description": "Check the status, server health, and pinned session ID of the persistent local OpenCode thread.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "base_url": {
+                    "type": "string",
+                    "description": "Optional OpenCode server URL override.",
+                },
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "opencode_session_reset",
+        "description": "Clear the stored pinned OpenCode session ID so the next opencode_chat creates a fresh thread.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_devices",
+        "description": "List connected adb devices locally or on a remote peer PC (never touches Wi-Fi/keys).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "peer": {
+                    "type": "string",
+                    "description": "Optional peer name; omit to run locally.",
+                },
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_logcat",
+        "description": "Fetch bounded, redacted Android logcat output locally or from a peer PC's attached device.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "filter_tag": {"type": "string", "description": "Optional log tag filter (e.g. python, MediaSessionBridge)."},
+                "lines": {"type": "integer", "description": "Max log lines to return (default: 120)."},
+                "level": {"type": "string", "description": "Optional minimum level (V/D/I/W/E)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_media_session",
+        "description": "Inspect Android MediaSession / dumpsys media_session state locally or on a peer PC.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_apk_summary",
+        "description": "Inspect an APK under workspace bin/ (badging, version, permissions, signing) locally or on a peer PC.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "apk_path": {"type": "string", "description": "Optional APK path under bin/ (defaults to newest)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ide_status",
+        "description": "Check Android Studio / JetBrains MCP Server reachability locally or on a peer PC.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "peer": {"type": "string", "description": "Optional peer name; omit to check locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ide_tools",
+        "description": "List tools exposed by Android Studio's JetBrains MCP Server locally or on a peer PC.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "peer": {"type": "string", "description": "Optional peer name; omit to check locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "ide_call",
+        "description": "Invoke an Android Studio JetBrains MCP tool locally or on a peer PC (read-only unless allow_ide_actions is enabled).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "tool_name": {"type": "string", "description": "JetBrains MCP tool name."},
+                "arguments": {"type": "object", "description": "JSON arguments for the JetBrains MCP tool."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "required": ["tool_name"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "git_exec",
+        "description": "Execute a git subcommand (args list, no shell) locally or on a peer PC within Melodify repo.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "git arguments list, e.g. ['status', '--short'].",
+                },
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+                "timeout_s": {"type": "number", "description": "Timeout in seconds (default: 30)."},
+            },
+            "required": ["args"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "gh_exec",
+        "description": "Execute a GitHub CLI (gh) subcommand locally or on a peer PC (outputs redacted).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "gh arguments list, e.g. ['pr', 'list'].",
+                },
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+                "timeout_s": {"type": "number", "description": "Timeout in seconds (default: 30)."},
+            },
+            "required": ["args"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "adb_exec",
+        "description": "Execute an adb subcommand locally or on a peer PC (outputs redacted).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "adb arguments list, e.g. ['devices', '-l'] or ['shell', 'getprop', 'ro.build.version.sdk'].",
+                },
+                "serial": {"type": "string", "description": "Optional adb device serial (-s)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+                "timeout_s": {"type": "number", "description": "Timeout in seconds (default: 30)."},
+            },
+            "required": ["args"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "sync_with_peers",
+        "description": (
+            "Compare git branch/HEAD/dirty files across this PC and configured peers, check remote sync claims/"
+            "handoffs, emit alignment reminders, and optionally nudge peers with a short sync message."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "message": {"type": "string", "description": "Optional sync note/reminder to send if lagging or nudging."},
+                "peer": {"type": "string", "description": "Optional specific peer name to sync against."},
+            },
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
-def _client_id() -> str:
-    """Identify which local agent (OpenCode or Antigravity) made the call.
-
-    An explicit env var wins. Otherwise Antigravity's own injected variables
-    identify it, and anything else is treated as OpenCode. This tag is sent to
-    the peer as part of `from` so calls from the two agents cannot be confused.
-    """
+def _client_id(force_client: str = "") -> str:
+    """Identify which local agent (OpenCode, Antigravity, or Android Studio) made the call."""
+    if force_client and force_client.strip():
+        return force_client.strip().lower()
     explicit = os.environ.get("MELODIFY_PEER_BRIDGE_CLIENT", "").strip()
     if explicit:
         return explicit.lower()
@@ -397,23 +634,30 @@ def _client_id() -> str:
     return "opencode"
 
 
-def _origin(node_name: str) -> str:
-    return f"{node_name}:{_client_id()}"
+def _origin(node_name: str, force_client: str = "") -> str:
+    return f"{node_name}:{_client_id(force_client)}"
 
 
-def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+def handle_tool_call(
+    name: str,
+    args: Dict[str, Any],
+    *,
+    force_client: str = "",
+    bridge_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
     """Dispatch an MCP tool call and return a JSON-serializable result dict."""
-    cfg = load_config()
+    cfg = load_config(bridge_dir)
+    caller_client = _client_id(force_client)
 
     if name == "list_peers":
-        unread = read_inbox(unread_only=True, limit=0)
+        unread = read_inbox(unread_only=True, limit=0, recipient=caller_client, bridge_dir=bridge_dir)
         return {
             "node_name": cfg.node_name,
-            "client_id": _client_id(),
-            "origin": _origin(cfg.node_name),
+            "client_id": caller_client,
+            "origin": _origin(cfg.node_name, force_client),
             "local_daemon_running": is_local_daemon_running(cfg.listen_port),
             "listen_port": cfg.listen_port,
-            "local_runtime_ready": is_runtime_ready(),
+            "local_runtime_ready": is_runtime_ready(bridge_dir=bridge_dir),
             "local_unread_inbox": len(unread),
             "peers": {
                 pname: {
@@ -429,26 +673,35 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         unread_only = bool(args.get("unread_only", True))
         mark_read = bool(args.get("mark_read", False))
         include_all = bool(args.get("include_all", False))
-        recipient = "" if include_all else _client_id()
-        messages = read_inbox(unread_only=unread_only, limit=50, recipient=recipient)
+        recipient = "" if include_all else caller_client
+        messages = read_inbox(unread_only=unread_only, limit=50, recipient=recipient, bridge_dir=bridge_dir)
         acked = 0
         if mark_read and messages:
             acked = ack_inbox(
                 [str(m.get("id")) for m in messages if m.get("id")],
                 recipient=recipient,
+                bridge_dir=bridge_dir,
             )
         return {
             "node_name": cfg.node_name,
-            "client_id": _client_id(),
+            "client_id": caller_client,
             "count": len(messages),
             "acked": acked,
             "messages": messages,
         }
 
     if name == "sync_status":
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            client = PeerClient(peer.url, peer.token)
+            res = client.request_json("GET", "/v1/sync/status", timeout_s=8.0)
+            res["peer_alias"] = peer_name
+            return res
         res = get_sync_status(
-            client_id=_client_id(),
+            client_id=caller_client,
             workspace_root=cfg.workspace_root,
+            bridge_dir=bridge_dir,
         )
         res["node_name"] = cfg.node_name
         res["local_daemon_running"] = is_local_daemon_running(cfg.listen_port)
@@ -459,45 +712,98 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         if not task:
             raise ValueError("task is required.")
         files = args.get("files") if isinstance(args.get("files"), list) else None
+        payload = {
+            "client": caller_client,
+            "task": task,
+            "files": files,
+            "branch": str(args.get("branch") or ""),
+            "worktree": str(args.get("worktree") or ""),
+            "session_id": str(args.get("session_id") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or ""),
+            "mode": str(args.get("mode") or "exclusive"),
+            "ttl_minutes": float(args.get("ttl_minutes") or 90.0),
+            "force": bool(args.get("force", False)),
+        }
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            client = PeerClient(peer.url, peer.token)
+            res = client.request_json("POST", "/v1/sync/claim", payload=payload, timeout_s=8.0)
+            res["peer_alias"] = peer_name
+            return res
         return claim_workspace(
-            client=_client_id(),
-            task=task,
-            files=files,
-            branch=str(args.get("branch") or ""),
-            worktree=str(args.get("worktree") or ""),
-            session_id=str(args.get("session_id") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or ""),
-            mode=str(args.get("mode") or "exclusive"),
-            ttl_minutes=float(args.get("ttl_minutes") or 90.0),
-            force=bool(args.get("force", False)),
+            client=payload["client"],
+            task=payload["task"],
+            files=payload["files"],
+            branch=payload["branch"],
+            worktree=payload["worktree"],
+            session_id=payload["session_id"],
+            mode=payload["mode"],
+            ttl_minutes=payload["ttl_minutes"],
+            force=payload["force"],
             workspace_root=cfg.workspace_root,
+            bridge_dir=bridge_dir,
         )
 
     if name == "release_workspace":
         files = args.get("files") if isinstance(args.get("files"), list) else None
         clear_all = bool(args.get("clear_all", files is None))
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            client = PeerClient(peer.url, peer.token)
+            res = client.request_json(
+                "POST",
+                "/v1/sync/release",
+                payload={"client": caller_client, "files": files, "clear_all": clear_all},
+                timeout_s=8.0,
+            )
+            res["peer_alias"] = peer_name
+            return res
         return release_workspace(
-            client=_client_id(),
+            client=caller_client,
             files=files,
             clear_all=clear_all,
+            bridge_dir=bridge_dir,
         )
 
     if name == "publish_handoff":
         summary = str(args.get("summary") or "").strip()
         if not summary:
             raise ValueError("summary is required.")
+        payload = {
+            "from_client": caller_client,
+            "to_client": str(args.get("to_client") or "any"),
+            "summary": summary,
+            "in_progress": str(args.get("in_progress") or ""),
+            "next_steps": args.get("next_steps") if isinstance(args.get("next_steps"), list) else None,
+            "owned_files": args.get("owned_files") if isinstance(args.get("owned_files"), list) else None,
+            "verification": args.get("verification") if isinstance(args.get("verification"), dict) else None,
+            "notes": str(args.get("notes") or ""),
+            "session_id": str(args.get("session_id") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or ""),
+            "lock_action": str(args.get("lock_action") or "release"),
+            "notify_inbox": bool(args.get("notify_inbox", True)),
+        }
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            client = PeerClient(peer.url, peer.token)
+            res = client.request_json("POST", "/v1/sync/handoff", payload=payload, timeout_s=10.0)
+            res["peer_alias"] = peer_name
+            return res
         return publish_handoff(
-            from_client=_client_id(),
-            to_client=str(args.get("to_client") or "any"),
-            summary=summary,
-            in_progress=str(args.get("in_progress") or ""),
-            next_steps=args.get("next_steps") if isinstance(args.get("next_steps"), list) else None,
-            owned_files=args.get("owned_files") if isinstance(args.get("owned_files"), list) else None,
-            verification=args.get("verification") if isinstance(args.get("verification"), dict) else None,
-            notes=str(args.get("notes") or ""),
-            session_id=str(args.get("session_id") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or ""),
-            lock_action=str(args.get("lock_action") or "release"),
-            notify_inbox=bool(args.get("notify_inbox", True)),
+            from_client=payload["from_client"],
+            to_client=payload["to_client"],
+            summary=payload["summary"],
+            in_progress=payload["in_progress"],
+            next_steps=payload["next_steps"],
+            owned_files=payload["owned_files"],
+            verification=payload["verification"],
+            notes=payload["notes"],
+            session_id=payload["session_id"],
+            lock_action=payload["lock_action"],
+            notify_inbox=payload["notify_inbox"],
             workspace_root=cfg.workspace_root,
+            bridge_dir=bridge_dir,
         )
 
     if name == "send_local_note":
@@ -505,16 +811,16 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         body = redact_sensitive_text(str(args.get("body") or "").strip())
         if not subject or not body:
             raise ValueError("subject and body are required.")
-        caller = _client_id()
-        default_to = "opencode" if caller == "antigravity" else "antigravity"
+        default_to = "opencode" if caller_client == "antigravity" else "antigravity"
         target = str(args.get("to") or default_to).strip().lower()
         entry = append_inbox_message(
-            sender=f"local:{caller}",
+            sender=f"local:{caller_client}",
             to=target,
             kind="local_note",
             subject=subject,
             body=body,
             metadata=get_workspace_state(cfg.workspace_root),
+            bridge_dir=bridge_dir,
         )
         return {"ok": True, "node_name": cfg.node_name, "message": entry}
 
@@ -522,11 +828,10 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         prompt = str(args.get("prompt") or "").strip()
         if not prompt:
             raise ValueError("prompt is required.")
-        caller = _client_id()
-        default_target = "opencode" if caller == "antigravity" else "antigravity"
+        default_target = "opencode" if caller_client == "antigravity" else "antigravity"
         target = str(args.get("target") or default_target).strip().lower()
         return ask_local_peer(
-            sender=f"local:{caller}",
+            sender=f"local:{caller_client}",
             target=target,
             prompt=prompt,
             session_id=str(args.get("session_id") or ""),
@@ -534,6 +839,160 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             model=str(args.get("model") or cfg.default_model or "flash"),
             timeout_s=float(args.get("timeout_s") or 120.0),
             workspace_root=cfg.workspace_root,
+            bridge_dir=bridge_dir,
+        )
+
+    if name == "opencode_chat":
+        prompt = str(args.get("prompt") or "").strip()
+        if not prompt:
+            raise ValueError("prompt is required.")
+        base_url = str(args.get("base_url") or "").strip() or None
+        return prompt_pinned_session(
+            prompt,
+            base_url=base_url,
+            bridge_dir=bridge_dir,
+            directory=cfg.workspace_root,
+        )
+
+    if name == "opencode_session_status":
+        base_url = str(args.get("base_url") or "").strip() or None
+        return opencode_pinned_session_status(base_url=base_url, bridge_dir=bridge_dir)
+
+    if name == "opencode_session_reset":
+        return reset_pinned_session(bridge_dir=bridge_dir)
+
+    if name == "sync_with_peers":
+        return sync_with_peers(
+            cfg,
+            message=str(args.get("message") or ""),
+            peer=str(args.get("peer") or ""),
+            bridge_dir=bridge_dir,
+        )
+
+    if name in {
+        "android_devices",
+        "android_logcat",
+        "android_media_session",
+        "android_apk_summary",
+        "ide_status",
+        "ide_tools",
+        "ide_call",
+        "git_exec",
+        "gh_exec",
+        "adb_exec",
+    }:
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            client = PeerClient(peer.url, peer.token)
+            if name == "android_devices":
+                res = client.request_json("GET", "/v1/android/devices", timeout_s=15.0)
+            elif name == "android_logcat":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/logcat",
+                    payload={
+                        "serial": str(args.get("serial") or ""),
+                        "filter_tag": str(args.get("filter_tag") or ""),
+                        "lines": int(args.get("lines") or 120),
+                        "level": str(args.get("level") or ""),
+                    },
+                    timeout_s=20.0,
+                )
+            elif name == "android_media_session":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/media_session",
+                    payload={"serial": str(args.get("serial") or "")},
+                    timeout_s=15.0,
+                )
+            elif name == "android_apk_summary":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/apk_summary",
+                    payload={"apk_path": str(args.get("apk_path") or "")},
+                    timeout_s=20.0,
+                )
+            elif name == "ide_status":
+                res = client.request_json("GET", "/v1/ide/status", timeout_s=10.0)
+            elif name == "ide_tools":
+                res = client.request_json("GET", "/v1/ide/tools", timeout_s=12.0)
+            elif name == "ide_call":
+                res = client.request_json(
+                    "POST",
+                    "/v1/ide/call",
+                    payload={
+                        "tool_name": str(args.get("tool_name") or ""),
+                        "arguments": args.get("arguments") if isinstance(args.get("arguments"), dict) else {},
+                    },
+                    timeout_s=30.0,
+                )
+            else:
+                tool_bin = name.split("_", 1)[0]
+                timeout_s = float(args.get("timeout_s") or 30.0)
+                res = client.request_json(
+                    "POST",
+                    f"/v1/cli/{tool_bin}",
+                    payload={
+                        "args": args.get("args") if isinstance(args.get("args"), list) else [],
+                        "serial": str(args.get("serial") or ""),
+                        "timeout_s": timeout_s,
+                    },
+                    timeout_s=max(15.0, timeout_s + 10.0),
+                )
+            res["peer_alias"] = peer_name
+            return res
+
+        if name == "android_devices":
+            return android_devices(sdk_root=cfg.android_sdk_root)
+        if name == "android_logcat":
+            return android_logcat(
+                serial=str(args.get("serial") or ""),
+                filter_tag=str(args.get("filter_tag") or ""),
+                lines=int(args.get("lines") or 120),
+                level=str(args.get("level") or ""),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_media_session":
+            return android_media_session(
+                serial=str(args.get("serial") or ""),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_apk_summary":
+            return android_apk_summary(
+                apk_path=str(args.get("apk_path") or ""),
+                workspace_root=cfg.workspace_root,
+                allowed_roots=cfg.allowed_read_roots,
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "ide_status":
+            return ide_status(
+                configured_url=cfg.android_studio_mcp_url,
+                token=cfg.android_studio_mcp_token,
+            )
+        if name == "ide_tools":
+            return ide_list_tools(
+                configured_url=cfg.android_studio_mcp_url,
+                token=cfg.android_studio_mcp_token,
+            )
+        if name == "ide_call":
+            return ide_call_tool(
+                str(args.get("tool_name") or ""),
+                args.get("arguments") if isinstance(args.get("arguments"), dict) else {},
+                configured_url=cfg.android_studio_mcp_url,
+                token=cfg.android_studio_mcp_token,
+                allow_ide_actions=cfg.allow_ide_actions,
+            )
+        tool_bin = name.split("_", 1)[0]
+        return run_cli_tool(
+            tool_bin,
+            args.get("args") if isinstance(args.get("args"), list) else [],
+            workspace_root=cfg.workspace_root,
+            android_sdk_root=cfg.android_sdk_root,
+            serial=str(args.get("serial") or ""),
+            cli_access_mode=cfg.cli_access_mode,
+            allow_destructive_cli=cfg.allow_destructive_cli,
+            timeout_s=float(args.get("timeout_s") or 30.0),
         )
 
     peer_name, peer = cfg.resolve_peer(str(args.get("peer") or ""))
@@ -548,12 +1007,29 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         prompt = str(args.get("prompt") or "").strip()
         if not prompt:
             raise ValueError("prompt is required.")
+        target = str(args.get("target") or "antigravity").strip().lower()
         model = str(args.get("model") or cfg.default_model or "flash")
         timeout_s = float(args.get("timeout_s") or 120.0)
         include_git = bool(args.get("include_local_git", True))
         git_ctx = get_workspace_state(cfg.workspace_root) if include_git else {}
+        if target == "opencode":
+            payload = {
+                "sender": _origin(cfg.node_name, force_client),
+                "target": "opencode",
+                "prompt": prompt,
+                "model": model,
+                "timeout_s": timeout_s,
+            }
+            res = client.request_json(
+                "POST",
+                "/v1/local/ask",
+                payload=payload,
+                timeout_s=max(15.0, timeout_s + 15.0),
+            )
+            res["peer_alias"] = peer_name
+            return res
         payload = {
-            "from": _origin(cfg.node_name),
+            "from": _origin(cfg.node_name, force_client),
             "prompt": prompt,
             "model": model,
             "timeout_s": timeout_s,
@@ -574,7 +1050,7 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         if not subject or not body:
             raise ValueError("subject and body are required.")
         payload = {
-            "from": _origin(cfg.node_name),
+            "from": _origin(cfg.node_name, force_client),
             "subject": subject,
             "body": body,
             "git_context": get_workspace_state(cfg.workspace_root),
@@ -601,7 +1077,12 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     raise KeyError(f"Unknown tool: {name}")
 
 
-def process_rpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def process_rpc_message(
+    msg: Dict[str, Any],
+    *,
+    force_client: str = "",
+    bridge_dir: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
     """Process one JSON-RPC 2.0 MCP message and return a response dict (or None)."""
     method = msg.get("method")
     msg_id = msg.get("id")
@@ -638,7 +1119,12 @@ def process_rpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         tool_name = str(params.get("name") or "")
         arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
         try:
-            data = handle_tool_call(tool_name, arguments)
+            data = handle_tool_call(
+                tool_name,
+                arguments,
+                force_client=force_client,
+                bridge_dir=bridge_dir,
+            )
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,
