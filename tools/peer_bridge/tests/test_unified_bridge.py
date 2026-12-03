@@ -399,6 +399,28 @@ class AndroidStudioAndSdkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             android_tools.android_app_profile(package="bad;rm -rf")
 
+    def test_debug_attach_falls_back_when_no_activity_is_resolved(self) -> None:
+        def fake_cmd(args, cwd=".", timeout_s=3.0):
+            joined = " ".join(args)
+            if "pidof -s" in joined:
+                return 0, "3210\n"
+            if "resolve-activity" in joined:
+                return 0, "No activity found\n"
+            if "dumpsys package" in joined:
+                return 0, "Package [org.shivam.music]\n  versionName=0.1.16\n"
+            if "jdwp" in joined:
+                return 0, ""
+            return 1, ""
+
+        with mock.patch.object(android_tools, "find_adb_executable", return_value="adb"), mock.patch.object(
+            android_tools, "_run_short_cmd", side_effect=fake_cmd
+        ):
+            info = android_tools.android_debug_attach_info(package="org.shivam.music")
+        self.assertEqual(info["component"], "")
+        self.assertIn("-a android.intent.action.MAIN", info["commands"]["start_suspended"])
+        self.assertNotIn("No activity found", info["commands"]["start_suspended"])
+        self.assertIn("not marked DEBUGGABLE", info["note"])
+
     def test_install_android_studio_mcp_preserves_existing_servers(self) -> None:
         studio_dir = Path(self._tmp.name) / "AndroidStudio2026.1.4"
         studio_dir.mkdir(parents=True)

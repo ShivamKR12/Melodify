@@ -425,7 +425,9 @@ def android_debug_attach_info(
         base + ["cmd", "package", "resolve-activity", "--brief", pkg], cwd=".", timeout_s=6.0
     )
     if rc_act == 0 and act_out.strip():
-        component = act_out.strip().splitlines()[0].strip()
+        candidate = act_out.strip().splitlines()[0].strip()
+        if "/" in candidate and "." in candidate and "no activity found" not in candidate.lower():
+            component = candidate
     rc_jdwp, jdwp_out = _run_short_cmd(_adb_base(adb_exe, serial) + ["jdwp"], cwd=".", timeout_s=5.0)
     jdwp_pids = [ln.strip() for ln in jdwp_out.splitlines() if ln.strip().isdigit()]
     start_cmd = (
@@ -453,5 +455,8 @@ def android_debug_attach_info(
             "Set Java breakpoints in android_src/*.java (MediaSessionBridge / service/main.py bridge).",
             "For memory: capture a heap dump from Android Studio Profiler, not from this read-only tool.",
         ],
-        "note": "Python-side code runs in the p4a service; Java-side breakpoints only cover android_src Java classes.",
+        "note": (
+            "Python-side code runs in the p4a service; Java-side breakpoints only cover android_src Java classes."
+            + ("" if debuggable else " App is not marked DEBUGGABLE — install a debug build before attaching Studio.")
+        ),
     }
