@@ -18,7 +18,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from tools.peer_bridge import android_tools, cli_tools, sync_manager  # noqa: E402
+from tools.peer_bridge import android_tools, cli_tools, network_setup, sync_manager  # noqa: E402
 from tools.peer_bridge.config import BridgeConfig, PeerEntry, read_inbox, save_config  # noqa: E402
 from tools.peer_bridge.ide_bridge import is_tool_allowed  # noqa: E402
 from tools.peer_bridge.install import install_android_studio_mcp  # noqa: E402
@@ -358,9 +358,11 @@ class AndroidStudioAndSdkTests(unittest.TestCase):
         updated = json.loads((studio_dir / "mcp.json").read_text(encoding="utf-8"))
         self.assertIn("other-tool", updated["mcpServers"])
         bridge_entry = updated["mcpServers"]["melodify-peer-bridge"]
-        self.assertEqual(bridge_entry["httpUrl"], f"http://127.0.0.1:{self.cfg_dhruv.listen_port}/mcp")
-        self.assertEqual(bridge_entry["headers"]["Authorization"], "Bearer tok-dhruv")
+        self.assertEqual(bridge_entry["command"], sys.executable)
+        self.assertTrue(bridge_entry["args"][0].endswith("mcp_stdio.py"))
+        self.assertEqual(bridge_entry["env"]["MELODIFY_PEER_BRIDGE_CLIENT"], "android-studio")
         self.assertTrue(bridge_entry["enabled"])
+        self.assertTrue(bridge_entry["trust"])
         self.assertEqual(updated["disabledServers"], ["other-disabled"])
 
     def test_cli_tools_git_gh_adb_local_peer_and_policy(self) -> None:
@@ -507,6 +509,125 @@ class AndroidStudioAndSdkTests(unittest.TestCase):
         released = handle_tool_call("release_workspace", {"peer": "shivam"}, bridge_dir=self.dir_dhruv)
         self.assertTrue(released["ok"])
         self.assertEqual(released["peer_alias"], "shivam")
+
+    def test_cross_platform_firewall_checks_and_idempotent_elevation(self) -> None:
+        ps = network_setup.build_windows_firewall_ps_script(
+            8766,
+            python_exes=[r"C:\Python313\python.exe", r"C:\Python313\pythonw.exe"],
+        )
+        self.assertIn("-LocalPort $port -Action Allow -Profile Any", ps)
+        self.assertIn("python.exe", ps)
+        self.assertIn("pythonw.exe", ps)
+
+        healthy_port_rule = (
+            "Rule Name:                            Melodify Peer Bridge (TCP 8766)\n"
+            "Enabled:                              Yes\n"
+            "Direction:                            In\n"
+            "Profiles:                             Domain,Private,Public\n"
+            "Action:                               Allow\n"
+            "LocalPort:                            8766\n"
+        )
+        healthy_exe_rule = (
+            "Enabled:                              Yes\n"
+            "Direction:                            In\n"
+            "Profiles:                             Domain,Private,Public\n"
+            "Action:                               Allow\n"
+        )
+
+        # Already configured -> zero UAC prompt
+        def all_good_runner(args, cwd=".", timeout_s=5.0):
+            return 0, (healthy_port_rule if "TCP 8766" in " ".join(args) else healthy_exe_rule), ""
+
+        elevated_calls = []
+        res_ok = network_setup.apply_firewall_rules(
+            8766,
+            interactive=True,
+            platform_name="win32",
+            _runner=all_good_runner,
+            _elevate_fn=lambda p: elevated_calls.append(p) or True,
+        )
+        self.assertTrue(res_ok["ok"])
+        self.assertTrue(res_ok["already_configured"])
+        self.assertEqual(elevated_calls, [])
+
+        # Missing rule -> triggers single UAC elevation, then becomes healthy
+        state = {"installed": False}
+
+        def toggling_runner(args, cwd=".", timeout_s=5.0):
+            if not state["installed"]:
+                return 1, "No rules match the specified criteria.", ""
+            return 0, (healthy_port_rule if "TCP 8766" in " ".join(args) else healthy_exe_rule), ""
+
+        def fake_elevate(ps_path):
+            elevated_calls.append(ps_path)
+            state["installed"] = True
+            return True
+
+        res_fixed = network_setup.apply_firewall_rules(
+            8766,
+            interactive=True,
+            platform_name="win32",
+            _runner=toggling_runner,
+            _elevate_fn=fake_elevate,
+        )
+        self.assertTrue(res_fixed["ok"])
+        self.assertTrue(res_fixed["changed"])
+        self.assertEqual(len(elevated_calls), 1)
+
+        # Linux ufw check works cleanly
+        with mock.patch.object(network_setup.shutil, "which", return_value="/usr/sbin/ufw"):
+            linux_blocked = network_setup.check_firewall_status(
+                8766,
+                platform_name="linux",
+                _runner=lambda args, cwd=".", timeout_s=5.0: (0, "Status: active\n22/tcp ALLOW Anywhere", ""),
+            )
+            self.assertFalse(linux_blocked["ok"])
+            self.assertIn("sudo ufw allow 8766/tcp", linux_blocked["manual_command"])
+
+        # peer_network_status MCP tool works locally and across peer
+        local_net = handle_tool_call("peer_network_status", {}, bridge_dir=self.dir_dhruv)
+        self.assertTrue(local_net["ok"])
+        self.assertEqual(local_net["node_name"], "dhruv-pc")
+        remote_net = handle_tool_call("peer_network_status", {"peer": "shivam"}, bridge_dir=self.dir_dhruv)
+        self.assertTrue(remote_net["ok"])
+        self.assertEqual(remote_net["node_name"], "shivam-pc")
+
+    def test_one_way_relay_fallback_when_peer_inbound_blocked(self) -> None:
+        # Simulate dhruv trying to send_peer_note to an unreachable peer alias 'offline-shivam',
+        # and then shivam polling dhruv via /v1/relay/pull over its outbound connection.
+        self.cfg_dhruv.peers["offline-shivam"] = PeerEntry(
+            url="http://127.0.0.1:1",  # unused closed port
+            token="tok-shivam",
+        )
+        save_config(self.cfg_dhruv, self.dir_dhruv)
+
+        self.cfg_shivam.peers["dhruv"] = PeerEntry(
+            url=f"http://127.0.0.1:{self.cfg_dhruv.listen_port}",
+            token="tok-dhruv",
+        )
+        save_config(self.cfg_shivam, self.dir_shivam)
+
+        note_res = handle_tool_call(
+            "send_peer_note",
+            {
+                "peer": "offline-shivam",
+                "subject": "Relay test token=secret_abc_123",
+                "body": "Please pull latest branch changes!",
+            },
+            bridge_dir=self.dir_dhruv,
+        )
+        self.assertFalse(note_res["ok"])
+        self.assertTrue(note_res["queued_for_relay"])
+
+        # Shivam's outbound poll hits dhruv's /v1/status + /v1/relay/pull -> delivers redacted message
+        polled = sync_manager.poll_peers_for_changes(self.cfg_shivam, bridge_dir=self.dir_shivam)
+        self.assertTrue(polled["dhruv-pc"]["ok"])
+        self.assertGreaterEqual(polled["dhruv-pc"]["relayed_pulled"], 1)
+
+        inbox_items = read_inbox(unread_only=True, bridge_dir=self.dir_shivam)
+        subjects = [m["subject"] for m in inbox_items]
+        self.assertTrue(any("Relay test" in s for s in subjects))
+        self.assertTrue(all("secret_abc_123" not in json.dumps(m) for m in inbox_items))
 
 
 if __name__ == "__main__":

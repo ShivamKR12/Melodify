@@ -19,12 +19,104 @@ from tools.peer_bridge.config import (
     read_inbox,
 )
 from tools.peer_bridge.peer_client import PeerClient
+from tools.peer_bridge.security import redact_sensitive_text
 
 _SYNC_LOCK = threading.Lock()
+_RELAY_TTL_S = 24 * 3600
+_RELAY_MAX_ITEMS = 100
 
 
 def sync_state_path(bridge_dir: Optional[Path] = None) -> Path:
     return peer_sync_state_path(bridge_dir)
+
+
+def relay_outbox_path(bridge_dir: Optional[Path] = None) -> Path:
+    return sync_state_path(bridge_dir).with_name("relay_outbox.json")
+
+
+def _load_relay_outbox(bridge_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+    path = relay_outbox_path(bridge_dir)
+    if not path.exists():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(raw, list):
+            now = time.time()
+            return [item for item in raw if isinstance(item, dict) and now - float(item.get("timestamp") or 0) <= _RELAY_TTL_S]
+    except (OSError, json.JSONDecodeError):
+        pass
+    return []
+
+
+def enqueue_relay_message(
+    *,
+    target: str,
+    sender: str,
+    kind: str,
+    subject: str,
+    body: str,
+    metadata: Optional[Dict[str, Any]] = None,
+    bridge_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Queue an outbound note/reminder for a temporarily unreachable peer to pull later."""
+    clean_target = (target or "*").strip().lower()
+    clean_subject = redact_sensitive_text(subject).strip()[:160]
+    clean_body = redact_sensitive_text(body).strip()[:4000]
+    entry = {
+        "id": hashlib.sha256(f"{clean_target}:{clean_subject}:{time.time()}".encode("utf-8")).hexdigest()[:12],
+        "timestamp": time.time(),
+        "target": clean_target,
+        "sender": sender,
+        "kind": kind or "note",
+        "subject": clean_subject,
+        "body": clean_body,
+        "metadata": metadata or {},
+    }
+    with _SYNC_LOCK:
+        items = _load_relay_outbox(bridge_dir)
+        # Deduplicate identical queued target+subject messages so 45s polls stay bounded.
+        items = [
+            it
+            for it in items
+            if not (str(it.get("target") or "").lower() == clean_target and str(it.get("subject") or "") == clean_subject)
+        ]
+        items.append(entry)
+        atomic_write_json(relay_outbox_path(bridge_dir), items[-_RELAY_MAX_ITEMS:])
+    return entry
+
+
+def pop_relay_messages(
+    consumer: str,
+    *,
+    aliases: Optional[List[str]] = None,
+    bridge_dir: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """Pop queued relay messages addressed to `consumer` (or its node/alias segments)."""
+    generic = {"pc", "lan", "home", "work", "dev", "node", "local", "offline"}
+    tokens: set[str] = {"*", "all"}
+    for raw in [consumer, *(aliases or [])]:
+        val = (raw or "").strip().lower()
+        if not val:
+            continue
+        tokens.add(val)
+        for part in val.replace("_", "-").split("-"):
+            if part and part not in generic:
+                tokens.add(part)
+
+    with _SYNC_LOCK:
+        items = _load_relay_outbox(bridge_dir)
+        matched: List[Dict[str, Any]] = []
+        remaining: List[Dict[str, Any]] = []
+        for it in items:
+            tgt = str(it.get("target") or "").strip().lower()
+            tgt_parts = {p for p in tgt.replace("_", "-").split("-") if p and p not in generic}
+            if tgt in tokens or bool(tgt_parts & tokens):
+                matched.append(it)
+            else:
+                remaining.append(it)
+        if matched:
+            atomic_write_json(relay_outbox_path(bridge_dir), remaining)
+        return matched
 
 
 def load_sync_state(bridge_dir: Optional[Path] = None) -> Dict[str, Any]:
@@ -82,6 +174,7 @@ def _send_note_to_peers(
     snapshot: Dict[str, Any],
     target_peer: str = "",
     timeout_s: float = 2.0,
+    bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Send a sync reminder note to configured peers (deduplicated by remote node name)."""
     if not cfg.peers:
@@ -117,7 +210,16 @@ def _send_note_to_peers(
             notified_nodes.add(remote_node)
             results[pname] = {"ok": bool(res.get("ok")), "node": remote_node}
         except Exception as exc:
-            results[pname] = {"ok": False, "error": str(exc)}
+            enqueue_relay_message(
+                target=pname,
+                sender=f"{cfg.node_name}:sync-watch",
+                kind="sync_reminder",
+                subject=subject[:160],
+                body=body,
+                metadata=snapshot,
+                bridge_dir=bridge_dir,
+            )
+            results[pname] = {"ok": False, "queued_for_relay": True, "error": str(exc)}
     return results
 
 
@@ -188,6 +290,7 @@ def announce_changes_if_needed(
         body="\n".join(lines),
         snapshot=snapshot,
         target_peer=target_peer,
+        bridge_dir=bridge_dir,
     )
 
     any_delivered = any(bool(v.get("ok")) and not v.get("skipped") for v in delivery.values())
@@ -273,7 +376,35 @@ def poll_peers_for_changes(
             "dirty_count": remote_dirty,
             "updated_at": time.time(),
         }
-        updates[node] = {"ok": True, "branch": remote_branch, "head_sha": remote_head, "changed": changed}
+        pulled_count = 0
+        try:
+            relay_res = PeerClient(entry.url, entry.token).request_json(
+                "POST",
+                "/v1/relay/pull",
+                payload={"consumer": cfg.node_name, "aliases": [cfg.node_name]},
+                timeout_s=2.0,
+            )
+            for item in relay_res.get("messages") or []:
+                if not isinstance(item, dict):
+                    continue
+                append_inbox_message(
+                    sender=str(item.get("sender") or f"{node}:relay"),
+                    kind=str(item.get("kind") or "note"),
+                    subject=str(item.get("subject") or "Relayed peer message"),
+                    body=str(item.get("body") or ""),
+                    metadata=item.get("metadata") if isinstance(item.get("metadata"), dict) else {},
+                    bridge_dir=bridge_dir,
+                )
+                pulled_count += 1
+        except Exception:
+            pass
+        updates[node] = {
+            "ok": True,
+            "branch": remote_branch,
+            "head_sha": remote_head,
+            "changed": changed,
+            "relayed_pulled": pulled_count,
+        }
 
     state["last_peer_states"] = peer_states
     save_sync_state(state, bridge_dir)

@@ -49,13 +49,14 @@ from tools.peer_bridge.local_sync import (  # noqa: E402
     publish_handoff,
     release_workspace,
 )
+from tools.peer_bridge.network_setup import collect_network_diagnostics  # noqa: E402
 from tools.peer_bridge.peer_client import PeerClient, is_local_daemon_running  # noqa: E402,F401
 from tools.peer_bridge.security import (  # noqa: E402
     redact_sensitive_text,
     resolve_safe_read_path,
     verify_bearer_token,
 )
-from tools.peer_bridge.sync_manager import start_sync_watcher  # noqa: E402
+from tools.peer_bridge.sync_manager import pop_relay_messages, start_sync_watcher  # noqa: E402
 
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_READ_LINES = 300
@@ -215,6 +216,11 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                 self._send_json(503, {"ok": False, "node": cfg.node_name, "error": str(exc)})
             return
 
+        if parsed.path == "/v1/network/status":
+            diag = collect_network_diagnostics(cfg, bridge_dir=bridge_dir)
+            self._send_json(200, diag)
+            return
+
         if parsed.path == "/mcp":
             self._send_json(405, {"ok": False, "error": "Use POST /mcp for Streamable HTTP requests."})
             return
@@ -228,6 +234,7 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
         if parsed.path == "/mcp":
             self._send_empty(200)
             return
+
         self._send_json(404, {"ok": False, "error": "not_found"})
 
     def do_POST(self) -> None:
@@ -613,6 +620,20 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                         ),
                     },
                 )
+            return
+
+        if parsed.path == "/v1/relay/pull":
+            consumer = str(body.get("consumer") or "").strip()
+            aliases = body.get("aliases") if isinstance(body.get("aliases"), list) else []
+            if not consumer:
+                self._send_json(400, {"ok": False, "error": "consumer is required"})
+                return
+            msgs = pop_relay_messages(
+                consumer,
+                aliases=[str(a) for a in aliases if str(a).strip()],
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200, {"ok": True, "node": cfg.node_name, "count": len(msgs), "messages": msgs})
             return
 
         self._send_json(404, {"ok": False, "error": "not_found"})

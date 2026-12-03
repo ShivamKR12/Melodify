@@ -41,11 +41,14 @@ python tools/peer_bridge/install.py --node-name shivam-pc --allow-read-root "D:\
   python tools/peer_bridge/install.py --peer-name dhruv --peer-url "http://<DHRUV_TAILSCALE_IP>:8766" --peer-token "<DHRUV_TOKEN>"
   ```
 
-### 4. Allow port 8766 on Tailscale (Windows Firewall)
-On each PC (if Windows Firewall prompts or blocks incoming connections on port `8766`), allow inbound TCP `8766` on the **Tailscale** network interface (or Private profile):
+### 4. One-Click Network, Firewall & 5-Agent Connect (No repeated Admin PowerShell)
+Double-click **`tools/peer_bridge/OneClick_Connect_PeerBridge.bat`** on Windows (or run **`tools/peer_bridge/OneClick_Connect_PeerBridge.sh`** on Linux/macOS), or run:
 ```powershell
-New-NetFirewallRule -DisplayName "Melodify Peer Bridge (Tailscale)" -Direction Inbound -Protocol TCP -LocalPort 8766 -Action Allow -InterfaceAlias "Tailscale"
+python tools/peer_bridge/network_setup.py --one-click
 ```
+- **Idempotent firewall setup:** Checks without elevation whether TCP `8766`, `python.exe`, and `pythonw.exe` are allowed across `Domain`, `Private`, and `Public` profiles (covering both home/office Wi-Fi and Tailscale). Only triggers a single UAC prompt (`RunAs` / `sudo`) if any rule is missing — subsequent runs make zero prompts.
+- **Automatic One-Way Relay Fallback (`/v1/relay/pull`):** Even if one PC is temporarily behind a restrictive firewall (hotel Wi-Fi / unconfigured inbound `8766`), notes and `sync_reminder` updates queue safely on the reachable PC and are pulled automatically every 45s over outbound polling.
+- **MCP Diagnostics Tool:** Call `peer_network_status` (locally or `peer="..."`) from Antigravity, OpenCode, or Android Studio to inspect Tailscale/LAN IPs, firewall rules, and peer health without triggering UAC.
 
 ### 5. Enable the plugin & start a new Antigravity session
 - Open Antigravity Customizations and verify **Melodify Peer Bridge** (`melodify-peer-bridge`) is enabled.
@@ -100,7 +103,7 @@ explicitly listed. Secret-like filenames and `.git` internals remain blocked by
    - `ask_local_agent` preserves rolling per-sender history (`threads/<sender>.jsonl`) and auto-archives transient `CreateConversation` chats.
 
 2. **Android Studio & Android SDK Support (`ide_bridge.py`, `android_tools.py`):**
-   - Run `python tools/peer_bridge/install.py --android-studio` to register `http://127.0.0.1:8766/mcp` (Streamable HTTP `/mcp` + Bearer auth) in `%APPDATA%\Google\AndroidStudio*\mcp.json`.
+   - Run `python tools/peer_bridge/install.py --android-studio` (or `OneClick_Connect_PeerBridge.bat`) to register `mcp_stdio.py` (`MELODIFY_PEER_BRIDGE_CLIENT=android-studio`) in `%APPDATA%\Google\AndroidStudio*\mcp.json`.
    - Use `android_devices`, `android_logcat`, `android_media_session`, `android_apk_summary`, `ide_status`, `ide_tools`, `ide_call` locally or across PCs (`peer="<alias>"`).
 
 3. **Direct `git`, `gh`, and `adb` CLI Tools (`git_exec`, `gh_exec`, `adb_exec`):**

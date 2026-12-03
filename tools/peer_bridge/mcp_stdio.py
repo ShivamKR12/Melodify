@@ -36,6 +36,7 @@ from tools.peer_bridge.local_sync import (  # noqa: E402
     publish_handoff,
     release_workspace,
 )
+from tools.peer_bridge.network_setup import collect_network_diagnostics  # noqa: E402
 from tools.peer_bridge.opencode_session import (  # noqa: E402
     prompt_pinned_session,
     reset_pinned_session,
@@ -43,7 +44,7 @@ from tools.peer_bridge.opencode_session import (  # noqa: E402
 )
 from tools.peer_bridge.peer_client import PeerClient, is_local_daemon_running  # noqa: E402
 from tools.peer_bridge.security import redact_sensitive_text  # noqa: E402
-from tools.peer_bridge.sync_manager import sync_with_peers  # noqa: E402
+from tools.peer_bridge.sync_manager import enqueue_relay_message, sync_with_peers  # noqa: E402
 
 TOOLS: List[Dict[str, Any]] = [
     {
@@ -619,6 +620,20 @@ TOOLS: List[Dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "peer_network_status",
+        "description": (
+            "Inspect cross-platform firewall rules, Tailscale/LAN IPs, daemon reachability, and peer status "
+            "locally or on a remote peer PC (non-elevated; reports the one-click setup command if firewall rules are missing)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "peer": {"type": "string", "description": "Optional remote peer name; omit to inspect this local PC."},
+            },
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -869,6 +884,15 @@ def handle_tool_call(
             bridge_dir=bridge_dir,
         )
 
+    if name == "peer_network_status":
+        remote_peer = str(args.get("peer") or "").strip()
+        if remote_peer:
+            peer_name, peer = cfg.resolve_peer(remote_peer)
+            res = PeerClient(peer.url, peer.token).request_json("GET", "/v1/network/status", timeout_s=8.0)
+            res["peer_alias"] = peer_name
+            return res
+        return collect_network_diagnostics(cfg, bridge_dir=bridge_dir)
+
     if name in {
         "android_devices",
         "android_logcat",
@@ -1049,15 +1073,38 @@ def handle_tool_call(
         body = str(args.get("body") or "").strip()
         if not subject or not body:
             raise ValueError("subject and body are required.")
+        git_ctx = get_workspace_state(cfg.workspace_root)
         payload = {
             "from": _origin(cfg.node_name, force_client),
             "subject": subject,
             "body": body,
-            "git_context": get_workspace_state(cfg.workspace_root),
+            "git_context": git_ctx,
         }
-        res = client.request_json("POST", "/v1/message", payload=payload, timeout_s=10.0)
-        res["peer_alias"] = peer_name
-        return res
+        try:
+            res = client.request_json("POST", "/v1/message", payload=payload, timeout_s=10.0)
+            res["peer_alias"] = peer_name
+            return res
+        except Exception as exc:
+            queued = enqueue_relay_message(
+                target=peer_name,
+                sender=_origin(cfg.node_name, force_client),
+                kind="note",
+                subject=subject,
+                body=body,
+                metadata=git_ctx,
+                bridge_dir=bridge_dir,
+            )
+            return {
+                "ok": False,
+                "queued_for_relay": True,
+                "relay_id": queued["id"],
+                "peer_alias": peer_name,
+                "error": str(exc),
+                "message": (
+                    f"{peer_name} was unreachable right now; note queued in local relay outbox "
+                    f"({queued['id']}) for automatic delivery when {peer_name} next polls."
+                ),
+            }
 
     if name == "read_peer_file":
         path = str(args.get("path") or "").strip()

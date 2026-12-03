@@ -173,12 +173,16 @@ def install_android_studio_mcp(
         targets = [Path(p["config_dir"]) for p in discover_android_studio_profiles()]
 
     updated: List[Path] = []
+    mcp_script = str(Path(__file__).resolve().with_name("mcp_stdio.py"))
     entry = {
-        "httpUrl": f"http://127.0.0.1:{int(cfg.listen_port)}/mcp",
-        "headers": {
-            "Authorization": f"Bearer {cfg.auth_token}",
+        "command": sys.executable,
+        "args": [mcp_script],
+        "env": {
+            "MELODIFY_PEER_BRIDGE_CLIENT": "android-studio",
+            "MELODIFY_BRAIN_DIR": str(get_brain_dir()),
         },
         "enabled": True,
+        "trust": True,
     }
     for studio_dir in targets:
         studio_dir.mkdir(parents=True, exist_ok=True)
@@ -301,7 +305,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--android-studio",
         action="store_true",
-        help="Register `melodify-peer-bridge` (Streamable HTTP) in detected Android Studio mcp.json",
+        help="Register `melodify-peer-bridge` in detected Android Studio mcp.json",
+    )
+    parser.add_argument(
+        "--setup-firewall",
+        action="store_true",
+        help="Check and apply OS inbound firewall rules (1 UAC/sudo click on Windows/Unix if missing)",
+    )
+    parser.add_argument(
+        "--one-click",
+        action="store_true",
+        help="Install configs + firewall rules + detached daemon + verify all peers",
     )
     parser.add_argument(
         "--android-studio-mcp-url",
@@ -379,6 +393,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"Android Studio MCP: {mf}")
         else:
             print("Android Studio MCP: no AndroidStudio* config directory detected.")
+
+    if args.one_click:
+        from tools.peer_bridge.network_setup import run_one_click_connect
+
+        one = run_one_click_connect(fix_firewall=True, interactive=True)
+        fw = one.get("firewall") or {}
+        print(f"Firewall     : {'OK' if fw.get('ok') else fw.get('manual_command', 'incomplete')}")
+    elif args.setup_firewall:
+        from tools.peer_bridge.network_setup import apply_firewall_rules
+
+        fw = apply_firewall_rules(cfg.listen_port, interactive=True)
+        print(f"Firewall     : {'OK' if fw.get('ok') else fw.get('manual_command', 'incomplete')}")
 
     if args.show_pairing:
         print("\nShare this privately with your teammate so their PC can pair with yours:")
