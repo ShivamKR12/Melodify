@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import secrets
 import sys
 import threading
-import urllib.error
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -20,13 +20,20 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from tools.peer_bridge import __version__  # noqa: E402
-from tools.peer_bridge.antigravity_runner import (
+from tools.peer_bridge.android_tools import (  # noqa: E402
+    android_apk_summary,
+    android_devices,
+    android_logcat,
+    android_media_session,
+)
+from tools.peer_bridge.antigravity_runner import (  # noqa: E402
     RunnerError,
     ask_local_agent,
     get_workspace_state,
     is_runtime_ready,
 )
-from tools.peer_bridge.config import (
+from tools.peer_bridge.cli_tools import run_cli_tool  # noqa: E402
+from tools.peer_bridge.config import (  # noqa: E402
     BridgeConfig,
     ack_inbox,
     append_inbox_message,
@@ -34,18 +41,22 @@ from tools.peer_bridge.config import (
     load_config,
     read_inbox,
 )
-from tools.peer_bridge.local_sync import (
+from tools.peer_bridge.ide_bridge import ide_call_tool, ide_list_tools, ide_status  # noqa: E402
+from tools.peer_bridge.local_sync import (  # noqa: E402
     ask_local_peer,
     claim_workspace,
     get_sync_status,
     publish_handoff,
     release_workspace,
 )
-from tools.peer_bridge.security import (
+from tools.peer_bridge.network_setup import collect_network_diagnostics  # noqa: E402
+from tools.peer_bridge.peer_client import PeerClient, is_local_daemon_running  # noqa: E402,F401
+from tools.peer_bridge.security import (  # noqa: E402
     redact_sensitive_text,
     resolve_safe_read_path,
     verify_bearer_token,
 )
+from tools.peer_bridge.sync_manager import pop_relay_messages, start_sync_watcher  # noqa: E402
 
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_READ_LINES = 300
@@ -55,7 +66,9 @@ class PeerBridgeHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer carrying explicit config and storage paths."""
 
     daemon_threads = True
-    allow_reuse_address = True
+    # On Windows, SO_REUSEADDR allows multiple processes to bind the same port
+    # simultaneously, causing stale daemons to steal traffic from newer ones.
+    allow_reuse_address = os.name != "nt"
 
     def __init__(
         self,
@@ -78,14 +91,28 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
 
-    def _send_json(self, status: int, payload: Dict[str, Any]) -> None:
+    def _send_json(
+        self,
+        status: int,
+        payload: Dict[str, Any],
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in (extra_headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_empty(self, status: int, extra_headers: Optional[Dict[str, str]] = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        for k, v in (extra_headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
 
     def _read_json_body(self) -> Dict[str, Any]:
         length_raw = self.headers.get("Content-Length", "0")
@@ -168,6 +195,46 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
             self._send_json(200, status)
             return
 
+        if parsed.path == "/v1/android/devices":
+            res = android_devices(cfg.android_sdk_root)
+            res["node"] = cfg.node_name
+            self._send_json(200, res)
+            return
+
+        if parsed.path == "/v1/ide/status":
+            res = ide_status(cfg.android_studio_mcp_url, token=cfg.android_studio_mcp_token)
+            res["node"] = cfg.node_name
+            self._send_json(200, res)
+            return
+
+        if parsed.path == "/v1/ide/tools":
+            try:
+                res = ide_list_tools(cfg.android_studio_mcp_url, token=cfg.android_studio_mcp_token)
+                res["node"] = cfg.node_name
+                self._send_json(200 if res.get("ok") else 503, res)
+            except Exception as exc:
+                self._send_json(503, {"ok": False, "node": cfg.node_name, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/network/status":
+            diag = collect_network_diagnostics(cfg, bridge_dir=bridge_dir)
+            self._send_json(200, diag)
+            return
+
+        if parsed.path == "/mcp":
+            self._send_json(405, {"ok": False, "error": "Use POST /mcp for Streamable HTTP requests."})
+            return
+
+        self._send_json(404, {"ok": False, "error": "not_found"})
+
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        if not self._require_auth():
+            return
+        if parsed.path == "/mcp":
+            self._send_empty(200)
+            return
+
         self._send_json(404, {"ok": False, "error": "not_found"})
 
     def do_POST(self) -> None:
@@ -184,6 +251,122 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
         cfg: BridgeConfig = self.server.bridge_config  # type: ignore[attr-defined]
         bridge_dir: Path = self.server.bridge_dir  # type: ignore[attr-defined]
         brain_dir: Optional[Path] = self.server.brain_dir  # type: ignore[attr-defined]
+
+        if parsed.path == "/mcp":
+            sid = self.headers.get("Mcp-Session-Id", "").strip()
+            if body.get("method") == "initialize" and not sid:
+                sid = secrets.token_hex(12)
+            client_override = self.headers.get("X-Peer-Client", "").strip() or "android-studio"
+            try:
+                from tools.peer_bridge.mcp_core import process_rpc_message
+
+                resp = process_rpc_message(
+                    body,
+                    bridge_dir=bridge_dir,
+                    force_client=client_override,
+                )
+            except ImportError:
+                from tools.peer_bridge.mcp_stdio import process_rpc_message as stdio_rpc
+
+                resp = stdio_rpc(body, force_client=client_override, bridge_dir=bridge_dir)
+            extra = {"Mcp-Session-Id": sid} if sid else {}
+            if resp is None:
+                self._send_empty(202, extra_headers=extra)
+            else:
+                self._send_json(200, resp, extra_headers=extra)
+            return
+
+        if parsed.path == "/v1/android/logcat":
+            try:
+                res = android_logcat(
+                    serial=str(body.get("serial") or ""),
+                    filter_tag=str(body.get("filter_tag") or ""),
+                    lines=int(body.get("lines") or 120),
+                    level=str(body.get("level") or ""),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/media_session":
+            try:
+                res = android_media_session(
+                    serial=str(body.get("serial") or ""),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/apk_summary":
+            try:
+                res = android_apk_summary(
+                    apk_path=str(body.get("apk_path") or ""),
+                    workspace_root=cfg.workspace_root,
+                    allowed_roots=cfg.allowed_read_roots,
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except PermissionError as exc:
+                self._send_json(403, {"ok": False, "error": str(exc)})
+            except FileNotFoundError as exc:
+                self._send_json(404, {"ok": False, "error": str(exc)})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/ide/call":
+            tool_name = str(body.get("tool_name") or "").strip()
+            tool_args = body.get("arguments") if isinstance(body.get("arguments"), dict) else {}
+            if not tool_name:
+                self._send_json(400, {"ok": False, "error": "tool_name is required"})
+                return
+            try:
+                res = ide_call_tool(
+                    tool_name=tool_name,
+                    arguments=tool_args,
+                    configured_url=cfg.android_studio_mcp_url,
+                    token=cfg.android_studio_mcp_token,
+                    allow_ide_actions=cfg.allow_ide_actions,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except PermissionError as exc:
+                self._send_json(403, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(503, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path in {"/v1/cli/git", "/v1/cli/gh", "/v1/cli/adb"}:
+            cli_tool = parsed.path.rsplit("/", 1)[-1]
+            cli_args = body.get("args")
+            if not isinstance(cli_args, list) or not cli_args:
+                self._send_json(400, {"ok": False, "error": "args must be a non-empty list"})
+                return
+            try:
+                res = run_cli_tool(
+                    cli_tool,
+                    cli_args,
+                    workspace_root=cfg.workspace_root,
+                    android_sdk_root=cfg.android_sdk_root,
+                    serial=str(body.get("serial") or ""),
+                    cli_access_mode=cfg.cli_access_mode,
+                    allow_destructive_cli=cfg.allow_destructive_cli,
+                    timeout_s=float(body.get("timeout_s") or 30.0),
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except PermissionError as exc:
+                self._send_json(403, {"ok": False, "error": str(exc)})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
 
         if parsed.path == "/v1/message":
             sender = str(body.get("from") or "peer")
@@ -439,52 +622,21 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                 )
             return
 
+        if parsed.path == "/v1/relay/pull":
+            consumer = str(body.get("consumer") or "").strip()
+            aliases = body.get("aliases") if isinstance(body.get("aliases"), list) else []
+            if not consumer:
+                self._send_json(400, {"ok": False, "error": "consumer is required"})
+                return
+            msgs = pop_relay_messages(
+                consumer,
+                aliases=[str(a) for a in aliases if str(a).strip()],
+                bridge_dir=bridge_dir,
+            )
+            self._send_json(200, {"ok": True, "node": cfg.node_name, "count": len(msgs), "messages": msgs})
+            return
+
         self._send_json(404, {"ok": False, "error": "not_found"})
-
-
-class PeerClient:
-    """HTTP client used by local MCP tools to call a remote peer's daemon."""
-
-    def __init__(self, base_url: str, token: str) -> None:
-        self.base_url = base_url.rstrip("/")
-        self.token = token
-
-    def request_json(
-        self,
-        method: str,
-        path: str,
-        payload: Optional[Dict[str, Any]] = None,
-        timeout_s: float = 15.0,
-        require_auth: bool = True,
-    ) -> Dict[str, Any]:
-        url = f"{self.base_url}{path}"
-        headers: Dict[str, str] = {"Accept": "application/json"}
-        data: Optional[bytes] = None
-        if require_auth and self.token:
-            headers["Authorization"] = f"Bearer {self.token}"
-        if payload is not None:
-            headers["Content-Type"] = "application/json"
-            data = json.dumps(payload).encode("utf-8")
-
-        req = urllib.request.Request(url, data=data, method=method, headers=headers)
-        try:
-            # Peer Bridge connects directly to loopback/LAN/Tailscale daemons; bypass HTTP proxy.
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-            with opener.open(req, timeout=timeout_s) as resp:
-                raw = resp.read().decode("utf-8")
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:400]
-            try:
-                parsed = json.loads(detail)
-                if isinstance(parsed, dict):
-                    parsed.setdefault("http_status", exc.code)
-                    return parsed
-            except json.JSONDecodeError:
-                pass
-            raise RuntimeError(f"Peer returned HTTP {exc.code}: {detail}") from exc
-        except (urllib.error.URLError, OSError) as exc:
-            raise RuntimeError(f"Could not reach peer at {self.base_url}: {exc}") from exc
 
 
 def start_server_in_thread(
@@ -504,16 +656,6 @@ def start_server_in_thread(
     return server, thread
 
 
-def is_local_daemon_running(port: int, timeout_s: float = 0.8) -> bool:
-    """Return True if a local peer daemon responds on 127.0.0.1:<port>/health."""
-    try:
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        with opener.open(f"http://127.0.0.1:{int(port)}/health", timeout=timeout_s) as resp:
-            return resp.status == 200
-    except (urllib.error.URLError, OSError):
-        return False
-
-
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Run the Melodify Antigravity Peer Bridge daemon.")
     parser.add_argument("--host", default="", help="Override listen host")
@@ -527,6 +669,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         cfg.listen_port = args.port
 
     server = PeerBridgeHTTPServer((cfg.listen_host, int(cfg.listen_port)), cfg)
+    _, sync_stop = start_sync_watcher()
     print(
         f"[peer_daemon] node={cfg.node_name} listening on {cfg.listen_host}:{cfg.listen_port}",
         file=sys.stderr,
@@ -537,6 +680,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        sync_stop.set()
         server.server_close()
     return 0
 

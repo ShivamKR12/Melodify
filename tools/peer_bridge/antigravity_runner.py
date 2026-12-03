@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -11,7 +12,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from tools.peer_bridge.config import get_brain_dir, load_runtime
+from tools.peer_bridge.config import atomic_write_json, get_brain_dir, get_bridge_dir, load_runtime
 from tools.peer_bridge.security import frame_peer_prompt, redact_sensitive_text
 
 
@@ -151,6 +152,98 @@ def is_runtime_ready(bridge_dir: Optional[Path] = None) -> bool:
     return bool(rt.get("ls_address") and rt.get("csrf_token"))
 
 
+def _thread_safe_name(sender: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", (sender or "peer").strip()).strip("._") or "peer"
+    return safe[:48]
+
+
+def _thread_path(sender: str, bridge_dir: Optional[Path] = None) -> Path:
+    base = (bridge_dir or get_bridge_dir()) / "threads"
+    return base / f"{_thread_safe_name(sender)}.jsonl"
+
+
+def _thread_anchor_path(sender: str, bridge_dir: Optional[Path] = None) -> Path:
+    base = (bridge_dir or get_bridge_dir()) / "threads"
+    return base / f"{_thread_safe_name(sender)}.anchor.json"
+
+
+def load_thread_anchor(sender: str, bridge_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """Load the persistent logical-thread anchor for a peer sender."""
+    path = _thread_anchor_path(sender, bridge_dir)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_thread_anchor(
+    sender: str,
+    *,
+    conversation_id: str,
+    turns: int,
+    bridge_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Keep one stable title/tag and anchor ID across transient chats."""
+    existing = load_thread_anchor(sender, bridge_dir)
+    anchor = {
+        "sender": sender,
+        "title": f"[Peer: {sender}]",
+        "tag": f"peer-thread-{_thread_safe_name(sender)}",
+        "anchor_conversation_id": str(existing.get("anchor_conversation_id") or conversation_id),
+        "last_conversation_id": str(conversation_id),
+        "turns": int(turns),
+        "updated_at": time.time(),
+    }
+    atomic_write_json(_thread_anchor_path(sender, bridge_dir), anchor)
+    return anchor
+
+
+def load_thread_history(
+    sender: str,
+    bridge_dir: Optional[Path] = None,
+    max_turns: int = 6,
+) -> List[Dict[str, Any]]:
+    """Load recent Q&A turns so a follow-up keeps its context."""
+    path = _thread_path(sender, bridge_dir)
+    if not path.exists():
+        return []
+    turns: List[Dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+            if isinstance(obj, dict):
+                turns.append(obj)
+        except json.JSONDecodeError:
+            continue
+    return turns[-max_turns:] if max_turns > 0 else turns
+
+
+def _append_thread_turn(
+    *,
+    sender: str,
+    prompt: str,
+    reply: str,
+    conversation_id: str,
+    bridge_dir: Optional[Path] = None,
+) -> None:
+    path = _thread_path(sender, bridge_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "timestamp": time.time(),
+        "sender": sender,
+        "conversation_id": conversation_id,
+        "prompt": redact_sensitive_text(prompt).strip(),
+        "reply": redact_sensitive_text(reply).strip(),
+    }
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
 def ask_local_agent(
     *,
     sender: str,
@@ -161,12 +254,10 @@ def ask_local_agent(
     bridge_dir: Optional[Path] = None,
     brain_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Create a peer conversation with rolling prior context, archive old peer chats, and extract reply."""
+    """Create a tagged peer conversation in Antigravity, wait for completion, and extract reply."""
     rt = load_runtime(bridge_dir)
-    env_ls = os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip() if bridge_dir is None else ""
-    env_csrf = os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip() if bridge_dir is None else ""
-    ls_address = env_ls or str(rt.get("ls_address") or "").strip()
-    csrf_token = env_csrf or str(rt.get("csrf_token") or "").strip()
+    ls_address = str(rt.get("ls_address") or "").strip()
+    csrf_token = str(rt.get("csrf_token") or "").strip()
     project_id = str(rt.get("project_id") or "").strip()
 
     if not ls_address or not csrf_token:
@@ -175,27 +266,17 @@ def ask_local_agent(
             "No active Antigravity Language Server session registered in runtime.json.",
         )
 
-    from tools.peer_bridge.quota_manager import QuotaManager
-
-    channel = f"antigravity:{sender}"
-    with QuotaManager(quota_dir=bridge_dir) as qm:
-        persistent = qm.get_persistent_session(channel)
-        prev_cid = persistent.conversation_id if persistent else ""
-        history_turns = qm.get_recent_bridge_turns(channel, limit=5)
-
-    short_title = " ".join(prompt.strip().split())[:52] or "Peer query"
+    history = load_thread_history(sender, bridge_dir=bridge_dir, max_turns=6)
+    anchor = load_thread_anchor(sender, bridge_dir)
     framed = frame_peer_prompt(
         sender=sender,
         prompt=prompt,
         git_context=git_context,
-        history_turns=history_turns,
+        history=history,
     )
-
-    # ConversationService exposes CreateConversation (no SendMessage RPC exists),
-    # so carry prior bridge Q&A turns in the prompt and archive the superseded chat.
     create_payload: Dict[str, Any] = {
-        "title": f"[Peer: {sender}] {short_title}",
-        "tags": ["peer-bridge", f"from-{sender}"],
+        "title": str(anchor.get("title") or f"[Peer: {sender}]"),
+        "tags": ["peer-bridge", f"from-{sender}", str(anchor.get("tag") or f"peer-thread-{_thread_safe_name(sender)}")],
         "model": model or "flash",
         "prompt": [{"text": framed}],
     }
@@ -243,33 +324,37 @@ def ask_local_agent(
         reply = str((info.get("state") or {}).get("summary") or "").strip()
 
     clean_reply = redact_sensitive_text(reply)
-    with QuotaManager(quota_dir=bridge_dir) as qm:
-        qm.record_bridge_turn(
-            client=channel,
-            prompt=prompt,
-            reply=clean_reply,
-            conversation_id=cid,
+    _append_thread_turn(
+        sender=sender,
+        prompt=prompt,
+        reply=clean_reply,
+        conversation_id=cid,
+        bridge_dir=bridge_dir,
+    )
+    updated_anchor = save_thread_anchor(
+        sender,
+        conversation_id=cid,
+        turns=len(history) + 1,
+        bridge_dir=bridge_dir,
+    )
+    archived_transient = False
+    try:
+        _conversation_rpc(
+            ls_address,
+            csrf_token,
+            "UpdateConversation",
+            {"conversationId": cid, "annotations": {"archived": True}},
+            timeout_s=5.0,
         )
-        qm.set_persistent_session(
-            client=channel,
-            conversation_id=cid,
-            model=model or "",
-        )
-
-    if prev_cid and prev_cid != cid:
-        try:
-            _conversation_rpc(
-                ls_address,
-                csrf_token,
-                "UpdateConversation",
-                {"conversationId": prev_cid, "annotations": {"archived": True}},
-                timeout_s=3.0,
-            )
-        except RunnerError:
-            pass
+        archived_transient = True
+    except RunnerError:
+        pass
 
     return {
         "conversation_id": cid,
         "run_state": last_state,
         "reply": clean_reply,
+        "thread_turns": len(history) + 1,
+        "anchor_conversation_id": updated_anchor["anchor_conversation_id"],
+        "archived_transient": archived_transient,
     }

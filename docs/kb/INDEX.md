@@ -3,12 +3,12 @@
 > **Single canonical entrypoint for all AI agents (Antigravity & OpenCode).** Read this file + root `AGENTS.md` first. Do **not** create new ad-hoc `docs/planning/*_DATE.md` or standalone report files — update this Knowledge Base instead.
 
 <!-- kb:auto:start -->
-- **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `shivam/consolidated-device-pass` @ `f74ad2e` · dirty entries: `31` · hooks: `.githooks`
-- **Codebase footprint:** `64` Python modules · `21` KV screens · `8` shared skills · `34` test files
+- **Canonical repo root:** `C:\Users\dhruv\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
+- **Git state:** branch `collab/unified-5agent-bridge` @ `2a20c61` · dirty entries: `13` · hooks: `NOT SET (run `git config core.hooksPath .githooks`)`
+- **Codebase footprint:** `73` Python modules · `21` KV screens · `0` shared skills · `36` test files
 - **Rule/skill parity:** `OK`
 - **Active peer claims:** none
-- **Latest peer handoff:** `3d928902f0ec` from `antigravity` (shivam/consolidated-device-pass @ f74ad2e)
+- **Latest peer handoff:** `f805c256f121` from `antigravity` (collab/unified-5agent-bridge @ 2a20c61)
 <!-- kb:auto:end -->
 
 ## 1. Where Everything Lives (Fast Agent Routing)

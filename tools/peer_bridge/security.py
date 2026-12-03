@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import re
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 _SECRET_PATTERNS = [
     re.compile(r"(?i)(authorization\s*:\s*bearer\s+)([^\s\"']+)"),
@@ -111,8 +111,8 @@ def frame_peer_prompt(
     sender: str,
     prompt: str,
     git_context: Optional[Dict[str, Any]] = None,
-    history_turns: Optional[list[Dict[str, str]]] = None,
     mode: str = "read_only",
+    history: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     """Wrap an incoming peer request with provenance, rolling history, and read-only rules."""
     ctx = git_context or {}
@@ -121,15 +121,16 @@ def frame_peer_prompt(
     safe_prompt = redact_sensitive_text(prompt).strip()
 
     history_block = ""
-    if history_turns:
-        lines = ["Prior Peer Bridge History (most recent last):"]
-        for idx, turn in enumerate(history_turns, start=1):
-            p = redact_sensitive_text(str(turn.get("prompt") or "")).strip().replace("\n", " ")[:240]
-            r = redact_sensitive_text(str(turn.get("reply") or "")).strip().replace("\n", " ")[:360]
-            lines.append(f"  {idx}. Q: {p}")
-            if r:
-                lines.append(f"     A: {r}")
-        history_block = "\n".join(lines) + "\n\n"
+    if history:
+        lines = ["[RECENT PEER CONVERSATION HISTORY]"]
+        for idx, turn in enumerate(history[-6:], start=1):
+            q = redact_sensitive_text(str(turn.get("prompt") or "")).strip()[:500]
+            a = redact_sensitive_text(str(turn.get("reply") or "")).strip()[:800]
+            if q or a:
+                lines.append(f"Turn {idx} Ask: {q}")
+                lines.append(f"Turn {idx} Reply: {a}")
+        if len(lines) > 1:
+            history_block = "\n".join(lines) + "\n\n"
 
     return (
         f"[PEER AGENT REQUEST]\n"
