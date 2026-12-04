@@ -170,6 +170,8 @@ class HiddenCollapseIconButton(MDIconButton):
     def _sync_hidden(self, *args):
         if self.disabled or self.opacity <= 0:
             self.size = (0, 0)
+        else:
+            self.size = (dp(40), dp(40))
 
     def on_touch_down(self, touch):
         if self.disabled or self.opacity <= 0:
