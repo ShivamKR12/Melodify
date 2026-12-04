@@ -23,7 +23,10 @@ from tools.peer_bridge.config import (  # noqa: E402
 )
 from tools.peer_bridge.android_tools import (  # noqa: E402
     android_apk_summary,
+    android_app_profile,
+    android_debug_attach_info,
     android_devices,
+    android_java_threads,
     android_logcat,
     android_media_session,
 )
@@ -515,6 +518,65 @@ TOOLS: List[Dict[str, Any]] = [
         },
     },
     {
+        "name": "android_app_profile",
+        "description": (
+            "Bounded, redacted Android profiling snapshot (CPU, memory, GPU, battery, network) "
+            "for the Melodify process via adb dumpsys, locally or on a peer PC."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "sections": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Subset of cpu, memory, gpu, battery, network (default: all).",
+                },
+                "max_lines": {"type": "integer", "description": "Max lines per section (default: 40)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_java_threads",
+        "description": (
+            "List Java-side app threads with ps -T (optionally a bounded native backtrace) "
+            "locally or on a peer PC; returns Studio thread-dump guidance."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "include_native": {
+                    "type": "boolean",
+                    "description": "Also capture debuggerd -b native backtrace (default: false).",
+                },
+                "max_threads": {"type": "integer", "description": "Max threads to return (default: 120)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_debug_attach_info",
+        "description": (
+            "Return debuggable flag, PID/component, JDWP processes and exact adb + Android Studio "
+            "attach steps for the Melodify app, locally or on a peer PC."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "ide_status",
         "description": "Check Android Studio / JetBrains MCP Server reachability locally or on a peer PC.",
         "inputSchema": {
@@ -898,6 +960,9 @@ def handle_tool_call(
         "android_logcat",
         "android_media_session",
         "android_apk_summary",
+        "android_app_profile",
+        "android_java_threads",
+        "android_debug_attach_info",
         "ide_status",
         "ide_tools",
         "ide_call",
@@ -936,6 +1001,40 @@ def handle_tool_call(
                     "/v1/android/apk_summary",
                     payload={"apk_path": str(args.get("apk_path") or "")},
                     timeout_s=20.0,
+                )
+            elif name == "android_app_profile":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/app_profile",
+                    payload={
+                        "serial": str(args.get("serial") or ""),
+                        "package": str(args.get("package") or ""),
+                        "sections": args.get("sections") if isinstance(args.get("sections"), list) else [],
+                        "max_lines": int(args.get("max_lines") or 40),
+                    },
+                    timeout_s=50.0,
+                )
+            elif name == "android_java_threads":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/java_threads",
+                    payload={
+                        "serial": str(args.get("serial") or ""),
+                        "package": str(args.get("package") or ""),
+                        "include_native": bool(args.get("include_native", False)),
+                        "max_threads": int(args.get("max_threads") or 120),
+                    },
+                    timeout_s=35.0,
+                )
+            elif name == "android_debug_attach_info":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/debug_attach_info",
+                    payload={
+                        "serial": str(args.get("serial") or ""),
+                        "package": str(args.get("package") or ""),
+                    },
+                    timeout_s=35.0,
                 )
             elif name == "ide_status":
                 res = client.request_json("GET", "/v1/ide/status", timeout_s=10.0)
@@ -987,6 +1086,28 @@ def handle_tool_call(
                 apk_path=str(args.get("apk_path") or ""),
                 workspace_root=cfg.workspace_root,
                 allowed_roots=cfg.allowed_read_roots,
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_app_profile":
+            return android_app_profile(
+                serial=str(args.get("serial") or ""),
+                package=str(args.get("package") or ""),
+                sections=args.get("sections") if isinstance(args.get("sections"), list) else [],
+                max_lines=int(args.get("max_lines") or 40),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_java_threads":
+            return android_java_threads(
+                serial=str(args.get("serial") or ""),
+                package=str(args.get("package") or ""),
+                include_native=bool(args.get("include_native", False)),
+                max_threads=int(args.get("max_threads") or 120),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_debug_attach_info":
+            return android_debug_attach_info(
+                serial=str(args.get("serial") or ""),
+                package=str(args.get("package") or ""),
                 sdk_root=cfg.android_sdk_root,
             )
         if name == "ide_status":

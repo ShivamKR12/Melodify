@@ -22,7 +22,10 @@ if _REPO_ROOT not in sys.path:
 from tools.peer_bridge import __version__  # noqa: E402
 from tools.peer_bridge.android_tools import (  # noqa: E402
     android_apk_summary,
+    android_app_profile,
+    android_debug_attach_info,
     android_devices,
+    android_java_threads,
     android_logcat,
     android_media_session,
 )
@@ -317,6 +320,49 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                 self._send_json(403, {"ok": False, "error": str(exc)})
             except FileNotFoundError as exc:
                 self._send_json(404, {"ok": False, "error": str(exc)})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/app_profile":
+            try:
+                res = android_app_profile(
+                    serial=str(body.get("serial") or ""),
+                    package=str(body.get("package") or ""),
+                    sections=body.get("sections") if isinstance(body.get("sections"), list) else [],
+                    max_lines=int(body.get("max_lines") or 40),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/java_threads":
+            try:
+                res = android_java_threads(
+                    serial=str(body.get("serial") or ""),
+                    package=str(body.get("package") or ""),
+                    include_native=bool(body.get("include_native", False)),
+                    max_threads=int(body.get("max_threads") or 120),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/debug_attach_info":
+            try:
+                res = android_debug_attach_info(
+                    serial=str(body.get("serial") or ""),
+                    package=str(body.get("package") or ""),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
             except ValueError as exc:
                 self._send_json(400, {"ok": False, "error": str(exc)})
             return

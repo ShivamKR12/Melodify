@@ -269,3 +269,194 @@ def android_apk_summary(
         if rc_man == 0 and man_out:
             result["permissions"] = [ln.strip() for ln in man_out.splitlines() if ln.strip()]
     return result
+
+
+_APP_PACKAGE_RE = re.compile(r"^[A-Za-z0-9_.]{1,120}$")
+_DEFAULT_PACKAGE = "org.shivam.music"
+_PROFILE_SECTIONS = ("cpu", "memory", "gpu", "battery", "network")
+
+
+def _validate_package(package: str) -> str:
+    """Validate an Android package name before it reaches a shell command."""
+    cleaned = (package or "").strip() or _DEFAULT_PACKAGE
+    if not _APP_PACKAGE_RE.match(cleaned):
+        raise ValueError(f"Invalid Android package name: '{package}'")
+    return cleaned
+
+
+def _bounded_lines(raw: str, limit: int) -> List[str]:
+    """Redact and cap command output so a dumpsys blob cannot flood an agent context."""
+    capped = max(1, min(int(limit or 40), 200))
+    return [redact_sensitive_text(line.strip()) for line in raw.splitlines() if line.strip()][:capped]
+
+
+def _app_pid(adb_exe: str, serial: str, package: str) -> str:
+    """Resolve the app PID with `pidof -s`, falling back to `ps -A` on older devices."""
+    base = _adb_base(adb_exe, serial) + ["shell"]
+    rc, out = _run_short_cmd(base + ["pidof", "-s", package], cwd=".", timeout_s=4.0)
+    pid = out.strip().split()[0] if rc == 0 and out.strip() else ""
+    if pid and pid.isdigit():
+        return pid
+    rc, out = _run_short_cmd(base + ["ps", "-A"], cwd=".", timeout_s=5.0)
+    if rc == 0:
+        for line in out.splitlines():
+            if package in line:
+                parts = line.split()
+                if len(parts) >= 2 and parts[1].isdigit():
+                    return parts[1]
+    return ""
+
+
+def android_app_profile(
+    *,
+    serial: str = "",
+    package: str = "",
+    sections: Optional[List[str]] = None,
+    max_lines: int = 40,
+    sdk_root: str = "",
+) -> Dict[str, Any]:
+    """Bounded, redacted CPU/memory/GPU/battery/network snapshot for the app process."""
+    adb_exe = find_adb_executable(sdk_root)
+    if not adb_exe:
+        return {"ok": False, "error": "adb not found.", "sections": {}}
+    pkg = _validate_package(package)
+    requested = [str(s).strip().lower() for s in (sections or []) if str(s).strip()]
+    invalid = [s for s in requested if s not in _PROFILE_SECTIONS]
+    if invalid:
+        raise ValueError(f"Invalid profile sections: {', '.join(invalid)}")
+    chosen = requested or list(_PROFILE_SECTIONS)
+    pid = _app_pid(adb_exe, serial, pkg)
+    base = _adb_base(adb_exe, serial) + ["shell"]
+    commands: Dict[str, List[str]] = {
+        "cpu": ["dumpsys", "cpuinfo"],
+        "memory": ["dumpsys", "meminfo"] + ([pid] if pid else [pkg]),
+        "gpu": ["dumpsys", "gfxinfo", pkg],
+        "battery": ["dumpsys", "batterystats"],
+        "network": ["dumpsys", "netstats"],
+    }
+    result: Dict[str, Any] = {
+        "ok": True,
+        "serial": serial or "<default>",
+        "package": pkg,
+        "pid": pid,
+        "sections": {},
+        "notes": [],
+    }
+    for name in chosen:
+        rc, out = _run_short_cmd(base + commands[name], cwd=".", timeout_s=8.0)
+        result["sections"][name] = {"ok": rc == 0, "lines": _bounded_lines(out, max_lines)}
+        if rc != 0:
+            result["notes"].append(f"{name}: command unavailable on this device")
+    result["notes"].append("For live flame charts/allocations, attach Android Studio Profiler to this PID.")
+    return result
+
+
+def android_java_threads(
+    *,
+    serial: str = "",
+    package: str = "",
+    include_native: bool = False,
+    max_threads: int = 120,
+    sdk_root: str = "",
+) -> Dict[str, Any]:
+    """List app threads via `ps -T`; optionally capture a bounded native backtrace."""
+    adb_exe = find_adb_executable(sdk_root)
+    if not adb_exe:
+        return {"ok": False, "error": "adb not found.", "threads": []}
+    pkg = _validate_package(package)
+    pid = _app_pid(adb_exe, serial, pkg)
+    base = _adb_base(adb_exe, serial) + ["shell"]
+    if pid:
+        rc, out = _run_short_cmd(base + ["ps", "-T", "-p", pid], cwd=".", timeout_s=6.0)
+    else:
+        rc, out = _run_short_cmd(base + ["ps", "-T", "-A"], cwd=".", timeout_s=6.0)
+    cap = max(1, min(int(max_threads or 120), 200))
+    threads: List[Dict[str, Any]] = []
+    for raw in out.splitlines()[:cap]:
+        line = redact_sensitive_text(raw.strip())
+        if not line:
+            continue
+        parts = line.split()
+        header = {str(p).upper() for p in parts[:5]}
+        if "PID" in header and ("TID" in header or "USER" in header):
+            continue
+        threads.append({
+            "tid": parts[1] if len(parts) > 1 and parts[1].isdigit() else "",
+            "name": parts[-1] if parts else "",
+            "raw": line,
+        })
+    result: Dict[str, Any] = {
+        "ok": rc == 0,
+        "serial": serial or "<default>",
+        "package": pkg,
+        "pid": pid,
+        "count": len(threads),
+        "threads": threads,
+        "stack_hint": "Java stack frames require Android Studio's debugger/Thread Dump (or an ANR/SIGQUIT trace); ps -T lists threads only.",
+    }
+    if include_native and pid:
+        rc_native, native = _run_short_cmd(base + ["debuggerd", "-b", pid], cwd=".", timeout_s=8.0)
+        result["native_backtrace"] = {
+            "ok": rc_native == 0,
+            "lines": _bounded_lines(native, 80),
+        }
+    return result
+
+
+def android_debug_attach_info(
+    *,
+    serial: str = "",
+    package: str = "",
+    sdk_root: str = "",
+) -> Dict[str, Any]:
+    """Return exact adb/JDWP commands and Studio attach steps for the app process."""
+    adb_exe = find_adb_executable(sdk_root)
+    if not adb_exe:
+        return {"ok": False, "error": "adb not found."}
+    pkg = _validate_package(package)
+    pid = _app_pid(adb_exe, serial, pkg)
+    base = _adb_base(adb_exe, serial) + ["shell"]
+    rc_pkg, pkg_out = _run_short_cmd(base + ["dumpsys", "package", pkg], cwd=".", timeout_s=8.0)
+    package_lines = _bounded_lines(pkg_out, 200)
+    flags = next((ln for ln in package_lines if "flags=" in ln), "")
+    debuggable = "DEBUGGABLE" in flags.upper()
+    component = ""
+    rc_act, act_out = _run_short_cmd(
+        base + ["cmd", "package", "resolve-activity", "--brief", pkg], cwd=".", timeout_s=6.0
+    )
+    if rc_act == 0 and act_out.strip():
+        candidate = act_out.strip().splitlines()[0].strip()
+        if "/" in candidate and "." in candidate and "no activity found" not in candidate.lower():
+            component = candidate
+    rc_jdwp, jdwp_out = _run_short_cmd(_adb_base(adb_exe, serial) + ["jdwp"], cwd=".", timeout_s=5.0)
+    jdwp_pids = [ln.strip() for ln in jdwp_out.splitlines() if ln.strip().isdigit()]
+    start_cmd = (
+        f"{adb_exe} {'-s ' + serial + ' ' if serial else ''}shell am start -D"
+        + (f" -n {component}" if component else f" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p {pkg}")
+    )
+    forward_pid = pid or (jdwp_pids[0] if jdwp_pids else "<pid>")
+    return {
+        "ok": rc_pkg == 0 or bool(component),
+        "serial": serial or "<default>",
+        "package": pkg,
+        "pid": pid,
+        "component": component,
+        "debuggable_flag": flags,
+        "debuggable": debuggable,
+        "jdwp_pids": jdwp_pids[:20],
+        "commands": {
+            "start_suspended": start_cmd,
+            "forward_jdwp": f"{adb_exe} {'-s ' + serial + ' ' if serial else ''}forward tcp:5005 jdwp:{forward_pid}",
+            "logcat_tag_dump": f"{adb_exe} {'-s ' + serial + ' ' if serial else ''}logcat -d -t 300 -s dalvikvm:I AndroidRuntime:E",
+        },
+        "studio_steps": [
+            "Run start_suspended, then forward_jdwp on this PC.",
+            "Android Studio: Run > Attach Debugger to Android Process (choose the Melodify process).",
+            "Set Java breakpoints in android_src/*.java (MediaSessionBridge / service/main.py bridge).",
+            "For memory: capture a heap dump from Android Studio Profiler, not from this read-only tool.",
+        ],
+        "note": (
+            "Python-side code runs in the p4a service; Java-side breakpoints only cover android_src Java classes."
+            + ("" if debuggable else " App is not marked DEBUGGABLE — install a debug build before attaching Studio.")
+        ),
+    }

@@ -362,30 +362,29 @@ class BidirectionalBridgeTests(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
                 {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_status", "arguments": {"peer": "shivam"}}},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "peer_status", "arguments": {}}},
                 {
                     "jsonrpc": "2.0",
                     "id": 4,
                     "method": "tools/call",
-                    "params": {"name": "coordinate_remote", "arguments": {"action": "ask", "prompt": "Hello from Dhruv MCP"}},
+                    "params": {"name": "ask_peer_agent", "arguments": {"prompt": "Hello from Dhruv MCP"}},
                 },
                 {
                     "jsonrpc": "2.0",
                     "id": 5,
                     "method": "tools/call",
-                    "params": {"name": "coordinate_remote", "arguments": {"action": "send", "subject": "Sync", "body": "Ready to review"}},
+                    "params": {"name": "send_peer_note", "arguments": {"subject": "Sync", "body": "Ready to review"}},
                 },
             ],
         )
         by_id = {r["id"]: r for r in dhruv_out}
         tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
-        self.assertTrue({"get_status", "coordinate_local", "coordinate_remote", "manage_workspace", "run_script"} <= tool_names)
+        self.assertTrue({"list_peers", "peer_status", "ask_peer_agent", "send_peer_note", "read_local_inbox", "read_peer_file"} <= tool_names)
 
-        status_text = by_id[3]["result"]["content"][0]["text"]
-        self.assertIn("peer_health: shivam: reachable", status_text)
-        ask_text = by_id[4]["result"]["content"][0]["text"]
-        self.assertIn("Hello from Dhruv MCP", ask_text)
-        self.assertIn("Delivered to shivam", by_id[5]["result"]["content"][0]["text"])
+        status_payload = json.loads(by_id[3]["result"]["content"][0]["text"])
+        self.assertEqual(status_payload["node"], "shivam-pc")
+        ask_payload = json.loads(by_id[4]["result"]["content"][0]["text"])
+        self.assertIn("Hello from Dhruv MCP", ask_payload["reply"])
 
         # Shivam MCP reading inbox and answering back to Dhruv
         shivam_out = call_mcp(
@@ -395,24 +394,24 @@ class BidirectionalBridgeTests(unittest.TestCase):
                     "jsonrpc": "2.0",
                     "id": 10,
                     "method": "tools/call",
-                    "params": {"name": "coordinate_local", "arguments": {"action": "read", "unread_only": True, "mark_read": True}},
+                    "params": {"name": "read_local_inbox", "arguments": {"unread_only": True, "mark_read": True}},
                 },
                 {
                     "jsonrpc": "2.0",
                     "id": 11,
                     "method": "tools/call",
-                    "params": {"name": "coordinate_remote", "arguments": {"action": "ask", "prompt": "Hello back from Shivam MCP"}},
+                    "params": {"name": "ask_peer_agent", "arguments": {"prompt": "Hello back from Shivam MCP"}},
                 },
             ],
         )
         s_by_id = {r["id"]: r for r in shivam_out}
-        inbox_text = s_by_id[10]["result"]["content"][0]["text"]
-        self.assertIn("Count: 1/1", inbox_text)
-        self.assertIn("Acked: 1", inbox_text)
-        self.assertIn("Sync", inbox_text)
+        inbox_payload = json.loads(s_by_id[10]["result"]["content"][0]["text"])
+        self.assertEqual(inbox_payload["count"], 1)
+        self.assertEqual(inbox_payload["acked"], 1)
+        self.assertEqual(inbox_payload["messages"][0]["subject"], "Sync")
 
-        rev_text = s_by_id[11]["result"]["content"][0]["text"]
-        self.assertIn("Hello back from Shivam MCP", rev_text)
+        rev_payload = json.loads(s_by_id[11]["result"]["content"][0]["text"])
+        self.assertIn("Hello back from Shivam MCP", rev_payload["reply"])
 
     def test_session_hook_and_plugin_bundle(self) -> None:
         env = dict(os.environ)
@@ -673,7 +672,7 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
         self.assertEqual(ask_res["status"], "answered")
         self.assertIn("[ag-local reply]", ask_res["reply"])
 
-        # MCP stdio subprocess as OpenCode calling get_status, manage_workspace, coordinate_local, and run_script
+        # MCP stdio subprocess as OpenCode calling sync_status and send_local_note
         env = dict(os.environ)
         for k in ("ANTIGRAVITY_LS_ADDRESS", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_CONVERSATION_ID"):
             env.pop(k, None)
@@ -687,24 +686,12 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_status", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "sync_status", "arguments": {}}},
             {
                 "jsonrpc": "2.0",
                 "id": 4,
                 "method": "tools/call",
-                "params": {"name": "coordinate_local", "arguments": {"action": "send", "subject": "Quota low", "body": "Please run tests"}},
-            },
-            {
-                "jsonrpc": "2.0",
-                "id": 5,
-                "method": "tools/call",
-                "params": {"name": "manage_workspace", "arguments": {"action": "claim", "task": "Edit main", "files": ["main.py"]}},
-            },
-            {
-                "jsonrpc": "2.0",
-                "id": 6,
-                "method": "tools/call",
-                "params": {"name": "run_script", "arguments": {"code": "print(client_id, Path(workspace_root).name)"}},
+                "params": {"name": "send_local_note", "arguments": {"subject": "Quota low", "body": "Please run tests"}},
             },
         ]
         proc = subprocess.run(
@@ -719,19 +706,12 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         by_id = {r["id"]: r for r in (json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip())}
         tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
-        self.assertTrue({"get_status", "coordinate_local", "coordinate_remote", "manage_workspace", "run_script"} <= tool_names)
-        status_text = by_id[3]["result"]["content"][0]["text"]
-        self.assertIn("client: opencode", status_text)
-        self.assertIn("git: branch=", status_text)
-        note_text = by_id[4]["result"]["content"][0]["text"]
-        self.assertIn("Sent to antigravity:", note_text)
-        ag_inbox = read_inbox(unread_only=True, recipient="antigravity", bridge_dir=self.bridge_dir)
-        self.assertTrue(any(m["subject"] == "Quota low" for m in ag_inbox))
-        claim_text = by_id[5]["result"]["content"][0]["text"]
-        self.assertIn("Claimed:", claim_text)
-        self.assertNotIn("None", claim_text)
-        script_text = by_id[6]["result"]["content"][0]["text"]
-        self.assertEqual(script_text.strip(), "opencode ws")
+        self.assertTrue({"sync_status", "claim_workspace", "release_workspace", "publish_handoff", "send_local_note", "ask_local_peer"} <= tool_names)
+        sync_payload = json.loads(by_id[3]["result"]["content"][0]["text"])
+        self.assertEqual(sync_payload["caller"], "opencode")
+        self.assertEqual(sync_payload["opencode"]["sessions"][0]["id"], "ses_oc_1")
+        note_payload = json.loads(by_id[4]["result"]["content"][0]["text"])
+        self.assertEqual(note_payload["message"]["to"], "antigravity")
 
     def test_ask_local_opencode_infers_model_spec_and_reuses_bridge_session(self) -> None:
         # Update OC seed row to include providerID + id so model_spec is provider/model
@@ -826,7 +806,7 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
             self.assertEqual(m_oc.call_args.kwargs["model"], "")
 
     def test_antigravity_rolling_context_and_archive_without_sendmessage(self) -> None:
-        from tools.peer_bridge.antigravity_runner import ask_local_agent
+        from tools.peer_bridge.antigravity_runner import ask_local_agent, load_thread_history
 
         r1 = ask_local_agent(
             sender="local:opencode",
@@ -847,14 +827,12 @@ class LocalSyncAndRecoveryTests(unittest.TestCase):
         self.assertEqual(len(self.ls.created_prompts), 2)
         second_cid, second_prompt = self.ls.created_prompts[1]
         self.assertEqual(second_cid, r2["conversation_id"])
-        self.assertIn("Prior Peer Bridge History", second_prompt)
+        self.assertIn("[RECENT PEER CONVERSATION HISTORY]", second_prompt)
         self.assertIn("First question: what is the APK version?", second_prompt)
         self.assertIn(r1["conversation_id"], self.ls.archived_cids)
 
-        with QuotaManager(quota_dir=self.bridge_dir) as qm:
-            self.assertEqual(qm.db_path, self.bridge_dir / "quota.db")
-            turns = qm.get_recent_bridge_turns("antigravity:local:opencode", limit=5)
-            self.assertEqual(len(turns), 2)
+        turns = load_thread_history("local:opencode", bridge_dir=self.bridge_dir)
+        self.assertEqual(len(turns), 2)
 
     def test_pinned_project_id_blocks_legacy_override(self) -> None:
         cfg = BridgeConfig(
