@@ -4,6 +4,8 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-04 10:36:15` | `0f2e3a5` | `kb_rules` | **docs(kb): update OI-012 with v0.1.18 device results** — _Why: telemetry proves library cards now open their screens; remaining nav/FAB_ | `docs/kb/OPEN_ITEMS.md` |
+| `2026-12-04 10:35:40` | `76fe7bd` | `app_core, kb_rules, ui` | **fix(ui): hide bottom nav during splash fade and shrink library FAB** — _Why: device capture showed the nav bar visible over the splash 'Starting...'_ | `app_core/bootstrap.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` (+3) |
 | `2026-12-04 10:18:11` | `8fc5b84` | `kb_rules` | **fix(device-pass): capture real PNG screenshots via Python helper** — _Why: PowerShell > redirected adb's binary screencap to UTF-16 text, so every_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl`, `tools/adb_capture.py` (+1) |
 | `2026-12-04 10:16:57` | `e73f19c` | `kb_rules, ui` | **fix(search): restore clear button size when it becomes visible** — _Why: HiddenCollapseIconButton collapsed to (0,0) when hidden but never restored_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl`, `views/components.py` |
 | `2026-12-04 10:12:08` | `3570151` | `kb_rules` | **docs(kb): record OI-014 cold-start/library-tab performance findings** — _Why: capture measured baselines and root causes before any performance change so device telemetry can prove improvement instead of guessing._ | `docs/kb/OPEN_ITEMS.md` |

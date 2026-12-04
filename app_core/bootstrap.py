@@ -339,7 +339,15 @@ class AppBootstrap:
                 sm.get_screen("splash").opacity = 0.0
             app._splash_completed = True
             app.splash_completed = True
+            # No transition here: with a SlideTransition the splash kept sliding
+            # out while the nav bar (already unhidden) was visible at the bottom,
+            # reading as "chrome loading in over the splash" (2026-12-04 report).
+            from kivy.uix.screenmanager import NoTransition
+
+            prev_trans = sm.transition
+            sm.transition = NoTransition()
             sm.current = "home"
+            sm.transition = prev_trans
             app.sync_nav_bar("home")
             get_telemetry().mark_cold_startup_complete()
             # Headless benchmarks use the same idle prewarm so measured first taps
