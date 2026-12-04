@@ -153,6 +153,38 @@ class TouchBlockingFabButton(MDFabButton):
 Factory.register("TouchBlockingFabButton", cls=TouchBlockingFabButton)
 
 
+class HiddenCollapseIconButton(MDIconButton):
+    """Icon button that fully disappears (size + touches) while disabled/hidden.
+
+    KivyMD's ``MDIcon`` resets ``size`` from its own KV rule, so a KV-side
+    ``size: (0, 0) if hidden`` binding is unreliable. Enforcing it in Python
+    also keeps a hidden disabled widget from swallowing taps in Kivy, where
+    ``Widget.on_touch_down`` returns True for any disabled collider.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.bind(disabled=self._sync_hidden, opacity=self._sync_hidden)
+        Clock.schedule_once(self._sync_hidden, 0)
+
+    def _sync_hidden(self, *args):
+        if self.disabled or self.opacity <= 0:
+            self.size = (0, 0)
+
+    def on_touch_down(self, touch):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().on_touch_down(touch)
+
+    def on_touch_up(self, touch):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().on_touch_up(touch)
+
+
+Factory.register("HiddenCollapseIconButton", cls=HiddenCollapseIconButton)
+
+
 class RoundedSettingsItem(MDListItem):
     """Settings row whose ripple follows the card's rounded top/bottom corners."""
 

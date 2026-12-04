@@ -7,13 +7,41 @@ from kivy.properties import StringProperty, NumericProperty, BooleanProperty
 from kivy.clock import Clock
 
 
+def _hidden_in_tree(view, root):
+    """True when `view` (or any ancestor up to `root`) is collapsed/disabled.
+
+    Hidden library views keep their `height: 0` / `opacity: 0` / `disabled: True`
+    bindings on the *container*, but their recycled child rows still report a
+    real size and position. `Widget.on_touch_down` only checks the widget's own
+    `disabled` flag, so those invisible rows used to win the screen fallback
+    and play a track instead of opening a library sub-screen (2026-12-04).
+    """
+    node = view
+    while node is not None and node is not root:
+        if (
+            getattr(node, "disabled", False)
+            or getattr(node, "opacity", 1) <= 0
+            or node.width <= 0
+            or node.height <= 0
+        ):
+            return True
+        node = getattr(node, "parent", None)
+    return False
+
+
 def dispatch_recycled_row_tap(screen, touch, start):
     """Screen-level tap fallback for rows inside nested ScrollViews.
 
     The parent ScrollView can consume a tap before a `RecycleView` row receives
     its own `on_touch_up`, leaving `ButtonBehavior.on_release` undispatched.
-    Screens receive the touch in window coordinates, so a collision test here
-    is reliable. Only fires if the row did not already handle the release.
+    Only fires if the row did not already handle the release.
+
+    `start` is captured in screen-local coordinates, but `collide_point()`
+    expects coordinates in the candidate's *parent* local space. Testing the
+    raw screen point against deeply nested widgets is a coordinate-space
+    mismatch (AGENTS.md gotcha #3): a tap on a Library card could match an
+    unrelated row deeper in the tree and play a track. Transform the point to
+    window space first, then into each candidate's parent space.
 
     Note: this used to take a `recycle_view_ids` argument that limited the scan
     to specific RecycleViews. `694b91f` replaced that with `screen.walk()` and
@@ -26,11 +54,17 @@ def dispatch_recycled_row_tap(screen, touch, start):
         return False
     if abs(touch.x - start[0]) > dp(10) or abs(touch.y - start[1]) > dp(10):
         return False
-    candidates = list(screen.walk())
-    for view in candidates:
+    win_x, win_y = screen.to_window(*start)
+    for view in screen.walk():
         if not hasattr(view, "on_release") or getattr(view, "disabled", False):
             continue
-        if not view.collide_point(*start):
+        if _hidden_in_tree(view, screen):
+            continue
+        parent = getattr(view, "parent", None)
+        if parent is None:
+            continue
+        local_x, local_y = parent.to_widget(win_x, win_y)
+        if not view.collide_point(local_x, local_y):
             continue
         if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
             return False  # normal on_release already fired; avoid duplicate

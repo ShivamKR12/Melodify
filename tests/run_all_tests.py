@@ -32,6 +32,7 @@ TEST_MODULES = [
     ("Screen Touch Fallback (P0 crash guard)", "test_screen_touch_fallback.py"),
     ("YouTube Buffering & Progressive Streaming", "test_youtube_buffering_and_progressive_streaming.py"),
     ("Spinner & Shimmer Loading Effects", "test_loading_effects.py"),
+    ("Hidden Touch Blockers (all screens)", "test_hidden_touch_blockers_audit.py"),
     ("Performance Principles & Frame Budget", "test_performance_principles.py"),
     ("YouTube Extraction Resilience & PO-Token Hooks", "test_youtube_extraction_resilience.py"),
     ("Dynamic Multi-Provider Recommendation Engine", "test_dynamic_recommendation_engine.py"),

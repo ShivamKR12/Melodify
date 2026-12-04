@@ -392,13 +392,17 @@ class AppBootstrap:
             set_status(55, "Preparing interface...")
             # DB reads for the Home shelves run on a worker; the UI snapshot is
             # applied back on the main thread before populate_home_screen_data().
-            # Show the shimmer skeleton until the DB snapshot is applied on the
-            # main thread (prefetch_home_db_async schedules on_ready there).
+            # Keep the shimmer skeleton up from the moment Home becomes visible
+            # until that snapshot is applied. Formerly the flag was set and
+            # cleared here, entirely during splash, so the shimmer was never
+            # actually visible on device (2026-12-04 regression).
+            app._home_db_ready = False
+            app._home_visible = False
             app.home_loading = True
 
             def _home_ready():
-                app.home_loading = False
-                app.populate_home_screen_data()
+                app._home_db_ready = True
+                Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
 
             app.catalog.prefetch_home_db_async(_home_ready)
             if sm.has_screen("library"):
@@ -461,6 +465,10 @@ class AppBootstrap:
                     sm.current = "home"
                     sm.transition = prev_trans
                     app.sync_nav_bar("home")
+                    # Home is now on screen: only clear the shimmer once the
+                    # prefetched DB snapshot has been applied on this thread.
+                    app._home_visible = True
+                    Clock.schedule_once(lambda dt: self._finish_home_loading(), 0)
                     Clock.schedule_once(app._stage_4_background_tasks, 0.2)
                     # Up Next rows are expensive; prepare them shortly after Home appears
                     # (not after the long screen-prewarm chain) so the first tap is fast.
@@ -476,6 +484,24 @@ class AppBootstrap:
             fade_anim.start(splash)
 
         Clock.schedule_once(step_1, 0.05)
+
+    def _finish_home_loading(self, dt=None) -> None:
+        """Clear the Home shimmer once Home is visible AND its DB snapshot is ready.
+
+        Both conditions are required: the old implementation flipped the flag
+        inside splash, so the skeleton was torn down before the user ever saw
+        Home (2026-12-04). Called from both the prefetch callback and the splash
+        dismiss callback; whichever arrives last wins.
+        """
+        app = self.app
+        if not getattr(app, "_home_visible", False) or not getattr(app, "_home_db_ready", False):
+            return
+        if not app.home_loading:
+            return
+        try:
+            app.populate_home_screen_data()
+        finally:
+            app.home_loading = False
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0) -> None:
         """Instantiates one non-critical screen per idle tick after splash dismissal."""

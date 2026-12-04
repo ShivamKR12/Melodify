@@ -123,7 +123,7 @@ Write-Host "  Permissions granted"
 Invoke-Adb -Args @("logcat", "-c")
 
 # Launch app
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity") > $null
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity") > $null
 Start-Sleep 3
 Invoke-AdbScreenshot "00_launch_home"
 
@@ -214,7 +214,7 @@ Start-Sleep 1
 Invoke-AdbScreenshot "02_back_from_search"
 
 # Settings  Back
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity", "-e", "screen", "settings")
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity", "-e", "screen", "settings")
 Start-Sleep 2
 Invoke-Adb -Args @("shell", "input", "keyevent", "4")
 Start-Sleep 1
@@ -224,7 +224,7 @@ Invoke-AdbScreenshot "02_back_from_settings"
 Write-Host "  [2.3] IMPOSSIBLE: Orphaned dialogs and unreachable states..."
 
 # Open equalizer, then try to open another dialog
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity", "-e", "screen", "equalizer")
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity", "-e", "screen", "equalizer")
 Start-Sleep 2
 Invoke-AdbScreenshot "02_equalizer_open"
 
@@ -291,7 +291,7 @@ Invoke-AdbScreenshot "02_library_track_then_search"
 
 # 2.8 Back from fullscreen lyrics (should return to player, not home)
 Write-Host "  [2.8] IMPOSSIBLE: Back from fullscreen lyrics..."
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity", "-e", "screen", "lyrics")
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity", "-e", "screen", "lyrics")
 Start-Sleep 2
 Invoke-AdbScreenshot "02_lyrics_open"
 Invoke-Adb -Args @("shell", "input", "keyevent", "4")
@@ -380,7 +380,7 @@ Invoke-AdbScreenshot "05_background"
 Write-Host "  [5.2] Foreground via notification tap..."
 Invoke-Adb -Args @("shell", "cmd", "notification", "post", "-S", "bigtext", "-t", "Melodify", "Test", "Playback") > $null
 Start-Sleep 1
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity")
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity")
 Start-Sleep 2
 Invoke-AdbScreenshot "05_foreground_restore"
 
@@ -426,7 +426,7 @@ Invoke-AdbScreenshot "06_rapid_switch"
 Write-Host [Environment]::NewLine + "=== PHASE 7: Fonts and Devanagari ===" -ForegroundColor Yellow
 
 Write-Host "  [7.1] Open Hindi lyrics..."
-Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/.MainActivity", "-e", "screen", "lyrics", "-e", "track", "hindi")
+Invoke-Adb -Args @("shell", "am", "start", "-n", "$pkg/org.kivy.android.PythonActivity", "-e", "screen", "lyrics", "-e", "track", "hindi")
 Start-Sleep 2
 Invoke-AdbScreenshot "07_hindi_lyrics"
 

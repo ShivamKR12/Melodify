@@ -167,9 +167,12 @@ MDBoxLayout:
         id: bottom_nav
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
-        opacity: 1 if screen_manager.current in ["home", "search", "library"] else 0
-        height: dp(80) if screen_manager.current in ["home", "search", "library"] else 0
-        disabled: False if screen_manager.current in ["home", "search", "library"] else True
+        # Stay hidden while the Home shimmer is up: the skeleton is a full-screen
+        # loading state, so revealing the nav underneath makes it look like the
+        # chrome is "loading in" at the bottom (2026-12-04 report).
+        opacity: 1 if (not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
+        height: dp(80) if (not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
+        disabled: not (not app.home_loading and screen_manager.current in ["home", "search", "library"])
 
         NavBarItem:
             icon: "home"

@@ -290,6 +290,58 @@ class TestScreenTouchFallback(unittest.TestCase):
         self.assertEqual(len(releases), 1, "the screen fallback must restore the swallowed tap")
         manager.remove_widget(screen)
 
+    def test_hidden_view_row_does_not_steal_card_tap(self):
+        """A collapsed/opacity-0 container's rows must not win the fallback.
+
+        2026-12-04 device regression: tapping the Library Favorites card
+        played a track instead of opening Favorites because the hidden Songs
+        view keeps its recycled rows at real positions, and the screen fallback
+        used screen coordinates against those rows' parent-local bounds.
+        """
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.size = (400, 400)
+        manager.add_widget(screen)
+        hidden = Widget(pos=(0, 0), size=(400, 400))
+        hidden.disabled = True
+        hidden.opacity = 0
+        hidden.height = 0
+        screen.add_widget(hidden)
+        row = ReleaseProbe(pos=(0, 0), size=(400, 400))
+        hidden.add_widget(row)
+
+        card = ReleaseProbe(pos=(50, 300), size=(100, 100))
+        screen.add_widget(card)
+
+        touch = DummyTouch(100, 350)
+        screen.dispatch("on_touch_down", touch)
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(row.release_count, 0, "a hidden row must never be dispatched")
+        self.assertEqual(card.release_count, 1, "the visible card must receive the tap")
+        manager.remove_widget(screen)
+
+    def test_parent_space_transform_picks_visible_card(self):
+        """The fallback transforms window coords into each candidate's parent space."""
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.size = (400, 400)
+        manager.add_widget(screen)
+        from kivy.uix.relativelayout import RelativeLayout
+
+        offset = RelativeLayout(pos=(100, 200), size=(300, 200))
+        screen.add_widget(offset)
+        card = ReleaseProbe(pos=(50, 50), size=(100, 100))
+        offset.add_widget(card)
+
+        # Window/screen point (200, 300) -> offset-local (100, 100) -> card-local (50, 50).
+        touch = DummyTouch(200, 300)
+        screen.dispatch("on_touch_down", touch)
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(card.release_count, 1, "offset containers must not break the fallback")
+        manager.remove_widget(screen)
+
     def test_embedded_list_fallback_is_not_replayed_by_screen(self):
         """The embedded-list fallback and the screen fallback must agree.
 

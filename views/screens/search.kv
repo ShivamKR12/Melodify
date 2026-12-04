@@ -4,15 +4,11 @@
     MDBoxLayout:
         orientation: "vertical"
 
-        # Floating rounded search bar (SimpMusic SearchBar: back arrow + pill field + clear + Spotify import)
+        # Floating rounded search bar (SimpMusic SearchBar: pill field + clear + Spotify import)
         MDBoxLayout:
             adaptive_height: True
             padding: ["12dp", "12dp", "8dp", "8dp"]
             spacing: "4dp"
-            MDIconButton:
-                icon: "arrow-left"
-                pos_hint: {"center_y": .5}
-                on_release: app.go_back()
             MDCard:
                 id: search_bar_card
                 style: "filled"
@@ -46,11 +42,10 @@
                             text: app.search_placeholder
                         MDTextFieldLeadingIcon:
                             icon: "magnify"
-                    MDIconButton:
+                    HiddenCollapseIconButton:
                         id: search_clear_btn
                         icon: "close"
                         size_hint: None, None
-                        size: "40dp", "40dp"
                         pos_hint: {"center_y": .5}
                         opacity: 1 if search_input.text else 0
                         disabled: not bool(search_input.text)

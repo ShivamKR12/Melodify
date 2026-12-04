@@ -57,7 +57,7 @@ KV_ROOT = os.path.join(ROOT, "views")
 # call, instrument the controller method, or confirm the Window tap hook is the
 # only telemetry it needs, then update this table.
 CENSUS = {
-    "app_method": 185,
+    "app_method": 184,
     "controller_method": 12,
     "root_method": 3,
     "expression": 20,
