@@ -157,3 +157,21 @@ Every change — code, KV, docs, config, tests, or build files — follows this 
 7. **Repeat:** feed findings from tests/deployment/device into fresh research; append new results alongside previous records (never overwrite historical reports/benchmarks) and converge one issue at a time.
 
 **Exit rule:** stages 1–5 must be complete and recorded; stage 6 is optional but when skipped must be explicitly labelled "physical testing not performed" in the plan/report.
+
+---
+
+## 27. Standing Hard-Learned Engineering, Testing & Verification Practices (Mandatory Playbook)
+
+All standing rules in `AGENTS.md` ("Recurring failure patterns") and `.agents/skills/melodify-engineering-playbook/SKILL.md` apply permanently to every future session without needing user reminders:
+
+1. **Always run tests in parallel & maintain 4-method automated coverage (`OI-018` / `DEC-022`):**
+   - Run `python -X utf8 tests/run_all_tests.py --workers 4 --all` (never sequential `--seq` unless isolating a failure) with per-worker isolated `MELODIFY_DB_PATH` and `NO_PROXY=127.0.0.1,localhost`, keeping timing-sensitive latency assertions (`test_audio_dsp_pipeline.py`) in the uncontended serial tail phase.
+   - Maintain **Unit**, **Integration/Headless**, **Property-Based Fuzzing** (`tests/test_fuzz_property_based.py`), and **Mutation Testing** (`tests/run_mutation_tests.py`, preloading mutated modules into `sys.modules` so `sys.path.insert(0, ROOT)` never bypasses a mutant and requiring 100% mutant kill rate) alongside `.github/workflows/test.yml` CI (`git -c http.sslBackend=openssl push`).
+2. **Unified single startup, lazy KV & non-blocking UI (`OI-014` / `OI-017` / `DEC-021`):**
+   - Maintain Light-theme `assets/presplash.png` + `android.presplash_color = #FAFAFC`, boot straight onto `"home"` with `bottom_nav` disabled/collapsed until Home finishes loading (no duplicate `SplashScreen`), load secondary screen `.kv` files on demand in `LazyScreenManager`, keep `refresh_library_data()` / `refresh_cache_size()` async off the UI thread, share & pause hidden `ShimmerLoading` textures/animations, and prewarm only high-frequency screens (`player`, `search`, `library`).
+3. **KV, Canvas, Audio & External Data Defenses:**
+   - Never mix `adaptive_height: True` with conditional `height:` on collapsible containers (use `size_hint_y: None`).
+   - Always collapse hidden overlays to zero area (`size: (0, 0)` / `height: 0`) **and** `disabled: True`; check `_hidden_in_tree` (`disabled`, `opacity <= 0`, `size <= 0`) and parent-local transforms inside `dispatch_recycled_row_tap()`.
+   - Use safe integer/string parsers (`_safe_int`) on external/DB/scraped payloads (`TrackModel.from_dict`, `is_podcast_item`), sweep circumference-scaled arcs in `YouTubeLoadingCircle`, clear `_set_loading(False)` only after `_play_file` handoff, and keep `test_telemetry_coverage.py`'s KV handler `CENSUS` synchronized.
+4. **Honest Evidence & Android Device Integrity (`OI-013` / `DEC-011`):**
+   - Never capture `adb exec-out screencap -p` through PowerShell `>` redirection (UTF-16 corrupts PNGs); use raw binary Python subprocess capture, launch `org.kivy.android.PythonActivity`, inspect screenshots + `events.jsonl` visually, and run `adb uninstall org.shivam.music.melodify` after any `buildozer.spec` change.
