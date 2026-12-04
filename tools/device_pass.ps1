@@ -63,8 +63,14 @@ function Invoke-AdbLogcat {
 function Invoke-AdbScreenshot {
     param([string]$Name)
     $path = "$OutDir/$Name.png"
-    Invoke-AdbOut -Args @("exec-out", "screencap", "-p") -OutFile $path
-    Write-Host "  Screenshot  $Name.png"
+    # PowerShell `>` mangles binary screencap output into UTF-16 text; use the
+    # Python helper so the evidence package contains real PNGs (OI-013).
+    python tools/adb_capture.py $path $DeviceSerial
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Screenshot failed: $Name.png"
+    } else {
+        Write-Host "  Screenshot  $Name.png"
+    }
 }
 
 function Invoke-AdbShell {

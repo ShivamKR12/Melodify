@@ -26,7 +26,7 @@
    - `tools/kb_sync.py` + `.githooks/` keep `docs/kb/` aligned automatically with code changes.
 
 <!-- kb:auto:start -->
-_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 74 Python modules, 21 KV screens, 0 master test suites._
+_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
 - `main.py` (474L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
@@ -97,6 +97,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 74 Python 
 - `service/main.py` (219L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
 
 ### Tooling (`tools/`)
+- `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`
 - `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
 - `tools/kb_sync.py` (679L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
 - `tools/peer_bridge/android_tools.py` (271L) — Android SDK, ADB, Logcat, MediaSession, and APK inspection helpers. — Symbols: `find_android_sdk()`, `find_adb_executable()`, `find_apkanalyzer_executable()`, `android_devices()`, `android_logcat()`
