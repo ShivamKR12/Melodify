@@ -61,6 +61,12 @@ _SETTINGS_INITIALIZED = False
 
 
 def get_db_path() -> str:
+    env_path = os.environ.get("MELODIFY_DB_PATH", "").strip()
+    if env_path:
+        parent = os.path.dirname(os.path.abspath(env_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        return os.path.abspath(env_path)
     app = App.get_running_app()
     if platform == "android" and app:
         return os.path.join(app.user_data_dir, "music_app.db")

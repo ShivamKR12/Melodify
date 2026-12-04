@@ -24,6 +24,10 @@ source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, te
 # (str) Application versioning (method 1)
 version = 0.1.18
 
+# (str) Presplash matching Light theme Home background (#FAFAFC) so Android shows one seamless startup
+presplash.filename = %(source.dir)s/assets/presplash.png
+android.presplash_color = #FAFAFC
+
 # (list) Application requirements
 # Pinned to exact system-validated versions to prevent PyPI dependency resolution conflicts
 # kivymd is built via local recipe (without materialshapes/pycairo)

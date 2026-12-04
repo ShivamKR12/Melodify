@@ -44,6 +44,9 @@ class CatalogCoordinator:
     def __init__(self, app: Any):
         self.app = app
         self._home_db_cache: dict[str, Any] = {}
+        self._lib_refresh_gen: int = 0
+        self._lib_last_refreshed_at: float = 0.0
+        self._lib_last_track_count: int = -1
 
     def prefetch_home_db(self) -> dict[str, Any]:
         """Read all Home-shelf data off the UI thread (GEMINI.md §10/§13)."""
@@ -717,7 +720,15 @@ class CatalogCoordinator:
             elif filter_name == "Downloaded":
                 app.show_downloaded()
 
-    def refresh_library_data(self) -> None:
+    def _apply_library_snapshot(
+        self,
+        fav_tracks: list,
+        artists: dict,
+        mp_tracks: list,
+        dl_tracks: list,
+        ra: list,
+        sync_songs: bool = True,
+    ) -> None:
         app = self.app
         if not hasattr(app, "root") or not app.root:
             return
@@ -726,43 +737,95 @@ class CatalogCoordinator:
             if not sm.has_screen("library"):
                 return
             lib = sm.get_screen("library")
-            get_pl = resolve_symbol("get_playlist_tracks", db_mod.get_playlist_tracks)
-            get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
-            get_rec_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
-
-            fav_tracks = [TrackModel.from_dict(r) for r in get_pl("Favorites")]
             app._update_library_tile(lib, "favorites_fan", [t.album_art for t in fav_tracks])
             if "favorites_count_text" in lib.ids:
                 lib.ids.favorites_count_text.text = (
                     f"{len(fav_tracks)} songs" if fav_tracks else "Tap the heart on any song to save it here"
                 )
 
-            artists = {}
-            for t in (app.playlist_model.tracks if getattr(app, "playlist_model", None) else []):
-                name = (t.artist or "Unknown Artist").strip()
-                if name and name not in artists:
-                    artists[name] = t.album_art or ""
             app._update_library_tile(lib, "artists_fan", list(artists.values()))
             if "artists_count_text" in lib.ids:
                 lib.ids.artists_count_text.text = f"{len(artists)} artist{'s' if len(artists) != 1 else ''}"
 
-            mp_tracks = [TrackModel.from_dict(r) for r in get_hvy(limit=3)]
             app._update_library_tile(lib, "most_played_fan", [t.album_art for t in mp_tracks])
             if "most_played_count_text" in lib.ids:
                 lib.ids.most_played_count_text.text = f"{len(mp_tracks)} tracks"
 
-            dl_tracks = [TrackModel.from_dict(r) for r in get_pl("Offline Songs")]
             app._update_library_tile(lib, "downloaded_fan", [t.album_art for t in dl_tracks])
             if "downloaded_count_text" in lib.ids:
                 lib.ids.downloaded_count_text.text = f"{len(dl_tracks)} songs" if dl_tracks else "Import local audio"
 
             if "recently_added_list" in lib.ids:
-                ra = [TrackModel.from_dict(r) for r in get_rec_add(limit=10)]
-                lib.ids.recently_added_list.data = [
+                new_ra = [
                     {"title": t.title, "artist": t.artist, "artwork": t.album_art, "track_obj": t}
                     for t in ra
                 ]
-            app._sync_library_songs()
+                if getattr(lib.ids.recently_added_list, "data", None) != new_ra:
+                    lib.ids.recently_added_list.data = new_ra
+            if sync_songs:
+                app._sync_library_songs()
+            self._lib_last_refreshed_at = time.monotonic()
+            self._lib_last_track_count = len(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else 0
+        except Exception as e:
+            app_logger.error(f"[refresh_library_data error]: {e}")
+
+    def refresh_library_data(self, blocking: bool = False, force: bool = False) -> None:
+        app = self.app
+        if not hasattr(app, "root") or not app.root:
+            return
+        try:
+            sm = app.root.ids.screen_manager
+            if not sm.has_screen("library"):
+                return
+            track_cnt = len(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else 0
+            if (
+                not blocking
+                and not force
+                and self._lib_last_track_count == track_cnt
+                and (time.monotonic() - self._lib_last_refreshed_at) < 2.0
+            ):
+                return
+
+            get_pl = resolve_symbol("get_playlist_tracks", db_mod.get_playlist_tracks)
+            get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
+            get_rec_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
+            tracks_snapshot = list(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else []
+
+            def _read_snapshot():
+                fav_tracks = [TrackModel.from_dict(r) for r in get_pl("Favorites")]
+                artists = {}
+                for t in tracks_snapshot:
+                    name = (t.artist or "Unknown Artist").strip()
+                    if name and name not in artists:
+                        artists[name] = t.album_art or ""
+                mp_tracks = [TrackModel.from_dict(r) for r in get_hvy(limit=3)]
+                dl_tracks = [TrackModel.from_dict(r) for r in get_pl("Offline Songs")]
+                ra = [TrackModel.from_dict(r) for r in get_rec_add(limit=10)]
+                return fav_tracks, artists, mp_tracks, dl_tracks, ra
+
+            if blocking:
+                fav_tracks, artists, mp_tracks, dl_tracks, ra = _read_snapshot()
+                self._apply_library_snapshot(fav_tracks, artists, mp_tracks, dl_tracks, ra)
+                return
+
+            self._lib_refresh_gen += 1
+            gen = self._lib_refresh_gen
+
+            def _bg():
+                try:
+                    snap = _read_snapshot()
+                except Exception as e:
+                    app_logger.error(f"[refresh_library_data worker error]: {e}")
+                    return
+
+                def _apply(dt):
+                    if gen != self._lib_refresh_gen:
+                        return
+                    self._apply_library_snapshot(*snap)
+
+                Clock.schedule_once(_apply, 0)
+
+            threading.Thread(target=_bg, daemon=True, name="LibraryRefreshWorker").start()
         except Exception as e:
             app_logger.error(f"[refresh_library_data error]: {e}")
 

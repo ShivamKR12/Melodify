@@ -61,7 +61,10 @@ def is_podcast_item(item: dict) -> bool:
 
     title = str(item.get('title') or '').lower()
     artist = str(item.get('artist') or item.get('uploader') or item.get('channel') or '').lower()
-    dur = int(item.get('duration') or 0)
+    try:
+        dur = int(float(item.get('duration') or 0))
+    except (TypeError, ValueError):
+        dur = 0
     cats = [str(c).lower() for c in (item.get('categories') or [])]
     tags = [str(t).lower() for t in (item.get('tags') or [])]
 

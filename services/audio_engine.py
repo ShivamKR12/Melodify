@@ -542,6 +542,7 @@ class AudioEngine:
         )
 
     def _download_and_play(self, target: str, cancel_event: threading.Event, user_info=None):
+        handoff_to_play = False
         try:
             Clock.schedule_once(lambda dt: self._set_loading(True), 0)
             track_id = (user_info.get("id") or user_info.get("video_id")) if user_info else ""
@@ -556,7 +557,7 @@ class AudioEngine:
                 clean_info = dict(user_info or {"id": video_id, "title": os.path.basename(target), "duration": 0})
                 Clock.schedule_once(lambda dt: self._set_main_thread_info(clean_info, target), 0)
                 self._schedule_if_current(cancel_event, self._play_file, target, clean_info, is_completed_local=True)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                handoff_to_play = True
                 return
 
             cache_dir = get_cache_dir()
@@ -574,7 +575,7 @@ class AudioEngine:
                 if cached_meta.get("artwork") and os.path.exists(cached_meta["artwork"]) and self.on_artwork_loaded:
                     Clock.schedule_once(lambda dt, a=cached_meta["artwork"]: self.on_artwork_loaded(a), 0)
                 self._schedule_if_current(cancel_event, self._play_file, cached_audio, cached_meta, is_completed_local=True)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                handoff_to_play = True
                 return
 
             if cancel_event.is_set():
@@ -659,7 +660,7 @@ class AudioEngine:
             # Desktop PCM path: decode directly from signed HTTP stream while BufferManager caches cleanly offline!
             if platform != "android" and DecoderManager.has_ffmpeg():
                 self._schedule_if_current(cancel_event, self._play_file, stream_url, clean_info, is_completed_local=False)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                handoff_to_play = True
 
                 final_ext = ext if ext in ("m4a", "mp3", "webm", "opus", "ogg") else "m4a"
                 final_cache_path = os.path.join(cache_dir, f"{video_id}.{final_ext}")
@@ -691,13 +692,14 @@ class AudioEngine:
                     if not started[0] and not cancel_event.is_set():
                         started[0] = True
                         self._schedule_if_current(cancel_event, self._play_file, fpath, clean_info, is_completed_local=True)
-                        Clock.schedule_once(lambda dt: self._set_loading(False), 0)
 
                 def _on_err(msg: str):
                     if not cancel_event.is_set() and self.on_error:
                         safe_m = redact_sensitive_text(msg)
                         Clock.schedule_once(lambda dt, m=safe_m: self.on_error(m), 0)
                     Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+
+                handoff_to_play = True
 
                 self.buffer_manager.download_http_stream(
                     stream_url=stream_url,
@@ -722,7 +724,7 @@ class AudioEngine:
             Clock.schedule_once(lambda dt: self._set_loading(False), 0)
         finally:
             with self.lock:
-                if not cancel_event.is_set():
+                if not cancel_event.is_set() and not handoff_to_play:
                     Clock.schedule_once(lambda dt: self._set_loading(False), 0)
 
     def _stream_direct_http(self, stream_url: str, track_id: str, cancel_event: threading.Event, user_info=None):
@@ -845,6 +847,7 @@ class AudioEngine:
 
         if is_local and not is_valid_audio_header(target_src):
             logger.error("File invalid or corrupted: %s", target_src)
+            self._set_loading(False)
             if self.on_error:
                 bn = os.path.basename(target_src)
                 Clock.schedule_once(lambda dt: self.on_error(f"Corrupt or empty audio file: {bn}"), 0)
@@ -892,6 +895,7 @@ class AudioEngine:
                         Clock.schedule_once(lambda dt: self.on_track_loaded(target_src, info), 0)
 
                     Clock.schedule_interval(self._update, 1.0 / 30.0)
+                    self._set_loading(False)
                     return
             except Exception as exc:
                 logger.warning("PCM pipeline init fell back to SoundLoader (%s): %s", _redact_url(target_src), exc)
@@ -943,7 +947,9 @@ class AudioEngine:
                 Clock.schedule_once(lambda dt: self.on_track_loaded(target_src, info), 0)
 
             Clock.schedule_interval(self._update, 1.0 / 30.0)
+            self._set_loading(False)
         else:
+            self._set_loading(False)
             logger.error("Audio load failed: %s", _redact_url(target_src))
             if self.on_error:
                 bn = os.path.basename(target_src) if is_local else "remote stream"

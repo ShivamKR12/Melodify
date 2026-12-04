@@ -259,7 +259,6 @@ class MusicApp(MDApp):
         self.app_state.init_ui_handles()
         self.services.initialize_core_services()
         self.app_state.hydrate_settings_from_db()
-        self.refresh_cache_size()
         self.services.wire_player_stack()
 
     # =========================================================================

@@ -84,10 +84,11 @@
 
                 MDBoxLayout:
                     orientation: "horizontal"
-                    adaptive_height: True
+                    size_hint_y: None
                     spacing: "8dp"
                     opacity: 1 if app.podcasts_loading else 0
                     height: "24dp" if app.podcasts_loading else 0
+                    disabled: not app.podcasts_loading
                     YouTubeLoadingCircle:
                         size_hint: None, None
                         size: dp(18), dp(18)

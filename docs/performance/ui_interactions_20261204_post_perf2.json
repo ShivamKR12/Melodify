@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-04T19:54:06",
+  "tag": "post_perf2",
+  "python": "3.13.3",
+  "checkpoints": [
+    {
+      "label": "process_start",
+      "ms": 417.63
+    },
+    {
+      "label": "import_main",
+      "ms": 3613.17
+    },
+    {
+      "label": "kv_build",
+      "ms": 5837.27
+    },
+    {
+      "label": "app_ready",
+      "ms": 7233.74
+    }
+  ],
+  "startup_frames": 1,
+  "interactions": [
+    {
+      "name": "play_pause_toggle",
+      "ok": true,
+      "call_ms": 14.86,
+      "frames": 0
+    },
+    {
+      "name": "favorite_toggle",
+      "ok": true,
+      "call_ms": 22.58,
+      "frames": 0
+    },
+    {
+      "name": "shuffle_toggle",
+      "ok": true,
+      "call_ms": 60.0,
+      "frames": 0
+    },
+    {
+      "name": "repeat_toggle",
+      "ok": true,
+      "call_ms": 23.39,
+      "frames": 0
+    },
+    {
+      "name": "play_selected_track_optimistic",
+      "ok": true,
+      "call_ms": 928.92,
+      "frames": 0
+    },
+    {
+      "name": "play_selected_track_continuation",
+      "ok": true,
+      "call_ms": 0.01,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_search",
+      "ok": true,
+      "call_ms": 14.74,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_library",
+      "ok": true,
+      "call_ms": 17.7,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_home",
+      "ok": true,
+      "call_ms": 9.9,
+      "frames": 0
+    },
+    {
+      "name": "search_clear",
+      "ok": true,
+      "call_ms": 1.56,
+      "frames": 0
+    },
+    {
+      "name": "queue_sheet_open",
+      "ok": true,
+      "call_ms": 0.8,
+      "frames": 0
+    },
+    {
+      "name": "queue_sheet_dismiss",
+      "ok": true,
+      "call_ms": 13.45,
+      "frames": 0
+    }
+  ],
+  "encoded": {
+    "tab_transition": {
+      "class": "MDSharedAxisTransition",
+      "duration": 0.2,
+      "is_fade": false
+    },
+    "queue_sheet": {
+      "opening_time": 0.2,
+      "closing_time": 0.15
+    }
+  }
+}

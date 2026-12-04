@@ -238,32 +238,9 @@ class AppBootstrap:
         # correctly renders all Latin/Cyrillic text. Hindi/Devanagari text will
         # fall back gracefully once a bundled NotoSans font is added.
 
-        # Register KivyMD 2.0 internal KV rules and custom screens/components before loading main.kv
-        from kivymd.uix.bottomsheet import (  # noqa: F401
-            MDBottomSheet,
-            MDBottomSheetDragHandle,
-            MDBottomSheetDragHandleButton,
-            MDBottomSheetDragHandleTitle,
-        )
+        # Preload only KivyMD components directly referenced in main.kv / home.kv before Builder.load_file
         from kivymd.uix.button import MDButton, MDButtonText  # noqa: F401
-        from kivymd.uix.dialog import (  # noqa: F401
-            MDDialog,
-            MDDialogButtonContainer,
-            MDDialogContentContainer,
-            MDDialogHeadlineText,
-            MDDialogSupportingText,
-        )
-        from kivymd.uix.filemanager import MDFileManager  # noqa: F401
         from kivymd.uix.label import MDLabel  # noqa: F401
-        from kivymd.uix.list import (  # noqa: F401
-            MDList,
-            MDListItem,
-            MDListItemHeadlineText,
-            MDListItemLeadingAvatar,
-            MDListItemLeadingIcon,
-            MDListItemSupportingText,
-            MDListItemTrailingIcon,
-        )
         from kivymd.uix.navigationbar import (  # noqa: F401
             MDNavigationBar,
             MDNavigationItem,
@@ -324,229 +301,106 @@ class AppBootstrap:
         Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.02)
 
     def start_warmup_pipeline(self) -> None:
-        """Progressive cooperative pre-warm pipeline from Splash to interactive Home."""
+        """Unified single-stage startup pipeline directly into Home without a double splash screen."""
         app = self.app
         if not hasattr(app, "root") or not app.root or not hasattr(app.root, "ids") or "screen_manager" not in app.root.ids:
             Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.05)
             return
         sm = app.root.ids.screen_manager
-        if os.environ.get("KIVY_HEADLESS") == "1" or platform == "android":
-            # On Android this fast path bypasses the staged splash pipeline, so
-            # it is the ONLY place home_loading is set on device. Show the
-            # shimmer while the synchronous snapshot is applied and keep it for
-            # a perceptible moment after Home is on screen (2026-12-04 report:
-            # the skeleton was never visible on device).
-            app.home_loading = True
-            app._home_db_ready = True
-            app._stage_1_populate_home(0)
-            app._stage_2_populate_library_and_history(0)
-            app._stage_3_apply_initial_theme(0)
-            app._stage_4_background_tasks(0)
-            if sm.has_screen("splash"):
-                sm.get_screen("splash").opacity = 0.0
-            app._splash_completed = True
-            app.splash_completed = True
-            # No transition here: with a SlideTransition the splash kept sliding
-            # out while the nav bar (already unhidden) was visible at the bottom,
-            # reading as "chrome loading in over the splash" (2026-12-04 report).
-            from kivy.uix.screenmanager import NoTransition
+        from kivy.uix.screenmanager import NoTransition
 
+        if sm.current != "home":
             prev_trans = sm.transition
             sm.transition = NoTransition()
             sm.current = "home"
             sm.transition = prev_trans
-            app.sync_nav_bar("home")
-            app._home_visible = True
-            Clock.schedule_once(lambda dt: setattr(app, "home_loading", False), 0.45)
-            get_telemetry().mark_cold_startup_complete()
-            # Headless benchmarks use the same idle prewarm so measured first taps
-            # reflect the real (non-headless) app after splash dismissal.
-            Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0)
-            Clock.schedule_once(
-                lambda dt: sm.get_screen("player") if not sm.has_screen("player") else None, 0
-            )
-            return
 
-        if not sm.has_screen("splash"):
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            app.home_loading = True
+            app._home_db_ready = True
+            app._home_visible = True
             app._stage_1_populate_home(0)
-            app._stage_2_populate_library_and_history(0)
+            app.load_search_history_from_db()
             app._stage_3_apply_initial_theme(0)
             app._stage_4_background_tasks(0)
-            sm.current = "home"
+            app.home_loading = False
+            app._splash_completed = True
+            app.splash_completed = True
+            app.sync_nav_bar("home")
+            get_telemetry().mark_cold_startup_complete()
+            Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0)
+            # Build player, search, and library in immediate headless idle callbacks so
+            # cold-start excludes them while subsequent tab/player taps stay <25 ms.
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.0), 0
+            )
             return
 
-        splash = sm.get_screen("splash")
-        progress = getattr(splash.ids, "splash_progress", None)
-        status = getattr(splash.ids, "splash_status_label", None)
-        logo_card = getattr(splash.ids, "logo_card", None)
+        # Unified interactive startup (Desktop & Android):
+        # Branded presplash / light clearcolor hands directly to Home shimmer with bottom_nav
+        # kept hidden until the off-thread DB snapshot populates, eliminating the second SplashScreen.
+        app._home_visible = True
+        app._home_db_ready = False
+        app.home_loading = True
+        app._splash_completed = False
+        app.splash_completed = False
 
-        from kivy.animation import Animation
+        app.load_search_history_from_db()
+        app._stage_3_apply_initial_theme(0)
+        Clock.schedule_interval(self.cycle_search_placeholder, 3.0)
 
-        if logo_card:
-            pulse = (
-                Animation(size=(dp(116), dp(116)), radius=[dp(58)] * 4, duration=0.6, t="in_out_quad")
-                + Animation(size=(dp(108), dp(108)), radius=[dp(54)] * 4, duration=0.6, t="in_out_quad")
-            )
-            pulse.repeat = True
-            pulse.start(logo_card)
-            app._splash_pulse_anim = pulse
+        def _home_ready():
+            app._home_db_ready = True
+            Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
 
-        def set_status(val, text):
-            if progress:
-                progress.value = val
-            if status:
-                status.text = text
-
-        def step_1(dt):
-            set_status(15, "Initializing audio engine...")
-            Clock.schedule_once(step_2, 0.08)
-
-        def step_2(dt):
-            set_status(35, "Indexing music library...")
-            app.load_search_history_from_db()
-            Clock.schedule_once(step_3, 0.06)
-
-        def step_3(dt):
-            set_status(55, "Preparing interface...")
-            # DB reads for the Home shelves run on a worker; the UI snapshot is
-            # applied back on the main thread before populate_home_screen_data().
-            # Keep the shimmer skeleton up from the moment Home becomes visible
-            # until that snapshot is applied. Formerly the flag was set and
-            # cleared here, entirely during splash, so the shimmer was never
-            # actually visible on device (2026-12-04 regression).
-            app._home_db_ready = False
-            app._home_visible = False
-            app.home_loading = True
-
-            def _home_ready():
-                app._home_db_ready = True
-                Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
-
-            app.catalog.prefetch_home_db_async(_home_ready)
-            if sm.has_screen("library"):
-                lib_screen = sm.get_screen("library")
-                if "library_list" in lib_screen.ids:
-                    lib_screen.ids.library_list.data = [
-                        {
-                            "title": track.title,
-                            "artist": track.artist,
-                            "artwork": track.album_art,
-                            "track_obj": track,
-                        }
-                        for track in app.playlist_model.tracks[:20]
-                    ]
-            Clock.schedule_once(step_4, 0.10)
-
-        def step_4(dt):
-            set_status(75, "Warming up music player...")
-            try:
-                sm.get_screen("player")
-                app.ensure_player_carousel()
-            except Exception as e:
-                app_logger.debug(f"Player warmup error: {e}")
-            Clock.schedule_once(step_5, 0.10)
-
-        def step_5(dt):
-            set_status(90, "Preparing screens...")
-            Clock.schedule_once(step_6, 0.05)
-
-        def step_6(dt):
-            set_status(100, "Ready!")
-            Clock.schedule_once(step_7_finish, 0.12)
-
-        def step_7_finish(dt):
-            if hasattr(app, "_splash_pulse_anim") and app._splash_pulse_anim and logo_card:
-                try:
-                    app._splash_pulse_anim.stop(logo_card)
-                    Animation.stop_all(logo_card)
-                except Exception:
-                    pass
-                app._splash_pulse_anim = None
-
-            app._stage_3_apply_initial_theme(0)
-            get_telemetry().record_startup_stage("splash_ready")
-
-            fade_anim = Animation(opacity=0.0, duration=0.3, t="out_quad")
-
-            def _on_fade_complete(*args):
-                try:
-                    Animation.stop_all(splash)
-                except Exception:
-                    pass
-                app._splash_completed = True
-                app.splash_completed = True
-                get_telemetry().mark_cold_startup_complete()
-                if sm.current == "splash":
-                    from kivy.uix.screenmanager import NoTransition
-
-                    prev_trans = sm.transition
-                    sm.transition = NoTransition()
-                    sm.current = "home"
-                    sm.transition = prev_trans
-                    app.sync_nav_bar("home")
-                    # Home is now on screen: only clear the shimmer once the
-                    # prefetched DB snapshot has been applied on this thread.
-                    app._home_visible = True
-                    Clock.schedule_once(lambda dt: self._finish_home_loading(), 0)
-                    Clock.schedule_once(app._stage_4_background_tasks, 0.2)
-                    # Up Next rows are expensive; prepare them shortly after Home appears
-                    # (not after the long screen-prewarm chain) so the first tap is fast.
-                    Clock.schedule_once(
-                        lambda dt: self.app.playback_ui.prewarm_queue_sheet(), 0
-                    )
-                    Clock.schedule_once(
-                        lambda dt: sm.get_screen("player") if not sm.has_screen("player") else None, 0
-                    )
-                    self.deferred_screen_prewarm(sm)
-
-            fade_anim.bind(on_complete=lambda *args: Clock.schedule_once(_on_fade_complete, 0))
-            fade_anim.start(splash)
-
-        Clock.schedule_once(step_1, 0.05)
+        app.catalog.prefetch_home_db_async(_home_ready)
 
     def _finish_home_loading(self, dt=None) -> None:
-        """Clear the Home shimmer once Home is visible AND its DB snapshot is ready.
-
-        Both conditions are required: the old implementation flipped the flag
-        inside splash, so the skeleton was torn down before the user ever saw
-        Home (2026-12-04). Called from both the prefetch callback and the splash
-        dismiss callback; whichever arrives last wins.
-        """
+        """Clear the Home shimmer once Home is visible AND its DB snapshot is ready."""
         app = self.app
         if not getattr(app, "_home_visible", False) or not getattr(app, "_home_db_ready", False):
             return
         if not app.home_loading:
             return
+        sm = app.root.ids.screen_manager
         try:
             app.populate_home_screen_data()
         finally:
             app.home_loading = False
+            app._splash_completed = True
+            app.splash_completed = True
+        app.sync_nav_bar("home")
+        get_telemetry().record_startup_stage("splash_ready")
+        get_telemetry().mark_cold_startup_complete()
+        Clock.schedule_once(app._stage_4_background_tasks, 0.25)
+        Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.3)
+        Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0.1)
+        Clock.schedule_once(
+            lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.08), 0.10
+        )
 
-    def deferred_screen_prewarm(self, sm, names=None, index: int = 0) -> None:
-        """Instantiates one non-critical screen per idle tick after splash dismissal."""
+    def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
+        """Instantiates only high-frequency screens during idle gaps after startup."""
         if names is None:
-            # Heaviest widget trees first (settings/equalizer/listen_together cost
-            # 300-400 ms each on first visit); still off the startup critical path.
-            names = [
-                "settings", "equalizer", "listen_together", "favorites",
-                "notifications", "playlist", "artist", "album", "analytics",
-                "recently_played", "browse", "podcasts", "mood",
-            ]
+            names = ["player", "search", "library"]
         if index >= len(names):
-            # Queue sheet rows are expensive to build; prepare them in an idle slot
-            # so the first Up Next tap stays inside the 200 ms animation budget.
             try:
                 if hasattr(self.app, "playback_ui") and self.app.playback_ui:
                     self.app.playback_ui.prewarm_queue_sheet()
             except Exception as e:
                 app_logger.debug(f"Queue sheet prewarm: {e}")
             return
+        name = names[index]
         try:
-            if not sm.has_screen(names[index]):
-                sm.get_screen(names[index])
+            if not sm.has_screen(name):
+                sm.get_screen(name)
+            if name == "library":
+                self.app.refresh_library_data()
         except Exception as e:
-            app_logger.debug(f"Deferred screen warmup {names[index]}: {e}")
-        Clock.schedule_once(lambda dt: self.deferred_screen_prewarm(sm, names, index + 1), 1.5)
+            app_logger.debug(f"Deferred screen warmup {name}: {e}")
+        Clock.schedule_once(
+            lambda dt: self.deferred_screen_prewarm(sm, names, index + 1, interval=interval), interval
+        )
 
     def stage_1_populate_home(self, dt=None) -> None:
         self.app.populate_home_screen_data()

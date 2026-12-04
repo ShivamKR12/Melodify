@@ -345,14 +345,28 @@ class SettingsCoordinator:
             app_logger.info("Toast: %s", msg)
             print(f"[Toast] {msg}")
 
-    def refresh_cache_size(self) -> None:
-        try:
-            from utils.media_utils import get_cache_size_mb
+    def refresh_cache_size(self, blocking: bool = False) -> None:
+        app = self.app
 
-            mb = get_cache_size_mb(self.app.cache_dir)
-            self.app.cache_size_label = f"{mb:.1f} MB cached • Tap to clear"
-        except Exception:
-            self.app.cache_size_label = "Tap to clear cache"
+        def _scan():
+            try:
+                from utils.media_utils import get_cache_size_mb
+
+                mb = get_cache_size_mb(app.cache_dir)
+                label = f"{mb:.1f} MB cached • Tap to clear"
+            except Exception:
+                label = "Tap to clear cache"
+            if blocking:
+                app.cache_size_label = label
+            else:
+                Clock.schedule_once(lambda dt, txt=label: setattr(app, "cache_size_label", txt), 0)
+
+        if blocking:
+            _scan()
+        else:
+            import threading
+
+            threading.Thread(target=_scan, daemon=True, name="CacheSizeWorker").start()
 
     def show_clear_cache_dialog(self) -> None:
         app = self.app

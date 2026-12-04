@@ -420,13 +420,26 @@ from kivymd.uix.screenmanager import MDScreenManager
 
 class LazyScreenManager(MDScreenManager):
     """
-    High-performance ScreenManager that dynamically instantiates screens on-demand:
-    - Eliminates 3.5+ seconds of startup overhead by not building 16 unviewed screens at launch.
+    High-performance ScreenManager that lazily loads KV rules and instantiates screens on-demand:
+    - Keeps startup fast by parsing only home.kv upfront and loading other screens on first visit.
     - Transparent drop-in replacement for MDScreenManager.
     - Guarantees screen existence on get_screen() and switch_screen().
     """
+    _screens_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screens")
+
+    @classmethod
+    def _ensure_screen_kv_loaded(cls, name: str) -> None:
+        kv_path = os.path.join(cls._screens_dir, f"{name}.kv")
+        if not os.path.isfile(kv_path):
+            return
+        norm_kv = os.path.normcase(os.path.abspath(kv_path))
+        loaded = {os.path.normcase(os.path.abspath(f)) for f in Builder.files}
+        if norm_kv not in loaded:
+            Builder.load_file(kv_path)
+
     def get_screen(self, name):
         if not self.has_screen(name):
+            self._ensure_screen_kv_loaded(name)
             import views.screens as screens
             clean_name = name.replace("_", "").lower()
             candidates = {
@@ -1394,11 +1407,35 @@ class YouTubeLoadingCircle(Widget):
         self._anim_rot = None
         self._anim_arc = None
         self._anim_angle = None
-        self.bind(active=self._on_active, opacity=self._on_visibility, parent=self._on_parent)
-        Clock.schedule_once(lambda dt: self._start_anims() if (self.active and self.opacity > 0) else None, 0)
+        self.bind(
+            active=self._sync_anim_state,
+            opacity=self._sync_anim_state,
+            parent=self._sync_anim_state,
+            disabled=self._sync_anim_state,
+            size=self._sync_anim_state,
+        )
+        Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
+
+    def _should_animate(self) -> bool:
+        return bool(
+            self.active
+            and self.opacity > 0
+            and self.parent is not None
+            and not self.disabled
+            and self.width > 0
+            and self.height > 0
+        )
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            if not self._anim_rot:
+                self._start_anims()
+        else:
+            self._stop_anims()
 
     def _start_anims(self):
         self._stop_anims()
+        self.angle = 0
         self.arc_progress = 0
         self.arc_angle = 0
         # Continuous rotation (1.25s per full rotation like YouTube)
@@ -1409,7 +1446,7 @@ class YouTubeLoadingCircle(Widget):
         self._anim_arc = Animation(arc_progress=1, duration=1.45, t='in_out_cubic')
         self._anim_arc.repeat = True
         self._anim_arc.start(self)
-        # Arc angle for dash_offset (full circle over 1.45s)
+        # Arc angle progression around circumference
         self._anim_angle = Animation(arc_angle=360, duration=1.45, t='linear')
         self._anim_angle.repeat = True
         self._anim_angle.start(self)
@@ -1426,22 +1463,16 @@ class YouTubeLoadingCircle(Widget):
             self._anim_angle = None
 
     def _on_active(self, instance, value):
-        if value and self.opacity > 0 and self.parent:
+        if value and self.opacity > 0 and self.parent and not self.disabled:
             self._start_anims()
         else:
             self._stop_anims()
 
     def _on_visibility(self, instance, value):
-        if value > 0 and self.active and self.parent:
-            self._start_anims()
-        else:
-            self._stop_anims()
+        self._sync_anim_state()
 
     def _on_parent(self, instance, value):
-        if value is None:
-            self._stop_anims()
-        elif self.active and self.opacity > 0:
-            self._start_anims()
+        self._sync_anim_state()
 
 
 Builder.load_string('''
@@ -1452,20 +1483,20 @@ Builder.load_string('''
             angle: root.angle
             origin: root.center
         Color:
-            rgba: root.color
+            rgba: root.color[:3] + [root.color[3] * 0.16]
         # Faint full track
         Line:
             circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 360)
             width: root.line_width
             cap: 'round'
-            dashes: [0.001, 360]
-        # YouTube-style growing/shrinking arc with rounded caps
+        Color:
+            rgba: root.color
+        # YouTube-style smooth growing/shrinking open arc with rounded caps
         Line:
-            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 280)
+            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), root.arc_angle, root.arc_angle + 45.0 + 215.0 * (1.0 - abs(2.0 * root.arc_progress - 1.0)))
             width: root.line_width
             cap: 'round'
-            dashes: [max(dp(1), root.arc_progress * 280), max(dp(1), (1.0 - root.arc_progress) * 280)]
-            dash_offset: -root.arc_angle * 0.1
+            dashes: [max(dp(4), max(root.width, root.height) * 3.15), dp(1)]
         PopMatrix
 
 <ShimmerLoading>:
@@ -1783,13 +1814,22 @@ class SleeveFanWidget(Widget):
     def _schedule_rebuild(self, *args):
         Clock.schedule_once(lambda dt: self._rebuild(), 0)
 
+    _TEX_CACHE = {}
+
     def _load_textures(self):
         """Loads textures for existing artwork files only; newest first (DB rows come newest first)."""
         covers = []
         for path in (self.artworks or [])[:self.slots]:
             try:
-                if path and os.path.exists(path):
-                    covers.append(CoreImage(path).texture)
+                if not path:
+                    continue
+                tex = self._TEX_CACHE.get(path)
+                if tex is None and os.path.exists(path):
+                    tex = CoreImage(path).texture
+                    if len(self._TEX_CACHE) < 128:
+                        self._TEX_CACHE[path] = tex
+                if tex is not None:
+                    covers.append(tex)
             except Exception:
                 pass
         return covers
@@ -1865,6 +1905,8 @@ class ShimmerLoading(StencilView):
     _shimmer_tex = ObjectProperty(None)
     _anim = None
 
+    _SHIMMER_TEX_CACHE = {}
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         # The demo is dark-only; use neutral light-theme surfaces when the app
@@ -1881,16 +1923,27 @@ class ShimmerLoading(StencilView):
             self.base_color = [0.87, 0.87, 0.89, 1.0]
             self.highlight_color = [1, 1, 1, 0.55]
         self._shimmer_tex = self._build_shimmer_texture()
-        self.bind(base_color=self._on_colors, highlight_color=self._on_colors)
-        if self.auto_start:
-            Clock.schedule_once(lambda dt: self._start_anim(), 0)
+        self.bind(
+            base_color=self._on_colors,
+            highlight_color=self._on_colors,
+            opacity=self._sync_anim_state,
+            disabled=self._sync_anim_state,
+            size=self._sync_anim_state,
+            auto_start=self._sync_anim_state,
+        )
+        Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
     def _build_shimmer_texture(self):
-        """Build a 64x1 gradient texture: transparent -> highlight -> transparent."""
+        """Build or reuse a shared 64x1 gradient texture: transparent -> highlight -> transparent."""
         from kivy.graphics.texture import Texture
 
-        width = 64
         r, g, b, a = self.highlight_color
+        cache_key = (round(float(r), 3), round(float(g), 3), round(float(b), 3), round(float(a), 3))
+        cached = self._SHIMMER_TEX_CACHE.get(cache_key)
+        if cached is not None:
+            return cached
+
+        width = 64
         buf = bytearray()
         for i in range(width):
             t = i / (width - 1)
@@ -1905,10 +1958,38 @@ class ShimmerLoading(StencilView):
             )
         tex = Texture.create(size=(width, 1), colorfmt="rgba")
         tex.blit_buffer(bytes(buf), colorfmt="rgba", bufferfmt="ubyte")
+        self._SHIMMER_TEX_CACHE[cache_key] = tex
         return tex
 
     def _on_colors(self, instance, value):
         self._shimmer_tex = self._build_shimmer_texture()
+
+    def _should_animate(self) -> bool:
+        if not (
+            self.auto_start
+            and self.parent is not None
+            and not self.disabled
+            and self.opacity > 0
+            and self.width > 0
+            and self.height > 0
+        ):
+            return False
+        # Do not burn 60fps frames while an ancestor skeleton/container is hidden or collapsed.
+        node = self.parent
+        while node is not None and node is not node.parent:
+            if getattr(node, "disabled", False) or getattr(node, "opacity", 1) == 0:
+                return False
+            if node.width <= 0 or node.height <= 0:
+                return False
+            node = getattr(node, "parent", None)
+        return True
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            if not self._anim:
+                self._start_anim()
+        else:
+            self._stop_anim()
 
     def _start_anim(self):
         self._stop_anim()
@@ -1927,8 +2008,8 @@ class ShimmerLoading(StencilView):
     def on_parent(self, instance, parent):
         if parent is None:
             self._stop_anim()
-        elif self.auto_start:
-            self._start_anim()
+        else:
+            Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
 
 Factory.register('ShimmerLoading', cls=ShimmerLoading)
