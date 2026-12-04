@@ -29,10 +29,10 @@
 _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
-- `main.py` (474L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
+- `main.py` (475L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
 
 ### App Coordinators (`app_core/`)
-- `app_core/bootstrap.py` (618L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(refresh_home_header_texture, refresh_player_background_texture, build_root, on_start, start_warmup_pipeline...), `resolve_and_register_system_fonts()`
+- `app_core/bootstrap.py` (620L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(refresh_home_header_texture, refresh_player_background_texture, build_root, on_start, start_warmup_pipeline...), `resolve_and_register_system_fonts()`
 - `app_core/catalog_coordinator.py` (1410L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
 - `app_core/lifecycle.py` (121L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
 - `app_core/lyrics_coordinator.py` (537L) — Synchronized Lyrics Coordinator (Full-Screen SimpMusic View & Inline Player Card). — Symbols: `LyricsCoordinator`(_cleanup_sheet_timers, on_player_time_change, _close_legacy_sheet_if_open, show_lyrics_sheet, show_lyrics...)

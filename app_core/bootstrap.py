@@ -338,6 +338,7 @@ class AppBootstrap:
             if sm.has_screen("splash"):
                 sm.get_screen("splash").opacity = 0.0
             app._splash_completed = True
+            app.splash_completed = True
             sm.current = "home"
             app.sync_nav_bar("home")
             get_telemetry().mark_cold_startup_complete()
@@ -456,6 +457,7 @@ class AppBootstrap:
                 except Exception:
                     pass
                 app._splash_completed = True
+                app.splash_completed = True
                 get_telemetry().mark_cold_startup_complete()
                 if sm.current == "splash":
                     from kivy.uix.screenmanager import NoTransition
