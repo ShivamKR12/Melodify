@@ -331,6 +331,13 @@ class AppBootstrap:
             return
         sm = app.root.ids.screen_manager
         if os.environ.get("KIVY_HEADLESS") == "1" or platform == "android":
+            # On Android this fast path bypasses the staged splash pipeline, so
+            # it is the ONLY place home_loading is set on device. Show the
+            # shimmer while the synchronous snapshot is applied and keep it for
+            # a perceptible moment after Home is on screen (2026-12-04 report:
+            # the skeleton was never visible on device).
+            app.home_loading = True
+            app._home_db_ready = True
             app._stage_1_populate_home(0)
             app._stage_2_populate_library_and_history(0)
             app._stage_3_apply_initial_theme(0)
@@ -349,6 +356,8 @@ class AppBootstrap:
             sm.current = "home"
             sm.transition = prev_trans
             app.sync_nav_bar("home")
+            app._home_visible = True
+            Clock.schedule_once(lambda dt: setattr(app, "home_loading", False), 0.45)
             get_telemetry().mark_cold_startup_complete()
             # Headless benchmarks use the same idle prewarm so measured first taps
             # reflect the real (non-headless) app after splash dismissal.

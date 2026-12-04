@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-04 10:46:38` | `65918a1` | `app_core, kb_rules` | **fix(startup): dismiss splash without transition on Android** — _Why: the Android fast path switched current to home with SlideTransition, so_ | `app_core/bootstrap.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` |
 | `2026-12-04 10:36:15` | `0f2e3a5` | `kb_rules` | **docs(kb): update OI-012 with v0.1.18 device results** — _Why: telemetry proves library cards now open their screens; remaining nav/FAB_ | `docs/kb/OPEN_ITEMS.md` |
 | `2026-12-04 10:35:40` | `76fe7bd` | `app_core, kb_rules, ui` | **fix(ui): hide bottom nav during splash fade and shrink library FAB** — _Why: device capture showed the nav bar visible over the splash 'Starting...'_ | `app_core/bootstrap.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` (+3) |
 | `2026-12-04 10:18:11` | `8fc5b84` | `kb_rules` | **fix(device-pass): capture real PNG screenshots via Python helper** — _Why: PowerShell > redirected adb's binary screencap to UTF-16 text, so every_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl`, `tools/adb_capture.py` (+1) |
