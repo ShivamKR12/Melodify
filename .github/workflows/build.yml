@@ -4,13 +4,24 @@ on:
   push:
     tags: [ 'v*' ]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Create or update a GitHub Release with the built APK'
+        required: false
+        default: true
+        type: boolean
+      release_tag:
+        description: 'Release tag override (defaults to v<version> from buildozer.spec)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
   group: buildozer-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   CCACHE_DIR: /home/runner/.cache/ccache
@@ -24,18 +35,23 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
       with:
-        fetch-depth: 1
+        fetch-depth: 0
+        fetch-tags: true
 
     - name: Get Date & Toolchain Hash
       id: meta
       run: |
         echo "date=$(date -u '+%Y%m%d')" >> "$GITHUB_OUTPUT"
-        hash=$(python - <<'PY'
-        import glob, hashlib, os
+        python - <<'PY' >> "$GITHUB_OUTPUT"
+        import glob, hashlib, os, re
+
+        version = ""
         h = hashlib.sha256()
         with open('buildozer.spec', 'r', encoding='utf-8') as fh:
             for line in fh:
-                if line.lstrip().startswith('version') and '=' in line:
+                m = re.match(r'^\s*version\s*=\s*([^\s#]+)', line)
+                if m and not version:
+                    version = m.group(1).strip()
                     continue
                 h.update(line.encode('utf-8'))
         for path in sorted(glob.glob('recipes/**/*', recursive=True)):
@@ -43,10 +59,33 @@ jobs:
                 h.update(path.encode('utf-8'))
                 with open(path, 'rb') as rf:
                     h.update(rf.read())
-        print(h.hexdigest()[:16])
+
+        event = os.environ.get('GITHUB_EVENT_NAME', '')
+        ref = os.environ.get('GITHUB_REF', '')
+        ref_name = os.environ.get('GITHUB_REF_NAME', '')
+        publish_input = os.environ.get('INPUT_PUBLISH_RELEASE', 'false').lower() == 'true'
+        tag_input = os.environ.get('INPUT_RELEASE_TAG', '').strip()
+
+        if ref.startswith('refs/tags/'):
+            release_tag = ref_name
+            should_release = True
+        elif event == 'workflow_dispatch' and publish_input:
+            release_tag = tag_input or (f"v{version}" if version else "")
+            if release_tag and not release_tag.startswith('v'):
+                release_tag = f"v{release_tag}"
+            should_release = bool(release_tag)
+        else:
+            release_tag = ''
+            should_release = False
+
+        print(f"hash={h.hexdigest()[:16]}")
+        print(f"app_version={version}")
+        print(f"release_tag={release_tag}")
+        print(f"should_release={'true' if should_release else 'false'}")
         PY
-        )
-        echo "hash=$hash" >> "$GITHUB_OUTPUT"
+      env:
+        INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
       shell: bash
 
     - name: Set up Python 3.11
@@ -126,10 +165,14 @@ jobs:
         path: bin/*.apk
 
     - name: Create GitHub Release
-      if: startsWith(github.ref, 'refs/tags/v')
+      if: steps.meta.outputs.should_release == 'true'
       uses: softprops/action-gh-release@v2
       with:
+        tag_name: ${{ steps.meta.outputs.release_tag }}
+        target_commitish: ${{ github.sha }}
+        name: "Melodify ${{ steps.meta.outputs.release_tag }}"
         files: bin/*.apk
         generate_release_notes: true
+        overwrite_files: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
