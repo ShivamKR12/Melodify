@@ -1,0 +1,16 @@
+--------- beginning of main
+12-05 23:00:17.577 I/python  (24924): [INFO   ] [MusicApp    ] [THREAD START] MusicApp._async_yt_search for: kesariya
+12-05 23:00:20.145 I/python  (24924): [INFO   ] [MusicApp    ] [THREAD SUCCESS] MusicApp._async_yt_search for 'kesariya' -> 16 items
+12-05 23:00:23.486 I/python  (24924): [INFO   ] [AndroidMediaLifecycle] Attached native Java MediaSession.Callback bridge on MainLooper
+12-05 23:00:23.527 I/python  (24924): [INFO   ] [AndroidMediaLifecycle] Registered Java MainLooper lifecycle BroadcastReceiver
+12-05 23:00:23.535 I/python  (24924): [INFO   ] [AndroidMediaLifecycle] Android MediaSession, AudioFocus & Noisy Receiver initialized
+12-05 23:00:24.206 I/python  (24924): [INFO   ] [AndroidMediaLifecycle] Android ForegroundService start requested (confirmed=False)
+12-05 23:00:24.247 I/python  (24924): [INFO   ] [AndroidMediaLifecycle] Android ForegroundService start requested (confirmed=False)
+12-05 23:00:24.411 I/python  (26662): Initializing Python for Android
+12-05 23:00:24.411 I/python  (26662): Setting additional env vars from p4a_env_vars.txt
+12-05 23:00:24.412 I/python  (26662): Changing directory to '/data/user/0/org.shivam.music.melodify/files/app'
+12-05 23:00:24.413 I/python  (26662): Preparing to initialize python
+12-05 23:00:24.414 I/python  (26662): _python_bundle dir exists
+12-05 23:00:24.414 I/python  (26662): set wchar paths...
+12-05 23:00:24.510 I/python  (26662): Initialized python
+12-05 23:00:27.887 I/python  (24924): [INFO   ] [LyricsService] Lyrics found via LRCLIB: Kesariya - Arijit Singh, Amitabh Bhattacharya (Pagalworld.pw) (query={'track_name': 'Kesariya'}, score=6, synced=True)

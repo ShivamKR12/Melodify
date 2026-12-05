@@ -163,7 +163,7 @@
   3. Add `.github/workflows/test.yml` to run rules-parity checks, parallel unit/integration/fuzz/bridge suites, and mutation testing automatically in GitHub Actions.
 
 ### DEC-023 — Dual Startup + Frame-Pacing Optimization (`home_ui_snapshot`, Pre-Baked Assets, GPU Shader) & Play/Pause-Only Spinner Scope (`OI-014` / `OI-017` / `OI-019`)
-- **Status:** Implemented & Headless/GL-Verified (`2026-12-05`; live GL FBO capture + parallel/mutation test verification complete; physical Android device pass pending USB reconnect)
+- **Status:** Implemented, CI-Verified & Device-Verified ✅ (`2026-12-05`; `73d3d46` verified on Samsung `SM_A176B` / `RZCY91AQGKW`, evidence in `docs/device_pass/20261205_73d3d46/`, live GL FBO + CI run `47547708830`)
 - **Why:**
   1. Both faster Frame-1 startup (`import/init/build`) and smooth 60/120 FPS frame pacing (GPU shader + staggered UI commits) are complementary and belong together.
   2. `<ShimmerLoading>` drew inside `canvas.after:` AFTER `StencilView`'s `StencilPop` and inherited `StencilView`'s rectangular `Rectangle` mask, leaving the sweeping highlight `Rectangle` unclipped outside rounded placeholder shapes.
