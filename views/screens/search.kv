@@ -622,10 +622,10 @@
                                 viewclass: "TrackListItem"
                                 data: []
                                 size_hint_y: None
-                                height: (dp(64) + dp(8)) * len(self.data)
+                                height: (dp(72) + dp(8)) * len(self.data)
                                 opacity: 1 if self.data else 0
                                 RecycleBoxLayout:
-                                    default_size: None, dp(64)
+                                    default_size: None, dp(72)
                                     default_size_hint: 1, None
                                     size_hint_y: None
                                     height: self.minimum_height

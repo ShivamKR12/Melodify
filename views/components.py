@@ -607,12 +607,21 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         self._swipe_reset()
         # A tap released just outside a recycled row must still dispatch on_release.
         self.always_release = True
+        self.bind(size=self._sync_containers)
 
     def _sync_containers(self, *args):
         if "leading_container" in self.ids:
             self.ids.leading_container.width = dp(40)
         if "trailing_container" in self.ids:
             self.ids.trailing_container.width = dp(24) if self.source_icon else 0
+        self.do_layout()
+        if "text_container" in self.ids:
+            self.ids.text_container.do_layout()
+
+    def on_kv_post(self, base_widget):
+        super().on_kv_post(base_widget)
+        self._sync_containers()
+        Clock.schedule_once(self._sync_containers, 0)
 
     def on_source_icon(self, *args):
         Clock.schedule_once(self._sync_containers, 0)
@@ -622,6 +631,7 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         if "source_icon" not in data:
             self.source_icon = ""
         res = super().refresh_view_attrs(rv, index, data)
+        self._sync_containers()
         Clock.schedule_once(self._sync_containers, 0)
         return res
     
@@ -980,10 +990,14 @@ Builder.load_string('''
 
     MDListItemHeadlineText:
         text: root.title
+        max_lines: 1
+        shorten: True
         font_name: app.resolved_unicode_font_name
 
     MDListItemSupportingText:
         text: root.artist
+        max_lines: 1
+        shorten: True
         font_name: app.resolved_unicode_font_name
 
     MDListItemTrailingIcon:
@@ -1500,29 +1514,37 @@ Builder.load_string('''
         PopMatrix
 
 <ShimmerLoading>:
-    # Rounded stencil mask matches the skeleton border radius so the sweeping
-    # highlight band never peeks past curved corners.
+    # Symmetric rounded stencil mask with clamped radius so zero-size hidden widgets
+    # never emit degenerate corner arcs in OpenGL ES (Android Adreno / Mali).
     canvas.before:
         Clear
         StencilPush
         RoundedRectangle:
             pos: self.pos
-            size: self.size
-            radius: root.radius
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
         StencilUse
     canvas:
         Color:
-            rgba: root.base_color
+            rgba: root.base_color if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0, 0, 0, 0]
         RoundedRectangle:
             pos: self.pos
-            size: self.size
-            radius: root.radius
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
         Color:
-            rgba: root.highlight_color
+            rgba: root.highlight_color if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0, 0, 0, 0]
         Rectangle:
             texture: root._shimmer_tex
             pos: (self.x - self.width * 0.5 + root._progress * self.width * 2.0), self.y
-            size: (self.width * 0.5, self.height)
+            size: (self.width * 0.5, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+    canvas.after:
+        Clear
+        StencilUnUse
+        RoundedRectangle:
+            pos: self.pos
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
+        StencilPop
 
 <PlayerTimelineSlider>:
     canvas:
@@ -1935,11 +1957,12 @@ class SleeveFanWidget(Widget):
         self._rebuild_retries = 0
         for prop in ("artworks", "ring_color", "round_covers"):
             self.bind(**{prop: self._schedule_rebuild})
-        self.bind(size=self._schedule_rebuild)
+        self.bind(pos=self._schedule_rebuild, size=self._schedule_rebuild)
         Clock.schedule_once(self._rebuild, 0)
 
     def _schedule_rebuild(self, *args):
-        Clock.schedule_once(lambda dt: self._rebuild(), 0)
+        Clock.unschedule(self._rebuild)
+        Clock.schedule_once(self._rebuild, 0)
 
     _TEX_CACHE = {}
 

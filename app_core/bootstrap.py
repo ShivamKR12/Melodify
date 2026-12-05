@@ -256,6 +256,15 @@ class AppBootstrap:
         apply_simpmusic_theme(app)
         self.refresh_home_header_texture()
         self.refresh_player_background_texture()
+        try:
+            art_fallback = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "album_art.png")
+            if os.path.isfile(art_fallback):
+                from kivy.loader import Loader
+                from kivy.core.image import Image as CoreImage
+
+                Loader.loading_image = CoreImage(art_fallback)
+        except Exception:
+            pass
 
         # NOTE: Do NOT override font_styles with AppUnicodeFont here.
         # NotoSansDevanagari-VF.ttf lacks Latin glyphs and causes all English
