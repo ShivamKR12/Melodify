@@ -1491,16 +1491,26 @@ Builder.load_string('''
             cap: 'round'
         Color:
             rgba: root.color
-        # YouTube-style smooth growing/shrinking open arc with rounded caps
+        # YouTube-style smooth growing/shrinking open arc with rounded caps (gapless along arc)
         Line:
             circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), root.arc_angle, root.arc_angle + 45.0 + 215.0 * (1.0 - abs(2.0 * root.arc_progress - 1.0)))
             width: root.line_width
             cap: 'round'
-            dashes: [max(dp(4), max(root.width, root.height) * 3.15), dp(1)]
+            dashes: [max(dp(12), max(root.width, root.height) * 4.0), 0.001]
         PopMatrix
 
 <ShimmerLoading>:
-    canvas.after:
+    # Rounded stencil mask matches the skeleton border radius so the sweeping
+    # highlight band never peeks past curved corners.
+    canvas.before:
+        Clear
+        StencilPush
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: root.radius
+        StencilUse
+    canvas:
         Color:
             rgba: root.base_color
         RoundedRectangle:
@@ -1508,7 +1518,7 @@ Builder.load_string('''
             size: self.size
             radius: root.radius
         Color:
-            rgba: (1, 1, 1, 1)
+            rgba: root.highlight_color
         Rectangle:
             texture: root._shimmer_tex
             pos: (self.x - self.width * 0.5 + root._progress * self.width * 2.0), self.y
@@ -1598,19 +1608,115 @@ class AnimatedBackground(Widget):
         self.mesh.indices = indices
 
         self._tick_event = None
+        self._gpu_shader_active = False
+        self._shader_ctx = None
+        self._shader_rect = None
+        self._init_gpu_shader()
         self.bind(pos=self._update_geom, size=self._update_geom)
         self.bind(color_primary=self._update_colors, color_secondary=self._update_colors, color_tertiary=self._update_colors)
         self.bind(is_active=self._on_active_change, variation=self._on_variation_change)
         Clock.schedule_once(lambda dt: self._sync_tick_state(), 0.5)
+
+    def _init_gpu_shader(self):
+        """Attach a procedural GLSL fragment shader on live OpenGL/GLES runs for zero-CPU per-frame waves."""
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            return
+        try:
+            from kivy.graphics import RenderContext
+
+            fs = """
+$HEADER$
+uniform float u_time;
+uniform vec2 u_pos;
+uniform vec2 u_size;
+uniform vec4 u_c1;
+uniform vec4 u_c2;
+uniform vec4 u_c3;
+uniform float u_mode;
+void main(void) {
+    vec2 res = max(u_size, vec2(10.0, 10.0));
+    vec2 uv = clamp(tex_coord0, 0.0, 1.0);
+    if (u_mode > 1.5 && u_mode < 2.5) {
+        vec2 center = vec2(0.5, 0.55) * res;
+        vec2 d = (uv * res) - center;
+        float dist = length(d);
+        float w1 = sin(dist * 0.015 - u_time * 2.0);
+        float w2 = cos((d.x + d.y) * 0.01 + u_time * 1.2);
+        float b = (w1 * 0.5 + 0.5) * 0.7 + (w2 * 0.5 + 0.5) * 0.3;
+        vec3 col = vec3(
+            u_c1.r * b + u_c2.r * (1.0 - b),
+            u_c1.g * b + u_c2.g * (1.0 - b),
+            u_c1.b * b + u_c3.b * (1.0 - b)
+        );
+        float a = min(0.65, (u_c1.a + u_c2.a) * 0.5 * (0.8 + 0.2 * w1));
+        gl_FragColor = vec4(col, a);
+    } else if (u_mode >= 2.5) {
+        float rib = sin(uv.x * 3.5 + u_time * 0.8) + cos(uv.y * 2.0 - u_time * 0.6);
+        float b = clamp(rib * 0.25 + 0.5, 0.0, 1.0);
+        vec3 col = vec3(
+            u_c1.r * b + u_c3.r * (1.0 - b),
+            u_c2.g * b + u_c1.g * (1.0 - b),
+            u_c3.b * b + u_c2.b * (1.0 - b)
+        );
+        float a = 0.45 + 0.15 * sin(u_time * 0.5 + uv.x * 2.0);
+        gl_FragColor = vec4(col, a);
+    } else {
+        vec2 rot = vec2(0.5 + 0.25 * sin(u_time * 0.6), 0.5 + 0.25 * cos(u_time * 0.5));
+        float b = clamp(1.0 - length(uv - rot), 0.0, 1.0);
+        vec3 col = vec3(
+            u_c1.r * uv.x + u_c2.r * (1.0 - uv.x),
+            u_c2.g * uv.y + u_c3.g * (1.0 - uv.y),
+            u_c3.b * b + u_c1.b * (1.0 - b)
+        );
+        gl_FragColor = vec4(col, 0.55);
+    }
+}
+"""
+            ctx = RenderContext(
+                use_parent_projection=True,
+                use_parent_modelview=True,
+                use_parent_frag_modelview=True,
+            )
+            ctx.shader.fs = fs
+            if not ctx.shader.success:
+                return
+            with ctx:
+                Color(1, 1, 1, 1)
+                self._shader_rect = Rectangle(pos=self.pos, size=self.size)
+            overlay_idx = self.canvas.before.children.index(self._overlay_col)
+            self.canvas.before.insert(overlay_idx, ctx)
+            self._shader_ctx = ctx
+            self._gpu_shader_active = True
+            self._sync_shader_uniforms()
+            self.mesh.vertices = []
+        except Exception:
+            self._shader_ctx = None
+            self._gpu_shader_active = False
+
+    def _sync_shader_uniforms(self):
+        if not self._gpu_shader_active or self._shader_ctx is None:
+            return
+        mode = 2.0 if self.variation == "ripple" else (3.0 if self.variation == "aurora" else 1.0)
+        self._shader_ctx["u_time"] = float(self._t)
+        self._shader_ctx["u_pos"] = [float(self.x), float(self.y)]
+        self._shader_ctx["u_size"] = [float(max(10, self.width)), float(max(10, self.height))]
+        self._shader_ctx["u_c1"] = [float(x) for x in self.color_primary]
+        self._shader_ctx["u_c2"] = [float(x) for x in self.color_secondary]
+        self._shader_ctx["u_c3"] = [float(x) for x in self.color_tertiary]
+        self._shader_ctx["u_mode"] = mode
 
     def _update_geom(self, *args):
         self._bg_rect.pos = self.pos
         self._bg_rect.size = self.size
         self._overlay_rect.pos = self.pos
         self._overlay_rect.size = self.size
+        if self._shader_rect is not None:
+            self._shader_rect.pos = self.pos
+            self._shader_rect.size = self.size
+        self._sync_shader_uniforms()
 
     def _update_colors(self, *args):
-        pass
+        self._sync_shader_uniforms()
 
     def _sync_tick_state(self):
         from kivymd.app import MDApp
@@ -1621,7 +1727,7 @@ class AnimatedBackground(Widget):
 
         should_run = self.is_active and (self.variation != "off") and is_player_current
         if should_run and self._tick_event is None:
-            self._tick_event = Clock.schedule_interval(self._tick, 1.0 / 25.0)
+            self._tick_event = Clock.schedule_interval(self._tick_render, 1.0 / 30.0)
         elif not should_run and self._tick_event is not None:
             Clock.unschedule(self._tick_event)
             self._tick_event = None
@@ -1630,7 +1736,7 @@ class AnimatedBackground(Widget):
 
     def start_animation(self):
         if self._tick_event is None and self.is_active and self.variation != "off":
-            self._tick_event = Clock.schedule_interval(self._tick, 1.0 / 25.0)
+            self._tick_event = Clock.schedule_interval(self._tick_render, 1.0 / 30.0)
 
     def stop_animation(self):
         if self._tick_event is not None:
@@ -1638,6 +1744,7 @@ class AnimatedBackground(Widget):
             self._tick_event = None
 
     def _on_variation_change(self, instance, variation):
+        self._sync_shader_uniforms()
         self._sync_tick_state()
 
     def _on_active_change(self, instance, active):
@@ -1646,7 +1753,7 @@ class AnimatedBackground(Widget):
             self.mesh.vertices = []
         else:
             self._sync_tick_state()
-            self._tick(0.016)
+            self._tick_render(0.016)
 
     def _apply_extracted_colors(self, p, s, t):
         self.color_primary = p
@@ -1696,6 +1803,26 @@ class AnimatedBackground(Widget):
         self.color_primary = p
         self.color_secondary = s
         self.color_tertiary = t
+
+    def _tick_render(self, dt):
+        """Run GPU fragment shader uniform updates when available, else fallback CPU mesh."""
+        if not self.is_active or self.variation == "off":
+            self.stop_animation()
+            if self.mesh.vertices:
+                self.mesh.vertices = []
+            return
+        if self._gpu_shader_active and self._shader_ctx is not None:
+            from kivymd.app import MDApp
+
+            app = MDApp.get_running_app()
+            if app and hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+                if app.root.ids.screen_manager.current not in ("player", "lyrics"):
+                    self.stop_animation()
+                    return
+            self._t += dt * self.speed
+            self._sync_shader_uniforms()
+            return
+        self._tick(dt)
 
     def _tick(self, dt):
         if not self.is_active or self.variation == "off":
@@ -1934,35 +2061,36 @@ class ShimmerLoading(StencilView):
         Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
     def _build_shimmer_texture(self):
-        """Build or reuse a shared 64x1 gradient texture: transparent -> highlight -> transparent."""
-        from kivy.graphics.texture import Texture
-
-        r, g, b, a = self.highlight_color
-        cache_key = (round(float(r), 3), round(float(g), 3), round(float(b), 3), round(float(a), 3))
-        cached = self._SHIMMER_TEX_CACHE.get(cache_key)
+        """Load the pre-baked 64x1 shimmer band texture once, falling back to procedural build."""
+        cached = self._SHIMMER_TEX_CACHE.get("band")
         if cached is not None:
             return cached
+
+        band_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "shimmer_band.png")
+        if os.path.isfile(band_path):
+            try:
+                tex = CoreImage(band_path).texture
+                if tuple(tex.size) == (64, 1):
+                    self._SHIMMER_TEX_CACHE["band"] = tex
+                    return tex
+            except Exception:
+                pass
+
+        from kivy.graphics.texture import Texture
 
         width = 64
         buf = bytearray()
         for i in range(width):
             t = i / (width - 1)
             alpha = (1.0 - abs(2.0 * t - 1.0)) ** 1.5
-            buf.extend(
-                (
-                    int(max(0.0, min(1.0, r)) * 255),
-                    int(max(0.0, min(1.0, g)) * 255),
-                    int(max(0.0, min(1.0, b)) * 255),
-                    int(max(0.0, min(1.0, a)) * alpha * 255),
-                )
-            )
+            buf.extend((255, 255, 255, int(alpha * 255)))
         tex = Texture.create(size=(width, 1), colorfmt="rgba")
         tex.blit_buffer(bytes(buf), colorfmt="rgba", bufferfmt="ubyte")
-        self._SHIMMER_TEX_CACHE[cache_key] = tex
+        self._SHIMMER_TEX_CACHE["band"] = tex
         return tex
 
     def _on_colors(self, instance, value):
-        self._shimmer_tex = self._build_shimmer_texture()
+        pass
 
     def _should_animate(self) -> bool:
         if not (

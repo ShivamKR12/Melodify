@@ -138,10 +138,31 @@ class AppBootstrap:
         self.app = app
         self._search_ph_index = -1
 
+    def _load_baked_texture(self, filename: str):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", filename)
+        if not os.path.isfile(path):
+            return None
+        try:
+            from kivy.core.image import Image as CoreImage
+
+            tex = CoreImage(path).texture
+            tex.min_filter = "linear"
+            tex.mag_filter = "linear"
+            return tex
+        except Exception:
+            return None
+
     def refresh_home_header_texture(self, *args) -> None:
-        """Rebuilds the Home header gradient texture (primaryContainer -> background)."""
+        """Load pre-baked Home header gradient texture when using default Indigo, else build dynamically."""
         app = self.app
         try:
+            if getattr(app.theme_cls, "primary_palette", "Indigo") == "Indigo":
+                baked_name = "home_header_dark.png" if app.theme_cls.theme_style == "Dark" else "home_header_light.png"
+                baked = self._load_baked_texture(baked_name)
+                if baked is not None:
+                    app.home_header_texture = baked
+                    return
+
             from kivy.graphics.texture import Texture
 
             primary = list(app.theme_cls.primaryColor)
@@ -169,12 +190,17 @@ class AppBootstrap:
             app_logger.debug(f"home header gradient error: {e}")
 
     def refresh_player_background_texture(self, *args) -> None:
-        """Rebuilds the Now Playing palette gradient texture (artwork dominant -> #121212)."""
+        """Load pre-baked Now Playing gradient on default palette, else compute from artwork colors."""
         app = self.app
         try:
-            from kivy.graphics.texture import Texture
-
             palette = get_active_palette()
+            if not (palette and getattr(app, "extract_artwork_colors", True)):
+                baked = self._load_baked_texture("player_bg_default.png")
+                if baked is not None:
+                    app.player_background_texture = baked
+                    return
+
+            from kivy.graphics.texture import Texture
             if palette and getattr(app, "extract_artwork_colors", True):
                 if "dark_primary" in palette and palette["dark_primary"]:
                     top = list(palette["dark_primary"])
@@ -337,23 +363,46 @@ class AppBootstrap:
             return
 
         # Unified interactive startup (Desktop & Android):
-        # Branded presplash / light clearcolor hands directly to Home shimmer with bottom_nav
-        # kept hidden until the off-thread DB snapshot populates, eliminating the second SplashScreen.
+        # 1) Restore persisted home_ui_snapshot immediately when present (stale-while-revalidate),
+        #    or hold the unified Home shimmer until the off-thread DB snapshot finishes.
+        # 2) Silently refresh live DB shelves in the background afterward.
         app._home_visible = True
         app._home_db_ready = False
-        app.home_loading = True
         app._splash_completed = False
         app.splash_completed = False
 
-        app.load_search_history_from_db()
+        snapshot_applied = False
+        try:
+            snapshot_applied = bool(app.catalog.restore_home_ui_snapshot())
+        except Exception:
+            snapshot_applied = False
+
+        app.home_loading = not snapshot_applied
+        if snapshot_applied:
+            app._splash_completed = True
+            app.splash_completed = True
+            app.sync_nav_bar("home")
+            get_telemetry().record_startup_stage("splash_ready")
+            get_telemetry().mark_cold_startup_complete()
+
+        Clock.schedule_once(lambda dt: app.load_search_history_from_db(), 0.02)
         app._stage_3_apply_initial_theme(0)
         Clock.schedule_interval(self.cycle_search_placeholder, 3.0)
 
         def _home_ready():
             app._home_db_ready = True
-            Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
+            if app.home_loading:
+                Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
+            else:
+                Clock.schedule_once(lambda _dt: app.populate_home_screen_data(), 0.05)
 
         app.catalog.prefetch_home_db_async(_home_ready)
+        if snapshot_applied:
+            Clock.schedule_once(app._stage_4_background_tasks, 0.25)
+            Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.35)
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.08), 0.12
+            )
 
     def _finish_home_loading(self, dt=None) -> None:
         """Clear the Home shimmer once Home is visible AND its DB snapshot is ready."""

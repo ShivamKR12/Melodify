@@ -211,10 +211,11 @@ DEFAULT_TRACKS_SEED = [
 ]
 
 class PlaylistModel(EventDispatcher):
-    def __init__(self, **kwargs):
+    def __init__(self, auto_load: bool = True, **kwargs):
         super().__init__(**kwargs)
         self.tracks = []
-        self.load_from_db()
+        if auto_load:
+            self.load_from_db()
 
     def load_from_db(self):
         """Load songs from SQLite database, strictly filtering out podcasts."""

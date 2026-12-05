@@ -50,6 +50,12 @@ class CatalogCoordinator:
 
     def prefetch_home_db(self) -> dict[str, Any]:
         """Read all Home-shelf data off the UI thread (GEMINI.md §10/§13)."""
+        app = self.app
+        if getattr(app, "playlist_model", None) is not None and not app.playlist_model.tracks:
+            try:
+                app.playlist_model.load_from_db()
+            except Exception as exc:
+                app_logger.debug(f"Deferred playlist_model load failed: {exc}")
         cache: dict[str, Any] = {}
         jobs = {
             "top_artists": (resolve_symbol("get_top_artists", db_mod.get_top_artists), (1,)),
@@ -268,6 +274,95 @@ class CatalogCoordinator:
         except Exception as e:
             app_logger.error(f"Error loading analytics data: {e}")
 
+    @staticmethod
+    def _serialize_shelf_items(items: list) -> list:
+        out = []
+        for item in items or []:
+            t_obj = item.get("track_obj")
+            t_dict = t_obj.to_dict() if (t_obj and hasattr(t_obj, "to_dict")) else None
+            out.append({
+                "title": item.get("title", ""),
+                "artist": item.get("artist", ""),
+                "artwork": item.get("artwork", "album_art.png"),
+                "text": item.get("text", item.get("title", "")),
+                "name": item.get("name", ""),
+                "subtitle": item.get("subtitle", ""),
+                "track_dict": t_dict,
+            })
+        return out
+
+    def save_home_ui_snapshot(self, home) -> None:
+        """Persist current rendered Home shelves cleanly off the UI thread for instant next startup."""
+        try:
+            shelf_ids = (
+                "quick_picks_list", "listen_again_list", "mood_playlists_list",
+                "trending_list", "featured_list", "home_podcasts_list",
+                "forgotten_favorites_list", "daily_mix_list",
+            )
+            label_ids = (
+                "quick_picks_kicker", "quick_picks_title", "listen_again_kicker", "listen_again_title",
+                "trending_kicker", "trending_title", "featured_kicker", "featured_title",
+                "forgotten_favorites_kicker", "forgotten_favorites_title", "daily_mix_kicker", "daily_mix_title",
+            )
+            snap = {
+                "labels": {lid: home.ids[lid].text for lid in label_ids if lid in home.ids},
+                "shelves": {
+                    sid: self._serialize_shelf_items(list(getattr(home.ids[sid], "data", []) or []))
+                    for sid in shelf_ids
+                    if sid in home.ids
+                },
+            }
+            threading.Thread(
+                target=lambda: db_mod.save_cache_payload("home_ui_snapshot", snap),
+                daemon=True,
+                name="SaveHomeSnapshot",
+            ).start()
+        except Exception as exc:
+            app_logger.debug(f"save_home_ui_snapshot skipped: {exc}")
+
+    def restore_home_ui_snapshot(self) -> bool:
+        """Hydrate Home immediately from the saved UI snapshot without blocking on full DB scans."""
+        app = self.app
+        if not hasattr(app, "root") or not app.root or "screen_manager" not in app.root.ids:
+            return False
+        snap = db_mod.load_cache_payload("home_ui_snapshot")
+        if not isinstance(snap, dict):
+            return False
+        shelves = snap.get("shelves") or {}
+        if not shelves.get("quick_picks_list"):
+            return False
+        home = app.root.ids.screen_manager.get_screen("home")
+        app.home_greeting = app.get_greeting()
+        for lid, txt in (snap.get("labels") or {}).items():
+            if lid in home.ids and txt:
+                home.ids[lid].text = str(txt)
+        for sid, raw_items in shelves.items():
+            if sid not in home.ids or not isinstance(raw_items, list):
+                continue
+            rebuilt = []
+            for row in raw_items:
+                if not isinstance(row, dict):
+                    continue
+                if row.get("name"):
+                    rebuilt.append({
+                        "name": row.get("name", ""),
+                        "subtitle": row.get("subtitle", ""),
+                        "artwork": row.get("artwork", "album_art.png"),
+                    })
+                else:
+                    td = row.get("track_dict")
+                    t_obj = TrackModel.from_dict(td) if isinstance(td, dict) else None
+                    rebuilt.append({
+                        "title": row.get("title", ""),
+                        "artist": row.get("artist", ""),
+                        "artwork": row.get("artwork", "album_art.png"),
+                        "track_obj": t_obj,
+                        "text": row.get("text", row.get("title", "")),
+                    })
+            if rebuilt:
+                home.ids[sid].data = rebuilt
+        return True
+
     def populate_home_screen_data(self) -> None:
         app = self.app
         if not hasattr(app, "root") or not app.root or not hasattr(app.root, "ids") or "screen_manager" not in app.root.ids:
@@ -421,7 +516,6 @@ class CatalogCoordinator:
                 pass
             if not trending_tracks:
                 trending_tracks = tracks[::-1][:shelf_limit]
-            _set_rv_data("trending_list", [self._track_card_data(t) for t in trending_tracks[:shelf_limit]])
 
             featured_tracks = []
             try:
@@ -441,7 +535,6 @@ class CatalogCoordinator:
                     pass
             if not featured_tracks:
                 featured_tracks = tracks[::2] + tracks[1::2]
-            _set_rv_data("featured_list", [self._track_card_data(t) for t in featured_tracks[:shelf_limit]])
 
             pod_items = []
             try:
@@ -471,7 +564,6 @@ class CatalogCoordinator:
                             })
             except Exception:
                 pass
-            _set_rv_data("home_podcasts_list", pod_items[:shelf_limit])
 
             forgotten_tracks = []
             try:
@@ -484,7 +576,6 @@ class CatalogCoordinator:
                 pass
             if not forgotten_tracks:
                 forgotten_tracks = tracks[::-1][:shelf_limit]
-            _set_rv_data("forgotten_favorites_list", [self._track_card_data(t) for t in forgotten_tracks[:shelf_limit]])
 
             daily_mix_tracks = []
             try:
@@ -497,7 +588,20 @@ class CatalogCoordinator:
                 pass
             if not daily_mix_tracks:
                 daily_mix_tracks = (tracks[1::2] + tracks[::2])[:shelf_limit]
-            _set_rv_data("daily_mix_list", [self._track_card_data(t) for t in daily_mix_tracks[:shelf_limit]])
+
+            def _apply_lower_shelves(_dt=None):
+                _set_rv_data("trending_list", [self._track_card_data(t) for t in trending_tracks[:shelf_limit]])
+                _set_rv_data("featured_list", [self._track_card_data(t) for t in featured_tracks[:shelf_limit]])
+                _set_rv_data("home_podcasts_list", pod_items[:shelf_limit])
+                _set_rv_data("forgotten_favorites_list", [self._track_card_data(t) for t in forgotten_tracks[:shelf_limit]])
+                _set_rv_data("daily_mix_list", [self._track_card_data(t) for t in daily_mix_tracks[:shelf_limit]])
+                self.save_home_ui_snapshot(home)
+
+            if os.environ.get("KIVY_HEADLESS") == "1":
+                _apply_lower_shelves()
+            else:
+                # Spread lower-shelf RecycleView commits to the next frame so Frame 1 stays under 16.67 ms
+                Clock.schedule_once(_apply_lower_shelves, 0)
 
             if os.environ.get("KIVY_HEADLESS") != "1":
                 threading.Thread(target=app._bg_fetch_dynamic_recommendations, args=(app.home_mood,), daemon=True).start()
@@ -563,6 +667,7 @@ class CatalogCoordinator:
             if all_new_tracks:
                 ensure_dl = resolve_symbol("ensure_artworks_downloaded", media_utils.ensure_artworks_downloaded)
                 ensure_dl(all_new_tracks, on_track_updated=app.on_artwork_downloaded)
+            self.save_home_ui_snapshot(home)
         except Exception as e:
             app_logger.warning(f"_apply_dynamic_shelves error: {e}")
 

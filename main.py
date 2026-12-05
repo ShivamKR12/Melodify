@@ -172,6 +172,7 @@ class MusicApp(MDApp):
 
     album_loading = BooleanProperty(False)
     podcasts_loading = BooleanProperty(False)
+    artwork_loading = BooleanProperty(False)
 
     home_mood = StringProperty("All")
     home_greeting = StringProperty("Welcome back")
@@ -239,6 +240,17 @@ class MusicApp(MDApp):
     @property
     def cache_dir(self):
         return get_cache_dir()
+
+    def _get_listen_together_service(self):
+        svc_box = getattr(self, "services", None)
+        return svc_box.listen_together_service if svc_box is not None else None
+
+    def _set_listen_together_service(self, value):
+        svc_box = getattr(self, "services", None)
+        if svc_box is not None:
+            svc_box.listen_together_service = value
+
+    listen_together_service = property(_get_listen_together_service, _set_listen_together_service)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

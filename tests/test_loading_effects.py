@@ -159,13 +159,21 @@ def run_test(on_complete=None):
         # cause of the 2026-12-02 device regression (Home was fully dead).
         # Checked at the end (below) once the Player screen exists too.
 
-        # 6. Player BUFFERING caption
+        # 6. Now Playing artwork uses rounded ShimmerLoading (never a buffering spinner),
+        # while YouTubeLoadingCircle is scoped exclusively to playback play/pause buttons.
         app.switch_screen("player")
         player = sm.get_screen("player")
-        assert "buffering_caption" in player.ids, "Player missing buffering_caption"
-        assert player.ids.buffering_caption.text == "BUFFERING", "Caption must read BUFFERING"
-        results["buffering_caption"] = True
-        print("  [PASS] Player buffering badge renders the BUFFERING caption.")
+        assert "artwork_loading_shimmer" in player.ids, "Player missing artwork_loading_shimmer"
+        assert "player_buffering_badge" not in player.ids, "Artwork must not show central buffering badge spinner"
+        art_shimmer = player.ids.artwork_loading_shimmer
+        app.artwork_loading = True
+        assert art_shimmer.opacity == 1 and art_shimmer.disabled is False and art_shimmer.width > 0
+        app.artwork_loading = False
+        assert art_shimmer.opacity == 0 and art_shimmer.disabled is True and art_shimmer.width == 0
+        # Verify ShimmerLoading renders inside canvas (before StencilPop in canvas.after) so StencilView clips it
+        assert len(shimmer.canvas.children) > 0, "ShimmerLoading must draw in canvas for StencilView clipping"
+        results["artwork_shimmer_and_clipping"] = True
+        print("  [PASS] Now Playing artwork uses clipped ShimmerLoading (spinner scoped to play/pause buttons).")
 
         def _reachable(widget):
             node = widget.parent

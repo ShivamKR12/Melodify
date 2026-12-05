@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from typing import Any, Callable, Optional
 
 from controllers.player_controller import PlayerController
 from models import database as db_module
 from models.track_model import PlaylistModel
-from services.listen_together_service import ListenTogetherService
 from services.logger import app_logger, init_logging
 
 
@@ -49,30 +49,42 @@ class ServiceContainer:
     def __init__(self, app: Any):
         self.app = app
         self.repository = MusicRepository()
-        self.listen_together_service: Optional[ListenTogetherService] = None
+        self._listen_together_service = None
         self.playlist_model: Optional[PlaylistModel] = None
         self.player_controller: Optional[PlayerController] = None
         self._provider_router = None
         self._recommendation_engine = None
 
+    @property
+    def listen_together_service(self):
+        if self._listen_together_service is None:
+            from services.listen_together_service import ListenTogetherService
+
+            app = self.app
+            svc = ListenTogetherService()
+            svc.on_state_changed = app.on_listen_together_state_changed
+            svc.on_members_updated = app.on_listen_together_members_updated
+            svc.on_playback_sync_received = app.on_listen_together_playback_sync
+            svc.on_toast_requested = app.show_toast
+            self._listen_together_service = svc
+            app.listen_together_service = svc
+        return self._listen_together_service
+
+    @listen_together_service.setter
+    def listen_together_service(self, value):
+        self._listen_together_service = value
+
     def initialize_core_services(self) -> None:
-        """Initialize SQLite DB worker, logging, Listen Together, models, and PlayerController."""
-        app = self.app
+        """Initialize SQLite DB worker and logging cleanly before UI build."""
         self.repository.init_storage()
         init_logging()
         app_logger.info("Initializing MusicApp components...")
 
-        self.listen_together_service = ListenTogetherService()
-        app.listen_together_service = self.listen_together_service
-        self.listen_together_service.on_state_changed = app.on_listen_together_state_changed
-        self.listen_together_service.on_members_updated = app.on_listen_together_members_updated
-        self.listen_together_service.on_playback_sync_received = app.on_listen_together_playback_sync
-        self.listen_together_service.on_toast_requested = app.show_toast
-
     def wire_player_stack(self) -> None:
         """Instantiate PlaylistModel and PlayerController after state hydration, and bind UI hooks."""
         app = self.app
-        self.playlist_model = PlaylistModel()
+        is_headless = os.environ.get("KIVY_HEADLESS") == "1"
+        self.playlist_model = PlaylistModel(auto_load=is_headless)
         app.playlist_model = self.playlist_model
 
         self.player_controller = PlayerController()

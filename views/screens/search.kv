@@ -591,13 +591,6 @@
                                 MDBoxLayout:
                                     orientation: "horizontal"
                                     spacing: "12dp"
-                                    YouTubeLoadingCircle:
-                                        size_hint: None, None
-                                        size: dp(26), dp(26)
-                                        pos_hint: {"center_y": .5}
-                                        active: bool(app.search_loading)
-                                        color: app.theme_cls.primaryColor
-                                        line_width: dp(2.8)
                                     MDLabel:
                                         text: "Searching YouTube & JioSaavn..."
                                         font_style: "Body"

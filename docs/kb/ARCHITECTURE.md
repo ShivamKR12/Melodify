@@ -29,18 +29,18 @@
 _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
-- `main.py` (474L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, build, on_start...)
+- `main.py` (486L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, _get_listen_together_service, _set_listen_together_service...)
 
 ### App Coordinators (`app_core/`)
-- `app_core/bootstrap.py` (491L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(refresh_home_header_texture, refresh_player_background_texture, build_root, on_start, start_warmup_pipeline...), `resolve_and_register_system_fonts()`
-- `app_core/catalog_coordinator.py` (1473L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
+- `app_core/bootstrap.py` (540L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(_load_baked_texture, refresh_home_header_texture, refresh_player_background_texture, build_root, on_start...), `resolve_and_register_system_fonts()`
+- `app_core/catalog_coordinator.py` (1578L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
 - `app_core/lifecycle.py` (121L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
 - `app_core/lyrics_coordinator.py` (537L) — Synchronized Lyrics Coordinator (Full-Screen SimpMusic View & Inline Player Card). — Symbols: `LyricsCoordinator`(_cleanup_sheet_timers, on_player_time_change, _close_legacy_sheet_if_open, show_lyrics_sheet, show_lyrics...)
 - `app_core/navigation_coordinator.py` (217L) — Navigation Coordinator (ScreenManager stack, transitions, hardware back & nav bar). — Symbols: `NavigationCoordinator`(switch_screen, _sheet_is_open, _close_open_overlays, go_back, on_keyboard...)
-- `app_core/playback_ui_coordinator.py` (504L) — Playback UI, Carousel, File Picker, Queue Sheet, Volume & Listen Together Coordinator. — Symbols: `PlaybackUICoordinator`(on_player_playing_change, on_active_track_change, ensure_player_carousel, sync_player_carousel_track, on_carousel_index...)
+- `app_core/playback_ui_coordinator.py` (518L) — Playback UI, Carousel, File Picker, Queue Sheet, Volume & Listen Together Coordinator. — Symbols: `PlaybackUICoordinator`(_get_initialized_listen_together, on_player_playing_change, on_active_track_change, ensure_player_carousel, sync_player_carousel_track...)
 - `app_core/playlist_options_coordinator.py` (838L) — Playlists, Track Options Sheet, Offline Download & Spotify Import Coordinator. — Symbols: `PlaylistOptionsCoordinator`(show_add_playlist_dialog, show_import_spotify_dialog, import_spotify_playlist, open_playlist, fetch_playlist_tracks_async...)
 - `app_core/search_coordinator.py` (458L) — Multi-Source Search, History, Autocomplete Suggestions & Direct URL Extraction Coordinator. — Symbols: `SearchCoordinator`(clear_search_input, set_search_provider, load_search_history_from_db, clear_search_history, clear_search_results...)
-- `app_core/service_container.py` (99L) — Service Container & Music Repository Boundary (GEMINI.md Section 3). — Symbols: `MusicRepository`(init_storage, get_all_tracks, get_playlist_tracks, get_recently_played, get_recently_added), `ServiceContainer`(initialize_core_services, wire_player_stack, provider_router, recommendation_engine), `resolve_symbol()`
+- `app_core/service_container.py` (111L) — Service Container & Music Repository Boundary (GEMINI.md Section 3). — Symbols: `MusicRepository`(init_storage, get_all_tracks, get_playlist_tracks, get_recently_played, get_recently_added), `ServiceContainer`(listen_together_service, listen_together_service, initialize_core_services, wire_player_stack, provider_router...), `resolve_symbol()`
 - `app_core/settings_coordinator.py` (720L) — Settings, Audio Calibration, Storage Cache, Logging & Preference Dialogs Coordinator. — Symbols: `SettingsCoordinator`(toggle_wifi_only, set_wifi_only, toggle_dark_mode, toggle_theme_style, toggle_extract_artwork_colors...)
 - `app_core/state.py` (164L) — Application State Schema, Presets & Persisted Settings Hydration. — Symbols: `AppState`(init_ui_handles, hydrate_settings_from_db)
 
@@ -50,7 +50,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python 
 ### Data Models & DB Worker (`models/`)
 - `models/database.py` (1452L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `get_db_worker_status()`, `init_db()`
 - `models/db_worker.py` (331L) — Dedicated Single-Writer SQLite Database Worker & Unicode-Safe Text Sanitizer (Priority 5). — Symbols: `DatabaseWorker`(get_active_path, set_db_path, _ensure_started_locked, _get_writer_conn, _run_loop...), `sanitize_text()`, `configure_connection()`
-- `models/track_model.py` (266L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
+- `models/track_model.py` (267L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
 
 ### Services & Audio/Providers (`services/`)
 - `services/activity_telemetry.py` (728L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
@@ -90,7 +90,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python 
 - `utils/theme_utils.py` (311L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`
 
 ### Views Python (`views/`)
-- `views/components.py` (2098L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
+- `views/components.py` (2226L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
 - `views/screens.py` (256L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
 
 ### Android Native Service & Java

@@ -31,9 +31,17 @@ class PlaybackUICoordinator:
     def __init__(self, app: Any):
         self.app = app
 
+    def _get_initialized_listen_together(self) -> Any:
+        app = self.app
+        if isinstance(getattr(type(app), "listen_together_service", None), property):
+            svc_box = getattr(app, "services", None)
+            return getattr(svc_box, "_listen_together_service", None) if svc_box is not None else None
+        return getattr(app, "listen_together_service", None)
+
     def on_player_playing_change(self, instance, is_playing: bool) -> None:
         app = self.app
-        if hasattr(app, "listen_together_service") and app.listen_together_service.is_host and app.listen_together_service.is_connected:
+        lts = self._get_initialized_listen_together()
+        if lts and lts.is_host and lts.is_connected:
             app.broadcast_listen_together_state()
 
     def on_active_track_change(self, instance, track) -> None:
@@ -58,7 +66,8 @@ class PlaybackUICoordinator:
             )
         ):
             app.reload_lyrics_for_active_track()
-        if hasattr(app, "listen_together_service") and app.listen_together_service.is_host and app.listen_together_service.is_connected:
+        lts = self._get_initialized_listen_together()
+        if lts and lts.is_host and lts.is_connected:
             app.broadcast_listen_together_state()
 
     def ensure_player_carousel(self, force_refresh: bool = False) -> None:
@@ -121,7 +130,11 @@ class PlaybackUICoordinator:
             return
 
         active_art = track.album_art if (track and getattr(track, "album_art", None)) else "album_art.png"
-        app._carousel_active_card._fit_img.source = active_art
+        # Show rounded shimmer on the Now Playing artwork until local image resolves (remote URL or pending download)
+        app.artwork_loading = bool(
+            track and (not active_art or str(active_art).startswith(("http://", "https://")))
+        )
+        app._carousel_active_card._fit_img.source = active_art or "album_art.png"
 
         queue = (
             app.player_controller.queue
@@ -431,7 +444,8 @@ class PlaybackUICoordinator:
 
     def broadcast_listen_together_state(self) -> None:
         app = self.app
-        if not hasattr(app, "listen_together_service") or not app.listen_together_service.is_host:
+        lts = self._get_initialized_listen_together()
+        if not lts or not lts.is_host:
             return
         active_t = app.player_controller.active_track
         if not active_t:

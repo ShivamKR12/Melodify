@@ -89,13 +89,6 @@
                     opacity: 1 if app.podcasts_loading else 0
                     height: "24dp" if app.podcasts_loading else 0
                     disabled: not app.podcasts_loading
-                    YouTubeLoadingCircle:
-                        size_hint: None, None
-                        size: dp(18), dp(18)
-                        pos_hint: {"center_y": .5}
-                        active: bool(app.podcasts_loading)
-                        color: app.theme_cls.primaryColor
-                        line_width: dp(2)
                     MDLabel:
                         text: "Loading episodes from YouTube..." if app.podcasts_loading else ""
                         font_style: "Body"
