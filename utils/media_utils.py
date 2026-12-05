@@ -25,7 +25,8 @@ def get_cache_dir():
         path = os.path.join(app.user_data_dir, 'cache')
     else:
         path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'cache')
-    os.makedirs(path, exist_ok=True)
+    if not os.path.isdir(path):
+        os.makedirs(path, exist_ok=True)
     return path
 
 def extract_video_id(url):

@@ -84,13 +84,13 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python 
 - `utils/haptics.py` (86L) — Lightweight cross-platform haptic feedback. — Symbols: `vibrate()`, `tick()`, `confirm()`, `swipe()`
 - `utils/interaction_state.py` (93L) — Reset transient button/ripple feedback when a screen or overlay is dismissed. — Symbols: `reset_transient_feedback()`, `clear_press_feedback()`
 - `utils/local_audio_utils.py` (923L) — Symbols: `is_channel_or_junk()`, `clean_tags()`, `parse_audio_name()`, `extract_embedded_artwork()`, `find_folder_artwork()`
-- `utils/media_utils.py` (396L) — Symbols: `format_time()`, `get_cache_dir()`, `extract_video_id()`, `is_podcast_item()`, `parse_complete_media_metadata()`
+- `utils/media_utils.py` (397L) — Symbols: `format_time()`, `get_cache_dir()`, `extract_video_id()`, `is_podcast_item()`, `parse_complete_media_metadata()`
 - `utils/motion.py` (53L) — Cheap render-only micro-interactions (icon pop, snap-back helpers). — Symbols: `_PopTransform`(_origin, _sync_origin), `pop_widget()`
 - `utils/text_normalization.py` (29L) — Unicode-safe text normalization for cross-provider matching. — Symbols: `normalize_text()`, `titles_match()`
 - `utils/theme_utils.py` (311L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`
 
 ### Views Python (`views/`)
-- `views/components.py` (2249L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
+- `views/components.py` (2250L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
 - `views/screens.py` (256L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
 
 ### Android Native Service & Java

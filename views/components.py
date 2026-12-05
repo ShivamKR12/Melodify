@@ -607,20 +607,22 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         self._swipe_reset()
         # A tap released just outside a recycled row must still dispatch on_release.
         self.always_release = True
-        self.bind(size=self._sync_containers)
 
     def _sync_containers(self, *args):
-        if "leading_container" in self.ids:
-            self.ids.leading_container.width = dp(40)
-        if "trailing_container" in self.ids:
-            self.ids.trailing_container.width = dp(24) if self.source_icon else 0
-        self.do_layout()
-        if "text_container" in self.ids:
-            self.ids.text_container.do_layout()
+        lc = self.ids.get("leading_container")
+        if lc is not None and lc.width != dp(40):
+            lc.width = dp(40)
+        tc_box = self.ids.get("trailing_container")
+        target_tw = dp(24) if self.source_icon else 0
+        if tc_box is not None and tc_box.width != target_tw:
+            tc_box.width = target_tw
+        text_box = self.ids.get("text_container")
+        if text_box is not None and text_box.width > 0 and text_box.children:
+            if any(abs(c.x - text_box.x) > 2 or abs(c.width - text_box.width) > 2 for c in text_box.children):
+                text_box._trigger_layout()
 
     def on_kv_post(self, base_widget):
         super().on_kv_post(base_widget)
-        self._sync_containers()
         Clock.schedule_once(self._sync_containers, 0)
 
     def on_source_icon(self, *args):
@@ -631,7 +633,6 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         if "source_icon" not in data:
             self.source_icon = ""
         res = super().refresh_view_attrs(rv, index, data)
-        self._sync_containers()
         Clock.schedule_once(self._sync_containers, 0)
         return res
     
