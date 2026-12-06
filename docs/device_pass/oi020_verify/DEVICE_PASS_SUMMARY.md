@@ -3,6 +3,10 @@
 **Device:** RZCY91AQGKW (SM-A176B, Android 16 / SDK 37)
 **APK:** built by GitHub Actions run `47611412027`, commit `432ba0c`
 **Date:** 2026-12-06
+**Important:** Antigravity landed `46bcc33` after this APK (3-button dialog overflow fix,
+Rule-12 collapse on `history_header_box`, tinted filter button, Mood-card FBO reduction).
+The captures below therefore show the **pre-polish** layout; re-verify the polished
+dialog on device when the active phone call ends.
 
 ## Verified visually
 - `02_search_idle.png` — Search shows only "Explore & Discover" + "Moods & Genres"; provider chips and top-right Spotify button are gone; filter button present.
