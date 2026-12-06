@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-06 16:42:37` | `e8e835b` | `android, kb_rules` | **chore(release): bump version to v0.1.20** — _Why: publish the completed DEC-026 responsiveness work (adaptive bitrate,_ | `buildozer.spec`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` |
 | `2026-12-06 16:28:52` | `406119d` | `app_core, kb_rules, tests, ui` | **perf(trace): implement DEC-026 part 4 Perfetto trace service** — _Why: frame-pacing claims on device had no system trace backing. Add a_ | `app_core/bootstrap.py`, `app_core/navigation_coordinator.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md` (+8) |
 | `2026-12-06 15:58:15` | `059197b` | `app_core, kb_rules, database, tests` | **perf(db): implement DEC-026 part 3 keyset pagination** — _Why: get_all_tracks() loaded the entire library on every cold build, and_ | `app_core/catalog_coordinator.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md` (+5) |
 | `2026-12-06 15:43:04` | `de7cf78` | `kb_rules, database, audio, providers, tests` | **perf(cache): implement DEC-026 part 2 true LRU eviction** — _Why: the in-memory stream cache was unbounded and disk eviction used mtime,_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` (+6) |

@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 os.environ.setdefault("KIVY_HEADLESS", "1")
 os.environ.setdefault("KIVY_NO_ARGS", "1")
@@ -81,6 +82,16 @@ class TestPerfettoTrace(unittest.TestCase):
         svc.clear()
         self.assertEqual(svc.records(), [])
         self.assertTrue(svc.trace_first_tap())
+
+    def test_auto_mode_disabled_off_device(self):
+        from services.perfetto_trace import PerfettoTraceService as Svc
+
+        old = os.environ.pop("MELODIFY_PERFETTO", None)
+        try:
+            self.assertFalse(Svc().enabled)
+        finally:
+            if old is not None:
+                os.environ["MELODIFY_PERFETTO"] = old
 
     def test_capture_doc_exists(self):
         path = os.path.join(ROOT, "docs", "performance", "PERFETTO_CAPTURE.md")

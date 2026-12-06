@@ -43,7 +43,23 @@ class PerfettoTraceService:
         if enabled is None:
             from kivy.utils import platform
 
-            enabled = os.environ.get("MELODIFY_PERFETTO") == "1" and platform == "android"
+            enabled = False
+            if os.environ.get("MELODIFY_PERFETTO") == "1" and platform == "android":
+                enabled = True
+            elif platform == "android":
+                # Debug-only on-device toggle: a debug APK is run-as accessible,
+                # so `run-as <pkg> touch files/perfetto_enabled` enables tracing
+                # without rebuilding or shipping an env var in release builds.
+                try:
+                    from kivy.app import App
+
+                    app = App.get_running_app()
+                    if app is not None and app.user_data_dir:
+                        enabled = os.path.exists(
+                            os.path.join(app.user_data_dir, "perfetto_enabled")
+                        )
+                except Exception:
+                    pass
         self._enabled = bool(enabled)
         self._trace_api = trace_api
         self._lock = threading.RLock()

@@ -8,10 +8,17 @@ adb shell setprop log.tag.Melodify DEBUG   # optional, raises log verbosity
 adb shell "MELODIFY_PERFETTO=1 am start -n org.shivam.music.melodify/org.kivy.android.PythonActivity"
 ```
 
-On a debug build the app can also be started with the env var already present in
-`buildozer.spec` (`env.org.shivam.music.melodify = MELODIFY_PERFETTO,1`) — never
-ship that in a release build; production startup performs only one boolean check
-and emits no sections.
+With a **debug APK** the toggle can be set at runtime without rebuilding:
+
+```bash
+adb shell run-as org.shivam.music.melodify touch files/perfetto_enabled
+# ...capture, then disable again:
+adb shell run-as org.shivam.music.melodify rm files/perfetto_enabled
+```
+
+An env var baked into `buildozer.spec` also works but must never ship in a
+release build; production startup performs only a boolean/marker check and
+emits no sections when the marker is absent.
 
 ## Capture
 
