@@ -14,6 +14,7 @@ Separates streaming state and buffer metrics cleanly from AudioEngine:
 import os
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Optional
 
@@ -89,6 +90,14 @@ def is_valid_audio_header(path: str) -> bool:
         return False
 
 
+# Discrete quality rungs used by the adaptive-bitrate hysteresis controller.
+QUALITY_LADDER_BPS = (32000, 48000, 64000, 96000, 128000, 192000, 320000)
+_BW_EWMA_ALPHA = 0.25
+_STALL_DOWNGRADE_COUNT = 2
+_UPGRADE_STABLE_SECONDS = 20.0
+_SUSTAINABLE_RATIO = 0.70
+
+
 class BufferManager:
     """Manages HTTP Range-aware progressive caching and real playback buffer telemetry."""
 
@@ -102,17 +111,33 @@ class BufferManager:
         self._lock = threading.RLock()
         self._playhead_seconds: float = 0.0
         self._stall_started_at: Optional[float] = None
+        self._last_sample_at = time.monotonic()
         self.on_metrics_update: Optional[Callable[[BufferMetrics], None]] = None
+        # DEC-026: adaptive-bitrate state. All of it is guarded by _lock.
+        self._bw_ewma_bps: Optional[float] = None
+        self._recent_stalls: deque = deque(maxlen=16)
+        self._consecutive_stalls = 0
+        self._stable_seconds = 0.0
+        self._quality_ceiling_bps = int(assumed_bitrate_bps)
+        self.on_quality_change: Optional[Callable[[int], None]] = None
 
     def reset(self, duration: float = 0.0, bitrate_bps: int = 128000) -> None:
         with self._lock:
             self._playhead_seconds = 0.0
             self._stall_started_at = None
+            self._last_sample_at = time.monotonic()
             self.metrics = BufferMetrics(
                 state=BufferState.IDLE,
                 estimated_bitrate_bps=max(16000, int(bitrate_bps or 128000)),
             )
             self._expected_duration = max(0.0, float(duration or 0.0))
+            # A new track starts a new network observation; the manual quality
+            # selection is a hard ceiling and survives across tracks.
+            self._bw_ewma_bps = None
+            self._recent_stalls.clear()
+            self._consecutive_stalls = 0
+            self._stable_seconds = 0.0
+            self._quality_ceiling_bps = max(32000, int(bitrate_bps or 128000))
 
     def set_state(self, new_state: str, error_message: str = "") -> None:
         with self._lock:
@@ -132,10 +157,26 @@ class BufferManager:
             if decoder_stalled and self._stall_started_at is None:
                 self._stall_started_at = now
                 self.metrics.stall_count += 1
+                # Count distinct stalls inside a 60s window; recovering in
+                # between does not erase the evidence of a bad network.
+                self._recent_stalls.append(now)
+                while self._recent_stalls and now - self._recent_stalls[0] > 60.0:
+                    self._recent_stalls.popleft()
+                self._consecutive_stalls = len(self._recent_stalls)
+                self._stable_seconds = 0.0
             elif not decoder_stalled and self._stall_started_at is not None:
                 self.metrics.total_stall_seconds += max(0.0, now - self._stall_started_at)
                 self._stall_started_at = None
+            elapsed = max(0.0, now - self._last_sample_at)
+            self._last_sample_at = now
+            if not decoder_stalled and self.metrics.buffer_safety_seconds >= self.min_buffer_seconds:
+                self._stable_seconds += elapsed
+                if self._stable_seconds >= 30.0:
+                    self._consecutive_stalls = 0  # healthy long enough to clear history
+            else:
+                self._stable_seconds = 0.0
             snapshot = BufferMetrics(**self.metrics.__dict__)
+        self.update_quality_based_on_network()
         return snapshot
 
     def update_download_progress(
@@ -168,14 +209,76 @@ class BufferManager:
             self.metrics.buffer_safety_seconds = max(0.0, playable - self._playhead_seconds)
             if network_bps > 0:
                 self.metrics.network_bps = float(network_bps)
+                sample = float(network_bps)
+                self._bw_ewma_bps = (
+                    sample if self._bw_ewma_bps is None
+                    else self._bw_ewma_bps * (1.0 - _BW_EWMA_ALPHA) + sample * _BW_EWMA_ALPHA
+                )
 
             if self.metrics.state == BufferState.BUFFERING:
                 if self.metrics.buffer_safety_seconds >= self.min_buffer_seconds or (tot > 0 and self.metrics.bytes_downloaded >= tot):
                     self.metrics.state = BufferState.READY
 
             snapshot = BufferMetrics(**self.metrics.__dict__)
+        self.update_quality_based_on_network()
         self._emit()
         return snapshot
+
+    def set_quality_ceiling(self, bitrate_bps: int) -> None:
+        """Set the user/manual quality ceiling (hard upper bound for adaptation)."""
+        with self._lock:
+            self._quality_ceiling_bps = max(32000, int(bitrate_bps or 128000))
+
+    def recommended_bitrate_bps(self) -> int:
+        """Return the bitrate justified by measured throughput and stall history.
+
+        Hysteresis rules (DEC-026): never adapt during the first
+        ``min_buffer_seconds`` of playback; downgrade only after two
+        consecutive stalls or a buffer below half the safety margin; upgrade
+        only after ``_UPGRADE_STABLE_SECONDS`` of uninterrupted healthy
+        playback with EWMA throughput well above the current rung.
+        """
+        with self._lock:
+            current = max(32000, int(self.metrics.estimated_bitrate_bps or 128000))
+            ceiling = max(32000, int(self._quality_ceiling_bps or current))
+            if self._playhead_seconds < self.min_buffer_seconds:
+                return current
+            ewma = self._bw_ewma_bps
+            if ewma is None:
+                return current
+
+            need_downgrade = (
+                self._consecutive_stalls >= _STALL_DOWNGRADE_COUNT
+                or self.metrics.buffer_safety_seconds < self.min_buffer_seconds * 0.5
+            )
+            if need_downgrade:
+                sustainable = max(32000, int(ewma * _SUSTAINABLE_RATIO))
+                allowed = min(ceiling, sustainable)
+                rungs = [r for r in QUALITY_LADDER_BPS if r <= allowed]
+                return rungs[-1] if rungs else QUALITY_LADDER_BPS[0]
+
+            can_upgrade = (
+                self._stable_seconds >= _UPGRADE_STABLE_SECONDS
+                and ewma >= current * 1.4
+                and current < ceiling
+            )
+            if can_upgrade:
+                higher = [r for r in QUALITY_LADDER_BPS if current < r <= ceiling]
+                if higher:
+                    return higher[0]
+            return current
+
+    def update_quality_based_on_network(self) -> Optional[int]:
+        """Apply the recommendation, notifying listeners only on a real change."""
+        recommended = self.recommended_bitrate_bps()
+        with self._lock:
+            current = int(self.metrics.estimated_bitrate_bps)
+            if recommended == current:
+                return None
+            self.metrics.estimated_bitrate_bps = recommended
+        if self.on_quality_change:
+            self.on_quality_change(recommended)
+        return recommended
 
     def mark_completed(self, final_path: str, duration: float = 0.0) -> BufferMetrics:
         """Mark download and local cache completion only after final file is verified."""

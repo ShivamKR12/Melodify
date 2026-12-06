@@ -275,7 +275,9 @@ def _score_audio_format(fmt: dict, prefer_mp4a: bool = False) -> Tuple[int, floa
     return (audio_only_bonus + direct_proto_bonus, codec_rank, int(abr))
 
 
-def validate_and_select_audio_format(info: Optional[dict], prefer_mp4a: bool = False) -> Optional[dict]:
+def validate_and_select_audio_format(
+    info: Optional[dict], prefer_mp4a: bool = False, max_abr_kbps: Optional[int] = None
+) -> Optional[dict]:
     """
     Validate extracted yt-dlp info_dict and pick a playable, non-DRM audio stream URL.
     Returns normalized stream descriptor dict or None when no valid audio stream exists.
@@ -305,6 +307,16 @@ def validate_and_select_audio_format(info: Optional[dict], prefer_mp4a: bool = F
 
     if not candidates:
         return None
+
+    # DEC-026: adaptive bitrate. Prefer formats within the requested ceiling;
+    # if none qualify, keep the full list rather than failing extraction.
+    if max_abr_kbps and max_abr_kbps > 0:
+        capped = [
+            f for f in candidates
+            if float(f.get("abr") or f.get("tbr") or 0.0) <= float(max_abr_kbps)
+        ]
+        if capped:
+            candidates = capped
 
     best = max(candidates, key=lambda f: _score_audio_format(f, prefer_mp4a=prefer_mp4a))
     stream_url = best.get("url") or ""
@@ -576,11 +588,20 @@ class YouTubeExtractor:
     def register_po_token_provider(self, fn: Optional[PoTokenCallable]) -> None:
         self.po_token_manager.register_callback(fn)
 
+    @staticmethod
+    def _cache_key(video_id: str, max_abr_kbps: Optional[int] = None) -> str:
+        """DEC-026: quality-constrained extractions get a separate cache entry."""
+        if not max_abr_kbps or max_abr_kbps <= 0:
+            return video_id
+        return f"{video_id}:abrmax{int(max_abr_kbps)}"
+
     def invalidate_cached_stream(self, video_id: str) -> None:
         if not video_id:
             return
         with self._cache_lock:
             self._stream_cache.pop(video_id, None)
+            for key in [k for k in self._stream_cache if k.startswith(video_id + ":abrmax")]:
+                self._stream_cache.pop(key, None)
 
     def get_cached_stream(self, video_id: str, leeway_sec: float = 90.0) -> Optional[Dict[str, Any]]:
         if not video_id:
@@ -689,6 +710,7 @@ class YouTubeExtractor:
         force_refresh: bool = False,
         cancel_event: Optional[threading.Event] = None,
         excluded_tiers: Optional[Iterable[str]] = None,
+        max_abr_kbps: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Execute the full YouTube stream extraction pipeline with client tiers, PO-token
@@ -704,8 +726,9 @@ class YouTubeExtractor:
         vid = self.normalize_video_id(watch_url_or_id)
         watch_url = watch_url_or_id if is_watch_url else f"https://www.youtube.com/watch?v={vid}"
 
+        cache_key = self._cache_key(vid, max_abr_kbps)
         if not force_refresh and vid and vid != "unknown":
-            cached = self.get_cached_stream(vid, leeway_sec=90.0)
+            cached = self.get_cached_stream(cache_key, leeway_sec=90.0)
             if cached:
                 log_event("extract", "stream_cache_hit", video_id=vid,
                           tier=str(cached.get("client_tier", "")))
@@ -759,14 +782,16 @@ class YouTubeExtractor:
                         continue
                     break  # Step to next client tier
 
-                validated = validate_and_select_audio_format(info, prefer_mp4a=prefer_mp4a)
+                validated = validate_and_select_audio_format(
+                    info, prefer_mp4a=prefer_mp4a, max_abr_kbps=max_abr_kbps
+                )
                 if validated and validated.get("url"):
                     validated["video_id"] = vid
                     validated["client_tier"] = tier.name
                     validated["extractor_warnings"] = bridge.snapshot_messages()
                     if vid and vid != "unknown":
                         with self._cache_lock:
-                            self._stream_cache[vid] = _CachedStreamEntry(data=dict(validated))
+                            self._stream_cache[cache_key] = _CachedStreamEntry(data=dict(validated))
                     logger.info(
                         "Extracted YouTube audio [vid=%s tier=%s ext=%s abr=%s exp=%s]",
                         vid, tier.name, validated["ext"], validated["abr"],

@@ -31,6 +31,7 @@ from services.decoder_manager import BasePCMDecoder, DecoderManager, probe_durat
 from services.dsp_pipeline import DSPPipeline, ensure_scipy_loaded_async, mix_crossfade
 from services.logger import get_logger
 from services.sponsorblock_service import SponsorBlockService
+from services.activity_telemetry import log_event
 from services.telemetry_service import get_telemetry
 from services.youtube_extractor import (
     YouTubeExtractionError,
@@ -175,6 +176,9 @@ class AudioEngine:
             except Exception:
                 pass
         self.buffer_manager = BufferManager(min_buffer_seconds=3.5)
+        # DEC-026: remembered quality ceiling from adaptive feedback. Applied to
+        # subsequent extractions/stream refreshes (never mid-download URL swaps).
+        self._active_max_abr_kbps: Optional[int] = None
         self._android_fx = AndroidAudioEffectBridge()
         self._pcm_output: Optional[BasePCMOutput] = None
         self._pcm_deck_a: Optional[_PCMDeckHandle] = None
@@ -206,6 +210,16 @@ class AudioEngine:
         self._render_thread: Optional[threading.Thread] = None
 
         self.buffer_manager.on_metrics_update = self._handle_buffer_metrics
+        self.buffer_manager.on_quality_change = self._handle_adaptive_quality_change
+
+    def _handle_adaptive_quality_change(self, bitrate_bps: int) -> None:
+        """Record an adaptive downgrade/upgrade and remember it for re-extraction."""
+        kbps = max(32, int(bitrate_bps / 1000))
+        self._active_max_abr_kbps = kbps
+        log_event(
+            "playback", "adaptive_bitrate",
+            bitrate_bps=int(bitrate_bps), max_abr_kbps=kbps,
+        )
 
     def _handle_buffer_metrics(self, metrics: BufferMetrics) -> None:
         self.buffer_progress = metrics.download_progress
@@ -539,6 +553,7 @@ class AudioEngine:
             watch_url,
             force_refresh=force_refresh,
             cancel_event=cancel_event or self.cancel_event,
+            max_abr_kbps=self._active_max_abr_kbps,
         )
 
     def _download_and_play(self, target: str, cancel_event: threading.Event, user_info=None):
@@ -641,6 +656,7 @@ class AudioEngine:
                         force_refresh=True,
                         cancel_event=cancel_event or self.cancel_event,
                         excluded_tiers=failed_tiers,
+                        max_abr_kbps=self._active_max_abr_kbps,
                     )
                     if fresh and fresh.get("url"):
                         used_tier = str(fresh.get("client_tier") or "")
