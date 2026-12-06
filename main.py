@@ -164,6 +164,7 @@ class MusicApp(MDApp):
     library_filter = StringProperty("Library")
 
     search_state = StringProperty("empty")
+    search_history_visible = BooleanProperty(False)
     search_loading = BooleanProperty(False)
     home_loading = BooleanProperty(False)
     splash_completed = BooleanProperty(False)
@@ -467,6 +468,8 @@ class MusicApp(MDApp):
     # Search Entrypoints
     # =========================================================================
     def clear_search_input(self): return self.search_coord.clear_search_input()
+    def on_search_focus_change(self, focused: bool): return self.search_coord.on_search_focus_change(focused)
+    def show_search_filter_dialog(self): return self.search_coord.show_search_filter_dialog()
     def set_search_provider(self, provider: str): return self.search_coord.set_search_provider(provider)
     def load_search_history_from_db(self): return self.search_coord.load_search_history_from_db()
     def clear_search_history(self): return self.search_coord.clear_search_history()

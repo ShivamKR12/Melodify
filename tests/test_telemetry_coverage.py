@@ -57,7 +57,11 @@ KV_ROOT = os.path.join(ROOT, "views")
 # call, instrument the controller method, or confirm the Window tap hook is the
 # only telemetry it needs, then update this table.
 CENSUS = {
-    "app_method": 184,
+    # OI-020/DEC-025: removed 3 provider-chip `set_search_provider` handlers and
+    # the Search Spotify button; added `on_focus: app.on_search_focus_change` and
+    # `on_release: app.show_search_filter_dialog`. All are `app.<method>()`
+    # handlers, so install_app_action_hook still covers every one of them.
+    "app_method": 182,
     "controller_method": 12,
     "root_method": 3,
     "expression": 20,

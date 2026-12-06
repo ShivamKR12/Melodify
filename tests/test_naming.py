@@ -69,7 +69,9 @@ def test_lock_and_workflow_pins():
         assert pin in lock, pin
     workflow = _read(os.path.join(".github", "workflows", "build.yml"))
     assert "buildozer==1.5.0" in workflow
-    assert "cancel-in-progress: true" in workflow
+    # DEC-024: tag-triggered release builds must never be cancelled mid-build;
+    # only manual/branch builds are cancellable.
+    assert "cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}" in workflow
     assert "Melodify-APK" in workflow or "Melodify" in workflow
     print("[PASS] Dependency lock and CI pins")
 

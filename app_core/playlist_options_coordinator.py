@@ -91,12 +91,18 @@ class PlaylistOptionsCoordinator:
             app.show_toast(f"Playlist '{name}' created!")
             app.open_playlist(name)
 
+        def on_import_spotify(*args):
+            if app.playlist_dialog:
+                app.playlist_dialog.dismiss()
+            self.show_import_spotify_dialog()
+
         app.playlist_dialog = MDDialog(
             MDDialogHeadlineText(text="New Playlist"),
-            MDDialogSupportingText(text="Enter a name for your new playlist:"),
+            MDDialogSupportingText(text="Enter a name, or import a public Spotify playlist:"),
             MDDialogContentContainer(text_field, orientation="vertical"),
             MDDialogButtonContainer(
                 MDButton(MDButtonText(text="CANCEL"), style="text", on_release=lambda x: app.playlist_dialog.dismiss()),
+                MDButton(MDButtonText(text="IMPORT SPOTIFY"), style="text", on_release=on_import_spotify),
                 MDButton(MDButtonText(text="CREATE"), style="text", on_release=on_create),
             ),
         )

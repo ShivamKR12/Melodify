@@ -66,8 +66,8 @@ android.ndk_api = 21
 # (list) The Android archs to build for, choices: armeabi-v7a, arm64-v8a, x86, x86_64
 android.archs = arm64-v8a
 
-# (bool) Allow backup
-android.allow_backup = True
+# (bool) Disable Auto Backup so stale/cross-OS SQLite DBs never survive clean installs
+android.allow_backup = False
 
 # (bool) If True, then automatically accept SDK license
 android.accept_sdk_license = True

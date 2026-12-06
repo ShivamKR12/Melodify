@@ -78,14 +78,21 @@ def test_precise_scroll_effect():
 
 
 def test_search_provider_and_badges():
+    """OI-020/DEC-025: source choice moved from KV chips to the Filter dialog."""
     kv = open(os.path.join(ROOT, "views", "screens", "search.kv"),
               encoding="utf-8").read()
     assert "chip_src_spotify" not in kv
-    assert "text: \"JioSaavn\"" in kv
+    assert "search_provider_box" not in kv  # frozen FBO chips removed
+    assert "id: search_filter_btn" in kv
+    assert "app.show_search_filter_dialog()" in kv
+    assert "on_focus: app.on_search_focus_change(self.focus)" in kv
+    assert "app.search_history_visible" in kv
     src = open(os.path.join(ROOT, "app_core", "search_coordinator.py"),
                encoding="utf-8").read()
     assert "320kbps HD" not in src
     assert 'badge_str = f"JioSaavn •' in src
+    assert "def show_search_filter_dialog" in src
+    assert '("jiosaavn", "JioSaavn"' in src
 
 
 def test_lyrics_tracker_honors_timing_offset():

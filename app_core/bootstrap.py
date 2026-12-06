@@ -367,7 +367,7 @@ class AppBootstrap:
             # Build player, search, and library in immediate headless idle callbacks so
             # cold-start excludes them while subsequent tab/player taps stay <25 ms.
             Clock.schedule_once(
-                lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.0), 0
+                lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.0), 0
             )
             return
 
@@ -410,7 +410,7 @@ class AppBootstrap:
             Clock.schedule_once(app._stage_4_background_tasks, 0.25)
             Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.35)
             Clock.schedule_once(
-                lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.08), 0.12
+                lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.12
             )
 
     def _finish_home_loading(self, dt=None) -> None:
@@ -434,13 +434,13 @@ class AppBootstrap:
         Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.3)
         Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0.1)
         Clock.schedule_once(
-            lambda dt: self.deferred_screen_prewarm(sm, names=["player", "search", "library"], interval=0.08), 0.10
+            lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.10
         )
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
         """Instantiates only high-frequency screens during idle gaps after startup."""
         if names is None:
-            names = ["player", "search", "library"]
+            names = ["library", "search", "player"]
         if index >= len(names):
             try:
                 if hasattr(self.app, "playback_ui") and self.app.playback_ui:

@@ -867,7 +867,7 @@ class CatalogCoordinator:
                 ]
                 if getattr(lib.ids.recently_added_list, "data", None) != new_ra:
                     lib.ids.recently_added_list.data = new_ra
-            if sync_songs:
+            if sync_songs and getattr(app, "library_filter", "Library") == "Songs":
                 app._sync_library_songs()
             self._lib_last_refreshed_at = time.monotonic()
             self._lib_last_track_count = len(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else 0

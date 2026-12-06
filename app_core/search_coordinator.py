@@ -22,10 +22,44 @@ class SearchCoordinator:
     def __init__(self, app: Any):
         self.app = app
         self._suggest_event = None
+        self._unfocus_event = None
         self._search_trace_id = None
         self._search_query = ""
+        self._raw_search_entries: list = []
+        self._raw_search_query: str = ""
         # Keystroke suggestions read this in-memory mirror, never SQLite.
         self._history_cache: list[str] = []
+
+    def on_search_focus_change(self, focused: bool) -> None:
+        """Show Recent Searches only while the Search bar is focused/active."""
+        app = self.app
+        if self._unfocus_event:
+            self._unfocus_event.cancel()
+            self._unfocus_event = None
+        if focused:
+            if not self._history_cache:
+                self.load_search_history_from_db()
+            app.search_history_visible = True
+            return
+
+        # Keep rows interactive for 220ms on blur so taps on SearchHistoryItem or
+        # "Clear all" complete on_release before the list collapses.
+        def _collapse(_dt):
+            self._unfocus_event = None
+            still_focused = False
+            try:
+                if hasattr(app, "root") and app.root:
+                    sm = app.root.ids.get("screen_manager")
+                    if sm and sm.has_screen("search"):
+                        screen = sm.get_screen("search")
+                        if "search_input" in screen.ids:
+                            still_focused = bool(screen.ids.search_input.focus)
+            except Exception:
+                pass
+            if not still_focused:
+                app.search_history_visible = False
+
+        self._unfocus_event = Clock.schedule_once(_collapse, 0.22)
 
     def clear_search_input(self) -> None:
         app = self.app
@@ -46,7 +80,8 @@ class SearchCoordinator:
     def set_search_provider(self, provider: str) -> None:
         app = self.app
         app.active_search_provider = provider
-        msg = f"Search Source: {provider.upper()}" if provider != "all" else "Search Source: All Providers"
+        labels = {"all": "All Sources", "jiosaavn": "JioSaavn", "youtube": "YouTube"}
+        msg = f"Search Source: {labels.get(provider, provider.upper())}"
         app.show_toast(msg)
         try:
             search_screen = app.root.ids.screen_manager.get_screen("search")
@@ -56,6 +91,122 @@ class SearchCoordinator:
                     app.perform_search(q)
         except Exception:
             pass
+
+    def reapply_active_search_filters(self) -> None:
+        """Re-apply content/AI filters immediately to active search results if displayed."""
+        app = self.app
+        if getattr(app, "search_state", "empty") == "results" and self._raw_search_entries and self._raw_search_query:
+            self.on_search_results(list(self._raw_search_entries), self._raw_search_query)
+
+    def show_search_filter_dialog(self) -> None:
+        """Open Search Filter dialog with Source selection and AI content toggle."""
+        app = self.app
+        from kivymd.uix.boxlayout import MDBoxLayout
+        from kivymd.uix.button import MDButton, MDButtonText
+        from kivymd.uix.dialog import (
+            MDDialog,
+            MDDialogButtonContainer,
+            MDDialogContentContainer,
+            MDDialogHeadlineText,
+            MDDialogSupportingText,
+        )
+        from kivymd.uix.divider import MDDivider
+        from kivymd.uix.label import MDLabel
+        from kivymd.uix.list import (
+            MDListItem,
+            MDListItemHeadlineText,
+            MDListItemLeadingIcon,
+            MDListItemSupportingText,
+            MDListItemTrailingIcon,
+        )
+        from views.components import PassiveTrailingCheckbox
+
+        prev = getattr(app, "search_filter_dialog", None)
+        if prev and getattr(prev, "_is_open", False):
+            prev.dismiss()
+
+        provider_options = [
+            ("all", "All Sources", "Search YouTube and JioSaavn", "music-box-multiple-outline"),
+            ("jiosaavn", "JioSaavn", "High quality Hindi & regional tracks", "high-definition-box"),
+            ("youtube", "YouTube", "Music videos, covers & podcasts", "youtube"),
+        ]
+        trailing_icons = {}
+        content = MDBoxLayout(orientation="vertical", adaptive_height=True, spacing="4dp")
+        content.add_widget(
+            MDLabel(text="MUSIC SOURCE", font_style="Label", role="medium", bold=True, adaptive_height=True)
+        )
+
+        def _sync_source_checks(selected: str) -> None:
+            for pid, icon_w in trailing_icons.items():
+                is_sel = (pid == selected)
+                icon_w.icon = "radiobox-marked" if is_sel else "radiobox-blank"
+                icon_w.icon_color = (
+                    app.theme_cls.primaryColor if is_sel else app.theme_cls.onSurfaceVariantColor
+                )
+
+        for pid, title, subtitle, lead_icon in provider_options:
+            active = (getattr(app, "active_search_provider", "all") == pid)
+            trail = MDListItemTrailingIcon(
+                icon="radiobox-marked" if active else "radiobox-blank",
+                theme_icon_color="Custom",
+                icon_color=app.theme_cls.primaryColor if active else app.theme_cls.onSurfaceVariantColor,
+            )
+            trailing_icons[pid] = trail
+
+            def _pick(_inst, chosen=pid):
+                app.set_search_provider(chosen)
+                _sync_source_checks(chosen)
+
+            content.add_widget(
+                MDListItem(
+                    MDListItemLeadingIcon(icon=lead_icon),
+                    MDListItemHeadlineText(text=title),
+                    MDListItemSupportingText(text=subtitle),
+                    trail,
+                    on_release=_pick,
+                )
+            )
+
+        content.add_widget(MDDivider())
+        content.add_widget(
+            MDLabel(
+                text="CONTENT FILTERS",
+                font_style="Label",
+                role="medium",
+                bold=True,
+                adaptive_height=True,
+                padding=("0dp", "6dp", "0dp", "0dp"),
+            )
+        )
+        ai_checkbox = PassiveTrailingCheckbox(active=bool(getattr(app, "show_ai_songs", False)))
+
+        def _toggle_ai(_inst):
+            app.toggle_show_ai_songs()
+            ai_checkbox.active = bool(getattr(app, "show_ai_songs", False))
+
+        content.add_widget(
+            MDListItem(
+                MDListItemLeadingIcon(icon="robot-outline"),
+                MDListItemHeadlineText(text="Include AI content"),
+                MDListItemSupportingText(text="Show AI-generated tracks in search & recommendations"),
+                ai_checkbox,
+                on_release=_toggle_ai,
+            )
+        )
+
+        app.search_filter_dialog = MDDialog(
+            MDDialogHeadlineText(text="Search Filters"),
+            MDDialogSupportingText(text="Filter search results by source and content type:"),
+            MDDialogContentContainer(content, orientation="vertical"),
+            MDDialogButtonContainer(
+                MDButton(
+                    MDButtonText(text="DONE"),
+                    style="text",
+                    on_release=lambda *a: app.search_filter_dialog.dismiss(),
+                ),
+            ),
+        )
+        app.search_filter_dialog.open()
 
     def load_search_history_from_db(self) -> None:
         app = self.app
@@ -162,7 +313,10 @@ class SearchCoordinator:
                          origin="app_core/search_coordinator.py:perform_search",
                          attrs={"query": q, "provider": getattr(app, "active_search_provider", "all")})
         app.search_state = "results"
+        app.search_history_visible = False
         app.search_loading = True
+        self._raw_search_entries = []
+        self._raw_search_query = q
         db_mod.add_search_history_async(q)
         if q not in self._history_cache:
             self._history_cache.insert(0, q)
@@ -377,6 +531,8 @@ class SearchCoordinator:
             origin="app_core/search_coordinator.py:on_search_results",
             attrs={"query": query, "result_count": len(entries)},
         )
+        self._raw_search_entries = list(entries)
+        self._raw_search_query = query
         entries = filter_tracks(
             entries, include_ai=bool(getattr(app, "show_ai_songs", False))
         )

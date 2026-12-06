@@ -101,6 +101,11 @@ class SettingsCoordinator:
         app = self.app
         app.show_ai_songs = not bool(getattr(app, "show_ai_songs", False))
         set_setting("show_ai_songs", str(app.show_ai_songs))
+        if getattr(app, "search_coord", None) is not None:
+            try:
+                app.search_coord.reapply_active_search_filters()
+            except Exception:
+                pass
         app.show_toast(
             "AI songs shown" if app.show_ai_songs else "AI songs hidden from recommendations"
         )

@@ -19,6 +19,7 @@ import atexit
 import json
 import functools
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -384,6 +385,8 @@ def init_db(db_path: Optional[str] = None):
         else:
             conn.execute("PRAGMA foreign_keys = ON;")
 
+        prune_foreign_os_local_tracks(conn)
+
         # Populate optimistic settings cache cleanly
         _refresh_settings_cache_from_db(conn)
 
@@ -427,6 +430,67 @@ def _write_add_track(conn: sqlite3.Connection, payload: tuple) -> None:
     ''', payload)
 
 
+_WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:[/\\]")
+
+
+def is_foreign_os_local_path(local_path: Optional[str], target_os: Optional[str] = None) -> bool:
+    """Return True if *local_path* belongs to a different OS family than *target_os*."""
+    lp = str(local_path or "").strip()
+    if not lp:
+        return False
+    os_name = target_os or os.name
+    if os_name == "posix":
+        return bool(_WIN_DRIVE_RE.match(lp) or lp.startswith("\\\\"))
+    if os_name == "nt":
+        return lp.startswith(
+            ("/storage/", "/sdcard/", "/mnt/", "/data/user/", "/data/data/", "content://")
+        )
+    return False
+
+
+def prune_foreign_os_local_tracks(
+    conn: Optional[sqlite3.Connection] = None,
+    target_os: Optional[str] = None,
+) -> int:
+    """Remove foreign-OS `loc_*` offline rows and clear foreign `local_path` values."""
+    def _scrub(c: sqlite3.Connection) -> int:
+        rows = c.execute(
+            "SELECT video_id, local_path FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
+        ).fetchall()
+        foreign_local = []
+        foreign_cached = []
+        for row in rows:
+            vid = row["video_id"] if isinstance(row, sqlite3.Row) else row[0]
+            lp = row["local_path"] if isinstance(row, sqlite3.Row) else row[1]
+            if is_foreign_os_local_path(lp, target_os=target_os):
+                if str(vid).startswith("loc_"):
+                    foreign_local.append(vid)
+                else:
+                    foreign_cached.append(vid)
+        if not foreign_local and not foreign_cached:
+            return 0
+        in_tx = bool(c.in_transaction)
+        if not in_tx:
+            c.execute("BEGIN IMMEDIATE")
+        try:
+            for vid in foreign_local:
+                c.execute("DELETE FROM playlist_tracks WHERE video_id = ?", (vid,))
+                c.execute("DELETE FROM tracks WHERE video_id = ?", (vid,))
+            for vid in foreign_cached:
+                c.execute("UPDATE tracks SET local_path = '' WHERE video_id = ?", (vid,))
+            if not in_tx:
+                c.execute("COMMIT")
+        except Exception:
+            if not in_tx and c.in_transaction:
+                c.execute("ROLLBACK")
+            raise
+        return len(foreign_local) + len(foreign_cached)
+
+    if conn is not None:
+        return _scrub(conn)
+    return int(_WORKER.submit_write(_scrub, wait=True, transactional=False) or 0)
+
+
 def _prepare_track_tuple(
     video_id, title, artist, url, duration=0, artwork="", local_path="",
     source="youtube", source_id="", bitrate=128, isrc="", media_type="song",
@@ -435,11 +499,12 @@ def _prepare_track_tuple(
 ) -> tuple:
     clean_title = sanitize_text(title)
     clean_artist = sanitize_text(artist)
+    safe_local_path = "" if is_foreign_os_local_path(local_path) else local_path
     from utils.media_utils import is_podcast_item
     if media_type == "song" and is_podcast_item({"title": title, "artist": artist, "duration": duration}):
         media_type = "podcast"
     return (
-        video_id, clean_title, clean_artist, url, local_path, duration, artwork,
+        video_id, clean_title, clean_artist, url, safe_local_path, duration, artwork,
         source, source_id, bitrate, isrc, media_type, album, genre,
         release_date, description, view_count, like_count, channel,
         channel_id, chapters, track_number,

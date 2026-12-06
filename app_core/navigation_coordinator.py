@@ -40,6 +40,14 @@ class NavigationCoordinator:
                 )
                 # Never let a pressed/rippling control survive the transition.
                 clear_press_feedback(sm.get_screen(old_screen))
+                if old_screen == "search":
+                    app.search_history_visible = False
+                    try:
+                        s_scr = sm.get_screen("search")
+                        if "search_input" in s_scr.ids and s_scr.ids.search_input.focus:
+                            s_scr.ids.search_input.focus = False
+                    except Exception:
+                        pass
                 app.screen_history.append(old_screen)
                 if os.environ.get("KIVY_HEADLESS") == "1" or sm.width == 0 or sm.height == 0:
                     from kivy.uix.screenmanager import NoTransition
@@ -129,7 +137,7 @@ class NavigationCoordinator:
         if self._sheet_is_open(getattr(app, "bottom_sheet", None)):
             app.bottom_sheet.set_state("close")
             return True
-        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog"):
+        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog"):
             dlg = getattr(app, attr, None)
             if dlg and getattr(dlg, "_is_open", False):
                 dlg.dismiss()
@@ -183,7 +191,7 @@ class NavigationCoordinator:
                     or self._sheet_is_open(getattr(app, "bottom_sheet", None))
                     or any(
                         getattr(getattr(app, attr, None), "_is_open", False)
-                        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog")
+                        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog")
                     )
                 )
                 if has_overlay or sm.current != "home":
