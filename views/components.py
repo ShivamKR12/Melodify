@@ -250,6 +250,8 @@ class MarqueeLabel(ScrollView):
         super().__init__(**kwargs)
         if not self.height or self.height == 100:
             self.height = "24dp"
+        from kivy.core.text import LabelBase
+        unicode_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
         self._anim = None
         self._label = MDLabel(
             text=self.text,
@@ -257,6 +259,8 @@ class MarqueeLabel(ScrollView):
             role=self.role,
             bold=self.bold,
             halign=self.halign,
+            theme_font_name="Custom",
+            font_name=unicode_font,
             adaptive_size=True,
             height=self.height
         )
@@ -1004,12 +1008,14 @@ Builder.load_string('''
         text: root.title
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
         font_name: app.resolved_unicode_font_name
 
     MDListItemSupportingText:
         text: root.artist
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
         font_name: app.resolved_unicode_font_name
 
     MDListItemTrailingIcon:
@@ -1038,6 +1044,7 @@ Builder.load_string('''
         bold: root.is_active
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
         font_name: app.resolved_unicode_font_name
         theme_text_color: "Custom" if root.is_active else "Primary"
         text_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceColor
@@ -1046,6 +1053,7 @@ Builder.load_string('''
         text: (root.artist + " • " + root.duration) if root.duration else root.artist
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
         font_name: app.resolved_unicode_font_name
 
     MDListItemTrailingIcon:

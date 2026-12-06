@@ -61,10 +61,36 @@ def test_lyrics_title_cleaning():
 
 def test_bundled_unicode_font():
     import os
+    from kivy.clock import Clock
+    from kivymd.uix.label import MDLabel
+    from views.components import TrackListItem
 
     font = os.path.join(ROOT, "fonts", "NotoSansDevanagari.ttf")
     assert os.path.exists(font) and os.path.getsize(font) > 100_000
-    assert MDApp.get_running_app().resolved_unicode_font_name == "AppUnicodeFont"
+    app = MDApp.get_running_app()
+    assert app.resolved_unicode_font_name == "AppUnicodeFont"
+
+    # Verify KivyMD 2.0 theme_font_name="Custom" prevents font_style="Title"
+    # from resetting font_name back to Roboto (which turned Hindi lyrics into tofu).
+    lbl = MDLabel(
+        text="केसरिया तेरा इश्क़ है पिया",
+        font_style="Title",
+        role="medium",
+        theme_font_name="Custom",
+        font_name=app.resolved_unicode_font_name,
+    )
+    row = TrackListItem(title="केसरिया", artist="अरिजीत सिंह")
+    Clock.tick()
+    assert lbl.font_name == "AppUnicodeFont", f"MDLabel reset font_name to {lbl.font_name!r}"
+    from kivymd.uix.list import MDListItemHeadlineText, MDListItemSupportingText
+
+    md_texts = [
+        w for w in row.walk()
+        if isinstance(w, (MDListItemHeadlineText, MDListItemSupportingText))
+    ]
+    assert len(md_texts) == 2 and all(w.font_name == "AppUnicodeFont" for w in md_texts), [
+        (type(w).__name__, w.font_name) for w in md_texts
+    ]
 
 
 def test_precise_scroll_effect():

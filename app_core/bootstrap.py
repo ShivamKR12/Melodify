@@ -56,14 +56,14 @@ def resolve_and_register_system_fonts():
             "/system/fonts/RobotoFlex-Regular.ttf",
             "/system/fonts/RobotoStatic-Regular.ttf",
         ] + default_candidates
-        unicode_candidates = [
+        unicode_candidates = unicode_candidates + [
             "/system/fonts/NotoSansDevanagari-VF.ttf",
             "/system/fonts/NotoSansDevanagari-Regular.ttf",
             "/system/fonts/NotoSansGurmukhi-VF.ttf",
             "/system/fonts/NotoSansGurmukhi-Regular.ttf",
             "/system/fonts/DroidSansFallback.ttf",
             "/system/fonts/Roboto-Regular.ttf",
-        ] + unicode_candidates
+        ]
     elif platform == "win":
         windir = os.environ.get("WINDIR", "C:\\Windows")
         fonts_dir = os.path.join(windir, "Fonts")
