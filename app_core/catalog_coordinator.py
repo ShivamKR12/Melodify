@@ -992,7 +992,64 @@ class CatalogCoordinator:
         except Exception as e:
             app_logger.error(f"[_populate_playlists_grid error]: {e}")
 
+    @staticmethod
+    def _library_song_row(track: TrackModel) -> dict:
+        return {
+            "title": track.title, "artist": track.artist,
+            "artwork": track.album_art, "track_obj": track,
+        }
+
+    def load_more_library_songs(self) -> None:
+        """Append the next keyset page when the Library Songs list is scrolled down."""
+        app = self.app
+        if getattr(app, "_library_songs_loading", False):
+            return
+        cursor = getattr(app, "_library_songs_cursor", None)
+        if not cursor:
+            return
+        app._library_songs_loading = True
+        try:
+            if not hasattr(app, "root") or not app.root:
+                return
+            sm = app.root.ids.screen_manager
+            if not sm.has_screen("library"):
+                return
+            page = db_mod.get_tracks_page(
+                limit=50,
+                before_added_at=cursor.get("added_at"),
+                before_video_id=cursor.get("video_id"),
+            )
+            lib = sm.get_screen("library")
+            rv = lib.ids.get("library_list")
+            if rv is None:
+                return
+            rows = list(rv.data)
+            rows.extend(self._library_song_row(TrackModel.from_dict(t)) for t in page["items"])
+            rv.data = rows
+            app._library_songs_cursor = page["next_cursor"]
+        except Exception as exc:
+            app_logger.error(f"[load_more_library_songs error]: {exc}")
+        finally:
+            app._library_songs_loading = False
+
+    def _on_library_scroll_stop(self, *args) -> None:
+        """Load another page when the Songs list is near its bottom."""
+        app = self.app
+        if getattr(app, "library_filter", "Library") != "Songs":
+            return
+        if not getattr(app, "_library_songs_cursor", None):
+            return
+        try:
+            sm = app.root.ids.screen_manager
+            scroll = sm.get_screen("library").ids.get("library_scroll")
+            if scroll is not None and scroll.scroll_y > 0.12:
+                return
+        except Exception:
+            return
+        self.load_more_library_songs()
+
     def sync_library_songs(self) -> None:
+        """Load the FIRST page only; more pages arrive as the user scrolls (DEC-026 part 3)."""
         app = self.app
         if not hasattr(app, "root") or not app.root:
             return
@@ -1000,13 +1057,20 @@ class CatalogCoordinator:
             sm = app.root.ids.screen_manager
             if sm.has_screen("library"):
                 lib = sm.get_screen("library")
-                if "library_list" in lib.ids:
-                    lib.ids.library_list.data = [
-                        {"title": t.title, "artist": t.artist, "artwork": t.album_art, "track_obj": t}
-                        for t in app.playlist_model.tracks[:20]
+                rv = lib.ids.get("library_list")
+                if rv is not None:
+                    page = db_mod.get_tracks_page(limit=50)
+                    rv.data = [
+                        self._library_song_row(TrackModel.from_dict(t))
+                        for t in page["items"]
                     ]
-        except Exception:
-            pass
+                    app._library_songs_cursor = page["next_cursor"]
+                    scroll = lib.ids.get("library_scroll")
+                    if scroll is not None and not getattr(app, "_library_scroll_bound", False):
+                        scroll.bind(on_scroll_stop=lambda *_: self._on_library_scroll_stop())
+                        app._library_scroll_bound = True
+        except Exception as exc:
+            app_logger.error(f"[sync_library_songs error]: {exc}")
 
     def open_album(self, album_name="New Releases", artist_name="Various Artists", artwork="album_art.png", tracks=None) -> None:
         app = self.app

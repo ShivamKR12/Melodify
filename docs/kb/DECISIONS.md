@@ -194,7 +194,7 @@
   4. Gate Search `"Recent searches"` (`history_header_box` + `search_history_list`) behind `app.search_history_visible` driven by `search_input.focus` with a short unfocus grace timer so taps on `SearchHistoryItem` / `Clear` always dispatch reliably before collapse, resetting cleanly when leaving Search.
 
 ### DEC-026 — OI-004 long-horizon responsiveness: adaptive bitrate, true LRU cache, keyset pagination, Perfetto traces (DESIGN ONLY)
-- **Status:** Parts 1–2 **Implemented + Headless/CI-Verified** (`2026-12-06`); parts 3–4 remain Designed. Rollback = revert part-1/2 code in `services/buffer_manager.py`, `services/youtube_extractor.py`, `services/audio_engine.py`, `utils/media_utils.py`, `models/database.py` and this entry.
+- **Status:** Parts 1–3 **Implemented + Headless/CI-Verified** (`2026-12-06`); part 4 remains Designed. Rollback = revert part-1/2/3 code in `services/buffer_manager.py`, `services/youtube_extractor.py`, `services/audio_engine.py`, `utils/media_utils.py`, `models/database.py`, `app_core/catalog_coordinator.py` and this entry.
 - **Why:**
   1. **Adaptive bitrate**: `BufferManager.BufferMetrics` already carries `network_bps`, `stall_count`, `estimated_bitrate_bps` and `playable_buffer_seconds`, but `AudioEngine` feeds a static `abr` from extraction (`audio_engine.py:630`) into `reset(bitrate_bps=...)`; there is no feedback loop from measured throughput/stalls to a lower-quality stream on a bad network.
   2. **True LRU eviction**: `YouTubeExtractor._stream_cache` is an unbounded dict with only TTL-style invalidation; `utils/media_utils.enforce_max_cache_size()` evicts by `st_mtime` (oldest-modified), not by last access, so a frequently replayed track can be deleted while a one-off file survives.

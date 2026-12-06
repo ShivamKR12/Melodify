@@ -262,6 +262,11 @@ def init_db(db_path: Optional[str] = None):
                 )
             ''')
             conn.execute("CREATE INDEX IF NOT EXISTS idx_listening_events_vid_time ON listening_events(video_id, occurred_at)")
+            # DEC-026 part 3: stable keyset paging order for large libraries.
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tracks_added_at_vid "
+                "ON tracks(added_at DESC, video_id DESC)"
+            )
 
             conn.execute('''
                 CREATE TABLE IF NOT EXISTS trend_observations (
@@ -573,6 +578,58 @@ def get_all_tracks(media_type="song"):
             f"SELECT {cols} FROM tracks WHERE media_type = 'song' OR media_type IS NULL OR media_type = '' ORDER BY added_at DESC"
         )
     return [dict(row) for row in cur.fetchall()]
+
+
+def get_tracks_page(
+    limit: int = 50,
+    before_added_at: Optional[str] = None,
+    before_video_id: Optional[str] = None,
+    media_type: str = "song",
+) -> Dict[str, Any]:
+    """Return one keyset-paginated page of tracks ordered by added_at DESC.
+
+    Keyset (rather than OFFSET) pagination keeps cost constant on large
+    libraries and stays stable when rows are inserted between pages. The
+    ``video_id`` tie-break prevents duplicate/dropped rows when added_at ties.
+    """
+    limit = max(1, min(int(limit or 50), 500))
+    cols = (
+        "video_id, title, artist, url, local_path, duration, artwork, source, "
+        "source_id, bitrate, isrc, media_type, album, genre, release_date, "
+        "description, view_count, like_count, channel, channel_id, chapters, "
+        "track_number, added_at"
+    )
+    where, params = "", []
+    if media_type == "podcast":
+        where = "WHERE media_type = 'podcast'"
+    elif media_type != "all":
+        where = "WHERE (media_type = 'song' OR media_type IS NULL OR media_type = '')"
+    if before_added_at is not None:
+        clause = "WHERE " if not where else " AND "
+        if before_video_id:
+            where += clause + "(added_at, video_id) < (?, ?)"
+            params.extend([str(before_added_at), str(before_video_id)])
+        else:
+            where += clause + "added_at < ?"
+            params.append(str(before_added_at))
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            f"SELECT {cols} FROM tracks {where} "
+            "ORDER BY added_at DESC, video_id DESC LIMIT ?",
+            (*params, limit),
+        ).fetchall()
+    except Exception:
+        return {"items": [], "next_cursor": None}
+    items = [dict(row) for row in rows]
+    next_cursor = None
+    if len(items) == limit:
+        last = items[-1]
+        next_cursor = {
+            "added_at": last.get("added_at"),
+            "video_id": last.get("video_id"),
+        }
+    return {"items": items, "next_cursor": next_cursor}
 
 
 def get_all_podcasts():

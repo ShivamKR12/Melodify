@@ -59,6 +59,7 @@ CORE_MODULES = [
     ("UI Interaction Regressions (2026-11-27)", "tests/test_ui_interaction_regressions.py"),
     ("OI-020 Search Filters & DB Path Guard", "tests/test_oi020_search_filters.py"),
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
+    ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("Unified Activity/Trace/Metric Telemetry", "tests/test_activity_telemetry.py"),
     ("Telemetry Coverage Contract (taps + domain events)", "tests/test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "tests/test_engineering_review_fixes.py"),
