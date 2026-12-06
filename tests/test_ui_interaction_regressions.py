@@ -87,12 +87,16 @@ def test_search_provider_and_badges():
     assert "app.show_search_filter_dialog()" in kv
     assert "on_focus: app.on_search_focus_change(self.focus)" in kv
     assert "app.search_history_visible" in kv
+    assert "id: history_header_box\n                                size_hint_y: None" in kv
     src = open(os.path.join(ROOT, "app_core", "search_coordinator.py"),
                encoding="utf-8").read()
     assert "320kbps HD" not in src
     assert 'badge_str = f"JioSaavn •' in src
     assert "def show_search_filter_dialog" in src
     assert '("jiosaavn", "JioSaavn"' in src
+    po_src = open(os.path.join(ROOT, "app_core", "playlist_options_coordinator.py"),
+                  encoding="utf-8").read()
+    assert "Import from Spotify" in po_src
 
 
 def test_lyrics_tracker_honors_timing_offset():

@@ -96,14 +96,32 @@ class PlaylistOptionsCoordinator:
                 app.playlist_dialog.dismiss()
             self.show_import_spotify_dialog()
 
+        spotify_option = MDListItem(
+            MDListItemLeadingIcon(
+                icon="spotify",
+                theme_icon_color="Custom",
+                icon_color=(0.11, 0.72, 0.33, 1.0),
+            ),
+            MDListItemHeadlineText(text="Import from Spotify"),
+            MDListItemSupportingText(text="Create playlist from a public Spotify link"),
+            MDListItemTrailingIcon(icon="chevron-right"),
+            on_release=on_import_spotify,
+        )
+
         app.playlist_dialog = MDDialog(
             MDDialogHeadlineText(text="New Playlist"),
             MDDialogSupportingText(text="Enter a name, or import a public Spotify playlist:"),
-            MDDialogContentContainer(text_field, orientation="vertical"),
+            MDDialogContentContainer(
+                text_field,
+                MDDivider(),
+                spotify_option,
+                orientation="vertical",
+                spacing="8dp",
+            ),
             MDDialogButtonContainer(
                 MDButton(MDButtonText(text="CANCEL"), style="text", on_release=lambda x: app.playlist_dialog.dismiss()),
-                MDButton(MDButtonText(text="IMPORT SPOTIFY"), style="text", on_release=on_import_spotify),
                 MDButton(MDButtonText(text="CREATE"), style="text", on_release=on_create),
+                spacing="8dp",
             ),
         )
         app.playlist_dialog.open()
