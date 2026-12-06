@@ -390,6 +390,14 @@ class AudioEngine:
         cache_dir = get_cache_dir()
         cached_audio = self._cache_path_from_id(video_id) if video_id else ""
         if cached_audio and os.path.exists(cached_audio) and is_valid_audio_header(cached_audio):
+            # DEC-026 part 2: a replayed cache file is an LRU use, so protect it
+            # from size-based eviction. Lazily imported to avoid module cycles.
+            try:
+                from utils.media_utils import touch_cache_access
+
+                touch_cache_access(cached_audio, cache_dir)
+            except Exception:
+                pass
             meta_path = os.path.join(cache_dir, f"{video_id}.json")
             cached_meta = self._load_cached_metadata(meta_path) or {}
             if track_info:

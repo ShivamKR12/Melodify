@@ -95,6 +95,16 @@ def flush_db_writes(timeout: float = 5.0) -> bool:
     return _WORKER.flush(timeout=timeout)
 
 
+def schedule_background_io(fn) -> None:
+    """Run a short non-SQLite I/O closure on the dedicated worker thread.
+
+    DEC-026 part 2: cache access-index writes must never block the UI thread.
+    The worker is already a daemon with a bounded queue, so reuse it instead of
+    spawning a thread per cache touch.
+    """
+    _WORKER.submit_write(lambda _conn: fn(), wait=False, transactional=False)
+
+
 def get_db_worker_status() -> Dict[str, Any]:
     """Return introspection status for diagnostics and tests."""
     return {

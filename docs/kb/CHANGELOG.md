@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-06 15:26:10` | `4572da7` | `kb_rules, audio, providers, tests` | **feat(audio): implement DEC-026 adaptive bitrate decision layer** — _Why: BufferManager already tracked network_bps/stalls but never fed them back_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` (+6) |
 | `2026-12-06 15:07:14` | `d8e24a6` | `kb_rules` | **docs(kb): design DEC-026 for OI-004 (bitrate, LRU, pagination, Perfetto)** — _Why: OI-004 was only a vague 'Designed / Partial' backlog line. Record the_ | `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` |
 | `2026-12-06 15:04:05` | `ad67293` | `kb_rules` | **docs(device): finalize v0.1.19 consolidated pass and KB reconciliation** — _Why: genuine binary PNG evidence supersedes the invalid 20261204 package;_ | `docs/device_pass/final_oi0219/00_startup_00.png`, `docs/device_pass/final_oi0219/00_startup_01.png`, `docs/device_pass/final_oi0219/00_startup_02.png`, `docs/device_pass/final_oi0219/00_startup_03.png`, `docs/device_pass/final_oi0219/00_startup_04.png` (+33) |
 | `2026-12-06 14:52:38` | `bb604e5` | `kb_rules` | **docs(kb): reconcile stale verification rows after v0.1.18/OI-020 device passes** — _Why: OI-001/003/008/009 were still marked 'device re-verify pending' despite_ | `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` |

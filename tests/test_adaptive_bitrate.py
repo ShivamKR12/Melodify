@@ -7,8 +7,11 @@ Pure unit tests (no app, no network, no Kivy window) for:
 - validate_and_select_audio_format's max_abr_kbps candidate filter
 - quality-constrained stream-cache keys and invalidation
 """
+import json
 import os
 import sys
+import tempfile
+import time
 import unittest
 
 os.environ["KIVY_HEADLESS"] = "1"
@@ -19,7 +22,10 @@ sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 
 from services.buffer_manager import BufferManager, BufferState, QUALITY_LADDER_BPS
-from services.youtube_extractor import YouTubeExtractor, validate_and_select_audio_format
+from services.youtube_extractor import (
+    YouTubeExtractor, _CachedStreamEntry, validate_and_select_audio_format,
+)
+from utils.media_utils import enforce_max_cache_size, get_cache_access_index
 
 
 class TestAdaptiveDecision(unittest.TestCase):
@@ -132,6 +138,49 @@ class TestExtractorQualityCeiling(unittest.TestCase):
         ex._stream_cache["abc:abrmax64"] = None
         ex.invalidate_cached_stream("abc")
         self.assertEqual(ex._stream_cache, {})
+
+
+class TestTrueLRU(unittest.TestCase):
+    @staticmethod
+    def _entry():
+        return _CachedStreamEntry(
+            data={"url": "https://cdn.example/a.m4a", "expires_at": time.time() + 3600}
+        )
+
+    def test_hit_moves_entry_to_mru_end(self):
+        ex = YouTubeExtractor(stream_cache_limit=2)
+        ex._stream_cache["a"] = self._entry()
+        ex._stream_cache["b"] = self._entry()
+        self.assertIsNotNone(ex.get_cached_stream("a"))
+        self.assertEqual(list(ex._stream_cache.keys()), ["b", "a"])
+
+    def test_insert_evicts_least_recently_used(self):
+        ex = YouTubeExtractor(stream_cache_limit=2)
+        ex._stream_cache["a"] = self._entry()
+        ex._stream_cache["b"] = self._entry()
+        ex.get_cached_stream("a")  # a becomes MRU, b becomes LRU
+        ex._put_stream_cache("c", self._entry().data)
+        self.assertNotIn("b", ex._stream_cache)
+        self.assertIn("a", ex._stream_cache)
+        self.assertIn("c", ex._stream_cache)
+
+    def test_disk_eviction_uses_access_index_not_mtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            names = ["fresh.mp3", "old.mp3", "middle.mp3"]
+            now = time.time()
+            for i, name in enumerate(names):
+                path = os.path.join(tmp, name)
+                with open(path, "wb") as fh:
+                    fh.write(b"x" * 1024)
+                os.utime(path, (now - (3 - i) * 1000, now - (3 - i) * 1000))
+            # Access index says "old.mp3" was used most recently despite mtime.
+            with open(os.path.join(tmp, "access.json"), "w", encoding="utf-8") as fh:
+                json.dump({"old.mp3": now, "middle.mp3": now - 100, "fresh.mp3": now - 200}, fh)
+            access = get_cache_access_index(tmp)
+            self.assertGreater(access["old.mp3"], access["fresh.mp3"])
+            enforce_max_cache_size(tmp, max_size_mb=0.0015)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "fresh.mp3")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "old.mp3")))
 
 
 if __name__ == "__main__":

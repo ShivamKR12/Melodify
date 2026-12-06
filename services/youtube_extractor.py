@@ -25,6 +25,7 @@ import re
 import threading
 import time
 import urllib.parse
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
@@ -575,6 +576,7 @@ class YouTubeExtractor:
         base_backoff_sec: float = 0.45,
         max_backoff_sec: float = 3.5,
         ydl_factory: Optional[Callable[[dict], Any]] = None,
+        stream_cache_limit: int = 64,
     ):
         self.po_token_manager = po_token_manager or PoTokenProviderManager()
         self.client_tiers = client_tiers or DEFAULT_CLIENT_TIERS
@@ -583,7 +585,9 @@ class YouTubeExtractor:
         self.max_backoff_sec = float(max_backoff_sec)
         self._ydl_factory = ydl_factory
         self._cache_lock = threading.RLock()
-        self._stream_cache: Dict[str, _CachedStreamEntry] = {}
+        # DEC-026 part 2: bounded LRU. OrderedDict head = least recently used.
+        self._stream_cache_limit = max(1, int(stream_cache_limit))
+        self._stream_cache: "OrderedDict[str, _CachedStreamEntry]" = OrderedDict()
 
     def register_po_token_provider(self, fn: Optional[PoTokenCallable]) -> None:
         self.po_token_manager.register_callback(fn)
@@ -603,6 +607,17 @@ class YouTubeExtractor:
             for key in [k for k in self._stream_cache if k.startswith(video_id + ":abrmax")]:
                 self._stream_cache.pop(key, None)
 
+    def _put_stream_cache(self, key: str, data: Dict[str, Any]) -> None:
+        """Insert a stream entry as MRU and evict the least-recently-used one."""
+        with self._cache_lock:
+            self._stream_cache[key] = _CachedStreamEntry(data=dict(data))
+            self._stream_cache.move_to_end(key)
+            while len(self._stream_cache) > self._stream_cache_limit:
+                evicted_key, _ = self._stream_cache.popitem(last=False)
+                log_event("extract", "stream_cache_evicted",
+                          video_id=evicted_key, reason="lru",
+                          limit=self._stream_cache_limit)
+
     def get_cached_stream(self, video_id: str, leeway_sec: float = 90.0) -> Optional[Dict[str, Any]]:
         if not video_id:
             return None
@@ -610,6 +625,7 @@ class YouTubeExtractor:
             entry = self._stream_cache.get(video_id)
             if not entry:
                 return None
+            self._stream_cache.move_to_end(video_id)  # LRU: a hit is a use
             url = entry.data.get("url", "")
             exp = entry.data.get("expires_at", 0.0)
             if is_stream_url_expired(url, expires_at=exp, leeway_sec=leeway_sec):
@@ -790,8 +806,7 @@ class YouTubeExtractor:
                     validated["client_tier"] = tier.name
                     validated["extractor_warnings"] = bridge.snapshot_messages()
                     if vid and vid != "unknown":
-                        with self._cache_lock:
-                            self._stream_cache[cache_key] = _CachedStreamEntry(data=dict(validated))
+                        self._put_stream_cache(cache_key, validated)
                     logger.info(
                         "Extracted YouTube audio [vid=%s tier=%s ext=%s abr=%s exp=%s]",
                         vid, tier.name, validated["ext"], validated["abr"],

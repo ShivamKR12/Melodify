@@ -1,13 +1,77 @@
+import json
 import os
 import re
 import socket
 import threading
+import time
 import urllib.request
 from models.db_worker import sanitize_text
 from services.logger import get_logger
 from services.youtube_extractor import YtdlpLogBridge, SilentLogger
 
 logger = get_logger("MediaUtils")
+
+# DEC-026 part 2: true LRU for on-disk cache files. The in-memory mirror lets
+# eviction see a touch immediately; the JSON sidecar persists it across runs.
+_ACCESS_INDEX_NAME = "access.json"
+_access_lock = threading.RLock()
+_access_index: dict = {}
+_access_loaded_for: str = ""
+
+
+def _access_index_path(cache_dir: str) -> str:
+    return os.path.join(cache_dir, _ACCESS_INDEX_NAME)
+
+
+def get_cache_access_index(cache_dir=None) -> dict:
+    """Return {filename: last_access_epoch} for cached media files."""
+    cache_dir = cache_dir or get_cache_dir()
+    global _access_index, _access_loaded_for
+    with _access_lock:
+        if _access_loaded_for != cache_dir:
+            _access_loaded_for = cache_dir
+            _access_index = {}
+            try:
+                with open(_access_index_path(cache_dir), "r", encoding="utf-8") as fh:
+                    loaded = json.load(fh)
+                if isinstance(loaded, dict):
+                    _access_index = {
+                        str(k): float(v) for k, v in loaded.items() if str(k) != _ACCESS_INDEX_NAME
+                    }
+            except (OSError, ValueError, TypeError):
+                pass
+        return dict(_access_index)
+
+
+def touch_cache_access(file_path: str, cache_dir=None) -> None:
+    """Record a cache-file use and persist the access index off the UI thread."""
+    cache_dir = cache_dir or get_cache_dir()
+    name = os.path.basename(file_path or "")
+    if not name or name == _ACCESS_INDEX_NAME:
+        return
+    with _access_lock:
+        get_cache_access_index(cache_dir)
+        _access_index[name] = time.time()
+        snapshot = dict(_access_index)
+
+    def _persist():
+        path = _access_index_path(cache_dir)
+        temp = path + ".tmp"
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            with open(temp, "w", encoding="utf-8") as fh:
+                json.dump(snapshot, fh)
+            os.replace(temp, path)
+        except OSError as exc:
+            logger.debug("Cache access index write skipped: %s", exc)
+
+    try:
+        from models.database import schedule_background_io
+
+        schedule_background_io(_persist)
+    except Exception:
+        _persist()
+
 
 def format_time(seconds):
     """Converts seconds into M:SS formatted string."""
@@ -307,8 +371,9 @@ def fetch_youtube_metadata(query_or_url, extract_flat=False):
 
 def enforce_max_cache_size(cache_dir=None, max_size_mb=5000):
     """
-    Audits local cache folder footprint and evicts oldest media assets
-    (sorted by last-modified timestamp) if the folder exceeds max_size_mb.
+    Audit the cache footprint and evict least-recently-accessed media files if
+    the folder exceeds max_size_mb (DEC-026 part 2). Access time comes from the
+    sidecar index, with st_mtime as fallback for files never touched in-app.
     """
     if cache_dir is None:
         cache_dir = get_cache_dir()
@@ -317,29 +382,52 @@ def enforce_max_cache_size(cache_dir=None, max_size_mb=5000):
         return
 
     try:
+        access = get_cache_access_index(cache_dir)
         files = []
         total_size = 0
         for entry in os.scandir(cache_dir):
-            if entry.is_file():
-                stat = entry.stat()
-                files.append((stat.st_mtime, stat.st_size, entry.path))
-                total_size += stat.st_size
+            if not entry.is_file() or entry.name == _ACCESS_INDEX_NAME:
+                continue
+            stat = entry.stat()
+            last_access = float(access.get(entry.name, stat.st_mtime))
+            files.append((last_access, stat.st_size, entry.path))
+            total_size += stat.st_size
 
         max_bytes = int(max_size_mb * 1024 * 1024)
         if total_size <= max_bytes:
             return
 
         files.sort(key=lambda x: x[0])
-        logger.info("Cache limit exceeded (%.2f MB > %s MB). Evicting older entries...", total_size / 1024 / 1024, max_size_mb)
+        logger.info("Cache limit exceeded (%.2f MB > %s MB). Evicting least-recently-accessed entries...", total_size / 1024 / 1024, max_size_mb)
         for _, size, path in files:
             if total_size <= max_bytes:
                 break
             try:
                 os.remove(path)
                 total_size -= size
+                with _access_lock:
+                    _access_index.pop(os.path.basename(path), None)
                 logger.debug("Evicted item: %s", path)
             except Exception as e:
                 logger.warning("Failed to evict %s: %s", path, e)
+        with _access_lock:
+            snapshot = dict(_access_index)
+
+        def _persist_pruned():
+            path = _access_index_path(cache_dir)
+            temp = path + ".tmp"
+            try:
+                with open(temp, "w", encoding="utf-8") as fh:
+                    json.dump(snapshot, fh)
+                os.replace(temp, path)
+            except OSError as exc:
+                logger.debug("Cache access index prune skipped: %s", exc)
+        try:
+            from models.database import schedule_background_io
+
+            schedule_background_io(_persist_pruned)
+        except Exception:
+            _persist_pruned()
     except Exception as e:
         logger.warning("General cache eviction check error: %s", e)
 
