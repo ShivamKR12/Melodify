@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-06 17:37:11` | `39a584c` | `kb_rules, tests` | **debug(trace): allow on-device Perfetto toggle via marker file** — _Why: the release APK has no MELODIFY_PERFETTO env var, so app trace sections_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl`, `docs/performance/PERFETTO_CAPTURE.md` (+2) |
 | `2026-12-06 16:42:37` | `e8e835b` | `android, kb_rules` | **chore(release): bump version to v0.1.20** — _Why: publish the completed DEC-026 responsiveness work (adaptive bitrate,_ | `buildozer.spec`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` |
 | `2026-12-06 16:28:52` | `406119d` | `app_core, kb_rules, tests, ui` | **perf(trace): implement DEC-026 part 4 Perfetto trace service** — _Why: frame-pacing claims on device had no system trace backing. Add a_ | `app_core/bootstrap.py`, `app_core/navigation_coordinator.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md` (+8) |
 | `2026-12-06 15:58:15` | `059197b` | `app_core, kb_rules, database, tests` | **perf(db): implement DEC-026 part 3 keyset pagination** — _Why: get_all_tracks() loaded the entire library on every cold build, and_ | `app_core/catalog_coordinator.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md` (+5) |

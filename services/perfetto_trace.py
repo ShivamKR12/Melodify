@@ -149,4 +149,14 @@ def get_trace_service() -> PerfettoTraceService:
     with _SERVICE_LOCK:
         if _SERVICE is None:
             _SERVICE = PerfettoTraceService()
+            try:
+                from services.logger import get_logger
+
+                get_logger("Perfetto").info(
+                    "trace service initialised: enabled=%s env=%s",
+                    _SERVICE.enabled,
+                    os.environ.get("MELODIFY_PERFETTO", ""),
+                )
+            except Exception:
+                pass
         return _SERVICE
