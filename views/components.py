@@ -854,6 +854,7 @@ class MiniPlayerCard(MDCard):
             return super().on_touch_down(touch)
         touch.ud['mini_down_pos'] = touch.pos
         touch.ud['mini_swiped'] = False
+        touch.ud['mini_dismissed'] = False
         return super().on_touch_down(touch)
 
     def on_touch_move(self, touch):
@@ -861,27 +862,37 @@ class MiniPlayerCard(MDCard):
             ox, oy = touch.ud['mini_down_pos']
             dy_down = oy - touch.y  # In Kivy, y=0 is at bottom; dragging down yields positive dy_down
             dx = abs(touch.x - ox)
-            from kivy.metrics import dp
             if dy_down >= dp(18) and dy_down > dx * 0.9:
                 touch.ud['mini_swiped'] = True
+                touch.ud['mini_dismissed'] = True
+                if hasattr(self, 'state'):
+                    self.state = 'normal'
+                from utils.interaction_state import clear_press_feedback
+                clear_press_feedback(self)
         return super().on_touch_move(touch)
 
     def on_touch_up(self, touch):
-        if 'mini_down_pos' in touch.ud:
-            ox, oy = touch.ud.pop('mini_down_pos')
+        down_pos = touch.ud.get('mini_down_pos')
+        if down_pos is not None:
+            ox, oy = down_pos
             dy_down = oy - touch.y
             dx = abs(touch.x - ox)
-            from kivy.metrics import dp
-            if touch.ud.pop('mini_swiped', False) or (dy_down >= dp(18) and dy_down > dx * 0.9):
-                if hasattr(self, 'state'):
-                    self.state = 'normal'
-                if getattr(touch, 'grab_current', None) is self:
-                    touch.ungrab(self)
+            if touch.ud.get('mini_swiped') or (dy_down >= dp(18) and dy_down > dx * 0.9):
+                touch.ud['mini_dismissed'] = True
+        if touch.ud.get('mini_dismissed'):
+            if hasattr(self, 'state'):
+                self.state = 'normal'
+            from utils.interaction_state import clear_press_feedback
+            clear_press_feedback(self)
+            if getattr(touch, 'grab_current', None) is self:
+                touch.ungrab(self)
+            if not touch.ud.get('mini_dismiss_acted'):
+                touch.ud['mini_dismiss_acted'] = True
                 from kivymd.app import MDApp
                 app = MDApp.get_running_app()
                 if app and hasattr(app, "dismiss_mini_player"):
                     app.dismiss_mini_player()
-                return True
+            return True
         return super().on_touch_up(touch)
 
 Factory.register('MiniPlayerCard', cls=MiniPlayerCard)

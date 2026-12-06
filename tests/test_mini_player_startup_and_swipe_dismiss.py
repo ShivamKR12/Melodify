@@ -189,7 +189,10 @@ class TestMiniPlayerStartupAndSwipeDismiss(unittest.TestCase):
         touch.y = cy - dp(25)
         card.on_touch_move(touch)
 
-        # Release touch
+        # Release touch across both Kivy EventLoop passes (grabbed + normal tree)
+        touch.grab_current = card
+        card.on_touch_up(touch)
+        touch.grab_current = None
         card.on_touch_up(touch)
         Clock.tick()
 

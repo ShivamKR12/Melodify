@@ -668,30 +668,6 @@ def extract_local_audio_metadata(file_path: str, cache_dir: str = None) -> dict:
         "is_downloaded": True
     }
 
-def get_standard_offline_music_dirs() -> list:
-    """Returns candidate music directories across Windows, Android, and Linux."""
-    dirs = []
-    seen = set()
-
-    def _add(p):
-        if not p:
-            return
-        try:
-            p_exp = os.path.realpath(os.path.abspath(os.path.expanduser(p)))
-            p_norm = os.path.normcase(p_exp)
-            if p_norm not in seen and os.path.exists(p_exp) and os.path.isdir(p_exp):
-                seen.add(p_norm)
-                dirs.append(p_exp)
-        except Exception:
-            pass
-
-    # 1. User Music & Downloads folders
-    _add("~/Music")
-    _add("~/Downloads")
-
-    # 2. App Cache
-    _add(get_cache_dir())
-
 _EXCLUDED_AUDIO_PATH_FRAGMENTS = (
     "/android/media/",
     "/android/data/",
@@ -741,6 +717,30 @@ def is_excluded_local_audio(
         return True
     return False
 
+
+def get_standard_offline_music_dirs() -> list:
+    """Returns candidate music directories across Windows, Android, and Linux."""
+    dirs = []
+    seen = set()
+
+    def _add(p):
+        if not p:
+            return
+        try:
+            p_exp = os.path.realpath(os.path.abspath(os.path.expanduser(p)))
+            p_norm = os.path.normcase(p_exp)
+            if p_norm not in seen and os.path.exists(p_exp) and os.path.isdir(p_exp):
+                seen.add(p_norm)
+                dirs.append(p_exp)
+        except Exception:
+            pass
+
+    # 1. User Music & Downloads folders
+    _add("~/Music")
+    _add("~/Downloads")
+
+    # 2. App Cache
+    _add(get_cache_dir())
 
     # 3. Standard Android storage directories
     sub_media_dirs = ["Music", "Download", "Downloads", "Podcasts", "Audiobooks"]

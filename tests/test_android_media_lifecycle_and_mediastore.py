@@ -388,7 +388,12 @@ def test_4_integration_android_mediastore_scoped_storage():
 
 def test_5_excluded_android_sfx_and_messenger_noise():
     print("\n--- [Unit & Integration] 5. Excluded Android Media/SFX & Messenger Voice Notes ---")
-    from utils.local_audio_utils import is_excluded_local_audio
+    from utils.local_audio_utils import get_standard_offline_music_dirs, is_excluded_local_audio
+
+    std_dirs = get_standard_offline_music_dirs()
+    assert isinstance(std_dirs, list), f"get_standard_offline_music_dirs must return list, got {type(std_dirs)}"
+    default_scan = scan_device_offline_songs(use_mediastore=False, limit=1)
+    assert isinstance(default_scan, list), f"scan_device_offline_songs default must return list, got {type(default_scan)}"
 
     assert is_excluded_local_audio("/storage/emulated/0/Android/media/org.anvlabs.anvpy/Pokemon~PyGame/audio/fire.wav") is True
     assert is_excluded_local_audio("/storage/emulated/0/Android/media/com.whatsapp/WhatsApp Audio/AUD-20261026-WA0033.mp3") is True
