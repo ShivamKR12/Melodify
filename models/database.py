@@ -1460,7 +1460,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     never freeze during filesystem scans, then applies atomic SQLite reconciliation via
     DatabaseWorker in one fast transaction.
     """
-    from utils.local_audio_utils import extract_local_audio_metadata, scan_device_offline_songs
+    from utils.local_audio_utils import (
+        extract_local_audio_metadata,
+        is_excluded_local_audio,
+        scan_device_offline_songs,
+    )
 
     # 1. Heavy filesystem & mutagen I/O strictly off the writer queue and UI thread
     scanned_tracks = scan_device_offline_songs(cache_dir=cache_dir)
@@ -1481,7 +1485,7 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     existing_rows = [
         dict(r)
         for r in read_conn.execute(
-            "SELECT video_id, local_path FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
+            "SELECT video_id, local_path, title, duration FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
         ).fetchall()
     ]
 
@@ -1489,6 +1493,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     for row in existing_rows:
         vid = row["video_id"]
         lp = row["local_path"]
+        if str(vid).startswith("loc_") and is_excluded_local_audio(
+            lp, duration_sec=row.get("duration"), title=row.get("title")
+        ):
+            delete_vids.append(vid)
+            continue
         norm_lp = os.path.normcase(os.path.realpath(os.path.abspath(lp))) if lp else ""
         if norm_lp in path_to_canonical:
             if vid != path_to_canonical[norm_lp]:

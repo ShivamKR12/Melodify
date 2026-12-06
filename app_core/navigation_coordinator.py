@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Any
 
 from kivy.clock import Clock
@@ -24,7 +25,9 @@ class NavigationCoordinator:
         app = self.app
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
             sm = app.root.ids.screen_manager
-            if not sm.has_screen(screen_name):
+            t_nav0 = time.perf_counter()
+            was_built = sm.has_screen(screen_name)
+            if not was_built:
                 try:
                     with get_trace_service().section(f"screen_build:{screen_name}"):
                         sm.get_screen(screen_name)
@@ -33,10 +36,9 @@ class NavigationCoordinator:
                     return
             if sm.has_screen(screen_name) and sm.current != screen_name:
                 old_screen = sm.current
+                nav_trace_id = get_activity_telemetry().start_trace(f"nav:{old_screen}->{screen_name}")
                 get_activity_telemetry().record(
-                    "app_action", "screen_navigate", trace_id=get_activity_telemetry().start_trace(
-                        f"nav:{old_screen}->{screen_name}"
-                    ),
+                    "app_action", "screen_navigate", trace_id=nav_trace_id,
                     attrs={"from": old_screen, "to": screen_name},
                     origin="app_core/navigation_coordinator.py:switch_screen",
                 )
@@ -95,6 +97,15 @@ class NavigationCoordinator:
                     app.refresh_library_data()
                 elif screen_name == "settings":
                     app.refresh_cache_size()
+                nav_ms = round((time.perf_counter() - t_nav0) * 1000.0, 2)
+                get_activity_telemetry().child_event(
+                    "app_action",
+                    "screen_switch_complete",
+                    parent_id=nav_trace_id,
+                    duration_ms=nav_ms,
+                    origin="app_core/navigation_coordinator.py:switch_screen",
+                    attrs={"from": old_screen, "to": screen_name, "cold_build": not was_built},
+                )
 
     @staticmethod
     def _sheet_is_open(sheet) -> bool:

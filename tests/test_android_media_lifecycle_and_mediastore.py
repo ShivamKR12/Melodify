@@ -386,6 +386,44 @@ def test_4_integration_android_mediastore_scoped_storage():
         print("  [PASS] Mocked MediaStore ContentResolver + Scoped URI + directory deduplication verified.")
 
 
+def test_5_excluded_android_sfx_and_messenger_noise():
+    print("\n--- [Unit & Integration] 5. Excluded Android Media/SFX & Messenger Voice Notes ---")
+    from utils.local_audio_utils import is_excluded_local_audio
+
+    assert is_excluded_local_audio("/storage/emulated/0/Android/media/org.anvlabs.anvpy/Pokemon~PyGame/audio/fire.wav") is True
+    assert is_excluded_local_audio("/storage/emulated/0/Android/media/com.whatsapp/WhatsApp Audio/AUD-20261026-WA0033.mp3") is True
+    assert is_excluded_local_audio("/storage/emulated/0/Ringtones/ping.ogg") is True
+    assert is_excluded_local_audio("/storage/emulated/0/Music/effect.wav", duration_sec=3) is True
+    assert is_excluded_local_audio("/storage/emulated/0/Music/Game_Changer.mp3", duration_sec=190) is False
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        music_dir = os.path.join(tmpdir, "Music")
+        sfx_dir = os.path.join(tmpdir, "Android", "media", "Pokemon", "audio")
+        wa_dir = os.path.join(tmpdir, "WhatsApp", "Media", "WhatsApp Audio")
+        os.makedirs(music_dir, exist_ok=True)
+        os.makedirs(sfx_dir, exist_ok=True)
+        os.makedirs(wa_dir, exist_ok=True)
+
+        good_song = os.path.join(music_dir, "real_song.wav")
+        _make_wav(good_song, seconds=11.0, sr=8000)
+        short_sfx = os.path.join(music_dir, "tiny_click.wav")
+        _make_wav(short_sfx, seconds=1.0, sr=8000)
+        game_sfx = os.path.join(sfx_dir, "fire.wav")
+        _make_wav(game_sfx, seconds=12.0, sr=8000)
+        wa_note = os.path.join(wa_dir, "AUD-20261026-WA0033.wav")
+        _make_wav(wa_note, seconds=12.0, sr=8000)
+
+        scanned = scan_device_offline_songs(
+            directories=[tmpdir],
+            cache_dir=tmpdir,
+            use_mediastore=False,
+        )
+        paths = [t["local_path"] for t in scanned]
+        assert os.path.realpath(good_song) in paths, f"Real song missing: {paths}"
+        assert all("Pokemon" not in p and "WhatsApp" not in p and "tiny_click" not in p for p in paths), paths
+        print("  [PASS] Android/media, WhatsApp voice notes, and <10s SFX excluded while real music preserved.")
+
+
 if __name__ == "__main__":
     print("=" * 72)
     print("PRIORITY 6 ANDROID LIFECYCLE & SCOPED STORAGE BRIDGE VERIFICATION")
@@ -394,4 +432,5 @@ if __name__ == "__main__":
     test_2_integration_audio_focus_routes_and_transport()
     test_3_integration_process_recreation_restore()
     test_4_integration_android_mediastore_scoped_storage()
+    test_5_excluded_android_sfx_and_messenger_noise()
     print("\nALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK Unverified).")

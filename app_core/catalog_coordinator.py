@@ -460,15 +460,30 @@ class CatalogCoordinator:
             get_rep = resolve_symbol("get_on_repeat", db_mod.get_on_repeat)
             get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
 
+            from utils.local_audio_utils import is_excluded_local_audio
+
             quick_picks_tracks = []
             try:
                 for row in (_db("continue", get_cont, 8) or []):
                     t = _row_track(row)
-                    if t and t not in quick_picks_tracks:
+                    if t and t not in quick_picks_tracks and not is_excluded_local_audio(
+                        getattr(t, "local_path", ""), getattr(t, "duration", None), getattr(t, "title", "")
+                    ):
                         quick_picks_tracks.append(t)
             except Exception:
                 pass
-            for t in tracks:
+            curated_tracks = [
+                t for t in tracks
+                if not str(getattr(t, "video_id", "")).startswith("loc_")
+            ]
+            local_music_tracks = [
+                t for t in tracks
+                if str(getattr(t, "video_id", "")).startswith("loc_")
+                and not is_excluded_local_audio(
+                    getattr(t, "local_path", ""), getattr(t, "duration", None), getattr(t, "title", "")
+                )
+            ]
+            for t in curated_tracks + local_music_tracks:
                 if t not in quick_picks_tracks:
                     quick_picks_tracks.append(t)
             quick_picks_tracks = quick_picks_tracks[:shelf_limit]
