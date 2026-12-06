@@ -404,7 +404,9 @@ class AppBootstrap:
             if app.home_loading:
                 Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
             else:
-                Clock.schedule_once(lambda _dt: app.populate_home_screen_data(), 0.05)
+                Clock.schedule_once(
+                    lambda _dt: self._trace_home_first_frame(), 0.05
+                )
 
         app.catalog.prefetch_home_db_async(_home_ready)
         if snapshot_applied:
@@ -413,6 +415,15 @@ class AppBootstrap:
             Clock.schedule_once(
                 lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.12
             )
+
+    def _trace_home_first_frame(self) -> None:
+        """Populate Home inside a trace section (DEC-026 part 4).
+
+        The interactive device path never calls stage_1_populate_home, so this
+        helper is the real first-frame hook on Android/desktop.
+        """
+        with get_trace_service().section("home_first_frame"):
+            self.app.populate_home_screen_data()
 
     def _finish_home_loading(self, dt=None) -> None:
         """Clear the Home shimmer once Home is visible AND its DB snapshot is ready."""
@@ -423,7 +434,7 @@ class AppBootstrap:
             return
         sm = app.root.ids.screen_manager
         try:
-            app.populate_home_screen_data()
+            self._trace_home_first_frame()
         finally:
             app.home_loading = False
             app._splash_completed = True
