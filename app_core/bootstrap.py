@@ -18,6 +18,7 @@ from kivy.utils import platform
 from app_core.service_container import resolve_symbol
 from app_core.state import SEARCH_PLACEHOLDERS
 from services.logger import app_logger
+from services.perfetto_trace import get_trace_service
 from services.telemetry_service import get_telemetry
 from utils import media_utils
 from utils.theme_utils import apply_simpmusic_theme, get_active_palette, update_theme_from_image
@@ -461,7 +462,8 @@ class AppBootstrap:
         )
 
     def stage_1_populate_home(self, dt=None) -> None:
-        self.app.populate_home_screen_data()
+        with get_trace_service().section("home_first_frame"):
+            self.app.populate_home_screen_data()
 
     def stage_2_populate_library_and_history(self, dt=None) -> None:
         self.app.load_search_history_from_db()

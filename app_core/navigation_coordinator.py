@@ -9,6 +9,7 @@ from kivy.clock import Clock
 
 from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
+from services.perfetto_trace import get_trace_service
 from utils.interaction_state import clear_press_feedback
 
 
@@ -25,7 +26,8 @@ class NavigationCoordinator:
             sm = app.root.ids.screen_manager
             if not sm.has_screen(screen_name):
                 try:
-                    sm.get_screen(screen_name)
+                    with get_trace_service().section(f"screen_build:{screen_name}"):
+                        sm.get_screen(screen_name)
                 except Exception as e:
                     app_logger.error(f"Failed to instantiate screen '{screen_name}': {e}")
                     return

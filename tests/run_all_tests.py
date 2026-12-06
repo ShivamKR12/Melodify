@@ -60,6 +60,7 @@ CORE_MODULES = [
     ("OI-020 Search Filters & DB Path Guard", "tests/test_oi020_search_filters.py"),
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
+    ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),
     ("Unified Activity/Trace/Metric Telemetry", "tests/test_activity_telemetry.py"),
     ("Telemetry Coverage Contract (taps + domain events)", "tests/test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "tests/test_engineering_review_fixes.py"),

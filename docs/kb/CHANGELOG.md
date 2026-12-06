@@ -4,6 +4,7 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-06 15:58:15` | `059197b` | `app_core, kb_rules, database, tests` | **perf(db): implement DEC-026 part 3 keyset pagination** — _Why: get_all_tracks() loaded the entire library on every cold build, and_ | `app_core/catalog_coordinator.py`, `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md` (+5) |
 | `2026-12-06 15:43:04` | `de7cf78` | `kb_rules, database, audio, providers, tests` | **perf(cache): implement DEC-026 part 2 true LRU eviction** — _Why: the in-memory stream cache was unbounded and disk eviction used mtime,_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` (+6) |
 | `2026-12-06 15:26:10` | `4572da7` | `kb_rules, audio, providers, tests` | **feat(audio): implement DEC-026 adaptive bitrate decision layer** — _Why: BufferManager already tracked network_bps/stalls but never fed them back_ | `docs/kb/ARCHITECTURE.md`, `docs/kb/CHANGELOG.md`, `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` (+6) |
 | `2026-12-06 15:07:14` | `d8e24a6` | `kb_rules` | **docs(kb): design DEC-026 for OI-004 (bitrate, LRU, pagination, Perfetto)** — _Why: OI-004 was only a vague 'Designed / Partial' backlog line. Record the_ | `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` |

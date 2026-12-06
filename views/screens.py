@@ -6,6 +6,8 @@ from kivy.metrics import dp
 from kivy.properties import StringProperty, NumericProperty, BooleanProperty
 from kivy.clock import Clock
 
+from services.perfetto_trace import get_trace_service
+
 
 def _hidden_in_tree(view, root):
     """True when `view` (or any ancestor up to `root`) is collapsed/disabled.
@@ -235,6 +237,7 @@ class FavoritesScreen(MDScreen): pass
 def _screen_touch_down(self, touch):
     if self.collide_point(*touch.pos):
         self._row_tap_start = (touch.x, touch.y)
+        get_trace_service().trace_first_tap()
     return MDScreen.on_touch_down(self, touch)
 
 
@@ -243,7 +246,9 @@ def _screen_touch_up(self, touch):
     self._row_tap_start = None
     result = MDScreen.on_touch_up(self, touch)
     if dispatch_recycled_row_tap(self, touch, start):
+        get_trace_service().end()
         return True
+    get_trace_service().end()
     return result
 
 
