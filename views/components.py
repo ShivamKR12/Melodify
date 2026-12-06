@@ -251,7 +251,11 @@ class MarqueeLabel(ScrollView):
         if not self.height or self.height == 100:
             self.height = "24dp"
         from kivy.core.text import LabelBase
+        from kivymd.app import MDApp
         unicode_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
+        running_app = MDApp.get_running_app()
+        if running_app and hasattr(running_app, "font_for_text"):
+            unicode_font = running_app.font_for_text(self.text)
         self._anim = None
         self._label = MDLabel(
             text=self.text,
@@ -276,6 +280,10 @@ class MarqueeLabel(ScrollView):
         self._schedule_marquee()
 
     def _on_prop_change(self, *args):
+        from kivymd.app import MDApp
+        running_app = MDApp.get_running_app()
+        if running_app and hasattr(running_app, "font_for_text"):
+            self._label.font_name = running_app.font_for_text(self.text)
         self._label.text = self.text
         self._label.font_style = self.font_style
         self._label.role = self.role
@@ -1009,14 +1017,14 @@ Builder.load_string('''
         max_lines: 1
         shorten: True
         theme_font_name: "Custom"
-        font_name: app.resolved_unicode_font_name
+        font_name: app.font_for_text(self.text)
 
     MDListItemSupportingText:
         text: root.artist
         max_lines: 1
         shorten: True
         theme_font_name: "Custom"
-        font_name: app.resolved_unicode_font_name
+        font_name: app.font_for_text(self.text)
 
     MDListItemTrailingIcon:
         icon: root.source_icon if root.source_icon else ""
@@ -1045,7 +1053,7 @@ Builder.load_string('''
         max_lines: 1
         shorten: True
         theme_font_name: "Custom"
-        font_name: app.resolved_unicode_font_name
+        font_name: app.font_for_text(self.text)
         theme_text_color: "Custom" if root.is_active else "Primary"
         text_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceColor
 
@@ -1054,7 +1062,7 @@ Builder.load_string('''
         max_lines: 1
         shorten: True
         theme_font_name: "Custom"
-        font_name: app.resolved_unicode_font_name
+        font_name: app.font_for_text(self.text)
 
     MDListItemTrailingIcon:
         icon: "volume-high" if root.is_active else ""
@@ -1221,7 +1229,9 @@ Builder.load_string('''
                 max_lines: 1
                 shorten: True
                 shorten_from: "right"
-                
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
+
             MDLabel:
                 text: root.artist
                 font_style: "Body"
@@ -1230,6 +1240,8 @@ Builder.load_string('''
                 max_lines: 1
                 shorten: True
                 shorten_from: "right"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
                 theme_text_color: "Custom"
                 text_color: app.theme_cls.onSurfaceVariantColor
 
@@ -1272,6 +1284,8 @@ Builder.load_string('''
                 shorten: True
                 shorten_from: "right"
                 halign: "left"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
 
             MDLabel:
                 text: root.artist
@@ -1282,6 +1296,8 @@ Builder.load_string('''
                 shorten: True
                 shorten_from: "right"
                 halign: "left"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
                 theme_text_color: "Custom"
                 text_color: app.theme_cls.onSurfaceVariantColor
 
@@ -1310,6 +1326,8 @@ Builder.load_string('''
         adaptive_height: True
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
         shorten_from: "right"
     MDLabel:
         text: root.subtitle
@@ -2254,6 +2272,50 @@ Builder.load_string('''
                 width: dp(80)
             MelodifyShimmerLine:
                 width: dp(52)
+                height: dp(8)
+
+<MelodifyShimmerQuickRow@MDBoxLayout>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: dp(64)
+    spacing: dp(12)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_x: 0.56
+        spacing: dp(10)
+        ShimmerLoading:
+            size_hint: None, None
+            size: dp(48), dp(48)
+            pos_hint: {"center_y": .5}
+            radius: [dp(8)]
+        MDBoxLayout:
+            orientation: "vertical"
+            adaptive_height: True
+            pos_hint: {"center_y": .5}
+            spacing: dp(6)
+            MelodifyShimmerLine:
+                width: dp(104)
+            MelodifyShimmerLine:
+                width: dp(72)
+                height: dp(8)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_x: 0.44
+        spacing: dp(10)
+        ShimmerLoading:
+            size_hint: None, None
+            size: dp(48), dp(48)
+            pos_hint: {"center_y": .5}
+            radius: [dp(8)]
+        MDBoxLayout:
+            orientation: "vertical"
+            adaptive_height: True
+            pos_hint: {"center_y": .5}
+            spacing: dp(6)
+            MelodifyShimmerLine:
+                width: dp(76)
+            MelodifyShimmerLine:
+                width: dp(48)
                 height: dp(8)
 
 <MelodifyShimmerShelf@MDBoxLayout>:

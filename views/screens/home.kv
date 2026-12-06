@@ -507,77 +507,90 @@
             # that collides, so `disabled: True` alone does not make a hidden
             # overlay touch-transparent: this full-size skeleton swallowed every
             # tap on Home (quick picks, Play all and the bottom nav were all
-            # dead on device, 2026-12-02). Collapse the size when hidden.
+            # dead on device, 2026-12-02). Collapse the size and anchor at (0,0).
             size_hint: None, None
             size: (root.width, root.height) if app.home_loading else (0, 0)
+            pos_hint: {"x": 0, "y": 0}
             md_bg_color: app.theme_cls.backgroundColor
             opacity: 1 if app.home_loading else 0
             disabled: not app.home_loading
-            padding: ["0dp", "68dp", "0dp", "96dp"]
-            spacing: "18dp"
+            padding: ["0dp", "68dp", "0dp", "88dp"]
+            spacing: "10dp"
 
             MDBoxLayout:
                 orientation: "vertical"
                 adaptive_height: True
-                padding: ["16dp", "0dp", "16dp", "0dp"]
-                spacing: "8dp"
+                padding: ["16dp", "0dp", "16dp", "8dp"]
+                spacing: "10dp"
                 MelodifyShimmerLine:
-                    width: dp(110)
-                    height: dp(10)
+                    width: dp(96)
+                    height: dp(12)
                 MelodifyShimmerLine:
-                    width: dp(200)
+                    width: dp(188)
                     height: dp(26)
                     radius: [dp(8)]
 
-            DirectionalHorizontalScrollView:
-                size_hint_y: None
-                height: "48dp"
-                do_scroll_y: False
-                do_scroll_x: True
-                bar_width: "2dp"
-                MDBoxLayout:
-                    adaptive_size: True
+                DirectionalHorizontalScrollView:
+                    size_hint_y: None
                     height: "48dp"
-                    padding: ["8dp", "8dp", "8dp", "8dp"]
-                    spacing: "8dp"
-                    MelodifyShimmerLine:
-                        width: dp(64)
-                        height: dp(32)
-                        radius: [dp(16)]
-                    MelodifyShimmerLine:
-                        width: dp(72)
-                        height: dp(32)
-                        radius: [dp(16)]
-                    MelodifyShimmerLine:
-                        width: dp(68)
-                        height: dp(32)
-                        radius: [dp(16)]
-                    MelodifyShimmerLine:
-                        width: dp(80)
-                        height: dp(32)
-                        radius: [dp(16)]
+                    do_scroll_y: False
+                    do_scroll_x: True
+                    bar_width: "2dp"
+                    MDBoxLayout:
+                        adaptive_size: True
+                        height: "48dp"
+                        padding: ["0dp", "8dp", "8dp", "8dp"]
+                        spacing: "8dp"
+                        MelodifyShimmerLine:
+                            width: dp(56)
+                            height: dp(32)
+                            radius: [dp(16)]
+                        MelodifyShimmerLine:
+                            width: dp(68)
+                            height: dp(32)
+                            radius: [dp(16)]
+                        MelodifyShimmerLine:
+                            width: dp(64)
+                            height: dp(32)
+                            radius: [dp(16)]
+                        MelodifyShimmerLine:
+                            width: dp(78)
+                            height: dp(32)
+                            radius: [dp(16)]
+                        MelodifyShimmerLine:
+                            width: dp(56)
+                            height: dp(32)
+                            radius: [dp(16)]
 
             MDBoxLayout:
                 orientation: "vertical"
                 adaptive_height: True
-                padding: ["16dp", "0dp", "16dp", "0dp"]
+                padding: ["16dp", "8dp", "16dp", "0dp"]
                 spacing: "8dp"
                 MelodifyShimmerLine:
-                    width: dp(190)
-                    height: dp(17)
-                ShimmerLoading:
-                    size_hint: None, None
-                    size: dp(328), dp(148)
-                    pos_hint: {"center_x": .5}
-                    radius: [dp(13)]
-
-            MelodifyShimmerLine:
-                size_hint: None, None
-                width: dp(190)
-                height: dp(17)
-                pos_hint: {"x": .08}
-
-            MelodifyShimmerShelf:
+                    width: dp(164)
+                    height: dp(10)
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    adaptive_height: True
+                    MelodifyShimmerLine:
+                        width: dp(124)
+                        height: dp(22)
+                        radius: [dp(6)]
+                    Widget:
+                    MelodifyShimmerLine:
+                        width: dp(58)
+                        height: dp(16)
+                        radius: [dp(8)]
+                MDBoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: dp(280)
+                    spacing: dp(6)
+                    MelodifyShimmerQuickRow:
+                    MelodifyShimmerQuickRow:
+                    MelodifyShimmerQuickRow:
+                    MelodifyShimmerQuickRow:
 
         # Floating top bar: transparent over the gradient, opaque once content scrolls under it
         MDBoxLayout:

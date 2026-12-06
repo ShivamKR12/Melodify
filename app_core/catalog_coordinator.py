@@ -361,7 +361,42 @@ class CatalogCoordinator:
                     })
             if rebuilt:
                 home.ids[sid].data = rebuilt
+        self.force_home_layout()
         return True
+
+    def force_home_layout(self) -> None:
+        """Synchronize Home RecycleView grids and scroll container before first reveal."""
+        app = self.app
+        if not hasattr(app, "root") or not app.root or "screen_manager" not in app.root.ids:
+            return
+        sm = app.root.ids.screen_manager
+        if hasattr(sm, "has_screen") and not sm.has_screen("home"):
+            return
+        home = sm.get_screen("home")
+        for sid in ("quick_picks_list", "trending_list", "podcasts_list", "new_releases_list", "albums_list", "artists_list"):
+            rv = home.ids.get(sid)
+            if rv is None:
+                continue
+            try:
+                rv.refresh_from_data()
+                rv.refresh_from_layout(items=True)
+                lm = getattr(rv, "layout_manager", None)
+                if lm is not None and hasattr(lm, "do_layout"):
+                    lm.do_layout()
+                if hasattr(rv, "do_layout"):
+                    rv.do_layout()
+            except Exception:
+                pass
+        scroll = home.ids.get("home_scroll")
+        if scroll is not None:
+            try:
+                scroll.do_layout()
+            except Exception:
+                pass
+        try:
+            home.do_layout()
+        except Exception:
+            pass
 
     def populate_home_screen_data(self) -> None:
         app = self.app

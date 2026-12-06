@@ -6,12 +6,17 @@ from typing import Any
 
 from kivy.animation import Animation
 from kivy.clock import Clock
-from kivy.metrics import dp
+from kivy.metrics import dp, sp
 from kivy.uix.behaviors import ButtonBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
-from kivymd.uix.label import MDLabel
+from kivymd.uix.label import MDIcon, MDLabel
 
-from services.lyrics_service import fetch_lyrics_async, find_active_line_index, parse_lrc
+from services.lyrics_service import (
+    fetch_lyrics_async,
+    find_active_line_index,
+    parse_lrc,
+    prepare_synced_lyric_rows,
+)
 
 
 class LyricsCoordinator:
@@ -39,6 +44,60 @@ class LyricsCoordinator:
             if reset_scroll_top:
                 app._lyrics_scroll_view.scroll_y = 1.0
 
+    @staticmethod
+    def _style_lyric_widget(box, widget, active: bool, inline: bool = False) -> None:
+        """Apply active or inactive styling to either an MDLabel lyric or MDIcon instrumental break."""
+        is_icon = bool(getattr(widget, "is_instrumental_icon", False) or isinstance(widget, MDIcon))
+        if is_icon:
+            if inline:
+                widget.font_size = sp(22 if active else 18)
+                widget.opacity = 1.0 if active else 0.45
+            else:
+                widget.font_size = sp(32 if active else 24)
+                widget.opacity = 1.0 if active else 0.45
+            widget.icon_color = [1, 1, 1, 1.0 if active else 0.78]
+        else:
+            if inline:
+                widget.font_style = "Title" if active else "Body"
+                widget.role = "medium" if active else "large"
+                widget.bold = bool(active)
+                widget.opacity = 1.0 if active else 0.45
+            else:
+                widget.font_style = "Title"
+                widget.role = "large" if active else "medium"
+                widget.bold = True
+                widget.opacity = 1.0 if active else 0.38
+                widget.text_color = [1, 1, 1, 1.0 if active else 0.85]
+        box.md_bg_color = [1, 1, 1, 0.12] if active else [0, 0, 0, 0]
+
+    def _build_lyric_content_widget(self, text: str, is_inst: bool, inline: bool = False):
+        """Return either a music-note MDIcon (instrumental break) or script-matched MDLabel."""
+        app = self.app
+        if is_inst:
+            return MDIcon(
+                icon="music-note",
+                font_size=sp(18 if inline else 24),
+                adaptive_size=True,
+                opacity=0.45,
+                theme_icon_color="Custom",
+                icon_color=[1, 1, 1, 0.78],
+            )
+        font_fn = getattr(app, "font_for_text", None)
+        chosen_font = font_fn(text) if callable(font_fn) else app.resolved_unicode_font_name
+        return MDLabel(
+            text=text,
+            font_style="Body" if inline else "Title",
+            role="large" if inline else "medium",
+            bold=not inline,
+            adaptive_height=True,
+            halign="left",
+            theme_font_name="Custom",
+            font_name=chosen_font,
+            opacity=0.45 if inline else 0.38,
+            theme_text_color="Custom",
+            text_color=[1, 1, 1, 0.70 if inline else 0.85],
+        )
+
     def on_player_time_change(self, instance, current_time: float) -> None:
         app = self.app
         parsed = getattr(app, "_inline_active_parsed_lyrics", None)
@@ -50,20 +109,12 @@ class LyricsCoordinator:
         if idx != old_idx and 0 <= idx < len(widgets):
             if 0 <= old_idx < len(widgets):
                 _, old_box, old_lbl = widgets[old_idx]
-                old_lbl.font_style = "Body"
-                old_lbl.role = "large"
-                old_lbl.bold = False
-                old_lbl.opacity = 0.45
-                old_box.md_bg_color = [0, 0, 0, 0]
+                self._style_lyric_widget(old_box, old_lbl, active=False, inline=True)
 
             _, new_box, new_lbl = widgets[idx]
-            new_lbl.font_style = "Title"
-            new_lbl.role = "medium"
-            new_lbl.bold = True
-            new_lbl.opacity = 1.0
-            new_box.md_bg_color = [1, 1, 1, 0.12]
+            self._style_lyric_widget(new_box, new_lbl, active=True, inline=True)
             app._current_inline_lyric_index = idx
-            app.current_lyric_line = new_lbl.text
+            app.current_lyric_line = getattr(new_lbl, "text", None) or "Instrumental"
             app._recenter_inline_lyric()
 
     def _close_legacy_sheet_if_open(self) -> None:
@@ -168,20 +219,10 @@ class LyricsCoordinator:
             if idx != old_idx and 0 <= idx < len(app._lyric_line_widgets):
                 if 0 <= old_idx < len(app._lyric_line_widgets):
                     _, old_box, old_lbl = app._lyric_line_widgets[old_idx]
-                    old_lbl.font_style = "Title"
-                    old_lbl.role = "medium"
-                    old_lbl.bold = True
-                    old_lbl.opacity = 0.38
-                    old_lbl.text_color = [1, 1, 1, 0.85]
-                    old_box.md_bg_color = [0, 0, 0, 0]
+                    self._style_lyric_widget(old_box, old_lbl, active=False, inline=False)
 
                 _, new_box, new_lbl = app._lyric_line_widgets[idx]
-                new_lbl.font_style = "Title"
-                new_lbl.role = "large"
-                new_lbl.bold = True
-                new_lbl.opacity = 1.0
-                new_lbl.text_color = [1, 1, 1, 1.0]
-                new_box.md_bg_color = [1, 1, 1, 0.12]
+                self._style_lyric_widget(new_box, new_lbl, active=True, inline=False)
                 app._current_lyric_index = idx
 
                 if hasattr(app, "_lyrics_scroll_view") and app._lyrics_scroll_view and not app._lyrics_scroll_view.user_scrolling:
@@ -247,13 +288,14 @@ class LyricsCoordinator:
 
             parsed = parse_lrc(synced_src, timing_offset=app.lyrics_timing_offset) if synced_src else []
             if parsed:
-                app._active_parsed_lyrics = parsed
+                prepared = prepare_synced_lyric_rows(parsed)
+                app._active_parsed_lyrics = [(sec, txt) for sec, txt, _ in prepared]
                 app._lyric_line_widgets = []
                 app._current_lyric_index = -1
                 if lyrics_screen is not None:
                     lyrics_screen.has_synced_lyrics = True
 
-                for sec, line_text in parsed:
+                for sec, line_text, is_inst in prepared:
                     cbox = ClickableLyricBox(
                         orientation="vertical",
                         size_hint_y=None,
@@ -262,19 +304,9 @@ class LyricsCoordinator:
                         radius=[dp(14)],
                         md_bg_color=[0, 0, 0, 0],
                     )
-                    lbl = MDLabel(
-                        text=line_text,
-                        font_style="Title",
-                        role="medium",
-                        bold=True,
-                        adaptive_height=True,
-                        halign="left",
-                        theme_font_name="Custom",
-                        font_name=app.resolved_unicode_font_name,
-                        opacity=0.38,
-                        theme_text_color="Custom",
-                        text_color=[1, 1, 1, 0.85],
-                    )
+                    lbl = self._build_lyric_content_widget(line_text, is_inst, inline=False)
+                    if is_inst:
+                        lbl.is_instrumental_icon = True
                     cbox.add_widget(lbl)
 
                     def _on_lyric_click(s_sec):
@@ -381,6 +413,7 @@ class LyricsCoordinator:
                 track.title, track.artist, track.video_id,
                 cache_dir=app.cache_dir, on_success=on_fetched,
                 local_path=getattr(track, "local_path", None),
+                duration=getattr(track, "duration", 0.0),
             )
 
     def reload_lyrics_for_active_track(self) -> None:
@@ -441,9 +474,10 @@ class LyricsCoordinator:
             scroll.user_scrolling = False
 
             if synced_src:
-                parsed = parse_lrc(synced_src)
-                app._inline_active_parsed_lyrics = parsed
-                for timestamp, text in parsed:
+                parsed = parse_lrc(synced_src, timing_offset=getattr(app, "lyrics_timing_offset", 0.0))
+                prepared = prepare_synced_lyric_rows(parsed)
+                app._inline_active_parsed_lyrics = [(sec, txt) for sec, txt, _ in prepared]
+                for timestamp, text, is_inst in prepared:
                     line_box = ClickableInlineLyricBox(
                         orientation="horizontal",
                         adaptive_height=True,
@@ -451,17 +485,9 @@ class LyricsCoordinator:
                         radius=[dp(10)],
                         spacing="8dp",
                     )
-                    lbl = MDLabel(
-                        text=text,
-                        font_style="Body",
-                        role="large",
-                        adaptive_height=True,
-                        opacity=0.45,
-                        theme_font_name="Custom",
-                        font_name=app.resolved_unicode_font_name,
-                        theme_text_color="Custom",
-                        text_color=[1, 1, 1, 0.70],
-                    )
+                    lbl = self._build_lyric_content_widget(text, is_inst, inline=True)
+                    if is_inst:
+                        lbl.is_instrumental_icon = True
                     line_box.add_widget(lbl)
                     line_box.bind(on_release=lambda instance, t=timestamp: app.player_controller.seek(t))
                     box.add_widget(line_box)
@@ -512,6 +538,7 @@ class LyricsCoordinator:
                 track.title, track.artist, track.video_id,
                 cache_dir=app.cache_dir, on_success=_on_fetched_inline,
                 local_path=getattr(track, "local_path", None),
+                duration=getattr(track, "duration", 0.0),
             )
 
     def recenter_inline_lyric(self) -> None:

@@ -66,6 +66,7 @@ from app_core import (
     SettingsCoordinator,
     resolve_and_register_system_fonts,
 )
+from app_core.bootstrap import resolve_font_for_text
 from app_core.state import EQ_PRESETS, HEADPHONE_PROFILES, PROVIDER_LABELS, SEARCH_PLACEHOLDERS
 
 # Re-exported database & utility symbols for test/benchmark compatibility
@@ -422,6 +423,7 @@ class MusicApp(MDApp):
     # Catalog, Home Shelves, Library, Artist, Album, Podcasts & Local Scan
     # =========================================================================
     def get_greeting(self): return self.catalog.get_greeting()
+    def font_for_text(self, text: str) -> str: return resolve_font_for_text(text, self.resolved_unicode_font_name)
     def on_artwork_downloaded(self, track, art_path): return self.catalog.on_artwork_downloaded(track, art_path)
     def _debounced_refresh_views(self, dt=None): return self.catalog.debounced_refresh_views(dt)
     def get_track_object_from_row(self, r): return self.catalog.get_track_object_from_row(r)

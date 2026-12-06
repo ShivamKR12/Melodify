@@ -24,6 +24,106 @@ from utils import media_utils
 from utils.theme_utils import apply_simpmusic_theme, get_active_palette, update_theme_from_image
 
 
+_REGISTERED_SCRIPT_FONTS: dict[str, str] = {}
+
+_SCRIPT_RANGES = (
+    ("bengali", 0x0980, 0x09FF),
+    ("gurmukhi", 0x0A00, 0x0A7F),
+    ("gujarati", 0x0A80, 0x0AFF),
+    ("tamil", 0x0B80, 0x0BFF),
+    ("telugu", 0x0C00, 0x0C7F),
+    ("kannada", 0x0C80, 0x0CFF),
+    ("malayalam", 0x0D00, 0x0D7F),
+    ("arabic", 0x0600, 0x06FF),
+    ("cjk", 0x3040, 0x30FF),
+    ("cjk", 0x4E00, 0x9FFF),
+    ("cjk", 0xAC00, 0xD7AF),
+)
+
+
+def _register_script_fallback_fonts(windir: str) -> None:
+    """Register script-specific system fonts so non-Devanagari titles do not render tofu."""
+    fonts_dir = os.path.join(windir, "Fonts")
+    candidates = {
+        "gurmukhi": [
+            "/system/fonts/NotoSansGurmukhi-VF.ttf",
+            "/system/fonts/NotoSansGurmukhi-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "bengali": [
+            "/system/fonts/NotoSansBengali-VF.ttf",
+            "/system/fonts/NotoSansBengali-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "gujarati": [
+            "/system/fonts/NotoSansGujarati-VF.ttf",
+            "/system/fonts/NotoSansGujarati-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "tamil": [
+            "/system/fonts/NotoSansTamil-VF.ttf",
+            "/system/fonts/NotoSansTamil-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "telugu": [
+            "/system/fonts/NotoSansTelugu-VF.ttf",
+            "/system/fonts/NotoSansTelugu-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "kannada": [
+            "/system/fonts/NotoSansKannada-VF.ttf",
+            "/system/fonts/NotoSansKannada-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "malayalam": [
+            "/system/fonts/NotoSansMalayalam-VF.ttf",
+            "/system/fonts/NotoSansMalayalam-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "arabic": [
+            "/system/fonts/NotoNaskhArabic-Regular.ttf",
+            "/system/fonts/NotoSansArabic-VF.ttf",
+            "/system/fonts/NotoSansArabic-Regular.ttf",
+            os.path.join(fonts_dir, "segoeui.ttf"),
+            os.path.join(fonts_dir, "arial.ttf"),
+        ],
+        "cjk": [
+            "/system/fonts/NotoSansCJK-Regular.ttc",
+            "/system/fonts/NotoSerifCJK-Regular.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+            os.path.join(fonts_dir, "msyh.ttc"),
+            os.path.join(fonts_dir, "msgothic.ttc"),
+            os.path.join(fonts_dir, "malgun.ttf"),
+        ],
+    }
+    for script, paths in candidates.items():
+        alias = f"AppScript_{script}"
+        for fp in paths:
+            if fp and os.path.exists(fp):
+                try:
+                    LabelBase.register(alias, fn_regular=fp)
+                    _REGISTERED_SCRIPT_FONTS[script] = alias
+                    break
+                except Exception as exc:
+                    kivy_logger.debug("Font: script fallback %s (%s) skipped: %s", script, fp, exc)
+
+
+def resolve_font_for_text(text: str, default_unicode_font: str = "AppUnicodeFont") -> str:
+    """Return a registered script-specific font when text uses a non-Devanagari script."""
+    if not text or not _REGISTERED_SCRIPT_FONTS:
+        return default_unicode_font
+    for ch in str(text):
+        code = ord(ch)
+        if code < 0x0600 or (0x0900 <= code <= 0x097F):
+            continue
+        for script, lo, hi in _SCRIPT_RANGES:
+            if lo <= code <= hi:
+                alias = _REGISTERED_SCRIPT_FONTS.get(script)
+                if alias:
+                    return alias
+    return default_unicode_font
+
+
 def resolve_and_register_system_fonts():
     """
     Resolves and registers cross-platform Unicode fonts supporting Latin, Devanagari (Hindi),
@@ -125,6 +225,8 @@ def resolve_and_register_system_fonts():
             LabelBase.register("AppUnicodeFont", fn_regular=resolved_unicode)
         except Exception as e:
             kivy_logger.warning("Font: Registration error for unicode font: %s", e)
+
+    _register_script_fallback_fonts(os.environ.get("WINDIR", "C:\\Windows"))
 
     # Keep Roboto as the global KivyMD font (icons/nav render reliably), and
     # expose AppUnicodeFont for mixed-script content (lyrics, song titles).
@@ -387,13 +489,16 @@ class AppBootstrap:
         except Exception:
             snapshot_applied = False
 
-        app.home_loading = not snapshot_applied
+        # Keep the matched Home skeleton active across frame 0 while RecycleView
+        # and ScrollView complete their first layout pass so cards never stack at (0,0).
+        app.home_loading = True
         if snapshot_applied:
             app._splash_completed = True
             app.splash_completed = True
             app.sync_nav_bar("home")
             get_telemetry().record_startup_stage("splash_ready")
             get_telemetry().mark_cold_startup_complete()
+            Clock.schedule_once(lambda _dt: self._reveal_snapshot_home(), 0)
 
         Clock.schedule_once(lambda dt: app.load_search_history_from_db(), 0.02)
         app._stage_3_apply_initial_theme(0)
@@ -416,6 +521,16 @@ class AppBootstrap:
                 lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.12
             )
 
+    def _reveal_snapshot_home(self) -> None:
+        """Commit first-frame Home layout before dropping the skeleton overlay."""
+        app = self.app
+        try:
+            if hasattr(app, "catalog") and hasattr(app.catalog, "force_home_layout"):
+                app.catalog.force_home_layout()
+        finally:
+            app.home_loading = False
+            app.sync_nav_bar("home")
+
     def _trace_home_first_frame(self) -> None:
         """Populate Home inside a trace section (DEC-026 part 4).
 
@@ -435,6 +550,8 @@ class AppBootstrap:
         sm = app.root.ids.screen_manager
         try:
             self._trace_home_first_frame()
+            if hasattr(app, "catalog") and hasattr(app.catalog, "force_home_layout"):
+                app.catalog.force_home_layout()
         finally:
             app.home_loading = False
             app._splash_completed = True

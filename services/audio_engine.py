@@ -200,6 +200,7 @@ class AudioEngine:
         self.buffer_progress = 0.0
         self.on_error: Optional[Callable[[str], None]] = None
         self.on_track_loaded: Optional[Callable[[str, dict], None]] = None
+        self.on_metadata_loaded: Optional[Callable[[dict], None]] = None
         self.on_sponsorblock_skipped: Optional[Callable[[float, float], None]] = None
         self.on_crossfade_trigger: Optional[Callable[[], None]] = None
         self.on_crossfade_track_advanced: Optional[Callable[[dict], None]] = None
@@ -591,7 +592,14 @@ class AudioEngine:
             if cached_audio and os.path.exists(cached_audio) and is_valid_audio_header(cached_audio):
                 cached_meta = self._load_cached_metadata(meta_path) or {}
                 if user_info:
-                    cached_meta.update(user_info)
+                    for key, val in user_info.items():
+                        if val in (None, "", 0):
+                            continue
+                        if key == "artist" and str(val).strip().lower() in ("unknown", "unknown artist") and cached_meta.get("artist"):
+                            continue
+                        if key == "title" and str(val).strip().lower() in ("unknown", "unknown title") and cached_meta.get("title"):
+                            continue
+                        cached_meta[key] = val
                 if cancel_event.is_set():
                     return
                 Clock.schedule_once(lambda dt: self._set_main_thread_info(cached_meta, cached_audio), 0)
@@ -624,10 +632,13 @@ class AudioEngine:
                     "Could not extract playable audio format from YouTube",
                 )
 
+            user_artist = (user_info.get("artist", "") if user_info else "").strip()
+            if user_artist.lower() in ("unknown", "unknown artist"):
+                user_artist = ""
             clean_info = {
                 "id": video_id,
                 "title": extracted.get("title") or (user_info.get("title", "Unknown") if user_info else "Unknown"),
-                "artist": extracted.get("artist") or (user_info.get("artist", "") if user_info else ""),
+                "artist": (extracted.get("artist") or "").strip() or user_artist,
                 "duration": int(extracted.get("duration") or (user_info.get("duration", 0) if user_info else 0)),
                 "artwork": "",
                 "watch_url": full_url,
@@ -859,6 +870,11 @@ class AudioEngine:
     def _set_main_thread_info(self, info: dict, path: str) -> None:
         self.current_info = info
         self.current_path = path
+        if self.on_metadata_loaded and info:
+            try:
+                self.on_metadata_loaded(dict(info))
+            except Exception:
+                pass
 
     # =========================================================================
     # Playback Start: Desktop PCM Pipeline + Android/Fallback SoundLoader
@@ -1224,9 +1240,13 @@ class AudioEngine:
                     flen = 0
                 if flen > 0 and abs(self.duration - flen) > 1.0:
                     self.duration = flen
-                if pos is not None and pos > 0:
-                    if pos > self.elapsed and (pos - self.elapsed) < 2.0:
-                        self.elapsed = pos
+                # Keep non-PCM playhead (e.g. Android SoundAndroidPlayer) locked to
+                # native MediaPlayer position in both directions without a 2s lock-out
+                # cap, while ignoring pre-start / post-EOF 0.0 resets.
+                if pos is not None and pos > 0.05:
+                    capped_pos = min(float(pos), self.duration) if self.duration > 0 else float(pos)
+                    if abs(capped_pos - self.elapsed) > 0.05:
+                        self.elapsed = capped_pos
 
             # SponsorBlock non-music segment skip check
             if self.sponsorblock_enabled and self.current_info:

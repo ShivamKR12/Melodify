@@ -168,6 +168,59 @@ def is_podcast_item(item: dict) -> bool:
 
     return False
 
+_UNKNOWN_ARTIST_VALUES = {"", "unknown", "unknown artist", "various", "various artists", "none", "n/a", "null"}
+
+
+def _clean_artist_text(val: str) -> str:
+    """Normalize raw artist/channel labels and strip YouTube auto-topic suffixes."""
+    cleaned = sanitize_text(str(val or "")).strip()
+    if not cleaned:
+        return ""
+    cleaned = re.sub(r"\s*-\s*Topic$", "", cleaned, flags=re.IGNORECASE).strip()
+    if cleaned.lower() in _UNKNOWN_ARTIST_VALUES:
+        return ""
+    return cleaned
+
+
+def extract_artist_from_info(info: dict, default: str = "Unknown Artist") -> str:
+    """Resolve the best human-readable artist/channel string from provider metadata."""
+    if not isinstance(info, dict):
+        return default
+
+    direct_artist = _clean_artist_text(info.get("artist") or info.get("track_artist") or "")
+    if direct_artist:
+        return direct_artist
+
+    for list_key in ("artists", "creators", "authors"):
+        raw_list = info.get(list_key)
+        names = []
+        if isinstance(raw_list, (list, tuple)):
+            for item in raw_list:
+                if isinstance(item, dict):
+                    part = _clean_artist_text(item.get("name") or item.get("artist") or item.get("title") or "")
+                else:
+                    part = _clean_artist_text(item)
+                if part and part not in names:
+                    names.append(part)
+        elif isinstance(raw_list, str):
+            part = _clean_artist_text(raw_list)
+            if part:
+                names.append(part)
+        if names:
+            return ", ".join(names)
+
+    for fallback_key in ("album_artist", "uploader", "channel", "ownerChannelName", "author"):
+        candidate = _clean_artist_text(info.get(fallback_key) or "")
+        if candidate:
+            return candidate
+
+    handle = _clean_artist_text(str(info.get("uploader_id") or "").lstrip("@"))
+    if handle and not handle.startswith("UC"):
+        return handle
+
+    return default
+
+
 def parse_complete_media_metadata(info: dict) -> dict:
     """
     Extracts and normalizes all available yt-dlp metadata fields into a structured dictionary:
@@ -182,12 +235,7 @@ def parse_complete_media_metadata(info: dict) -> dict:
     vid = info.get("id") or info.get("video_id") or ""
     title = info.get("track") or info.get("title") or "Unknown Title"
 
-    # Artist extraction with multi-artist fallback
-    artist = info.get("artist")
-    if not artist and info.get("artists"):
-        artist = ", ".join(info.get("artists"))
-    if not artist:
-        artist = info.get("uploader") or info.get("channel") or "Unknown Artist"
+    artist = extract_artist_from_info(info, default="Unknown Artist")
 
     album = info.get("album") or ""
     album_artist = info.get("album_artist") or ""

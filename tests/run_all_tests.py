@@ -58,6 +58,7 @@ CORE_MODULES = [
     ("Comprehensive 13-Suite UI/UX Audit", "tests/test_comprehensive_audit.py"),
     ("UI Interaction Regressions (2026-11-27)", "tests/test_ui_interaction_regressions.py"),
     ("OI-020 Search Filters & DB Path Guard", "tests/test_oi020_search_filters.py"),
+    ("OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions", "tests/test_oi022_regressions.py"),
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),

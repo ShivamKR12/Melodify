@@ -56,6 +56,7 @@ class PlayerController(EventDispatcher):
         self.audio_engine.on_buffer_metrics = self._on_audio_buffer_metrics
         self.audio_engine.on_error = self._on_audio_error
         self.audio_engine.on_track_loaded = self._on_audio_track_loaded
+        self.audio_engine.on_metadata_loaded = self._on_audio_metadata_loaded
         self.audio_engine.on_sponsorblock_skipped = self._on_sponsorblock_skipped
         self.audio_engine.on_crossfade_trigger = self._on_crossfade_trigger
         self.audio_engine.on_crossfade_track_advanced = self._on_crossfade_track_advanced
@@ -696,6 +697,7 @@ class PlayerController(EventDispatcher):
                   video_id=getattr(self.active_track, "video_id", "") if self.active_track else "",
                   extension=os.path.splitext(str(path))[1][:8])
         if self.active_track:
+            self._on_audio_metadata_loaded(info)
             self.active_track.local_path = path
             self.active_track.is_downloaded = True
             art = info.get("artwork") if info else None
@@ -708,3 +710,46 @@ class PlayerController(EventDispatcher):
                     update_local_track_path(vid, path, dur)
                 except Exception:
                     pass
+
+    def _on_audio_metadata_loaded(self, info: dict) -> None:
+        """Enrich active_track with resolved artist/title/duration after stream extraction."""
+        if not info or not self.active_track:
+            return
+        trk = self.active_track
+        info_vid = str(info.get("id") or info.get("video_id") or "").strip()
+        trk_vid = str(getattr(trk, "video_id", "") or "").strip()
+        if info_vid and trk_vid and info_vid != trk_vid:
+            return
+        changed = False
+        new_artist = str(info.get("artist") or "").strip()
+        cur_artist = str(getattr(trk, "artist", "") or "").strip()
+        if new_artist and new_artist.lower() not in ("unknown", "unknown artist"):
+            if not cur_artist or cur_artist.lower() in ("unknown", "unknown artist"):
+                trk.artist = new_artist
+                changed = True
+        new_title = str(info.get("title") or "").strip()
+        cur_title = str(getattr(trk, "title", "") or "").strip()
+        if new_title and new_title.lower() not in ("unknown", "unknown title"):
+            if not cur_title or cur_title.lower() in ("unknown", "unknown title"):
+                trk.title = new_title
+                changed = True
+        try:
+            new_dur = float(info.get("duration") or 0)
+        except (TypeError, ValueError):
+            new_dur = 0.0
+        if new_dur > 0 and (not getattr(trk, "duration", 0) or abs(float(trk.duration) - 180.0) < 0.01):
+            trk.duration = new_dur
+            self.duration = new_dur
+            changed = True
+        if changed:
+            self.media_lifecycle.sync_playback_state(
+                trk, self.is_playing, self.current_time, self.duration, force=True
+            )
+            if trk_vid:
+                def _persist_enriched():
+                    try:
+                        from models.database import add_track
+                        add_track(trk)
+                    except Exception:
+                        pass
+                threading.Thread(target=_persist_enriched, daemon=True, name="TrackMetaPersist").start()

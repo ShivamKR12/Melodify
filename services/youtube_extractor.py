@@ -328,12 +328,14 @@ def validate_and_select_audio_format(
     ext = (best.get("ext") or info.get("ext") or "m4a").lower()
     abr = int(best.get("abr") or info.get("abr") or 128)
     headers = dict(best.get("http_headers") or info.get("http_headers") or {})
+    from utils.media_utils import extract_artist_from_info
+    resolved_artist = extract_artist_from_info(info, default="")
     return {
         "url": stream_url,
         "ext": ext,
         "abr": max(32, abr),
         "title": info.get("title") or "Unknown",
-        "artist": info.get("uploader") or info.get("channel") or info.get("artist") or "",
+        "artist": resolved_artist,
         "duration": int(info.get("duration") or 0),
         "thumbnail": info.get("thumbnail") or "",
         "expires_at": expires_at,
