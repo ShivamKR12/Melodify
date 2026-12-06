@@ -1,0 +1,235 @@
+{
+  "device": "RZCY91AQGKW",
+  "checks": {
+    "db_boot": {
+      "tables": [
+        "schema_migrations",
+        "tracks",
+        "playlists",
+        "sqlite_sequence",
+        "playlist_tracks",
+        "search_history",
+        "settings",
+        "cache_store",
+        "listening_events",
+        "trend_observations"
+      ],
+      "total_tracks": 7,
+      "local_tracks_count": 0,
+      "local_tracks_sample": [],
+      "excluded_hits": [],
+      "suspicious_hits": [],
+      "game_changer_hits": [],
+      "offline_playlist_count": 0,
+      "offline_playlist_sample": []
+    },
+    "db_after_scan": {
+      "tables": [
+        "schema_migrations",
+        "tracks",
+        "playlists",
+        "sqlite_sequence",
+        "playlist_tracks",
+        "search_history",
+        "settings",
+        "cache_store",
+        "listening_events",
+        "trend_observations"
+      ],
+      "total_tracks": 37,
+      "local_tracks_count": 2,
+      "local_tracks_sample": [
+        {
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer",
+          "local_path": "/storage/emulated/0/Music/Game_Changer.mp3",
+          "duration": 176
+        },
+        {
+          "video_id": "loc_5d27fc5e82",
+          "title": "Over the Horizon",
+          "local_path": "/storage/emulated/0/Music/Samsung/Over_the_Horizon.m4a",
+          "duration": 217
+        }
+      ],
+      "excluded_hits": [],
+      "suspicious_hits": [],
+      "game_changer_hits": [
+        {
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer",
+          "local_path": "/storage/emulated/0/Music/Game_Changer.mp3",
+          "duration": 176
+        }
+      ],
+      "offline_playlist_count": 2,
+      "offline_playlist_sample": [
+        {
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer",
+          "local_path": "/storage/emulated/0/Music/Game_Changer.mp3",
+          "duration": 176
+        },
+        {
+          "video_id": "loc_5d27fc5e82",
+          "title": "Over the Horizon",
+          "local_path": "/storage/emulated/0/Music/Samsung/Over_the_Horizon.m4a",
+          "duration": 217
+        }
+      ]
+    },
+    "media_session_active": true,
+    "notification_hits": [
+      "    NotificationRecord(0x04172ffa: pkg=org.shivam.music.melodify user=UserHandle{0} id=4109 tag=null importance=2 key=0|org.shivam.music.melodify|4109|null|10365: Notification(channel=kivymusic_playback_channel shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 category=transport actions=5 vis=PUBLIC semFlags=0x0 semPriority=0 semMissedCount=0 semScenarioType=0))",
+      "      opPkg=org.shivam.music.melodify",
+      "      icon=Icon(typ=RESOURCE pkg=org.shivam.music.melodify id=0x7f010007)",
+      "      key=0|org.shivam.music.melodify|4109|null|10365",
+      "      groupKey=0|org.shivam.music.melodify|4109|null|10365",
+      "            contentIntent=PendingIntent{3d9c9ab: PendingIntentRecord{90e5327 org.shivam.music.melodify startActivity (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                [0] \"Like\" -> PendingIntent{46f2808: PendingIntentRecord{56fa77d org.shivam.music.melodify broadcastIntent (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                [1] \"Previous\" -> PendingIntent{fb6aba1: PendingIntentRecord{d409672 org.shivam.music.melodify broadcastIntent (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                [2] \"Play\" -> PendingIntent{89851c6: PendingIntentRecord{82fc841 org.shivam.music.melodify broadcastIntent (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                [3] \"Next\" -> PendingIntent{6e95587: PendingIntentRecord{f9979d4 org.shivam.music.melodify broadcastIntent (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                [4] \"Shuffle On\" -> PendingIntent{6d2bcb4: PendingIntentRecord{ea241e6 org.shivam.music.melodify broadcastIntent (allowlist: c8b714e:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}",
+      "                android.template=String (android.app.Notification$MediaStyle)",
+      "                android.appInfo=ApplicationInfo (ApplicationInfo{47160dd org.shivam.music.melodify})",
+      "      AppSettings: org.shivam.music.melodify (10365) importance=DEFAULT userSet=false",
+      "    2026-12-05T22:41:42.538901 - config: org.shivam.music.melodify|removeAutomaticZenRules (ORIGIN_SYSTEM) no changes",
+      "    2026-12-05T22:41:42.543371 - set_zen_mode: off,org.shivam.music.melodify|removeAutomaticZenRules",
+      "    2026-12-05T22:59:00.077830 - config: org.shivam.music.melodify|removeAutomaticZenRules (ORIGIN_SYSTEM) no changes",
+      "    2026-12-05T22:59:00.082266 - set_zen_mode: off,org.shivam.music.melodify|removeAutomaticZenRules",
+      "    2026-12-06T10:49:41.683996 - config: org.shivam.music.melodify|removeAutomaticZenRules (ORIGIN_SYSTEM) no changes",
+      "    2026-12-06T10:49:41.705354 - set_zen_mode: off,org.shivam.music.melodify|removeAutomaticZenRules"
+    ],
+    "screen_switches": [
+      {
+        "from": "home",
+        "to": "search",
+        "duration_ms": 122.93,
+        "cold_build": false
+      },
+      {
+        "from": "search",
+        "to": "library",
+        "duration_ms": 44.43,
+        "cold_build": false
+      },
+      {
+        "from": "search",
+        "to": "home",
+        "duration_ms": 19.57,
+        "cold_build": false
+      },
+      {
+        "from": "home",
+        "to": "player",
+        "duration_ms": 17.23,
+        "cold_build": false
+      },
+      {
+        "from": "player",
+        "to": "lyrics",
+        "duration_ms": 542.12,
+        "cold_build": true
+      },
+      {
+        "from": "home",
+        "to": "search",
+        "duration_ms": 30.95,
+        "cold_build": false
+      }
+    ],
+    "playback_and_dismiss_events": [
+      {
+        "seq": 59,
+        "name": "offline_resync",
+        "duration_ms": null,
+        "attrs": {
+          "scanned": 2,
+          "kept": 2,
+          "removed": 0,
+          "synced": 2
+        }
+      },
+      {
+        "seq": 79,
+        "name": "track_selected",
+        "duration_ms": null,
+        "attrs": {
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer",
+          "artist": "Offline Music",
+          "source": "youtube",
+          "downloaded": true
+        }
+      },
+      {
+        "seq": 80,
+        "name": "play",
+        "duration_ms": null,
+        "attrs": {
+          "video_id": "loc_34e261bb1f",
+          "resume": false
+        }
+      },
+      {
+        "seq": 81,
+        "name": "playback_loading",
+        "duration_ms": null,
+        "attrs": {
+          "loading": false
+        }
+      },
+      {
+        "seq": 82,
+        "name": "track_ready",
+        "duration_ms": null,
+        "attrs": {
+          "video_id": "loc_34e261bb1f",
+          "extension": ".mp3"
+        }
+      },
+      {
+        "seq": 83,
+        "name": "lyrics_fetch",
+        "duration_ms": null,
+        "attrs": {
+          "found": true,
+          "source": "lrclib",
+          "synced": true,
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer"
+        }
+      },
+      {
+        "seq": 84,
+        "name": "lyrics_fetch",
+        "duration_ms": null,
+        "attrs": {
+          "found": true,
+          "source": "lrclib",
+          "synced": true,
+          "video_id": "loc_34e261bb1f",
+          "title": "Game_Changer"
+        }
+      },
+      {
+        "seq": 98,
+        "name": "toggle_play",
+        "duration_ms": null,
+        "attrs": {
+          "was_playing": true
+        }
+      },
+      {
+        "seq": 99,
+        "name": "pause",
+        "duration_ms": null,
+        "attrs": {
+          "position": 13.7
+        }
+      }
+    ],
+    "logcat_fatal_errors": []
+  }
+}

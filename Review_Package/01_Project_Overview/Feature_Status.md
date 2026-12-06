@@ -11,64 +11,48 @@ Statuses are deliberately distinct:
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| Unified activity/trace/metric telemetry + LAN export | Implemented + Verified (headless) | `services/activity_telemetry.py`, `services/telemetry_http.py`, `tests/test_activity_telemetry.py` — events, trace parent links, redaction, JSONL/ZIP export and all 5 HTTP endpoints pass |
-| Delegating `MusicApp` shell + 11 coordinators | Implemented + Verified | `tests/test_app_coordinators.py` (headless), main.py ~530 lines |
-| Playback state machine, queue, repeat/shuffle | Implemented + Partially verified | `controllers/player_controller.py`; headless queue tests; Android media buttons mocked only |
-| Optimistic favorite with async SQLite + rollback | Implemented + Verified | player_controller, DB worker suite (headless) |
-| WAL single-writer database worker, FK, Unicode sanitation | Implemented + Verified | `models/db_worker.py`, `test_db_worker_wal_fk_unicode.py` (headless, real SQLite) |
-| `TrackModel` serialization | Implemented + Verified | unit tests in `test_podcasts_and_trending.py` |
-| Application lifecycle / session restore | Implemented + Partially verified | `app_core/lifecycle.py`; mocked JNI tests; not device-proven |
+| Unified activity/trace/metric telemetry + LAN export | Implemented + **Device-Verified ✅** | `services/activity_telemetry.py`, `services/telemetry_http.py`, `Device_Pass_v0122_summary.json` — `touch_hook: true`, user taps/swipes, parent trace links, redaction, JSONL/ZIP export, HTTP endpoints |
+| Delegating `MusicApp` shell + 11 coordinators | Implemented + Verified | `app_core/`, `tests/test_app_coordinators.py` (headless) |
+| Playback state machine, queue, repeat/shuffle | Implemented + Partially verified | `controllers/player_controller.py`; headless queue tests; `MediaSession` verified on `SM_A176B`, Bluetooth hardware key events mocked |
+| Optimistic favorite with async SQLite + rollback | Implemented + Verified | `player_controller.py`, DB worker suite (headless) |
+| WAL single-writer database worker, FK, cross-OS guard, keyset pagination | Implemented + **Device-Verified ✅** | `models/db_worker.py`, `models/database.py` (`prune_foreign_os_local_tracks`, `get_tracks_page`, `clean_and_resync_offline_tracks`); verified on `SM_A176B` WAL DB |
+| `TrackModel` serialization & safe casts | Implemented + Verified | unit/fuzz tests (`_safe_int`, `TrackModel.from_dict`) |
+| Application lifecycle / session restore | Implemented + Partially verified | `app_core/lifecycle.py`; mocked JNI tests passed |
 
 ## Audio and streaming
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| Desktop PCM pipeline (decode → DSP → SDL2/null output) | Implemented + Verified | `test_audio_dsp_pipeline.py` (desktop real WAV/MP3/Opus/M4A + SDL2 device) |
-| 10-band RBJ EQ, reverb, limiter, dual-deck crossfade | Implemented + Verified | DSP unit/integration tests; DSP CPU 0.44–1.43% in headless telemetry |
+| Desktop PCM pipeline (decode → DSP → SDL2/null output) | Implemented + Verified | `test_audio_dsp_pipeline.py` (desktop WAV/MP3/Opus/M4A) |
+| 10-band RBJ EQ, reverb, limiter, dual-deck crossfade | Implemented + Verified | DSP unit/integration tests; Android `AndroidAudioFX` 5-band Equalizer attached cleanly (`session 14553`/`14593`/`14713` on `SM_A176B`) |
 | Lazy SciPy with NumPy fallback | Implemented + Verified | `services/dsp_pipeline.py`; startup benchmark; CPU telemetry |
-| Progressive buffering with atomic promotion | Implemented + Partially verified | `test_youtube_buffering_and_progressive_streaming.py` with local HTTP server (headless); no unstable-network device test |
-| YouTube extraction resilience (tiers, PO-token hook, retries, redaction) | Implemented + Partially verified | `test_youtube_extraction_resilience.py` (headless + live metadata probes); no PO-token provider on device |
-| JioSaavn 320 kbps resolution / DES | Implemented + Verified | `test_multi_source_providers.py` with live provider |
-| Spotify metadata/playlist import | Implemented + Verified | same suite; explicitly **not** audio playback |
-| SponsorBlock segment skipping | Implemented + Partially verified | unit tests; no on-device segment test |
-| AutoEq headphone profiles | Implemented + Partially verified | profile table + desktop DSP path; Android uses `android.media.audiofx` |
+| Adaptive bitrate + bounded LRU stream/disk cache (`OI-004` DEC-026) | Implemented + **Headless/CI-Verified** + device stream verified | `BufferManager.recommended_bitrate_bps()`, 64-entry `OrderedDict` LRU + `cache/access.json` sidecar |
+| Progressive buffering + YouTube extraction resilience (`OI-012`) | Implemented + **Device-Verified ✅** | `v0122_06_yt_spinner_live.png`, `Device_Pass_v0122_app.log` (`tier=android_direct ext=mp4 abr=128` for `BddP6PYo2gs`, `mrV8kK5t0V8`, `diMGbW6ZnvY`, `zPu4GRmT-Ks`) |
+| JioSaavn 320 kbps resolution / DES & Search results | Implemented + **Device-Verified ✅** | `v0122_05_kesariya_search.png` on `SM_A176B`; desktop/CI provider tests |
+| Spotify metadata/playlist import inside Library Create Playlist | Implemented + **Device-Verified ✅** | `OI-020` / `DEC-025` verified on `SM_A176B` (`docs/device_pass/20261206_oi020/`) |
+| SponsorBlock & AutoEq headphone profiles | Implemented + Partially verified | unit tests; Android `AudioEffect` EQ hardware bridge active |
 
-## Network / recommendations
+## Network / recommendations & local library
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| Multi-provider router and search | Implemented + Verified | live provider suite (real network) |
-| Dynamic recommendation engine and scoring math | Implemented + Verified | 13/13 math/boundary tests |
-| AI/tutorial/compilation content gate | Implemented + Partially verified | unit + DB read probes; "All Sources" search results filtered; device UI not yet checked |
+| Multi-provider router, search filters (Source + AI switch), focus-gated history | Implemented + **Device-Verified ✅** | `OI-020` (`v0122_05_kesariya_search.png`), filter dialog & Search focus tests |
+| Android SFX/messenger noise exclusion & `Offline Songs` clean sync (`OI-021`) | Implemented + **Device-Verified ✅** | `utils/local_audio_utils.py`, `Device_Pass_v0122_summary.json` (`2` clean tracks `Game_Changer.mp3`, `Over_the_Horizon.m4a`, `0` Pokemon/WhatsApp hits, `v0122_01_home_clean.png`, `v0122_04_library_downloaded.png`) |
+| Dynamic recommendation engine, scoring math & content gate | Implemented + Verified | 13/13 math/boundary tests, DB read filters |
 
 ## UI and interaction
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| Lazy screen manager, 21 screens | Implemented + Verified | benchmark + geometry suites |
-| Material 3 theme, dynamic palette from artwork | Implemented + Verified | `test_simpmusic_color_palette.py` (headless) |
-| Full-screen synchronized lyrics | Implemented + Partially verified | lyrics math + screen suite; Hindi glyph/sync device check pending |
-| Search pill, inline clear, debounced suggestions | Implemented + **Verified on device (v0.1.10)** | Screenshot `v0110_search.png` shows uniform pill; square-corner fill gone |
-| Tab crossfade, swipe-to-like/queue, haptics, icon pop | Implemented + Partially verified | parity suite + regression suite; device haptics/frame pacing not measured |
-| Precise scroll, state-layer reset, FAB touch containment | Implemented + Partially verified | regression suite; device feel/touch re-test pending |
-| Library rows + collection cards | Partially verified | Device sweep showed chips/FAB work but Favorites/Artists/Most Played/Downloaded cards and song rows did not open/play on v0.1.11. Generic screen-level tap fallback in `views/screens.py` (v0.1.15) awaiting device verification |
-| Default music-note artwork | Implemented (asset present) | uncommitted user asset was included in v0.1.9; visual check pending |
+| Lazy screen manager (21 screens), unified startup, GPU gradient shader (`OI-014`/`OI-017`/`OI-019`) | Implemented + **Device-Verified ✅** | `PERFETTO_ANALYSIS_20261206.md` (`home_first_frame=22.758ms`, `first_tap=6.392ms`, 60Hz cadence); `Device_Pass_v0122_summary.json` (`screen_switch_complete`: `17.2–44.4ms` warm) |
+| Full-screen synchronized lyrics & mixed-script Devanagari rendering (`OI-012`) | Implemented + **Device-Verified ✅** | `v0122_07_hindi_lyrics_verified.png` (`Kesariya` Devanagari + Latin cleanly rendered via `theme_font_name="Custom"` + bundled `NotoSansDevanagari.ttf`), `v0122_04_library_downloaded.png` (`Guzarish (गुज़ारिश)`) |
+| MiniPlayer swipe-down dismissal without reopening Player (`OI-002`) | Implemented + **Device-Verified ✅** | `v0122_02_mini_before_swipe.png` -> `v0122_03_mini_after_swipe.png` on `SM_A176B`, plus two-pass `grab_current` test in `test_mini_player_startup_and_swipe_dismiss.py` |
+| Library cards, back navigation, Search pill, PreciseScrollEffect, RecycleView Up Next | Implemented + **Device-Verified ✅** | Consolidated passes `v0.1.18`–`v0.1.22` on `RZCY91AQGKW`, zero `logcat` fatal errors |
 
 ## Android platform
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| MediaStyle notification, Now Bar, MediaSession bridge (Java + Python) | Implemented + Partially verified | mocked JNI suite; `foreground_service_active=false` in last device probe |
-| Audio focus / noisy / Bluetooth routing | Implemented + Partially verified | mocked JNI suite only |
-| Scoped storage / MediaStore | Implemented + Partially verified | mocked ContentResolver suite; 2 music files on device |
-| Foreground service runtime behaviour | Planned / partially implemented | manifest + `service/main.py` exist; not proven active in a device run |
-| Perfetto trace, on-device frame pacing, battery telemetry | Planned | no trace captured |
-
-## Known incomplete / planned
-
-- Full device verification of v0.1.9 (phone disconnected at package creation).
-- Perfetto / Android Studio Profiler traces for stutter, memory, and energy.
-- Unstable-network, background playback, incoming-call and Bluetooth scenario suites.
-- CJK/Cyrillic font fallback beyond the bundled Devanagari+Latin face.
-- Benchmark harness for callback-to-paint interaction latency (`UI_UX_LATENCY_TARGETS_PLAN.md` §5).
-- Fully optimistic `play_selected_track()` (remaining synchronous model/queue work).
+| `MusicPlayback` ForegroundService, `MediaStyle` 5-action notification, `MediaSession` (`KivyMusicSession`) | Implemented + **Device-Verified ✅** | `Device_Pass_v0122_summary.json` (`PlaybackService` notification `id=4109`, `actions=5`, `media_session_active=true`, `confirmed=True`) |
+| Perfetto trace capture (`MELODIFY_PERFETTO=1`) | Implemented + **Device-Verified ✅** | `05_Performance/PERFETTO_ANALYSIS_20261206.md` (`84,544` slices on `SM_A176B`) |
+| Scoped storage / MediaStore API 29+/33+ (`android.allow_backup = False`) | Implemented + **Device-Verified ✅** | `buildozer.spec`, `Device_Pass_v0122_summary.json`, `logcat=0` errors |

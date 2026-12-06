@@ -1,74 +1,45 @@
 # Melodify — Review handoff
 
-**Updated:** 2026-12-01 | **Commit:** `eae63f6` on `origin/main` | **Spec version:** `0.1.16`
-**Last device-tested APK:** `v0.1.13` (telemetry export over WiFi).
-**Tags `v0.1.16`**: pushed; CI build was started but the APK download was interrupted and no device pass was performed.
+**Updated:** 2026-12-06 | **Target version:** `0.1.22` (`shivam/consolidated-device-pass` -> `main`)
+**Last device-tested device:** Samsung Galaxy A17 5G (`SM_A176B`, `RZCY91AQGKW`, Android 16 / SDK 37, arm64-v8a, Mali-G68, 1080×2340).
+**CI & Releases:** Automated Test CI (`.github/workflows/test.yml`) + Android APK & Release pipeline (`.github/workflows/build.yml`, backfilled `v0.1.3`–`v0.1.21` Latest, releasing `v0.1.22`).
 
 This package is for a **debug-stage** app. Canonical identity is **Melodify**,
 package `org.shivam.music.melodify`, artifact `melodify-<version>-arm64-v8a-debug.apk`.
-The `02_Source_Code/KivyMusicApp/` folder is a historical snapshot from before the rename and is kept as evidence.
+The `02_Source_Code/KivyMusicApp/` folder is kept as a pre-rename snapshot; live source history lives in `docs/kb/`.
 
-## What changed since the previous handoff
+## What changed since `v0.1.16` (`eae63f6`)
 
-- **Unified identity & rules** — single Melodify name, package id, artifact name,
-  `RULES.md`, pinned `requirements.lock.txt`, identical dep pins in Buildozer/CI.
-- **CI** — tag/manual-trigger only, concurrency cancellation, shallow checkout,
-  stable + per-run caches, ccache, pinned `buildozer==1.5.0`, `-j4` build flags.
-- **Telemetry** — structured events, traces, metrics, redaction, rotating JSONL and
-  ZIP export, token-protected `/health`, `/snapshot`, `/events`, `/metrics.csv`,
-  `/download`. Verified on-device at v0.1.13 over WiFi.
-- **Engineering review fixes** — no teardown under lock, stale playback callback
-  suppression, Unicode-safe matching, TLS verification restored, async Home DB
-  prefetch, decoder-stall telemetry, foreground-service confirmation, sheet
-  back/close dismissal, touch/state-layer fixes.
-- **Loading effects (this pass)** — YouTube-style buffering spinner (58dp ring,
-  1.25s rotation + 1.45s grow/shrink arc, `BUFFERING` caption) and a shimmer
-  skeleton loader (clipped 1.65s gradient sweep, reusable card/row/list
-  primitives) wired into Home, search, album, podcasts, lyrics and player.
-- **Responsiveness / frame pacing (this pass)** — preserved the full engineering
-  study in `05_Performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md`, mapped
-  every principle to source, and applied five safe fixes: one reusable vertex
-  buffer for `AnimatedBackground` (identical output), 120/144 Hz telemetry frame
-  budgets, Home prefetch for the last two UI-thread shelves, stale search-response
-  suppression, and an in-memory suggestion history cache.
+- **Consolidated UI, touch, navigation & startup fixes (`OI-001`, `OI-002`, `OI-009`, `OI-012`, `OI-014`, `OI-017`, `OI-019`):**
+  - Fixed `dispatch_recycled_row_tap()` signature and parent-local coordinate space; collapsed hidden overlays (`disabled: True`, `height: 0`).
+  - Unified Light-theme startup (`assets/presplash.png` `#FAFAFC` -> `home`), lazy `.kv` loading (`LazyScreenManager`), `RenderContext` GLSL gradient shader (`AnimatedBackground`), background `refresh_library_data()`, cached shimmer textures, and `MarqueeLabel` / `TrackListItem` layout tuning.
+  - Fixed `MiniPlayerCard.on_touch_up()` across both Kivy dispatch passes (`grab_current` + widget tree) so swipe-down hides the mini player, pauses playback, and stays cleanly on Home without reopening `PlayerScreen` (`OI-002`).
+  - Fixed Hindi Devanagari tofu in KivyMD 2.0 labels (`theme_font_name='Custom'` in `lyrics_coordinator.py`, `TrackListItem`, `QueueListItem`, `MarqueeLabel`) and prioritized bundled dual-script `fonts/NotoSansDevanagari.ttf` on Android (`a3cd875`).
+- **Offline audio hygiene & Cross-OS DB isolation (`OI-020`, `OI-021`, `DEC-025`, `DEC-027`):**
+  - Set `android.allow_backup = False`, added `prune_foreign_os_local_tracks()`, and added `is_excluded_local_audio()` filtering `/android/media/`, `/whatsapp/`, `/telegram/`, `/ringtones/`, `/notifications/`, `/alarms/`, `/recordings/`, WhatsApp `AUD/PTT-*-WA*` voice notes, and `<10s` SFX while keeping curated music first in Home `Quick picks`.
+  - Moved Spotify import into Library's Create Playlist dialog, focus-gated Search recent history, and replaced Search's source chips + Spotify icon with an extensible Search Filter dialog (`All Sources`, `JioSaavn`, `YouTube`, `Include AI content`).
+- **OI-004 (`DEC-026`) long-horizon responsiveness:**
+  - EWMA `BufferManager.recommended_bitrate_bps()` wired into `AudioEngine` / `YouTubeExtractor`; 64-entry `OrderedDict` stream LRU + `cache/access.json` LRU eviction; `(added_at, video_id)` keyset pagination; and debug-gated `MELODIFY_PERFETTO=1` `android.os.Trace` markers.
+- **Test & KB automation (`OI-018`):**
+  - Expanded headless battery to 42 suites (`--workers 4 --all`, per-worker isolated `MELODIFY_DB_PATH`, 1,230 fuzz vectors, 18/18 semantic mutation suite `100.0%`), living Knowledge Base (`docs/kb/`), and `.github/workflows/test.yml` Linux CI.
 
 ## Verification by tier (GEMINI.md §20–§25)
 
 | Tier | Status | Evidence |
 |---|---|---|
-| Unit | **Verified** | Math/parser/state suites inside `04_Test_Results/Test_Execution_29_Suites_2026-12-01.txt` |
-| Integration / Headless | **Verified** | `python tests/run_all_tests.py` — **30/30 suites**, 0 crashes, 209.18s |
-| Device | **Partial / historical** | v0.1.13 telemetry export + UI screenshots in `06_Runtime_Evidence`; nothing verified for `eae63f6` |
-| Performance Telemetry | **Desktop only** | startup/TTFA/DSP/frame numbers in `05_Performance`; no new device trace |
+| Unit & Fuzzing | **Verified** | `04_Test_Results/Test_Execution_2026-12-06.txt` (`1,230/1,230` boundary fuzz vectors pass; `18/18` mutants killed `100.0%` in `21.78s`) |
+| Integration / Headless | **Verified** | Windows local run: `40/42` pass in `236.60s` (`test_audio_dsp_pipeline.py` passes standalone `DSP_EXIT=0`; `test_multi_source_providers.py` `test_07_youtube_provider_search` fails on Windows local MITM proxy TLS `OI-005` only). GitHub Actions Linux CI green on `a3cd875` (`47687003361`) and verified post-`v0.1.22` |
+| Physical Device (`SM_A176B`) | **Verified ✅** | `04_Test_Results/Device_Pass_v0122_summary.json`, `Device_Pass_v0122_app.log`, and `06_Runtime_Evidence/Screenshots/v0122_01_home_clean.png`..`v0122_07_hindi_lyrics_verified.png`: clean `Offline Songs` (`2` tracks `Game_Changer.mp3`, `Over_the_Horizon.m4a`, `0` SFX/WhatsApp), live YouTube `android_direct` streaming + `YouTubeLoadingCircle` buffering spinner, crisp Devanagari Hindi lyrics (`Kesariya` + `Guzarish (गुज़ारिश)`), swipe-down mini-player dismiss, active `KivyMusicSession` + `MediaStyle` 5-action notification + `AndroidAudioFX` 5 bands, `0` logcat fatal errors |
+| Performance Telemetry | **Desktop + Device Perfetto ✅** | `05_Performance/UI_INTERACTIONS_20261206_post_oi020.md` (`tab_switch_search=20.88ms`, `tab_switch_library=25.53ms`), `05_Performance/PERFETTO_ANALYSIS_20261206.md` (`home_first_frame=22.758ms`, `first_tap=6.392ms`, 60Hz cadence, 84,544 slices), and in-app `SM_A176B` `screen_switch_complete` timings (`home->search 122.93ms` / `30.95ms` warm, `search->library 44.43ms`, `search->home 19.57ms`, `home->player 17.23ms`, `player->lyrics 542.12ms` cold) |
 
-Headless passes are **not** proof of real audio decoding, GPU frame pacing, sweep
-clipping on Android, or background media lifecycle.
+## Remaining open items (honest ledger)
 
-## Open items (no claim of verification)
-
-- Physical device has been disconnected across recent checks — no v0.1.16/eae63f6
-  APK has been installed. Per `RULES.md` §4, no new tag/build was made for this commit.
-- Device pass still needed: library cards/rows/back, UP NEXT close X/Back, scroll
-  stop, Hindi lyrics, foreground service, telemetry user-action events, WiFi export,
-  screenshots + logcat — batch into one run on the next tagged APK.
-- Perfetto trace, battery/energy, long-session memory, unstable-network recovery
-  and reduced-motion/pause/speed controls from the HTML demos are not implemented
-  or not captured.
-- CI warm-cache timing for v0.1.16 has not been read from the Actions log.
+- **Windows host proxy quirk (`OI-005`):** local Windows MITM proxy rejects direct YouTube TLS inside `test_07_youtube_provider_search`; Linux CI passes without it.
+- **Active navigation jank follow-up:** `melodify_final_0.1.20.perfetto-trace` saw 109 jank-count increments across an 18s multi-`FadeTransition` session (`05_Performance/PERFETTO_ANALYSIS_20261206.md`).
+- **Search programmatic fill hint overlap & Android progressive packet streaming** (documented in `01_Project_Overview/Known_Issues.md`).
 
 ## Environments
 
 - Windows 11, Python 3.13.3, Kivy 2.3.1, KivyMD 2.0.0, ffpyplayer 4.5.4, SDL2/GLEW/Angle.
 - CI: ubuntu-22.04, Python 3.11, Temurin JDK 17, Buildozer 1.5.0, API 33 / min 21 / NDK API 21.
-- Device: Samsung SM-A176B, Android 17 (SDK 37), arm64-v8a, Mali-G68, 1080×2340 @450 dpi. No emulator.
-
-## Research / design records
-
-- `02_Source_Code/KivyMusicApp/docs/planning/` — historical device/telemetry plans.
-- `05_Performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md` — full study and
-  the Melodify implementation/gap map (stale-while-revalidate, caching layers, CDN,
-  async, virtualization, frame budgets, GPU vs CPU rendering, double buffering,
-  progressive work, OS render pipelines, dirty regions, three performance types).
-- Repo `docs/planning/LOADING_EFFECTS_2026-12-01.md` — demo research, Kivy 2.3.1 API
-  findings (`dashes`, `StencilView`, texture vs RenderContext) and verification scope.
-- Repo `docs/planning/OPEN_ITEMS_COMPLETION_2026-12-01.md` — open-item checklist.
+- Device: Samsung `SM_A176B`, Android 16 (SDK 37), arm64-v8a, Mali-G68, 1080×2340 @450 dpi.

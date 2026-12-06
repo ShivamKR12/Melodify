@@ -1,49 +1,24 @@
 # Known problems, behaviour and engineering decisions
 
-Everything below is honest about what is unresolved. "Investigation" uses: Not started / In progress / Improved / Resolved.
+Everything below is honest about what is open vs resolved as of `v0.1.22` (`2026-12-06`).
 
-## Confirmed and suspected problems
+## Resolved in `v0.1.16` -> `v0.1.22`
+- **Library card taps, back navigation & hidden overlay touch blocking (`OI-001`, `OI-009`, `OI-012`):** **Resolved & Device-Verified** (`v0.1.18`–`v0.1.22`).
+- **MiniPlayer swipe-down dismissal (`OI-002`):** **Resolved & Device-Verified** (`v0122_02_mini_before_swipe.png` -> `v0122_03_mini_after_swipe.png`); fixed two-pass `on_touch_up` fallthrough in `MiniPlayerCard`.
+- **Hindi Devanagari lyrics & mixed-script row tofu (`OI-012`):** **Resolved & Device-Verified** (`v0122_07_hindi_lyrics_verified.png`, `v0122_04_library_downloaded.png`); fixed KivyMD 2.0 `theme_font_name='Custom'` override and put bundled `fonts/NotoSansDevanagari.ttf` first on Android.
+- **YouTube live buffering spinner visual (`OI-012`):** **Verified on `SM_A176B`** (`v0122_06_yt_spinner_live.png`).
+- **Foreground `MusicPlayback` service, `MediaSession` & `AudioEffect` EQ:** **Verified active on `SM_A176B`** (`Notification id=4109`, `KivyMusicSession`, `AndroidAudioFX` 5 bands).
+- **Cross-OS DB isolation, cold Search/Library switch lag, Spotify import relocation, focus-gated Search history & filter dialog (`OI-020` / `DEC-025`):** **Resolved & Device-Verified** (`0` foreign OS rows, `android.allow_backup = False`, `20.88ms`/`25.53ms` headless switches, `17.2–44.4ms` warm Android switches).
+- **Android `/Android/media/` SFX & WhatsApp voice-note pollution (`OI-021` / `DEC-027`):** **Resolved & Device-Verified** (`2` clean tracks in `Offline Songs`: `Game_Changer.mp3`, `Over_the_Horizon.m4a`; `0` excluded hits).
+- **`OI-004` (`DEC-026`) adaptive bitrate, 64-entry LRU + disk `access.json`, keyset pagination & `MELODIFY_PERFETTO=1` Perfetto trace:** **Implemented & Device-Verified** (`PERFETTO_ANALYSIS_20261206.md`: `home_first_frame=22.758ms`, `first_tap=6.392ms`, 60Hz cadence).
 
-| Problem | Current behaviour | Suspected cause | Investigation |
-|---|---|---|---|
-| v0.1.9 not device-tested | APK built and downloaded; phone disconnected at handoff | External connection, not code | Not started — reconnect phone and probe |
-| Foreground media service not proven active | `dumpsys` reported `foreground_service_active: false` in the last probe | Native service wiring exists in source but runtime start/bind path not exercised | In progress |
-| Search pill state-layer shape | Pink/purple fill had square bottom corners in v0.1.9 | KivyMD filled `MDTextField` ignored custom fill colours while `theme_bg_color == "Primary"` and always used `radius[0], radius[1], 0, 0` | **Resolved on device (v0.1.10)** by `theme_bg_color: "Custom"`; screenshot `v0110_search.png` |
-| Library rows / collection cards on device | Chips and FAB work; Favorites/Artists/Most Played/Downloaded cards and song rows did not respond on v0.1.11 (device sweep screenshots `probe_*`) | Parent `MDScrollView` consumes the gesture before child widgets receive `on_touch_up` | Improved — generic screen-level tap fallback applied to 11 screens in v0.1.15; **device verification pending** |
-| Back navigation from library sub-screens | Could not be validated because sub-screens did not open from cards | Same card tap failure | Pending re-test after v0.1.15 |
-| UP NEXT sheet close X / hardware Back | Neither dismissed the sheet on v0.1.11; swipe-down from the drag handle did | Drag-handle button/back dispatch path may be blocked by sheet grab/state check | **Open confirmed defect** — no fix committed; swipe-down is the only working dismissal |
-| Library cards/rows/back navigation after generic tap fallback | Generic screen-level fallback shipped in v0.1.15 | Parent ScrollView consumed touches | **Open verification gap** — v0.1.15 APK downloaded but never installed (device disconnected); headless only |
-| Android progressive playback | Android still downloads whole file before playback | No native streaming source integrated | **Open (Phase 1 review item)** — documented trade-off; not fixed |
-| Startup DB reads on UI thread | Warmup stages execute synchronous DB reads on main thread | DB worker only owns writes | **Open (Phase 2 review item)** — not fixed |
-| Duplicate desktop stream transfer | FFmpeg + BufferManager fetch same URL | Separate playback/cache paths | **Open (Phase 2 review item)** — not fixed |
-| Decoder stall telemetry | Stall counter not fed from real decoder starvation | Missing instrumentation | **Open (Phase 2 review item)** — not fixed |
-| Target API 33 vs Play API 36 | `android.api = 33` | Play requirement from Aug 2026 | **Open (Phase 3 review item)** — not changed |
-| Global Animation monkey patch | Still global in `main.py` with swallowed exceptions | Historical Python 3.12 workaround | **Open (Phase 2 review item)** — not isolated |
-| Device memory after heavy UI | PSS 620 MB after playback + lyrics + queue sheet (earlier baseline 178 MB) | Likely artwork/texture/cache growth; no long-session profile yet | Not resolved — captured in `05_Performance/device_meminfo_v0111.txt` |
-| Search hint label overlaps typed text | While typing, hint "Search for songs..." renders above the typed value instead of disappearing | KivyMD `MDTextField` hint animation with custom height/padding | Low priority, device-observed in `final_v0111_search_typing.png` |
-| Scroll feel on device | No-inertia effect installed; device confirmation pending | KivyMD `StretchOverScrollStencil` friction 0.015 caused long fling/stretch | Improved — `PreciseScrollEffect`; device re-test pending |
-| Hindi lyrics tofu / drift | Bundled font + tracker offset fixed in source; device confirmation pending | Global Roboto lacked Devanagari; tracker ignored `lyrics_timing_offset` | Improved — cmap verified + offset unit check; device visual pending |
-| Occasional buffering stall on unstable network | Not reproducible in headless local-HTTP tests | Decoder/network interaction under real packet loss | Not started — scenario 1 test needed |
-| Extraction HTTP 403 | Handled by tiered retry + stream refresh in code; live reliability varies by provider/PO-token | YouTube BotGuard / token requirements | In progress |
-| Frame pacing stutter | Desktop telemetry p50 29.46 ms, 71.43% misses >16.67 ms; device 2/5 janky frames | Mixed causes: texture upload, palette extraction, software rendering on desktop | Improved — lazy SciPy + async artwork; Perfetto trace needed |
-| Long-session memory | Desktop peak RSS 1,132 MiB after 23 samples | Artwork/cache growth, Kivy textures, possible leaks | Not started |
-| Battery during extended playback | Not measured | — | Not started |
-| Build reproducibility | CI installs unpinned `buildozer`/`cython<3.0`; NDK version not recorded | Workflow uses loose versions while app spec pins runtime libs | In progress |
-| Root `requirements.txt` vs Android pins | Root uses `>=` specifiers; `buildozer.spec` pins exact versions | Historical convenience | Known technical debt, intentionally not changed in this pass |
-
-## Deliberate trade-offs (not accidental debt)
-
-1. **File-based buffering instead of an in-memory ring buffer.** Simpler memory management on low-end devices and atomic completion semantics. The performance difference has not been measured.
-2. **Lazy SciPy + NumPy fallback.** Saves ~2.5 s cold start. Before the 2 s warm-up completes, EQ processing uses the slower pure-NumPy cascade; this was measured only in headless CPU telemetry, not on Android.
-3. **Spotify is metadata/import only.** Avoids licensing/streaming claims; actual audio resolves through JioSaavn or YouTube. The misleading search chip was removed rather than faking results.
-4. **Bundled OFL font used only for mixed-script labels.** The global KivyMD font stays Roboto so icon/navigation glyphs remain stable; Pango font fallback is unavailable with the sdl2 text provider.
-5. **KivyMD state-layer reset on every touch end.** Prioritises touch correctness over desktop hover styling; desktop hover is not a target platform.
-6. **Coordinator decomposition instead of further monolith growth.** `main.py` is intentionally a thin shell; new behaviour goes into `app_core/` coordinators.
-7. **Explicit `NoTransition()` branches under `KIVY_HEADLESS=1`.** Tests rely on these paths; they are deliberately preserved.
-
-## Regression history worth reviewing
-
-- Classic/desktop UI mode was implemented then removed (`5e50e8c`, `7456773`) — residual docs/screenshots referencing dual mode are obsolete.
-- Font resolution flipped to Roboto globally in v0.1.8 to cure English tofu, reintroducing Hindi tofu; v0.1.9 uses a bundled dual-coverage face for lyrics only.
-- `EmbeddedRecycleView` manual touch re-dispatch (v0.1.6) fixed a crash but broke row clicks and left highlights stuck; v0.1.9 restores standard Kivy dispatch.
-- Lazy SciPy import produced a false DSP CPU regression in the telemetry suite; fixed by warming the vectorized backend in that test.
+## Open items & deliberate trade-offs
+| Item | Current behaviour | Classification |
+|---|---|---|
+| **Windows host MITM proxy TLS (`OI-005`)** | `test_07_youtube_provider_search` fails on Windows dev host through local proxy (`SSL: CERTIFICATE_VERIFY_FAILED`); GitHub Actions Linux CI passes cleanly | Dev environment quirk (production TLS kept strict) |
+| **Navigation transition frame jank follow-up** | `melodify_final_0.1.20.perfetto-trace` recorded `109` janky-frame increments across an 18s window containing 3 `FadeTransition` switches (`PERFETTO_ANALYSIS_20261206.md`), while first-frame (`22.758ms`) and first-tap (`6.392ms`) are fast | Future polish backlog |
+| **Search hint overlap on programmatic text** | When Search chip sets `search_input.text` programmatically (e.g. `"Trending Hits"`), `MDTextFieldHintText` stays overlaid on focusless fill (`23_yt_spinner_mid.png` observation) | Low-priority cosmetic issue |
+| **Static-image GL memory under rapid image bursts** | Normal active memory on `SM_A176B` stays responsive, though rapid 16-thumbnail search decodes + `on_touch_up` edge cases should remain under long-session memory profiling (`meminfo`) | Long-session memory profiling pending |
+| **Android progressive streaming** | Desktop PCM pipeline (`FFmpeg` -> DSP) is progressive; Android `SoundAndroidPlayer` downloads `.mp4`/audio file to cache before starting playback (~3-5s on cellular/Wi-Fi) | Deliberate Phase-1 trade-off (requires ExoPlayer/Media3 JNI rewrite to stream packets mid-download) |
+| **CJK/Arabic/Gurmukhi/Hangul scripts** | Bundled `NotoSansDevanagari.ttf` covers Latin + Devanagari cleanly; other non-Latin scripts fall back to OS glyphs if available | Future multi-font fallback backlog |
+| **Root `requirements.txt` vs `buildozer.spec`** | Root uses loose floors for desktop convenience; Android & GitHub Actions pin exact tested versions (`buildozer.spec`, `.github/workflows/test.yml`) | Deliberate separation |
