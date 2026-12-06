@@ -52,3 +52,29 @@ OI-004 stays at Implemented + Headless/CI + partial Device; it is not promoted
 to full Device-Verified.
 
 Raw traces and screenshots are retained in this folder; do not delete them.
+
+## Retry — SUCCESS (same day, device unlocked)
+
+Root cause of the missing sections: the interactive startup pipeline no longer
+calls `stage_1_populate_home`, so the `home_first_frame` hook was attached to a
+headless-only path. Moved it to `_finish_home_loading` / the snapshot-applied
+callback (commit `b0cebb0`). With the device awake/unlocked, the marker file
+created via `run-as`, and `perfetto -a <pkg>` kept attached via `Popen`, the
+sections appeared in `melodify_final_0.1.20.perfetto-trace` (13.8 MB):
+
+| Section | Duration | Interpretation |
+|---|---|---|
+| `home_first_frame` | **22.758 ms** | Home snapshot applied on the UI thread during cold start — above the 16.7 ms single-frame budget but below two frames; consistent with the ~24 ms headless cold-start target |
+| `first_tap` | **6.392 ms** | First touch → dispatch latency well inside one frame |
+| `screen_build:*` | not emitted | Search/Library/Player were already prewarmed, so no lazy screen build occurred — expected |
+
+Frame data: 84,544 slices, `NextFrameInterval 60_Hz` min 0.3 ms / avg 1.42 ms /
+max 9.09 ms over 115 samples; `incrementJankyFrames` fired 109 times during an
+18 s window with three tab switches. The 60 Hz cadence held, but the jank count
+shows room for improvement under active navigation — tracked under OI-004
+follow-ups, not a blocker for this verification.
+
+**Updated tier:** OI-004 **Device-Verified** for trace instrumentation and
+cold-start/first-tap timing. Screenshots `perfetto_final_home/search/library/home.png`
+confirm the taps landed while the trace was running. Marker removed from the
+device after capture.
