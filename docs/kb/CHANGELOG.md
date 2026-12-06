@@ -4,6 +4,8 @@
 
 | Timestamp | Commit / Ref | Subsystems | Change & Rationale (`Why`) | Key Files |
 |---|---|---|---|---|
+| `2026-12-06 14:52:38` | `bb604e5` | `kb_rules` | **docs(kb): reconcile stale verification rows after v0.1.18/OI-020 device passes** — _Why: OI-001/003/008/009 were still marked 'device re-verify pending' despite_ | `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` |
+| `2026-12-06 14:49:22` | `b9ea287` | `android, kb_rules` | **chore(release): bump version to v0.1.19** — _Why: package the completed OI-020 / DEC-025 Search and DB isolation work plus_ | `buildozer.spec`, `docs/kb/CHANGELOG.md`, `docs/kb/INDEX.md`, `docs/kb/changelog.jsonl` |
 | `2026-12-06 11:03:03` | `3c8627b` | `kb_rules` | **docs(kb): mark OI-020 and DEC-025 Device-Verified on SM_A176B** — _Why: consolidated physical device pass on SM_A176B (APK 47612408777 from 46bcc33) verified zero Windows local_path rows in Android DB, allowBackup=false, default Moods-only Search, focus-gated Recent searches with live keyboard, Search Filters dialog (YouTube + AI toggle + primary icon tint), and Library New Playlist Import-from-Spotify option with zero logcat errors._ | `docs/kb/DECISIONS.md`, `docs/kb/INDEX.md`, `docs/kb/OPEN_ITEMS.md` |
 | `2026-12-06 10:54:56` | `2b5713c` | `misc` | **docs(device): note OI-020 evidence predates 46bcc33 polish** — _Why: device captures were taken from APK 432ba0c; the later dialog-layout polish_ | `docs/device_pass/oi020_verify/DEVICE_PASS_SUMMARY.md` |
 | `2026-12-06 10:53:57` | `142f3b0` | `kb_rules` | **docs(kb): record OI-020 partial device verification** — _Why: Search Filter dialog, idle Search and Spotify-in-Playlist were confirmed on_ | `docs/device_pass/oi020_verify/DEVICE_PASS_SUMMARY.md`, `docs/kb/OPEN_ITEMS.md` |

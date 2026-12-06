@@ -26,7 +26,7 @@
    - `tools/kb_sync.py` + `.githooks/` keep `docs/kb/` aligned automatically with code changes.
 
 <!-- kb:auto:start -->
-_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python modules, 21 KV screens, 0 master test suites._
+_Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 76 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
 - `main.py` (489L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, _get_listen_together_service, _set_listen_together_service...)
@@ -99,6 +99,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 75 Python 
 ### Tooling (`tools/`)
 - `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`
 - `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
+- `tools/consolidated_device_pass.py` (188L) — Consolidated binary-safe Android device pass for Melodify. — Symbols: `adb()`, `screenshot()`, `telemetry()`, `wait_for_home()`, `tap()`
 - `tools/kb_sync.py` (679L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
 - `tools/peer_bridge/android_tools.py` (462L) — Android SDK, ADB, Logcat, MediaSession, and APK inspection helpers. — Symbols: `find_android_sdk()`, `find_adb_executable()`, `find_apkanalyzer_executable()`, `android_devices()`, `android_logcat()`
 - `tools/peer_bridge/antigravity_runner.py` (360L) — Antigravity ConversationService runner and git/adb workspace inspector. — Symbols: `RunnerError`, `get_workspace_state()`, `extract_final_reply_from_transcript()`, `is_runtime_ready()`, `load_thread_anchor()`, `save_thread_anchor()`

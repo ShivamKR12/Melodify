@@ -1,0 +1,33 @@
+{
+  "serial": "RZCY91AQGKW",
+  "apk": "C:\\Users\\Shivam\\Desktop\\Melodify\\.build_release2\\melodify-0.1.19-arm64-v8a-debug.apk",
+  "checks": {
+    "home_visible_ms": null,
+    "switch_to_search_ms": 4819.5,
+    "switch_to_library_ms": 4151.7,
+    "switch_to_home_ms": 4293.3,
+    "card_favorites": [
+      "app.on_switch_tabs",
+      "app.switch_screen",
+      "app.on_switch_tabs",
+      "app.switch_screen"
+    ],
+    "card_artists": [
+      "app.on_switch_tabs",
+      "app.switch_screen",
+      "app.open_artist",
+      "app.switch_screen",
+      "app.open_artist"
+    ],
+    "card_most_played": [
+      "app.switch_screen",
+      "app.switch_screen"
+    ],
+    "card_downloaded": [
+      "app.on_switch_tabs",
+      "app.switch_screen"
+    ],
+    "swipe_dismiss_events": []
+  },
+  "am_start_W": "Starting: Intent { cmp=org.shivam.music.melodify/org.kivy.android.PythonActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: org.shivam.music.melodify/org.kivy.android.PythonActivity\r\nTotalTime: 660\r\nWaitTime: 676\r\nComplete"
+}
