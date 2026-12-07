@@ -1,0 +1,237 @@
+# Melodify Test Execution — 2026-12-07 (v0.1.23 / 4553829)
+# CI Main Run: 47870981503 (Melodify Automated Test CI - SUCCESS, 2m18s)
+# CI Branch Run: 47870444019 (Melodify Automated Test CI - SUCCESS, 2m06s)
+# CI Release Build: 47870994146 (Build APK v0.1.23 - SUCCESS, 13m35s -> https://github.com/ShivamKR12/Melodify/releases/tag/v0.1.23)
+# Regression Suite: tests/test_oi022_regressions.py -> 6/6 PASSED (9.849s)
+
+Command exited with code 1.
+
+Command output:
+======================================================================
+MELODIFY MASTER HEADLESS TEST SUITE (43 suites, workers=4)
+Python: 3.13.3 | Repo Root: C:\Users\Shivam\Desktop\Melodify
+======================================================================
+  [PASS] (01/43) Lyrics Engine & Centering Math (1.69s)
+  [PASS] (02/43) Player Queue & Audio Precision (2.99s)
+  [PASS] (03/43) Interactive Widgets Action Binding (3.09s)
+  [PASS] (04/43) 5-Level Logging System & Kivy Wiring (0.33s)
+  [PASS] (05/43) SQLite Database Worker, WAL, FK & Unicode (2.01s)
+  [PASS] (06/43) Android Media Lifecycle & MediaStore Bridges (3.99s)
+  [PASS] (07/43) Settings & SQLite Persistence (20.98s)
+  [PASS] (08/43) Artist & Album Dynamic Invariants (19.88s)
+  [PASS] (09/43) Artwork Cleanliness & Geometry (20.50s)
+  [PASS] (10/43) SimpMusic Features & Dynamic Playlists (2.82s)
+  [PASS] (11/43) Podcasts & Trending Invariants (37.71s)
+  [PASS] (12/43) Backend & SQLite Integration (27.82s)
+  [PASS] (13/43) SimpMusic Dynamic Palette & Theming (2.82s)
+  [FAIL] (14/43) Multi-Source Providers (YouTube, Spotify, JioSaavn) (27.81s)
+  [PASS] (15/43) Screen Touch Fallback (P0 crash guard) (3.16s)
+  [PASS] (16/43) SimpMusic UI/UX Parity & Fluid Transitions (16.27s)
+  [PASS] (17/43) Historical Verification Battery (42.95s)
+  [PASS] (18/43) Mini Player Startup & Swipe Dismiss (17.14s)
+  [PASS] (19/43) Performance Principles & Frame Budget (3.38s)
+  [PASS] (20/43) YouTube Buffering & Progressive Streaming (15.99s)
+  [PASS] (21/43) YouTube Extraction Resilience & PO-Token Hooks (5.47s)
+  [PASS] (22/43) Spinner & Shimmer Loading Effects (17.29s)
+  [PASS] (23/43) Performance Telemetry & Runtime Counters (3.21s)
+  [PASS] (24/43) Modular App Coordinators & Delegation (4.35s)
+  [PASS] (25/43) Dynamic Multi-Provider Recommendation Engine (16.08s)
+  [PASS] (26/43) Hidden Touch Blockers (all screens) (53.39s)
+  [PASS] (27/43) OI-020 Search Filters & DB Path Guard (30.19s)
+  [PASS] (28/43) UI Interaction Regressions (2026-11-27) (40.25s)
+  [PASS] (29/43) DEC-026 Adaptive Bitrate Decision (3.69s)
+  [PASS] (30/43) DEC-026 Perfetto Trace Service (0.87s)
+  [PASS] (31/43) DEC-026 Keyset Pagination (2.23s)
+  [PASS] (32/43) Unified Activity/Trace/Metric Telemetry (5.42s)
+  [PASS] (33/43) OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions (13.54s)
+  [PASS] (34/43) Telemetry Coverage Contract (taps + domain events) (8.70s)
+  [PASS] (35/43) Melodify Unified Naming (0.99s)
+  [PASS] (36/43) Engineering Review Phase 1 Fixes (7.71s)
+  [PASS] (37/43) Property-Based Boundary Fuzzing (14.33s)
+  [FAIL] (38/43) KB Auto-Sync & Rules Parity (16.18s)
+  [PASS] (39/43) OpenCode Session Pinning (2.56s)
+  [PASS] (40/43) Comprehensive 13-Suite UI/UX Audit (80.39s)
+  [PASS] (41/43) Peer Bridge Core (36.07s)
+  [PASS] (42/43) Unified 5-Agent Bridge (27.59s)
+  [PASS] (43/43) Audio PCM DSP & Buffer State Machine (17.54s)
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+FAILURE OUTPUT: Multi-Source Providers (YouTube, Spotify, JioSaavn) (tests/test_multi_source_providers.py)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+[PASS] Test 1: DES Decrypted 320k URL -> https://aac.saavncdn.com/320/4d91932291471256b3c9313360ebb834_320.mp4
+
+[PASS] Test 2: JioSaavn Track -> 'Tu Mil Jaaye (From "KING")' by Sachin-Jigar, Ed Sheeran, Arijit Singh, Kumaar, Madhubanti Bagchi (320kbps stream: https://aac.saavncdn.com/320/4d91932291471256...)
+
+[PASS] Test 3: JioSaavn Song Details -> 'Tu Mil Jaaye (From "KING")' (duration: 315s)
+
+[PASS] Test 4: Spotify Base62 ID extraction validated across 5 variants
+
+[PASS] Test 5: Spotify Playlist Extracted -> 'Today’s Top Hits' (50 tracks, sample: 'DtMF')
+
+[PASS] Test 6: Spotify oEmbed Track -> 'Never Gonna Give You Up' by Spotify Artist
+
+[PASS] Test 8: Multi-Source Search -> 5 items, sources: {'jiosaavn'}
+
+[PASS] Test 9: Stream Arbitration (JioSaavn) -> 320kbps direct CDN URL resolved
+
+[PASS] Test 10: Stream Arbitration (Spotify Matcher) -> Resolved via jiosaavn_matched: https://aac.saavncdn.com/793/bd42241d5bc13017...
+
+[PASS] Test 11: 1-Click Spotify Import -> '[Spotify] Today’s Top Hits' created in SQLite with 59 tracks
+
+[PASS] Test 12: TrackModel & SQLite Source Schema (source, source_id, bitrate, isrc, remote artwork) verified
+
+[PASS] Test 13: Audio header validation verified safely
+--- STDERR ---
+......YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Coldplay Yellow": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=android_direct attempt=1/2 code=NETWORK_TRANSIENT]: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Coldplay Yellow": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=android_direct attempt=2/2 code=NETWORK_TRANSIENT]: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Coldplay Yellow": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=ytdlp_default attempt=1/2 code=NETWORK_TRANSIENT]: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Coldplay Yellow": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=ytdlp_default attempt=2/2 code=NETWORK_TRANSIENT]: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeProvider: Search error: ERROR: query "Coldplay Yellow" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+FYouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Diljit Dosanjh": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=android_direct attempt=1/2 code=NETWORK_TRANSIENT]: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Diljit Dosanjh": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=android_direct attempt=2/2 code=NETWORK_TRANSIENT]: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Diljit Dosanjh": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=ytdlp_default attempt=1/2 code=NETWORK_TRANSIENT]: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: [youtube:search] query "Diljit Dosanjh": Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U. Giving up after 1 retries
+YouTubeExtractor: YTDLP: [youtube:search] [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028). Retrying (1/1)...
+YouTubeExtractor: YTDLP: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeExtractor: YouTube metadata error [tier=ytdlp_default attempt=2/2 code=NETWORK_TRANSIENT]: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+YouTubeProvider: Search error: ERROR: query "Diljit Dosanjh" page 1: Unable to download API page: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028) (caused by CertificateVerifyError('[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1028)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?<redacted> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+......
+======================================================================
+FAIL: test_07_youtube_provider_search (__main__.TestMultiSourceProviders.test_07_youtube_provider_search)
+Verifies YouTube flat search via yt-dlp.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Shivam\Desktop\Melodify\tests\test_multi_source_providers.py", line 114, in test_07_youtube_provider_search
+    self.assertGreater(len(res), 0)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 0 not greater than 0
+
+----------------------------------------------------------------------
+Ran 13 tests in 24.681s
+
+FAILED (failures=1)======================================================================
+MELODIFY MUTATION TEST SUITE (18 mutants, workers=4)
+======================================================================
+  [KILLED        ] MUT-DB-01   (1.13s) - Drop combining mark category 'M' from sanitize_text
+  [KILLED        ] MUT-DB-03   (1.16s) - Disable SQLite foreign_keys enforcement
+  [KILLED        ] MUT-DB-02   (2.77s) - Disable emoji/variation-selector stripping in sanitize_text
+  [KILLED        ] MUT-CF-01   (2.81s) - Relax >15 min compilation gate
+  [KILLED        ] MUT-CF-02   (2.87s) - Break podcast exemption in content_filters
+  [KILLED        ] MUT-CF-03   (4.25s) - Invert AI song filter toggle
+  [KILLED        ] MUT-BUF-01  (3.23s) - Disable 1KB minimum file size validation in is_valid_audio_header
+  [KILLED        ] MUT-BUF-02  (3.45s) - Allow negative buffer_safety_seconds
+  [KILLED        ] MUT-REC-02  (9.39s) - Bypass min observation span guard in compute_trending_velocity
+  [KILLED        ] MUT-REC-01  (10.20s) - Invert novelty exponential sign (historical bug regression)
+  [KILLED        ] MUT-REC-03  (9.21s) - Zero out Bayesian skip penalty
+  [KILLED        ] MUT-YT-01   (7.42s) - Disable secret key/token redaction in redact_sensitive_text
+  [KILLED        ] MUT-YT-02   (7.06s) - Drop STREAM_EXPIRED classification for 403/410 errors
+  [KILLED        ] MUT-YT-03   (6.93s) - Flag non-expiring URLs as expired
+  [KILLED        ] MUT-BUF-03  (8.15s) - Disable 403/410 stream URL refresh retry hook
+  [KILLED        ] MUT-UI-02   (2.83s) - Break drag-vs-tap slop threshold in dispatch_recycled_row_tap
+  [KILLED        ] MUT-UI-03   (2.69s) - Remove double-tap guard in dispatch_recycled_row_tap
+  [KILLED        ] MUT-UI-01   (4.00s) - Drop opacity <= 0 check in _hidden_in_tree
+----------------------------------------------------------------------
+Mutation Score: 18/18 killed (100.0%), survived=0, invalid=0 in 24.11s
+OVERALL RESULT: 100% MUTANTS KILLED!
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+FAILURE OUTPUT: KB Auto-Sync & Rules Parity (tests/test_kb_sync.py)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+--- STDERR ---
+F....
+======================================================================
+FAIL: test_archive_sha256_integrity_matches_index (__main__.LivingKnowledgeBaseTests.test_archive_sha256_integrity_matches_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Shivam\Desktop\Melodify\tests\test_kb_sync.py", line 40, in test_archive_sha256_integrity_matches_index
+    self.assertTrue(res["ok"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'ok': False, 'verified': 18, 'mismatches': ['checksum:docs/archive/planning/CI_PATH_AND_SKIP_UPDATE_FIX_2026-12-01.md', 'checksum:docs/archive/planning/LOADING_EFFECTS_2026-12-01.md', 'checksum:docs/archive/planning/LOCAL_AGENT_SYNC_2026-12-02.md', 'checksum:docs/archive/planning/OPEN_ITEMS_COMPLETION_2026-12-01.md', 'checksum:docs/archive/performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md']}
+
+----------------------------------------------------------------------
+Ran 5 tests in 14.922s
+
+FAILED (failures=1)
+
+>>> Running Parallel Mutation Test Suite...
+
+======================================================================
+MASTER TEST SUITE SUMMARY
+======================================================================
+  Lyrics Engine & Centering Math                   : PASSED           (1.69s)
+  Player Queue & Audio Precision                   : PASSED           (2.99s)
+  Audio PCM DSP & Buffer State Machine             : PASSED           (17.54s)
+  Interactive Widgets Action Binding               : PASSED           (3.09s)
+  Settings & SQLite Persistence                    : PASSED           (20.98s)
+  SQLite Database Worker, WAL, FK & Unicode        : PASSED           (2.01s)
+  Android Media Lifecycle & MediaStore Bridges     : PASSED           (3.99s)
+  5-Level Logging System & Kivy Wiring             : PASSED           (0.33s)
+  Artwork Cleanliness & Geometry                   : PASSED           (20.50s)
+  Artist & Album Dynamic Invariants                : PASSED           (19.88s)
+  Podcasts & Trending Invariants                   : PASSED           (37.71s)
+  Backend & SQLite Integration                     : PASSED           (27.82s)
+  Historical Verification Battery                  : PASSED           (42.95s)
+  SimpMusic Features & Dynamic Playlists           : PASSED           (2.82s)
+  Multi-Source Providers (YouTube, Spotify, JioSaavn) : FAILED (code 1)  (27.81s)
+  SimpMusic UI/UX Parity & Fluid Transitions       : PASSED           (16.27s)
+  SimpMusic Dynamic Palette & Theming              : PASSED           (2.82s)
+  Mini Player Startup & Swipe Dismiss              : PASSED           (17.14s)
+  Screen Touch Fallback (P0 crash guard)           : PASSED           (3.16s)
+  YouTube Buffering & Progressive Streaming        : PASSED           (15.99s)
+  Spinner & Shimmer Loading Effects                : PASSED           (17.29s)
+  Hidden Touch Blockers (all screens)              : PASSED           (53.39s)
+  Performance Principles & Frame Budget            : PASSED           (3.38s)
+  YouTube Extraction Resilience & PO-Token Hooks   : PASSED           (5.47s)
+  Dynamic Multi-Provider Recommendation Engine     : PASSED           (16.08s)
+  Performance Telemetry & Runtime Counters         : PASSED           (3.21s)
+  Modular App Coordinators & Delegation            : PASSED           (4.35s)
+  Comprehensive 13-Suite UI/UX Audit               : PASSED           (80.39s)
+  UI Interaction Regressions (2026-11-27)          : PASSED           (40.25s)
+  OI-020 Search Filters & DB Path Guard            : PASSED           (30.19s)
+  OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions : PASSED           (13.54s)
+  DEC-026 Adaptive Bitrate Decision                : PASSED           (3.69s)
+  DEC-026 Keyset Pagination                        : PASSED           (2.23s)
+  DEC-026 Perfetto Trace Service                   : PASSED           (0.87s)
+  Unified Activity/Trace/Metric Telemetry          : PASSED           (5.42s)
+  Telemetry Coverage Contract (taps + domain events) : PASSED           (8.70s)
+  Engineering Review Phase 1 Fixes                 : PASSED           (7.71s)
+  Melodify Unified Naming                          : PASSED           (0.99s)
+  Property-Based Boundary Fuzzing                  : PASSED           (14.33s)
+  KB Auto-Sync & Rules Parity                      : FAILED (code 1)  (16.18s)
+  Peer Bridge Core                                 : PASSED           (36.07s)
+  OpenCode Session Pinning                         : PASSED           (2.56s)
+  Unified 5-Agent Bridge                           : PASSED           (27.59s)
+----------------------------------------------------------------------
+Passed: 41/43 | Wall Time: 220.95s | Workers: 4
+OVERALL RESULT: ONE OR MORE SUITES FAILED. CHECK LOGS ABOVE.
+======================================================================

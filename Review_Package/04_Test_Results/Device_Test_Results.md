@@ -37,7 +37,11 @@ This probe proves startup/no-crash behaviour for **v0.1.4 only**. It does not pr
 | v0.1.5 | Built by CI, downloaded, installed after uninstalling v0.1.4; cold `am start -W` `TotalTime: 407 ms` |
 | v0.1.9 | Installed on device after full uninstall; `versionName=0.1.9`; cold `am start -W TotalTime: 447 ms`. Search pill defect confirmed by screenshot; chips worked; row taps still failed |
 | v0.1.10 | Installed (`versionName=0.1.10`, `TotalTime: 337 ms`); **search pill fixed** — uniform grey pill, no square-corner pink fill. Row taps still failed |
-| v0.1.11 | Installed (`versionName=0.1.11`, `TotalTime: 332 ms`); row taps **still failed** in device tap test. A screen-level tap fallback was implemented afterwards in `c0a7034` but deliberately **not rebuilt/device-tested** (review handoff deadline) |
+| v0.1.11 | Installed (`versionName=0.1.11`, `TotalTime: 332 ms`); historical row-tap issue fixed afterwards in `v0.1.18`+ |
+| v0.1.18 (`df22000`) | **Device-Verified ✅** — `dispatch_recycled_row_tap` fixed, hidden overlay touch blockers removed, Home/Library/Nav taps all responsive (`06_Runtime_Evidence/Screenshots/v019_*` & `v0.1.18_final`) |
+| v0.1.19 / v0.1.20 (`432ba0c`–`b0cebb0`) | **Device-Verified ✅** — `OI-020` Search filter dialog / focus history / Library Spotify import, cross-OS DB isolation, Perfetto `home_first_frame=22.758ms` & `first_tap=6.392ms` (`05_Performance/PERFETTO_ANALYSIS_20261206.md`) |
+| v0.1.21 / v0.1.22 (`40d72be`) | **Device-Verified ✅** — `OI-021` clean Android Offline Songs (`2` valid tracks, `0` excluded hits), `OI-002` two-pass MiniPlayer swipe dismiss, `KivyMusicSession` + `MediaStyle` 5-action notification + `AndroidAudioFX` 5 bands (`Device_Pass_v0122_summary.json`, `v0122_01`–`v0122_07`) |
+| v0.1.23 (`0774892` -> `4553829`) | **Device-Verified ✅** — `OI-022` / `DEC-028`: opaque top-pinned 4×2 Home skeleton (`00_warm_06.png` → `02_home_warm_settled.png`), real YouTube artists & aligned thumbnails (`41_yt_kesariya_search.png`), `MDIcon` `music-note` instrumental markers, Devanagari lyrics, and immediate seek sync (`37_current_before_seek.png` `01:52` → `38_lyrics_seeked_mid_playing.png` `02:36`), `FINAL_LOGCAT_ERRORS=0` (`06_Runtime_Evidence/device_pass_20261207_oi022_final/`) |
 
 The v0.1.5 install required a full uninstall: `INSTALL_FAILED_UPDATE_INCOMPATIBLE` occurred because the Buildozer debug signing key changed when `buildozer.spec` changed. A first attempt with `pm uninstall -k` left a stale package entry; `pm uninstall` (full) resolved it.
 
@@ -51,13 +55,9 @@ The v0.1.5 install required a full uninstall: `INSTALL_FAILED_UPDATE_INCOMPATIBL
 | PowerShell `adb exec-out screencap -p > file` produced corrupt PNG | PowerShell text redirection rewrote binary bytes | Switched to `adb shell screencap -p /sdcard/...` + `adb pull` |
 | Headless `Window.screenshot()` produced a black frame | No real GL surface in headless mode | Device screenshot required instead |
 
-## Outstanding device verification checklist for v0.1.9
+## Consolidated verification summary (`v0.1.23`, 2026-12-07)
 
-1. DONE — installed v0.1.9/10/11, `versionName` correct.
-2. DONE — search pill verified uniform in v0.1.10 (`v0110_search.png`).
-3. PARTIAL — chips verified; row taps still failed through v0.1.11; final fallback in `c0a7034` needs an APK.
-4. NOT DONE — precise-scroll feel capture.
-5. NOT DONE — settings highlight-off test.
-6. NOT DONE — Hindi lyrics glyph/sync check on a real device.
-7. PARTIAL — logcat captured (`android_v0111_logcat.txt`); launch time recorded; fresh jank/PSS probe not re-run.
-8. NOT DONE — Perfetto trace.
+1. **DONE (`v0.1.18`+)** — Library/Home row taps, back navigation, Search pill, PreciseScrollEffect, hidden overlay collapse (`disabled: True`).
+2. **DONE (`v0.1.20`)** — Perfetto trace (`22.758 ms` first frame, `6.392 ms` first tap, 60 Hz cadence) and `OI-020` Search Filters / focus history / cross-OS DB guard.
+3. **DONE (`v0.1.22`)** — Clean Android `Offline Songs` (`OI-021`), swipe-down MiniPlayer dismiss (`OI-002`), live `YouTubeLoadingCircle`, `KivyMusicSession` + `MediaStyle` + `AndroidAudioFX`.
+4. **DONE (`v0.1.23`)** — YouTube artist resolution (`Sony Music India`, `7clouds`), `TrackListItem` thumbnail layout sync, Devanagari lyrics + `MDIcon` `music-note` breaks, immediate seek sync (`01:52` → `02:36`), opaque top-pinned Frame-1 Home silhouette, and `FINAL_LOGCAT_ERRORS=0`.

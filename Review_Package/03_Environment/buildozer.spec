@@ -1,10 +1,10 @@
 [app]
 
 # (str) Title of your application
-title = Kivy Music
+title = Melodify
 
 # (str) Package name
-package.name = kivymusicapp
+package.name = melodify
 
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.shivam.music
@@ -16,18 +16,23 @@ source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf,otf,json,md
 
 # (list) List of directory to exclude (let empty to not exclude anything)
-source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, docs, recipes, android_src, android_res
+source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, docs, recipes, android_src, android_res, Review_Package, tools, telemetry, .agents, .github, .opencode
 
 # (list) List of exclusions using pattern matching
-source.exclude_patterns = tests/*, cache/*, bin/*, *.db, *.db-journal, *.db-wal, *.db-shm, test_tone.wav
+source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, telemetry/*, .agents/*, .github/*, .opencode/*, *.db, *.db-journal, *.db-wal, *.db-shm, *.zip, *.apk, test_tone.wav
 
 # (str) Application versioning (method 1)
-version = 0.1.9
+version = 0.1.23
+
+# (str) Presplash matching Light theme Home background (#FAFAFC) so Android shows one seamless startup
+presplash.filename = %(source.dir)s/assets/presplash.png
+android.presplash_color = #FAFAFC
 
 # (list) Application requirements
 # Pinned to exact system-validated versions to prevent PyPI dependency resolution conflicts
 # kivymd is built via local recipe (without materialshapes/pycairo)
-requirements = python3,kivy==2.3.1,kivymd,materialyoucolor,asynckivy==0.6.4,pillow==11.2.1,requests==2.32.5,urllib3==2.5.0,yt_dlp,pyjnius,openssl,sqlite3,android
+requirements = python3,kivy==2.3.1,kivymd==2.0.0,materialyoucolor==3.0.4,asynckivy==0.6.4,pillow==11.2.1,requests==2.32.5,urllib3==2.5.0,yt_dlp==2026.11.23,pyjnius,openssl,sqlite3,android
+p4a.branch = master
 
 # (str) The directory in which python-for-android should look for your own build recipes
 p4a.local_recipes = ./recipes
@@ -61,11 +66,19 @@ android.ndk_api = 21
 # (list) The Android archs to build for, choices: armeabi-v7a, arm64-v8a, x86, x86_64
 android.archs = arm64-v8a
 
-# (bool) Allow backup
-android.allow_backup = True
+# (bool) Disable Auto Backup so stale/cross-OS SQLite DBs never survive clean installs
+android.allow_backup = False
 
 # (bool) If True, then automatically accept SDK license
 android.accept_sdk_license = True
+
+# (bool) Keep False so missing SDK/build-tools components (e.g. aidl) install cleanly on cold CI caches
+android.skip_update = False
+
+[build-flags]
+# (str) Parallel compilation flags for GitHub runners (4+ cores / 16 GB RAM)
+makeflags = -j4
+ninjaflags = -j4
 
 # (str) Android entry point, default is ok for Kivy-based app
 #android.entrypoint = org.kivy.android.PythonActivity

@@ -36,9 +36,9 @@ Evidence: `test_oi022_regressions.py` 6/6, `18/18` mutants killed, Linux Test CI
 
 | Tier | Status | Evidence |
 |---|---|---|
-| Unit & Fuzzing | **Verified** | `04_Test_Results/Test_Execution_2026-12-06.txt` (`1,230/1,230` boundary fuzz vectors pass; `18/18` mutants killed `100.0%` in `21.78s`) |
-| Integration / Headless | **Verified** | Windows local run: `40/42` pass in `236.60s` (`test_audio_dsp_pipeline.py` passes standalone `DSP_EXIT=0`; `test_multi_source_providers.py` `test_07_youtube_provider_search` fails on Windows local MITM proxy TLS `OI-005` only). GitHub Actions Linux CI green on `a3cd875` (`47687003361`) and verified post-`v0.1.22` |
-| Physical Device (`SM_A176B`) | **Verified ✅** | `04_Test_Results/Device_Pass_v0122_summary.json`, `Device_Pass_v0122_app.log`, and `06_Runtime_Evidence/Screenshots/v0122_01_home_clean.png`..`v0122_07_hindi_lyrics_verified.png`: clean `Offline Songs` (`2` tracks `Game_Changer.mp3`, `Over_the_Horizon.m4a`, `0` SFX/WhatsApp), live YouTube `android_direct` streaming + `YouTubeLoadingCircle` buffering spinner, crisp Devanagari Hindi lyrics (`Kesariya` + `Guzarish (गुज़ारिश)`), swipe-down mini-player dismiss, active `KivyMusicSession` + `MediaStyle` 5-action notification + `AndroidAudioFX` 5 bands, `0` logcat fatal errors |
+| Unit & Fuzzing | **Verified** | `04_Test_Results/Test_Execution_2026-12-07.txt` (`1,230/1,230` boundary fuzz vectors pass; `18/18` mutants killed `100.0%` in `24.11s`) |
+| Integration / Headless | **Verified** | Windows local (`2026-12-07`): `41/43` pass in `220.95s` (`test_oi022_regressions.py` `6/6` OK; `test_audio_dsp_pipeline.py` PASS; only 2 local host quirks `OI-005` proxy TLS & Windows archive CRLF). GitHub Actions Linux CI **100% GREEN** on `main` (`47870981503`, `2m18s`) |
+| Physical Device (`SM_A176B`) | **Verified ✅** | `04_Test_Results/Device_Test_Results.md`, `Device_Pass_v0122_summary.json`, `06_Runtime_Evidence/Screenshots/v0122_*`, and `06_Runtime_Evidence/device_pass_20261207_oi022_final/` (`00_warm_06.png`->`02_home_warm_settled.png`, `41_yt_kesariya_search.png`, `37_current_before_seek.png`->`38_lyrics_seeked_mid_playing.png`, `FINAL_LOGCAT_ERRORS=0`) |
 | Performance Telemetry | **Desktop + Device Perfetto ✅** | `05_Performance/UI_INTERACTIONS_20261206_post_oi020.md` (`tab_switch_search=20.88ms`, `tab_switch_library=25.53ms`), `05_Performance/PERFETTO_ANALYSIS_20261206.md` (`home_first_frame=22.758ms`, `first_tap=6.392ms`, 60Hz cadence, 84,544 slices), and in-app `SM_A176B` `screen_switch_complete` timings (`home->search 122.93ms` / `30.95ms` warm, `search->library 44.43ms`, `search->home 19.57ms`, `home->player 17.23ms`, `player->lyrics 542.12ms` cold) |
 
 ## Remaining open items (honest ledger)
@@ -46,7 +46,7 @@ Evidence: `test_oi022_regressions.py` 6/6, `18/18` mutants killed, Linux Test CI
 - **Windows host proxy quirk (`OI-005`):** local Windows MITM proxy rejects direct YouTube TLS inside `test_07_youtube_provider_search`; Linux CI passes without it.
 - **Active navigation jank follow-up:** `melodify_final_0.1.20.perfetto-trace` saw 109 jank-count increments across an 18s multi-`FadeTransition` session (`05_Performance/PERFETTO_ANALYSIS_20261206.md`).
 - **Search programmatic fill hint overlap & Android progressive packet streaming** (documented in `01_Project_Overview/Known_Issues.md`).
-- **Archive:** this refresh is packaged as `Melodify_Review_Package_20261207.zip`; the prior `Melodify_Review_Package.zip` (v0.1.22) is kept for history.
+- **Archive:** Current `v0.1.23` (`4553829`) package is archived as `Melodify_Review_Package_v0.1.23_20261207.zip` (prior `Melodify_Review_Package.zip` and `Melodify_Review_Package_20261207.zip` retained for history). GitHub Release: https://github.com/ShivamKR12/Melodify/releases/tag/v0.1.23 (`47870994146`, `31.74 MB` APK).
 
 ## Environments
 

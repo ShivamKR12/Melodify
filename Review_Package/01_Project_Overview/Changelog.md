@@ -4,6 +4,8 @@ Complete Conventional Commit history is available via `git log`. This is the rev
 
 | Commit | Date | Change |
 |---|---|---|
+| `4553829` (`v0.1.23`) | 2026-12-07 | `chore(release,kb,review)`: promote OI-022/DEC-028 to **Device-Verified ✅** (`SM_A176B`), bump `version = 0.1.23`, merge to `main`, CI `47870981503` green, Build `47870994146` published `Melodify v0.1.23` (`31.74 MB` APK) |
+| `20aea7c` | 2026-12-07 | `docs(review)`: initial OI-022 screenshot archive (`06_Runtime_Evidence/device_pass_20261207_oi022{,_final}`) and dated `Review_Package` bundle |
 | `0774892` | 2026-12-07 | `fix(ui)`: force parent `MDListItem` layout when `leading_container` initializes (OI-022) |
 | `84bc7e2` | 2026-12-07 | `fix(home)`: opaque, top-pinned Home skeleton across tall viewports (OI-022) |
 | `3563287` | 2026-12-07 | `fix(playback,ui)`: resolve Unknown Artist, title tofu, instrumental lyrics glyph, lyric sync drift & frame-1 silhouette (OI-022 / DEC-028) |
