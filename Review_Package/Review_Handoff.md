@@ -1,8 +1,8 @@
 # Melodify — Review handoff
 
-**Updated:** 2026-12-07 | **Target version:** `0.1.22` + OI-022 follow-up (`shivam/consolidated-device-pass`; `origin/main` at `40d72be`)
+**Updated:** 2026-12-07 | **Target version:** `0.1.23` (`shivam/consolidated-device-pass`; releasing `v0.1.23` to `main`)
 **Last device-tested device:** Samsung Galaxy A17 5G (`SM_A176B`, `RZCY91AQGKW`, Android 16 / SDK 37, arm64-v8a, Mali-G68, 1080×2340).
-**CI & Releases:** Automated Test CI (`.github/workflows/test.yml`) + Android APK & Release pipeline (`.github/workflows/build.yml`, backfilled `v0.1.3`–`v0.1.21` Latest, releasing `v0.1.22`).
+**CI & Releases:** Automated Test CI (`.github/workflows/test.yml`) + Android APK & Release pipeline (`.github/workflows/build.yml`, backfilled `v0.1.3`–`v0.1.21` Latest, `v0.1.22` live, releasing `v0.1.23`).
 
 This package is for a **debug-stage** app. Canonical identity is **Melodify**,
 package `org.shivam.music.melodify`, artifact `melodify-<version>-arm64-v8a-debug.apk`.
@@ -30,12 +30,7 @@ Three commits landed after the v0.1.22 review refresh (`3563287`, `84bc7e2`, `07
 2. Song-title tofu fixed with `app.font_for_text` per-script fallback (Punjabi/Tamil/Telugu/Bengali/Gujarati/Kannada/Malayalam/Arabic/CJK) on `QuickPicksItem`, `HomeTrackCard`, `ArtistAlbumCard`, `TrackListItem`, `QueueListItem`.
 3. Instrumental breaks render as `MDIcon(icon="music-note")` in synced lyrics; ~20 s Kesariya drift fixed via duration-aware LRCLIB scoring; frame-1 Home flash replaced by a matched 4-row QuickPicks skeleton + post-layout reveal; `MDListItem` leading layout forced on init.
 
-Evidence: `test_oi022_regressions.py` 6/6, 18/18 mutants killed, and
-`06_Runtime_Evidence/device_pass_20261207_oi022_final/` (Kesariya/Guzarish search,
-player, lyrics over time, filter dialog, frame-1 Home). KB still records OI-022 as
-**Implemented + Headless-Verified** with a **partial device** tier: the pass
-`summary.json` reports `played:false` / `in_lyrics:false` even though screenshots
-show the screens, so a clean re-pass is needed before claiming Device-Verified.
+Evidence: `test_oi022_regressions.py` 6/6, `18/18` mutants killed, Linux Test CI `47858389652` & Build APK `47858393625` GREEN, and full live hardware verification on `SM_A176B` (`06_Runtime_Evidence/device_pass_20261207_oi022_final/`): `00_warm_06.png` -> `02_home_warm_settled.png` (opaque top-pinned 4×2 Home skeleton), `41_yt_kesariya_search.png` (`Sony Music India`, `7clouds`, zero `Unknown Artist`, zero `TrackListItem` thumbnail overlap), `37_current_before_seek.png` (`01:52`) -> `38_lyrics_seeked_mid_playing.png` (`02:36`) (immediate synced Devanagari lyrics & `MDIcon(icon="music-note")` instrumental markers), `FINAL_LOGCAT_ERRORS=0`. **OI-022 is Device-Verified ✅ (`v0.1.23`)**.
 
 ## Verification by tier (GEMINI.md §20–§25)
 
@@ -51,7 +46,6 @@ show the screens, so a clean re-pass is needed before claiming Device-Verified.
 - **Windows host proxy quirk (`OI-005`):** local Windows MITM proxy rejects direct YouTube TLS inside `test_07_youtube_provider_search`; Linux CI passes without it.
 - **Active navigation jank follow-up:** `melodify_final_0.1.20.perfetto-trace` saw 109 jank-count increments across an 18s multi-`FadeTransition` session (`05_Performance/PERFETTO_ANALYSIS_20261206.md`).
 - **Search programmatic fill hint overlap & Android progressive packet streaming** (documented in `01_Project_Overview/Known_Issues.md`).
-- **OI-022 device tier partial:** screenshots exist but `device_pass_20261207_oi022_final/summary.json` reports `played:false` / `in_lyrics:false`; needs a clean re-pass before Device-Verified.
 - **Archive:** this refresh is packaged as `Melodify_Review_Package_20261207.zip`; the prior `Melodify_Review_Package.zip` (v0.1.22) is kept for history.
 
 ## Environments

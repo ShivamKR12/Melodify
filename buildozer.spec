@@ -22,7 +22,7 @@ source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_
 source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, telemetry/*, .agents/*, .github/*, .opencode/*, *.db, *.db-journal, *.db-wal, *.db-shm, *.zip, *.apk, test_tone.wav
 
 # (str) Application versioning (method 1)
-version = 0.1.22
+version = 0.1.23
 
 # (str) Presplash matching Light theme Home background (#FAFAFC) so Android shows one seamless startup
 presplash.filename = %(source.dir)s/assets/presplash.png
