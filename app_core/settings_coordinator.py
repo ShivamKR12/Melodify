@@ -120,16 +120,26 @@ class SettingsCoordinator:
         app.show_toast("Telemetry ON" if app.telemetry_enabled else "Telemetry OFF")
 
     def toggle_telemetry_http(self) -> None:
-        """Enable/disable the token-protected LAN/ADB export endpoint."""
+        """Enable/disable the token-protected localhost/ADB export endpoint."""
         app = self.app
-        app.telemetry_http_enabled = not bool(getattr(app, "telemetry_http_enabled", True))
+        app.telemetry_http_enabled = not bool(getattr(app, "telemetry_http_enabled", False))
         set_setting("telemetry_http_enabled", str(app.telemetry_http_enabled))
         from services.activity_telemetry import get_activity_telemetry
-        get_activity_telemetry().set_http_enabled(app.telemetry_http_enabled)
+        telemetry = get_activity_telemetry()
+        telemetry.set_http_enabled(app.telemetry_http_enabled)
         server = getattr(app, "_telemetry_http", None)
-        if app.telemetry_http_enabled and server is not None:
-            server.start()
-        elif not app.telemetry_http_enabled and server is not None:
+        if app.telemetry_http_enabled:
+            if server is None and os.environ.get("KIVY_HEADLESS") != "1":
+                from services.telemetry_http import TelemetryHTTPServer
+                server = TelemetryHTTPServer(
+                    telemetry,
+                    host=str(getattr(app, "telemetry_host", "127.0.0.1") or "127.0.0.1"),
+                    port=int(getattr(app, "telemetry_port", 8765) or 8765),
+                )
+                app._telemetry_http = server
+            if server is not None:
+                server.start()
+        elif server is not None:
             server.stop()
         app.show_toast(
             "Telemetry sharing ON" if app.telemetry_http_enabled else "Telemetry sharing OFF"

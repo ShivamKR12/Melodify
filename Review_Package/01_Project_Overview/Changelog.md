@@ -4,6 +4,8 @@ Complete Conventional Commit history is available via `git log`. This is the rev
 
 | Commit | Date | Change |
 |---|---|---|
+| `OI-023` (`HEAD`) | 2026-12-07 | `fix(playback,android,telemetry,tests)`: fix Repeat Off/All/One state transitions & `set_custom_queue` duration sync, fix `MediaStore` `content://` fallback & `ContentResolver` playback path, add `AudioEngine._request_generation` guard, set HTTP telemetry opt-in/`127.0.0.1` + lazy toggle, and add 5 regression suites (`48` total suites) |
+| `357d485` | 2026-12-07 | `docs(review)`: full `v0.1.23` `Review_Package` refresh across overview, env, test results & source reference |
 | `4553829` (`v0.1.23`) | 2026-12-07 | `chore(release,kb,review)`: promote OI-022/DEC-028 to **Device-Verified ✅** (`SM_A176B`), bump `version = 0.1.23`, merge to `main`, CI `47870981503` green, Build `47870994146` published `Melodify v0.1.23` (`31.74 MB` APK) |
 | `20aea7c` | 2026-12-07 | `docs(review)`: initial OI-022 screenshot archive (`06_Runtime_Evidence/device_pass_20261207_oi022{,_final}`) and dated `Review_Package` bundle |
 | `0774892` | 2026-12-07 | `fix(ui)`: force parent `MDListItem` layout when `leading_container` initializes (OI-022) |

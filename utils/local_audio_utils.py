@@ -772,6 +772,149 @@ def get_standard_offline_music_dirs() -> list:
 
     return dirs
 
+def _infer_audio_extension(mime_type: str = "", content_uri: str = "") -> str:
+    """Infer safe audio extension from Android ContentResolver MIME type or URI."""
+    mt = str(mime_type or "").lower()
+    if "mpeg" in mt or "mp3" in mt:
+        return ".mp3"
+    if "mp4" in mt or "m4a" in mt or "aac" in mt:
+        return ".m4a"
+    if "ogg" in mt or "opus" in mt:
+        return ".ogg"
+    if "flac" in mt:
+        return ".flac"
+    if "wav" in mt:
+        return ".wav"
+    lower_uri = str(content_uri or "").lower()
+    for ext in (".mp3", ".m4a", ".wav", ".ogg", ".flac", ".opus", ".aac"):
+        if lower_uri.endswith(ext):
+            return ext
+    return ".m4a"
+
+
+def _has_valid_audio_magic(path: str) -> bool:
+    """Lightweight container header validation (>= 1KB and not HTML/XML)."""
+    try:
+        if not path or not os.path.exists(path) or os.path.getsize(path) < 1024:
+            return False
+        with open(path, "rb") as fh:
+            head = fh.read(32)
+        stripped = head.lstrip().lower()
+        if stripped.startswith((b"<html", b"<!doc", b"<?xml", b"{")):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def resolve_android_content_uri_to_file(
+    content_uri: str,
+    cache_dir: str = None,
+    resolver=None,
+) -> str:
+    """
+    Materialize an Android Scoped Storage ``content://`` URI into a readable local
+    cached audio file using ``ContentResolver.openInputStream``.
+    Accepts optional injectable ``resolver`` for deterministic unit tests.
+    """
+    uri_str = str(content_uri or "").strip()
+    if not uri_str.startswith("content://"):
+        raise ValueError(f"Expected content:// URI, got: {uri_str!r}")
+
+    cache_root = cache_dir or get_cache_dir()
+    os.makedirs(cache_root, exist_ok=True)
+    digest = hashlib.sha1(uri_str.encode("utf-8")).hexdigest()[:16]
+    prefix = f"ms_{digest}"
+
+    for existing in glob.glob(os.path.join(cache_root, f"{prefix}.*")):
+        if existing.endswith(".part"):
+            continue
+        if _has_valid_audio_magic(existing):
+            return existing
+
+    uri_obj = uri_str
+    if resolver is None:
+        from kivy.utils import platform as _plat
+        if _plat != "android":
+            raise FileNotFoundError(f"Cannot resolve Android content URI on {_plat}: {uri_str}")
+        from jnius import autoclass
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        activity = PythonActivity.mActivity
+        if not activity:
+            raise RuntimeError("Android PythonActivity unavailable for ContentResolver")
+        resolver = activity.getContentResolver()
+        Uri = autoclass("android.net.Uri")
+        uri_obj = Uri.parse(uri_str)
+
+    mime_type = ""
+    try:
+        if hasattr(resolver, "getType"):
+            mime_type = str(resolver.getType(uri_obj) or "")
+    except Exception:
+        mime_type = ""
+
+    ext = _infer_audio_extension(mime_type, uri_str)
+    final_path = os.path.join(cache_root, f"{prefix}{ext}")
+    part_path = f"{final_path}.part"
+
+    stream = resolver.openInputStream(uri_obj)
+    if stream is None:
+        raise FileNotFoundError(f"ContentResolver returned null stream for {uri_str}")
+
+    total = 0
+    try:
+        with open(part_path, "wb") as out_fh:
+            while True:
+                # Support both Python mock streams (stream.read(n) -> bytes) and pyjnius InputStream (read(bytearray) -> int)
+                try:
+                    buf = bytearray(65536)
+                    n = stream.read(buf)
+                except TypeError:
+                    n = None
+                    data = stream.read(65536)
+                else:
+                    if isinstance(n, (bytes, bytearray)):
+                        data = bytes(n)
+                        n = len(data)
+                    elif isinstance(n, int):
+                        if n <= 0:
+                            break
+                        data = bytes(buf[:n])
+                    else:
+                        data = b""
+
+                if not data:
+                    break
+                out_fh.write(data)
+                total += len(data)
+                if n is not None and n == -1:
+                    break
+    except Exception:
+        try:
+            if os.path.exists(part_path):
+                os.remove(part_path)
+        except Exception:
+            pass
+        raise
+    finally:
+        try:
+            if hasattr(stream, "close"):
+                stream.close()
+        except Exception:
+            pass
+
+    if not _has_valid_audio_magic(part_path):
+        try:
+            if os.path.exists(part_path):
+                os.remove(part_path)
+        except Exception:
+            pass
+        raise ValueError(f"Content URI produced invalid or empty audio ({total} bytes): {uri_str}")
+
+    os.replace(part_path, final_path)
+    return final_path
+
+
 def query_android_mediastore_audio(cache_dir: str = None, limit: int = None, resolver=None) -> list:
     """
     Query Android Scoped Storage via `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI`.
@@ -826,12 +969,19 @@ def query_android_mediastore_audio(cache_dir: str = None, limit: int = None, res
             if is_excluded_local_audio(path_val, duration_sec=(dur_sec if dur_sec > 0 else None), title=title):
                 continue
 
-            norm_p = os.path.normcase(os.path.realpath(path_val)) if path_val else ""
+            if path_val and not os.path.exists(path_val):
+                # In strict Scoped Storage where legacy _data is unreachable, build content URI cleanly
+                path_val = f"content://media/external/audio/media/{ms_id}"
+            elif not path_val:
+                path_val = f"content://media/external/audio/media/{ms_id}"
+
+            norm_p = (
+                os.path.normcase(os.path.realpath(path_val))
+                if (path_val and not path_val.startswith("content://"))
+                else path_val
+            )
             if norm_p and norm_p in seen_paths:
                 continue
-            if path_val and not os.path.exists(path_val):
-                # In strict Scoped Storage where legacy _data is unreachable, build content URI safely
-                path_val = path_val or f"content://media/external/audio/media/{ms_id}"
             if norm_p:
                 seen_paths.add(norm_p)
 

@@ -11,9 +11,9 @@ Statuses are deliberately distinct:
 
 | Feature | Status | Evidence / tier |
 |---|---|---|
-| Unified activity/trace/metric telemetry + LAN export | Implemented + **Device-Verified ✅** | `services/activity_telemetry.py`, `services/telemetry_http.py`, `Device_Pass_v0122_summary.json` — `touch_hook: true`, user taps/swipes, parent trace links, redaction, JSONL/ZIP export, HTTP endpoints |
+| Unified activity/trace/metric telemetry + localhost/opt-in HTTP sharing (`OI-023`) | Implemented + **Headless-Verified** (privacy defaults) / **Device-Verified ✅** (telemetry events) | `services/activity_telemetry.py`, `services/telemetry_http.py`, `tests/test_telemetry_privacy.py` (`3/3`), `Device_Pass_v0122_summary.json`; `telemetry_http_enabled` defaults `False`, binds `127.0.0.1`, lazy toggle, Bearer + token auth |
 | Delegating `MusicApp` shell + 11 coordinators | Implemented + Verified | `app_core/`, `tests/test_app_coordinators.py` (headless) |
-| Playback state machine, queue, repeat/shuffle | Implemented + Partially verified | `controllers/player_controller.py`; headless queue tests; `MediaSession` verified on `SM_A176B`, Bluetooth hardware key events mocked |
+| Playback state machine, repeat modes (`off`/`all`/`one`), queue, worker generation guard (`OI-023`) | Implemented + **Headless-Verified ✅** | `controllers/player_controller.py`, `services/audio_engine.py`, `tests/test_repeat_modes.py` (`5/5`), `tests/test_playback_worker_cancellation.py` (`2/2`), `tests/test_player_queue_and_offline.py` (`format_duration`); `MediaSession` verified on `SM_A176B`, Bluetooth hardware key events mocked |
 | Optimistic favorite with async SQLite + rollback | Implemented + Verified | `player_controller.py`, DB worker suite (headless) |
 | WAL single-writer database worker, FK, cross-OS guard, keyset pagination | Implemented + **Device-Verified ✅** | `models/db_worker.py`, `models/database.py` (`prune_foreign_os_local_tracks`, `get_tracks_page`, `clean_and_resync_offline_tracks`); verified on `SM_A176B` WAL DB |
 | `TrackModel` serialization & safe casts | Implemented + Verified | unit/fuzz tests (`_safe_int`, `TrackModel.from_dict`) |
@@ -60,4 +60,5 @@ Statuses are deliberately distinct:
 |---|---|---|
 | `MusicPlayback` ForegroundService, `MediaStyle` 5-action notification, `MediaSession` (`KivyMusicSession`) | Implemented + **Device-Verified ✅** | `Device_Pass_v0122_summary.json` (`PlaybackService` notification `id=4109`, `actions=5`, `media_session_active=true`, `confirmed=True`) |
 | Perfetto trace capture (`MELODIFY_PERFETTO=1`) | Implemented + **Device-Verified ✅** | `05_Performance/PERFETTO_ANALYSIS_20261206.md` (`84,544` slices on `SM_A176B`) |
-| Scoped storage / MediaStore API 29+/33+ (`android.allow_backup = False`) | Implemented + **Device-Verified ✅** | `buildozer.spec`, `Device_Pass_v0122_summary.json`, `logcat=0` errors |
+| Scoped storage / MediaStore API 29+/33+ (`android.allow_backup = False`) + `content://` playback (`OI-023`) | Implemented + **Device-Verified ✅** (`_data` scan) / **Mocked-Verified** (`content://` stream resolution; device pass pending) | `utils/local_audio_utils.py`, `services/audio_engine.py`, `tests/test_mediastore_uri_playback.py` (`3/3`), `Device_Pass_v0122_summary.json`, `logcat=0` errors |
+| Unicode multilingual track matching (`OI-023` audit) | Implemented + **Headless-Verified ✅** | `utils/text_normalization.py` (`titles_match`, NFKC + `casefold`), `tests/test_unicode_provider_matching.py` (`3/3`) |

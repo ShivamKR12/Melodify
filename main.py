@@ -154,7 +154,7 @@ class MusicApp(MDApp):
             self.selected_audio_quality = value
     show_ai_songs = BooleanProperty(False)
     telemetry_enabled = BooleanProperty(True)
-    telemetry_http_enabled = BooleanProperty(True)
+    telemetry_http_enabled = BooleanProperty(False)
     telemetry_port = NumericProperty(8765)
     selected_eq_profile = StringProperty("Flat")
     active_playlist_name = StringProperty("Favorites")

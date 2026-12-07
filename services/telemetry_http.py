@@ -28,7 +28,7 @@ from services.activity_telemetry import ActivityTelemetry
 
 
 class TelemetryHTTPServer:
-    def __init__(self, telemetry: ActivityTelemetry, host: str = "0.0.0.0", port: int = 8765):
+    def __init__(self, telemetry: ActivityTelemetry, host: str = "127.0.0.1", port: int = 8765):
         self.telemetry = telemetry
         self.host = host
         self.port = int(port)
@@ -71,9 +71,16 @@ class TelemetryHTTPServer:
                 return
 
             def _authorized(self) -> bool:
+                if not outer.token:
+                    return False
+                auth_header = str(self.headers.get("Authorization") or "").strip()
+                if auth_header.lower().startswith("bearer "):
+                    bearer = auth_header[7:].strip()
+                    if secrets.compare_digest(bearer, outer.token):
+                        return True
                 query = parse_qs(urlparse(self.path).query)
                 supplied = (query.get("token") or [""])[0]
-                return bool(outer.token) and supplied == outer.token
+                return bool(supplied) and secrets.compare_digest(supplied, outer.token)
 
             def _send(self, status: int, body: bytes, content_type: str = "application/json"):
                 self.send_response(status)

@@ -19,6 +19,14 @@ from utils.theme_utils import update_theme_from_image
 
 logger = get_logger("PlayerController")
 
+
+def format_duration(seconds: float) -> str:
+    """Format a duration in seconds into ``MM:SS`` without negative overflow."""
+    sec = max(0, int(seconds or 0))
+    m, s = divmod(sec, 60)
+    return f"{m:02d}:{s:02d}"
+
+
 class PlayerController(EventDispatcher):
     playlist_model = ObjectProperty(None, allownone=True)
     active_track = ObjectProperty(None, allownone=True)
@@ -101,6 +109,11 @@ class PlayerController(EventDispatcher):
             self.queue_index = self.queue.index(start_track) if (start_track and start_track in self.queue) else 0
         if start_track and start_track in self.queue:
             self.active_track = start_track
+            dur = float(getattr(start_track, "duration", 0) or 180.0)
+            self.duration = dur
+            self.formatted_duration = format_duration(dur)
+            self.current_time = 0.0
+            self.formatted_current_time = "00:00"
 
     def rebuild_queue(self):
         """Rebuilds internal ordered and shuffled playback queues."""
@@ -230,16 +243,15 @@ class PlayerController(EventDispatcher):
 
     def set_track(self, track: TrackModel):
         if self.active_track != track:
-            self.audio_engine.cleanup_player()
+            self.audio_engine.cleanup_player(cancel_workers=True)
         self.active_track = track
         self.current_time = 0.0
         self.formatted_current_time = "00:00"
         dur = float(getattr(track, "duration", 0) or 180.0)
         self.duration = dur
-        dsec = max(0, int(dur))
-        dm, ds = divmod(dsec, 60)
-        self.formatted_duration = f"{dm:02d}:{ds:02d}"
-        is_dl = getattr(track, "is_downloaded", False) or bool(getattr(track, "local_path", "") and os.path.exists(getattr(track, "local_path", "")))
+        self.formatted_duration = format_duration(dur)
+        lp = str(getattr(track, "local_path", "") or "")
+        is_dl = getattr(track, "is_downloaded", False) or bool(lp and (lp.startswith("content://") or os.path.exists(lp)))
         self.buffer_progress = 1.0 if is_dl else 0.0
         self.buffer_time = dur if is_dl else 0.0
         if self.active_track:
@@ -355,9 +367,7 @@ class PlayerController(EventDispatcher):
     def seek(self, pos: float):
         """Seek to position in seconds."""
         self.current_time = float(pos)
-        sec = max(0, int(pos or 0))
-        m, s = divmod(sec, 60)
-        self.formatted_current_time = f"{m:02d}:{s:02d}"
+        self.formatted_current_time = format_duration(pos)
         if self.active_track:
             self.active_track.current_time = pos
         log_event("playback", "seek", position=round(float(pos or 0.0), 1),
@@ -367,8 +377,8 @@ class PlayerController(EventDispatcher):
             self.active_track, self.is_playing, self.current_time, self.duration, force=True
         )
 
-    def get_next_track(self):
-        """Calculates next track based on queue and repeat mode without random repeating."""
+    def get_next_track(self, respect_repeat_one: bool = True):
+        """Calculate next track: Repeat One replays current when respected, Repeat All wraps, Repeat Off stops at queue end."""
         if not self.queue:
             if self.playlist_model and hasattr(self.playlist_model, 'tracks') and self.playlist_model.tracks:
                 self.rebuild_queue()
@@ -376,11 +386,11 @@ class PlayerController(EventDispatcher):
                 return None
         if not self.queue:
             return None
-        if self.repeat_mode == "one":
+        if respect_repeat_one and self.repeat_mode == "one":
             return self.active_track or self.queue[self.queue_index]
         next_idx = self.queue_index + 1
         if next_idx >= len(self.queue):
-            if self.repeat_mode in ("all", "off"):
+            if self.repeat_mode == "all":
                 next_idx = 0
             else:
                 return None
@@ -417,7 +427,7 @@ class PlayerController(EventDispatcher):
                     target=lambda v=vid, l=played, d=dur: record_track_skip(v, l, d),
                     daemon=True,
                 ).start()
-        next_t = self.get_next_track()
+        next_t = self.get_next_track(respect_repeat_one=False)
         if not next_t:
             log_event("playback", "next_track", advanced=False, reason="queue_end")
             self.is_playing = False
@@ -537,9 +547,7 @@ class PlayerController(EventDispatcher):
             self.queue_index = self.queue.index(next_t)
         dur = float(getattr(next_t, "duration", 0) or (next_info or {}).get("duration") or 180.0)
         self.duration = dur
-        dsec = max(0, int(dur))
-        dm, ds = divmod(dsec, 60)
-        self.formatted_duration = f"{dm:02d}:{ds:02d}"
+        self.formatted_duration = format_duration(dur)
         vid = getattr(next_t, "video_id", "")
         self.is_favorite = is_favorite(vid) if vid else getattr(next_t, "is_favorite", False)
         if vid:
@@ -557,15 +565,13 @@ class PlayerController(EventDispatcher):
             sec = max(0, int(elapsed or 0))
             if getattr(self, "_last_disp_sec", -1) != sec:
                 self._last_disp_sec = sec
-                m, s = divmod(sec, 60)
-                self.formatted_current_time = f"{m:02d}:{s:02d}"
+                self.formatted_current_time = format_duration(sec)
             if duration > 0:
                 self.duration = float(duration)
                 dsec = max(0, int(duration or 0))
                 if getattr(self, "_last_disp_dur_sec", -1) != dsec:
                     self._last_disp_dur_sec = dsec
-                    dm, ds = divmod(dsec, 60)
-                    self.formatted_duration = f"{dm:02d}:{ds:02d}"
+                    self.formatted_duration = format_duration(dsec)
         if self.active_track and not self.is_seeking:
             self.active_track.current_time = elapsed
             if duration > 0 and self.active_track.duration != duration:
@@ -575,12 +581,15 @@ class PlayerController(EventDispatcher):
             )
 
     def _on_audio_track_end(self):
-        log_event("playback", "track_ended", repeat=bool(self.is_repeat),
+        log_event("playback", "track_ended", repeat=bool(self.repeat_mode == "one"),
+                  repeat_mode=self.repeat_mode,
                   video_id=getattr(self.active_track, "video_id", "") if self.active_track else "")
-        if self.is_repeat:
+        if self.repeat_mode == "one":
             if self.active_track:
                 self.active_track.current_time = 0
-            self.toggle_play()
+            # AudioEngine already cleaned up the finished player at EOF; replay directly.
+            self.is_playing = False
+            self.play()
         else:
             self.next_track()
 

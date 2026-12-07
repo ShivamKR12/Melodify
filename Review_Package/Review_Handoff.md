@@ -46,7 +46,7 @@ Evidence: `test_oi022_regressions.py` 6/6, `18/18` mutants killed, Linux Test CI
 - **Windows host proxy quirk (`OI-005`):** local Windows MITM proxy rejects direct YouTube TLS inside `test_07_youtube_provider_search`; Linux CI passes without it.
 - **Active navigation jank follow-up:** `melodify_final_0.1.20.perfetto-trace` saw 109 jank-count increments across an 18s multi-`FadeTransition` session (`05_Performance/PERFETTO_ANALYSIS_20261206.md`).
 - **Search programmatic fill hint overlap & Android progressive packet streaming** (documented in `01_Project_Overview/Known_Issues.md`).
-- **Archive:** Current `v0.1.23` (`4553829`) package is archived as `Melodify_Review_Package_v0.1.23_20261207.zip` (prior `Melodify_Review_Package.zip` and `Melodify_Review_Package_20261207.zip` retained for history). GitHub Release: https://github.com/ShivamKR12/Melodify/releases/tag/v0.1.23 (`47870994146`, `31.74 MB` APK).
+- **Archive:** Current `v0.1.23` + `OI-023` audit-hardening package is archived as `Melodify_Review_Package_v0.1.23_OI023_20261207.zip` (prior `Melodify_Review_Package*.zip` bundles retained for history). GitHub Release `v0.1.23`: https://github.com/ShivamKR12/Melodify/releases/tag/v0.1.23 (`47870994146`, `31.74 MB` APK).
 
 ## Environments
 

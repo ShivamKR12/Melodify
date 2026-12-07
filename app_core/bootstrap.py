@@ -411,7 +411,7 @@ class AppBootstrap:
 
         telemetry = get_activity_telemetry()
         telemetry.set_enabled(bool(getattr(app, "telemetry_enabled", True)))
-        telemetry.set_http_enabled(bool(getattr(app, "telemetry_http_enabled", True)))
+        telemetry.set_http_enabled(bool(getattr(app, "telemetry_http_enabled", False)))
         telemetry.start()
         app._activity_telemetry = telemetry
         app._telemetry_metric_event = Clock.schedule_interval(
@@ -419,7 +419,9 @@ class AppBootstrap:
         )
         if telemetry.http_enabled and os.environ.get("KIVY_HEADLESS") != "1":
             app._telemetry_http = TelemetryHTTPServer(
-                telemetry, port=int(getattr(app, "telemetry_port", 8765) or 8765)
+                telemetry,
+                host=str(getattr(app, "telemetry_host", "127.0.0.1") or "127.0.0.1"),
+                port=int(getattr(app, "telemetry_port", 8765) or 8765),
             )
             app._telemetry_http.start()
         app._telemetry_wrapped_actions = install_app_action_hook(app)

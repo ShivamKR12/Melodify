@@ -237,3 +237,17 @@
 - **Verification Criteria & Rollback:**
   - Headless unit/integration tests verifying all 5 fixes + full `python -X utf8 tests/run_all_tests.py --workers 4 --all` + CI + physical `SM_A176B` APK check (frame-0..frame-3 launch captures, `Kesariya` artist/lyrics sync & music-note icons, non-tofu `Quick picks`). Cleanly revertible via single-feature commits/git revert.
 
+### DEC-029 — External Audit Hardening: Repeat Semantics, MediaStore `content://` Playback, Worker Generation Guard, Telemetry Privacy Defaults & Audit Regression Suites (`OI-023`)
+- **Status:** Implemented + Headless-Verified (`2026-12-07`; 9/9 affected/new suites pass; Android `content://` path mocked via `_FakeResolver` — physical device pass pending)
+- **Why:**
+  1. **`controllers/player_controller.py`:** `get_next_track()` wrapped `"off"` to index `0` (`if self.repeat_mode in ("all", "off"):`), and `_on_audio_track_end()` branched on `self.is_repeat` (True for both `"all"` and `"one"`), replaying the same track on natural track end even under Repeat `"all"`.
+  2. **`utils/local_audio_utils.py` & `services/audio_engine.py`:** `path_val = path_val or f"content://media/external/audio/media/{ms_id}"` never replaced non-empty unreachable `_data` paths, and `AudioEngine.resolve_and_play_track()`/`start_play()` checked `os.path.exists(local_path)` only, letting `content://` URIs fall through to remote extraction instead of staging via Android `ContentResolver.openInputStream`.
+  3. **`services/audio_engine.py` & `controllers/player_controller.py`:** `PlayerController.set_track()` called `cleanup_player()` without `cancel_workers=True`, workers lacked a monotonic `_request_generation` token, and `_download_and_play` / `_stream_direct_http` error/finally paths could still schedule `_set_loading(False)` after a newer request started.
+  4. **`main.py`, `app_core/state.py`, `services/telemetry_http.py`, `app_core/settings_coordinator.py`:** HTTP telemetry defaulted to `True` binding `"0.0.0.0:8765"` at startup, lacked `Authorization: Bearer` header support, and toggling Sharing ON in Settings failed to start a server if boot started with Sharing OFF (`app._telemetry_http is None`).
+  5. **`tests/test_player_queue_and_offline.py` & coverage:** Defined a local `format_time()` helper rather than exercising `PlayerController` formatting, and lacked direct regression suites for repeat modes, `content://` URI playback, Unicode matching edge cases, worker cancellation races, and telemetry defaults/toggling.
+- **Decision / Scope:**
+  - Fix each defect directly in its single-responsibility module (`player_controller.py`, `local_audio_utils.py`, `audio_engine.py`, `telemetry_http.py`, `state.py`, `settings_coordinator.py`, `main.py`) with zero growth in `main.py` logic.
+  - Add 5 dedicated standalone test suites (`test_repeat_modes.py`, `test_mediastore_uri_playback.py`, `test_unicode_provider_matching.py`, `test_playback_worker_cancellation.py`, `test_telemetry_privacy.py`), update `test_player_queue_and_offline.py` to test real production formatting, and register them in `tests/run_all_tests.py`.
+- **Verification Criteria & Rollback:**
+  - All new & existing suites pass locally + in GitHub Actions Linux CI (`test.yml`), keeping `Android` real-device `content://` playback explicitly labeled **Headless/Mock-Verified (Android physical device pass pending)** unless tested on hardware. Cleanly revertible per-commit.
+
