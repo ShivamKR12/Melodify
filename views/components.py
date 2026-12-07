@@ -621,14 +621,26 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         self.always_release = True
 
     def _sync_containers(self, *args):
+        parent_needs_layout = False
         lc = self.ids.get("leading_container")
         if lc is not None and lc.width != dp(40):
             lc.width = dp(40)
+            parent_needs_layout = True
         tc_box = self.ids.get("trailing_container")
         target_tw = dp(24) if self.source_icon else 0
         if tc_box is not None and tc_box.width != target_tw:
             tc_box.width = target_tw
+            parent_needs_layout = True
         text_box = self.ids.get("text_container")
+        if lc is not None and text_box is not None and lc.width > 0 and text_box.x < lc.right:
+            parent_needs_layout = True
+        if parent_needs_layout:
+            if hasattr(self, "do_layout"):
+                self.do_layout()
+            elif hasattr(self, "_trigger_layout"):
+                self._trigger_layout()
+            if text_box is not None and text_box.parent is not None and hasattr(text_box.parent, "do_layout"):
+                text_box.parent.do_layout()
         if text_box is not None and text_box.width > 0 and text_box.children:
             if any(abs(c.x - text_box.x) > 2 or abs(c.width - text_box.width) > 2 for c in text_box.children):
                 text_box._trigger_layout()

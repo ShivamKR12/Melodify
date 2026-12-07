@@ -214,5 +214,19 @@ class TestOI022Regressions(unittest.TestCase):
             app.lyrics_coord._style_lyric_widget(row_box, row_w, active=False, inline=False)
 
 
+        # Verify TrackListItem keeps text_container cleanly right of leading_container (no avatar/text overlap)
+        from kivy.metrics import dp
+        from views.components import TrackListItem
+        tli = TrackListItem(title="Kesariya", artist="Sony Music India • 02:53", source_icon="youtube")
+        tli.size = (dp(360), dp(72))
+        tli.do_layout()
+        tli._sync_containers()
+        Clock.tick()
+        lc = tli.ids.get("leading_container")
+        tb = tli.ids.get("text_container")
+        if lc is not None and tb is not None:
+            assert tb.x >= lc.right - 1, f"TrackListItem overlap: text_box.x={tb.x} < leading.right={lc.right}"
+
+
 if __name__ == "__main__":
     unittest.main()
