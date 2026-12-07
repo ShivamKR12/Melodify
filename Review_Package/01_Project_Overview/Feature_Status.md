@@ -48,6 +48,11 @@ Statuses are deliberately distinct:
 | Full-screen synchronized lyrics & mixed-script Devanagari rendering (`OI-012`) | Implemented + **Device-Verified ✅** | `v0122_07_hindi_lyrics_verified.png` (`Kesariya` Devanagari + Latin cleanly rendered via `theme_font_name="Custom"` + bundled `NotoSansDevanagari.ttf`), `v0122_04_library_downloaded.png` (`Guzarish (गुज़ारिश)`) |
 | MiniPlayer swipe-down dismissal without reopening Player (`OI-002`) | Implemented + **Device-Verified ✅** | `v0122_02_mini_before_swipe.png` -> `v0122_03_mini_after_swipe.png` on `SM_A176B`, plus two-pass `grab_current` test in `test_mini_player_startup_and_swipe_dismiss.py` |
 | Library cards, back navigation, Search pill, PreciseScrollEffect, RecycleView Up Next | Implemented + **Device-Verified ✅** | Consolidated passes `v0.1.18`–`v0.1.22` on `RZCY91AQGKW`, zero `logcat` fatal errors |
+| Flat YouTube metadata / no `Unknown Artist` (`OI-022`) | Implemented + Headless-Verified | `extract_stream` now propagates `artist`/`title`/`duration` into `active_track` and SQLite; `test_oi022_regressions.py` 6/6 |
+| Multi-script song titles (Latin/Devanagari/Punjabi/Tamil/Telugu/Bengali/Gujarati/Kannada/Malayalam/Arabic/CJK) (`OI-022`) | Implemented + Headless-Verified + device screenshots | `app.font_for_text` per-script fallback; `06_Runtime_Evidence/device_pass_20261207_oi022_final/` |
+| Instrumental-break markers in synced lyrics (`OI-022`) | Implemented + Headless-Verified | `MDIcon(icon="music-note")` in `prepare_synced_lyric_rows` / `LyricsCoordinator` |
+| Duration-aware LRCLIB scoring, no ~20 s lyric drift (`OI-022`) | Implemented + Headless-Verified + device screenshots | `_candidate_score` + stale-cache duration check; removed `<2.0s` drift clamp in non-PCM `_update()` |
+| Frame-1 Home skeleton parity / no stacked silhouette (`OI-022`) | Implemented + Device screenshots | 4-row QuickPicks skeleton `pos_hint` parity + post-layout reveal |
 
 ## Android platform
 

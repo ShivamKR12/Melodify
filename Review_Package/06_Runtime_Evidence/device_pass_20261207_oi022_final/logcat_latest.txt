@@ -1,0 +1,805 @@
+--------- beginning of system
+12-07 21:51:21.138  1715  1788 D BatteryExternalStatsWorker: done updateExternalStatsLocked
+--------- beginning of main
+12-07 21:51:21.142  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.142  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.142  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.142  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.149 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:21.186  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.187  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.187  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.187  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.206  1715  2237 D SemWifiTrafficPoller: getSoftApTotalTrafficInBytes:713786911
+12-07 21:51:21.225  2750  3595 I BtScan.ScanController: onScanResult to scannerId: 6- eventType=0x10, addressType=1, address=XX:XX:XX:XX:96:69, primaryPhy=1, secondaryPhy=0, advertisingSid=0xff, txPower=127, rssi=-91, periodicAdvInt=0x0
+12-07 21:51:21.269  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.269  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.269  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.270  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.313  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.313  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.313  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.314  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.349  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.349  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.349  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.350  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.355  1715  4424 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=250295, buffered position=0, speed=1.0, updated=171297929, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:21.362  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=250295, buffered position=0, speed=1.0, updated=171297929, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:21.369  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:21.369  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:21.371  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:21.372  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:21.372  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:21.372  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:21.375  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:21.377  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:21.377  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:21.400  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.400  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.400  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.401  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.444  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.445  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.445  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.445  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.468  1559  1559 D wtasd   : Update win_num [29226] sar_value [38]
+12-07 21:51:21.468  1559  1559 D wtasd   : remaining_sar [83286] feasible_sar [370][44450] used_sar [5][714]
+12-07 21:51:21.468  1559  1559 D wtasd   : win_num [29227] ctrl_backoff [0] sar_limit [2800]
+12-07 21:51:21.510  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.511  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.511  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.511  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.560  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.560  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.560  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.560  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.603  1538 19149 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 250557 (msec), at state 5
+12-07 21:51:21.604  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.604  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.604  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.604  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.616  1715  3297 I NSLocationMonitor: getGPSUsingApps() called
+12-07 21:51:21.616 16930 16942 I NSLocationManager_FLP: getGPSUsingApps, No change
+12-07 21:51:21.637  1715  3297 D FreecessHandler: skipping freeze com.instagram.android(10374) result : 2
+12-07 21:51:21.667  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.667  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.667  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.668  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.677  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:21.713  2480  2583 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:51:21.713  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:51:21.713  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.713  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.713  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:21.716  2480  2583 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:51:21.716  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-07 21:51:21.716  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.716  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.716  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:51:21.717  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:51:21.718  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.718  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.718  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:21.719  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:51:21.719  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.719  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.719  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:21.720  2480  2583 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:51:21.721  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-07 21:51:21.721  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.722  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.722  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:51:21.723  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:51:21.723  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:21.723  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:21.723  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:21.736  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.736  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.736  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.736  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.775 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:21.797  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.797  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.797  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.797  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.826  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.826  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:21.826  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.826  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.877  4753  5831 I SDHMS:y : SIOP:: AP:467 BAT:318 USB:317 CHG:448 DC:448 PA:428 WIFI:458 CF:414 BLK:0 SUBBAT:0 LRPTHM:431 SKIN:415 SKINF:402 SKINB:415 LRP:415 LRP2:415 LRF2:402 LRB2:415 SPK:319 AP2:414 CHG2:385 MEM2:415 WIFI2:414 DNSPK:317 AVGCUR:568 AVGSYS:0 POWER:2217
+12-07 21:51:21.886  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.886  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.886  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.886  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.897  1715 27070 D BSOHChargingDataCollector:  BSOH Sys-servce ... 
+12-07 21:51:21.899  1715 27070 D BSOHChargingDataCollector: performBatteryWork++
+12-07 21:51:21.899  1715 27070 D BSOHChargingDataCollector: performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:51:21.900  1715 27070 D BSOHChargingDataCollector: primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:51:21.910  1715 27070 D BSOHChargingDataCollector: 0 	 BattData addData data : BattData { voltage:3.908, current:0.546, soc:0.44, temperature:31.8, status:2, timestamp:1796660481910, voltage_chg:null}
+12-07 21:51:21.910  1715 27070 D BSOHChargingDataCollector: performBatteryWork--
+12-07 21:51:21.911  1715  1771 E Watchdog: !@Sync: 3433 heap(MB): 141 / 166 FD: 1289 Threads: 553 [2026-12-07 21:51:21.910]
+12-07 21:51:21.931  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.931  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.931  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.931  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:21.968  1559  1559 D wtasd   : Update win_num [29228] sar_value [42]
+12-07 21:51:21.968  1559  1559 D wtasd   : remaining_sar [83244] feasible_sar [370][44450] used_sar [6][756]
+12-07 21:51:21.968  1559  1559 D wtasd   : win_num [29229] ctrl_backoff [0] sar_limit [2800]
+12-07 21:51:21.974  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:21.975  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:21.975  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:21.975  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.018  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.018  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.018  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.018  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.039  2750  3595 I BtScan.ScanController: onScanResult to scannerId: 6- eventType=0x10, addressType=1, address=XX:XX:XX:XX:96:69, primaryPhy=1, secondaryPhy=0, advertisingSid=0xff, txPower=127, rssi=-97, periodicAdvInt=0x0
+12-07 21:51:22.056 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:22.057 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:22.057 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:22.060  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.060  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.060  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.060  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.129  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.129  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.129  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.129  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.175  2480  2480 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=171298750 mSleepTimeMs=119019754 mIdleTimeMs=1935411 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[753932, 397543, 372395, 266851, 1247142],mRxTimeMs=199317348}]}
+12-07 21:51:22.176  2480  3126 D Am      : Broadcasting: Intent { act=com.samsung.intent.action.BIG_DATA_INFO (has extras) }
+12-07 21:51:22.186  1715  2238 D SemHostapdHalAidlImpl: ISehHostapd command: GET_STATION_INFO_SWLAN0 ALL
+12-07 21:51:22.187  1715  2180 I NSLocationMonitor: Broadcast receiver, action=com.samsung.intent.action.BIG_DATA_INFO
+12-07 21:51:22.187 26844 26844 I hostapd : sehSendCommand 
+12-07 21:51:22.187 26844 26844 I hostapd : doDriverCommand 
+12-07 21:51:22.187 26844 26844 I hostapd : IHostapd iface swlan0
+12-07 21:51:22.192 26844 26844 I hostapd : command is GET_STATION_INFO_SWLAN0 ALL,return value is =194
+12-07 21:51:22.192  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.193  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.193  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.193  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.194  2480  2480 D SemBigDataInfoController: Intent: com.samsung.intent.action.BIG_DATA_INFO
+12-07 21:51:22.194  2480  2480 D SemBigDataInfoController: BIG_DATA insertLog slot: 0, feature: CMAI
+12-07 21:51:22.195  1715  3307 D SemWifiApTrafficPoller: received START_TPUT_LOG
+12-07 21:51:22.195  1715  1788 D BatteryStatsImpl: SemModemActivityInfo{ SleepTimeMs=271 IdleTimeMs=113 mNr=MobileActivity{ txTimeMs[]=[0, 0, 27, 174, 239] rxTimeMs=4650 txBytes=79660 rxBytes=1194948 } mLc=MobileActivity{ txTimeMs[]=[0, 0, 0, 0, 0] rxTimeMs=0 txBytes=0 rxBytes=0 } }
+12-07 21:51:22.198  2480  2480 D SemBigDataInfoController: Intent: com.samsung.intent.action.BIG_DATA_INFO
+12-07 21:51:22.207  2480  3126 D Am      : Broadcast completed: result=0
+12-07 21:51:22.256  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.256  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.256  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.256  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.285  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.285  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.285  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.285  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.328  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.328  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.328  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.328  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.395  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.395  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.395  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.395  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.400  1715  4933 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=251340, buffered position=0, speed=1.0, updated=171298975, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:22.405  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=251340, buffered position=0, speed=1.0, updated=171298975, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:22.411  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:22.411  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:22.416  1414  1570 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:51:22.421  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:22.421  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:22.422  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:22.422  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:22.424  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:22.425  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:22.425  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:22.431 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:22.445  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.445  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.446  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.446  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.447   563   563 D io_stats: !@   8,0 r 6411685 122566455 w 2524795 45724912 d 383672 38320516 f 202222 171922 iot 5313128 0 th 0 0 0 pt 0 inp 0 0 103096.231
+12-07 21:51:22.491  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.491  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.491  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.492  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.539  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.539  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.540  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.540  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.593  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.593  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.593  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.593  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.603  1410  1418 D HeatmapThread: Updated plugType via uevent: 2
+12-07 21:51:22.608  1394  1439 E BatteryDump: !@new_battery_dump : 3908,466,1200,1800,44,318,317,448,0,0,414,448,0,Charging,NO_CHARGING,Normal,Good,USB,1,Normal,0,0,9420,0x8000,0x10010000,0x0,0,0,0,v0004,0,0/0-0-0-0,0000,0000,00000000,0,0,0,0,0,0,346,38392,4429,990,0,
+12-07 21:51:22.611  1394  1394 I sehhealth-service: updateLrpSysfs: write: 415
+12-07 21:51:22.641  1538 19149 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 251594 (msec), at state 5
+12-07 21:51:22.641  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.641  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.641  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.641  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.678  1715  2149 W NetworkPolicy: shared quota unsupported; generating rule for each iface
+12-07 21:51:22.683  1715  2149 V NetworkPolicy: updateNotificationsNL() - totalBytes: 20185279592, warningBytes= 2000000000, limitBytes= -1
+12-07 21:51:22.686 12792 13118 E msys    : E[N mns:DGWClient]logError(287)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname
+12-07 21:51:22.688 12792 13118 E msys    : E[N mns:DGWClient]logError(287)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname
+12-07 21:51:22.689  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:22.691  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.691  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.691  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.691  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.718  1559  1559 D wtasd   : Update win_num [29231] sar_value [51]
+12-07 21:51:22.719  1559  1559 D wtasd   : remaining_sar [83193] feasible_sar [370][44450] used_sar [6][807]
+12-07 21:51:22.719  1559  1559 D wtasd   : win_num [29232] ctrl_backoff [0] sar_limit [2800]
+12-07 21:51:22.724  2480  2491 D PhoneInterfaceManager: setDataEnabledForReason() Reason=1 Pid=1715 App=system
+12-07 21:51:22.740  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.740  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.740  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.740  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.785  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.785  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.785  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.785  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.812  1715  3297 I NSLocationMonitor: getGPSUsingApps() called
+12-07 21:51:22.813 16930 16942 I NSLocationManager_FLP: getGPSUsingApps, No change
+12-07 21:51:22.831  1715  3297 D FreecessHandler: skipping freeze org.shivam.music.melodify(10370) result : 12
+12-07 21:51:22.836  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.836  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.836  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.836  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.885  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.885  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.885  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.886  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.898  1715 27070 D BSOHChargingDataCollector:  BSOH Sys-servce ... 
+12-07 21:51:22.898  1715 27070 D BSOHChargingDataCollector: performBatteryWork++
+12-07 21:51:22.898  1715 27070 D BSOHChargingDataCollector: performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:51:22.898  1715 27070 D BSOHChargingDataCollector: primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:51:22.905  1715  3221 I SemWifiApDataUsageHandler: handleMessage: 14
+12-07 21:51:22.905  1715  3221 I SemWifiApEbpf: DATA_USAGE_STATS_START_POLL,mhs= true,upstream= CELLULAR,client size 1
+12-07 21:51:22.906  1715  3221 D SemWifiApEbpf: getWifiApDataUsageForOverAllMhs():  overall data is715425811
+12-07 21:51:22.906  1715  3221 I SemWifiApEbpf: updating the overall dataUsage , overall =715425811 , global = {mTotalDataBytes=713324429,mTotalDataIngressBytes=0,mTotalDataEgressBytes=0,mCellularBytes=713324429,mCurrentDayAndSimCellularBytes=713324429}
+12-07 21:51:22.907  1715 27070 D BSOHChargingDataCollector: 0 	 BattData addData data : BattData { voltage:3.908, current:0.466, soc:0.44, temperature:31.7, status:2, timestamp:1796660482907, voltage_chg:null}
+12-07 21:51:22.907  1715 27070 D BSOHChargingDataCollector: performBatteryWork--
+12-07 21:51:22.908  1715  3221 D SemWifiApStreamDataManager:CELLULAR: handleConnectedClientDataUsageUpdated: Total connected data usage: 2451056533 bytes
+12-07 21:51:22.909  1715  3221 I SemWifiApStreamDataManager:CELLULAR: handleConnectedClientDataUsageUpdated
+12-07 21:51:22.909  1715  3221 I SemWifiApStreamDataManager:CELLULAR: Connected List = [{MAC=ac:b9:c6, Name=DHRUV, conn.=true, CELLULAR-Data=2451056533B, TotalTime=13312358ms}, ]
+12-07 21:51:22.909  1715  3221 I SemWifiApStreamDataManager:CELLULAR: Disconnected List = [{MAC=98:4a:5e, Name=DHRUV-s-A21s, conn.=false, CELLULAR-Data=80644215B, TotalTime=588407ms}, {MAC=c8:b4:61, Name=Nothing-Phone-2a, conn.=false, CELLULAR-Data=31739702B, TotalTime=767541ms}, ]
+12-07 21:51:22.931  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.931  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.931  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.931  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:22.975  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:22.975  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:22.975  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:22.975  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.035  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.035  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.035  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.035  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.062 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.062 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:23.062 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:23.062 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.063 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:23.063 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.063 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:23.063 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:23.063 31153 31153 I DVFSHelper: acquireBoostingCPU() : stop boosting cpu
+12-07 21:51:23.067 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.067 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:23.068 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:23.068 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.068 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:23.068 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:23.068 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:23.068 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:23.092 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:23.100  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.100  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.100  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.100  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.136  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.136  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.136  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.136  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.182  1538 10828 D BufferPoolAccessor2.0: bufferpool2 0xb400007a4367de28 : 9(4718772 size) total buffers - 5(2621540 size) used buffers - 9160/9169 (recycle/alloc) - 9/9168 (fetch/transfer)
+12-07 21:51:23.188  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.188  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.188  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.188  1560 10830 D BufferPoolAccessor2.0: bufferpool2 0xb400007d5392a628 : 6(24576 size) total buffers - 1(4096 size) used buffers - 9155/9161 (recycle/alloc) - 17/9160 (fetch/transfer)
+12-07 21:51:23.188  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.218  1559  1559 D wtasd   : Update win_num [29233] sar_value [39]
+12-07 21:51:23.218  1559  1559 D wtasd   : remaining_sar [83154] feasible_sar [370][44450] used_sar [7][846]
+12-07 21:51:23.218  1559  1559 D wtasd   : win_num [29234] ctrl_backoff [0] sar_limit [2800]
+12-07 21:51:23.236  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.236  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.236  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.236  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.281  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.282  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.282  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.282  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.325  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.325  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.325  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.325  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.356  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.356  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.356  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.356  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.402  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.402  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.402  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.402  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.408  1715  4982 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=252348, buffered position=0, speed=1.0, updated=171299982, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:23.416  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=252348, buffered position=0, speed=1.0, updated=171299982, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:23.422  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:23.422  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:23.424  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:23.425  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:23.425  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:23.425  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:23.426  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:23.428  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:23.428  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:23.454  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.454  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.454  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.454  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.500  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.500  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.500  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.500  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.541  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.541  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.541  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.541  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.572  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.572  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.572  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.572  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.619  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.620  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.620  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.620  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.643  2836  3284 I TUIThread: epoll_call: EPOLL_SKIP
+12-07 21:51:23.665  1538 19149 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 252619 (msec), at state 5
+12-07 21:51:23.666  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.666  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.666  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.666  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.699  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:23.709  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.709  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.709  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.709  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.711  2480  2583 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:51:23.712  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:51:23.712  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.712  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.712  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:23.713  2480  2583 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:51:23.713  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-07 21:51:23.714  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.714  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.714  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:51:23.715  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:51:23.715  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.715  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.715  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:23.717  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:51:23.717  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.717  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.717  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:23.718  2480  2583 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:51:23.718  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-07 21:51:23.718  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.718  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.718  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:51:23.721  2480  2583 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:51:23.721  2480  2583 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-07 21:51:23.721  2480  2583 V SatelliteController: satelliteConfigParser is not ready
+12-07 21:51:23.721  2480  2583 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:51:23.724 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:23.783  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.783  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.783  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.783  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.838  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.839  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.839  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.839  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.882  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.882  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.882  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.882  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.899  1715 27070 D BSOHChargingDataCollector:  BSOH Sys-servce ... 
+12-07 21:51:23.902  1715 27070 D BSOHChargingDataCollector: performBatteryWork++
+12-07 21:51:23.902  1715 27070 D BSOHChargingDataCollector: performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:51:23.903  1715 27070 D BSOHChargingDataCollector: primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:51:23.913  1715 27070 D BSOHChargingDataCollector: 0 	 BattData addData data : BattData { voltage:3.908, current:0.433, soc:0.44, temperature:31.8, status:2, timestamp:1796660483913, voltage_chg:null}
+12-07 21:51:23.913  1715 27070 D BSOHChargingDataCollector: performBatteryWork--
+12-07 21:51:23.928  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.928  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.928  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.928  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:23.972  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:23.972  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:23.972  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:23.972  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.035  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.035  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.035  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.036  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.040  1715  4982 D ConnectivityService: Returning BLOCKED NetworkInfo to uid=10325
+12-07 21:51:24.045 11404 11454 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.sendRequestForNetwork(ConnectivityManager.java:4690)] [android.net.ConnectivityManager.sendRequestForNetwork(ConnectivityManager.java:4860)] [android.net.ConnectivityManager.registerDefaultNetworkCallbackForUid(ConnectivityManager.java:5419)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5387)] [android.net.ConnectivityManager.registerDefaultNetworkCallback(ConnectivityManager.java:5361)] [of5.k(SourceFile:24)] [aW.invokeSuspend(dex-id-f6593af952dc26395910aa09cb95e6e93367628a-13693:1579)] [aW.invoke(dex-id-f6593af952dc26395910aa09cb95e6e93367628a-13692:358)] [PI0.e(SourceFile:50)] [ux0.e(SourceFile:59)] [FI0.invokeSuspend(SourceFile:2728)] [r30.resumeWith(SourceFile:14)] [kotlinx.coroutines.DispatchedTask.run(SourceFile:121)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SourceFile:3)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)] [java.lang.Thread.run(Thread.java:1571)]
+12-07 21:51:24.050  1715  4933 D ConnectivityService: requestNetwork for uid/pid:10325/11404 activeRequest: null callbackRequest: 12030 [NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|UNAVAIL|NC|LP
+12-07 21:51:24.053  1715  2164 D ConnectivityService:    accepting network in place of null for NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]
+12-07 21:51:24.065  1715  2152 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]
+12-07 21:51:24.066  1715  2152 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]
+12-07 21:51:24.067  1715  2152 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]
+12-07 21:51:24.068  1715  2152 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=12031, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10325 RequestorUid: 10325 RequestorPkg: com.jio.myjio UnderlyingNetworks: Null] ]
+12-07 21:51:24.069  1715  2164 D ConnectivityService: Rematched networks [computed 0ms] [applied 4ms] [issued 12]
+12-07 21:51:24.069  1715  2164 D ConnectivityService: NetworkReassignment :
+12-07 21:51:24.069  1715  2164 D ConnectivityService:   12031 : null → 139
+12-07 21:51:24.074 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:24.075 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:24.075 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:24.105  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.106  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.106  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.106  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.107 11404 11456 D ConnectivityManager: StackLog: [android.net.ConnectivityManager.unregisterNetworkCallback(ConnectivityManager.java:5527)] [of5.l(SourceFile:24)] [Zr.invoke(SourceFile:1219)] [sW9.d(SourceFile:114)] [RW5.invokeSuspend(SourceFile:11)] [r30.resumeWith(SourceFile:14)] [kotlinx.coroutines.DispatchedTask.run(SourceFile:111)] [androidx.work.impl.utils.SerialExecutorImpl$Task.run(SourceFile:3)] [java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)] [java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)] [java.lang.Thread.run(Thread.java:1571)]
+12-07 21:51:24.109  1715  2164 D ConnectivityService:  Removing from current network [139 CELLULAR], leaving 168 requests.
+12-07 21:51:24.147  2750  3509 W bta_ag_at: system/bta/ag/bta_ag_at.cc:186 bta_ag_process_at: Unmatched command index 30
+12-07 21:51:24.151  2750  2750 I BluetoothRemoteDevices: getBatteryLevel : 80 from HFP
+12-07 21:51:24.151  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.151  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.151  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.151  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.153  2750  2750 I BluetoothRemoteDevices: setBatteryLevelFromHfp : 70
+12-07 21:51:24.153  2750  2750 I BluetoothRemoteDevices: getBatteryLevel : 70 from HFP
+12-07 21:51:24.159  2750  2750 I BluetoothRemoteDevices: Updated device XX:XX:XX:XX:72:AD battery level to 70%
+12-07 21:51:24.164  1715  1775 D ActivityManager: sync unfroze 2722 com.android.settings for 10
+12-07 21:51:24.166  1715  1775 D ActivityManager: sync unfroze 6720 com.samsung.android.lool for 10
+12-07 21:51:24.168  1715  1775 D ActivityManager: sync unfroze 27544 com.samsung.android.forest for 10
+12-07 21:51:24.170  1715  1775 D ActivityManager: sync unfroze 6209 com.samsung.android.provider.filterprovider for 10
+12-07 21:51:24.172  1715  1775 D ActivityManager: sync unfroze 1170 com.samsung.android.fmm for 10
+12-07 21:51:24.175  1715  2309 I BluetoothDeviceBatteryManager: action: android.bluetooth.device.action.BATTERY_LEVEL_CHANGED
+12-07 21:51:24.180  2722  2722 V BluetoothEventManager: onReceive :: android.bluetooth.device.action.BATTERY_LEVEL_CHANGED
+12-07 21:51:24.182  1715  2309 I BluetoothDeviceBatteryManager: # Alias(ETAR-R37) / Address(6B7036_D)
+12-07 21:51:24.186  2750 31228 I BluetoothRemoteDevices: getBatteryLevel : 70 from HFP
+12-07 21:51:24.186  1715  2309 I BluetoothDeviceBatteryManager: # BatteryLevel : 70
+12-07 21:51:24.188  2750 31228 I BluetoothRemoteDevices: getBatteryLevel : 70 from HFP
+12-07 21:51:24.189  1715  2309 I DeviceBatteryInfoService: semGetBatteryInfo() : 6B7036_D
+12-07 21:51:24.189  2661  2661 D SBluetoothControllerImpl: updateConnected = 2mConnectionState = 2
+12-07 21:51:24.189  2661  2661 D SBluetoothControllerImpl: handleMessage : 1
+12-07 21:51:24.189  2661  2661 D SBluetoothControllerImpl:  firePairedDevicesChanged 
+12-07 21:51:24.189  2661  2661 D SBluetoothControllerImpl: firePairedDevicesChanged
+12-07 21:51:24.193  2750 31229 I BluetoothRemoteDevices: getBatteryLevel : 70 from HFP
+12-07 21:51:24.195  2750 31229 I BluetoothRemoteDevices: getBatteryLevel : 70 from HFP
+12-07 21:51:24.199  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.199  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.199  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.199  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.209  1715  2237 D SemWifiTrafficPoller: getSoftApTotalTrafficInBytes:715976253
+12-07 21:51:24.225 15471 11919 I Nearby  : (REDACTED) is blocked device type %s, isAuto=%s, isIot=%s, isLatchsky=%s, isChinaWearable=%s, isTv=%s, isWearable=%s (supportWearOs=%s), isChromeOsDevice=%s (supportChromeOs=%s)
+12-07 21:51:24.233 15471 15471 I NearbyDiscovery: (REDACTED) DiscoveryService onStartCommand action: %s, startId: %d
+12-07 21:51:24.244 15471 11920 I Nearby  : (REDACTED) is blocked device type %s, isAuto=%s, isIot=%s, isLatchsky=%s, isChinaWearable=%s, isTv=%s, isWearable=%s (supportWearOs=%s), isChromeOsDevice=%s (supportChromeOs=%s)
+12-07 21:51:24.248 15471 15471 I NearbyDiscovery: (REDACTED) DiscoveryService onStartCommand action: %s, startId: %d
+12-07 21:51:24.253  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.254  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:24.254  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.254  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.319  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.319  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.319  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.319  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.386  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.386  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:24.386  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.387  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.408 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:51:24.448  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.448   563   563 D io_stats: !@   8,0 r 6411690 122566475 w 2524809 45725112 d 383672 38320516 f 202224 171924 iot 5313188 0 th 0 0 0 pt 0 inp 0 0 103098.233
+12-07 21:51:24.449  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.449  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.449  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.449   563   563 D io_stats: !@ Read_top(KB): mediaextractor(1536) 128 com.jio.myjio(11404) 16 kworker/u16:1(4083) 4
+12-07 21:51:24.449   563   563 D io_stats: !@ Write_top(KB): system_server(1715) 164 kworker/u16:1(4083) 36 vendor.samsung.(1394) 8
+12-07 21:51:24.457  1715  3003 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=253394, buffered position=0, speed=1.0, updated=171301031, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:24.460  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=253394, buffered position=0, speed=1.0, updated=171301031, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:24.465  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:24.465  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:24.466  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:24.466  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:24.466  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:24.466  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:24.467  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:24.468  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:24.468  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:24.530  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.530  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.530  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.531  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.533  1414  1414 I SurfaceFlinger: SFWD update time=103098317572450
+12-07 21:51:24.550  1414  1570 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:51:24.586  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.586  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.586  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.586  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.634  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.634  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.634  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.634  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.648 12792 13118 E msys    : E[N mns:DGWClient]logError(287)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname
+12-07 21:51:24.677  1538 19149 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 253630 (msec), at state 5
+12-07 21:51:24.677  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.677  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.677  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.677  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.709  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:24.741  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.741  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.741  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.741  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.803  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.803  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.803  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.803  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.839  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.839  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.839  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.839  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.889  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.889  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.889  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.889  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.899  1715 27070 D BSOHChargingDataCollector:  BSOH Sys-servce ... 
+12-07 21:51:24.900  1715 27070 D BSOHChargingDataCollector: performBatteryWork++
+12-07 21:51:24.900  1715 27070 D BSOHChargingDataCollector: performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:51:24.900  1715 27070 D BSOHChargingDataCollector: primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:51:24.907  1715 27070 D BSOHChargingDataCollector: 0 	 BattData addData data : BattData { voltage:3.905, current:0.509, soc:0.44, temperature:31.8, status:2, timestamp:1796660484907, voltage_chg:null}
+12-07 21:51:24.907  1715 27070 D BSOHChargingDataCollector: performBatteryWork--
+12-07 21:51:24.932  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.932  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.932  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.933  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:24.940 12792 13118 E msys    : E[N mns:DGWClient]logError(287)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname
+12-07 21:51:24.994  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:24.994  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:24.994  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:24.994  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.058  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.058  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.058  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.059  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.080 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.081 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:25.082 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:25.082 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.082 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:25.083 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.083 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:25.083 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:25.083 31153 31153 I DVFSHelper: acquireBoostingCPU() : stop boosting cpu
+12-07 21:51:25.085  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.085  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.086  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.086  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.088 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.088 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:25.089 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:25.089 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.089 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:25.089 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:25.089 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:25.089 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:25.130  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.130  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.130  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.130  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.170  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.170  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.170  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.170  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.214  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.214  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.214  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.214  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.285  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.286  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.286  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.286  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.328  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.328  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.328  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.328  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.394  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.395  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.395  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.395  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.460  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.460  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.460  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.461  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.464  1715  3003 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=254406, buffered position=0, speed=1.0, updated=171302040, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:25.469  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=254406, buffered position=0, speed=1.0, updated=171302040, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:25.474  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:25.475  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:25.476  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:25.476  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:25.476  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:25.477  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:25.478  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:25.479  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:25.479  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:25.483  1414  1570 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:51:25.508  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.508  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.508  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.508  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.554  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.554  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.554  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.554  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.600  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.600  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.600  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.600  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.645  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.645  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.645  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.645  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.687  1538 19149 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 254641 (msec), at state 5
+12-07 21:51:25.688  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.688  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.688  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.688  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.721  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:25.752  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.752  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.752  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.753  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.781  2750  3568 W BluetoothRemoteDevices: Address type mismatch for XX:XX:XX:XX:BF:1E, new type: 1
+12-07 21:51:25.782  2750  3568 E BluetoothRemoteDevices: Remote class is UNCATEGORIZED
+12-07 21:51:25.782  2750  3595 I BtScan.ScanController: onScanResult to scannerId: 5- eventType=0x1b, addressType=1, address=XX:XX:XX:XX:BF:1E, primaryPhy=1, secondaryPhy=0, advertisingSid=0xff, txPower=127, rssi=-89, periodicAdvInt=0x0
+12-07 21:51:25.788 15471 30667 I NearbyDiscovery: (REDACTED) BloomFilterAdvManager: Detected bloom filter but too far away, ignoring. %sm, %s
+12-07 21:51:25.789 15471 11394 I NearbyDiscovery: (REDACTED) loadFastPairModule: checkFeaturesAreAvailable:%d
+12-07 21:51:25.789 15471 11394 I NearbyDiscovery: loadFastPairModule: FastPair module is downloaded. [CONTEXT service_id=265 ]
+12-07 21:51:25.817  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.818  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.818  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.818  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.833  1715  2178 W DeviceStorageMonitorService: updateBroadcasts(/data) oldLevel:0, newLevel:0, seq:1
+12-07 21:51:25.836  1715  2178 D DeviceStorageMonitorService: Available File Node Number is [13227045]
+12-07 21:51:25.836  1715  2178 W DeviceStorageMonitorService: updateBroadcasts_filenode(/data) fn_oldLevel:0, fn_newLevel:0, seq:1
+12-07 21:51:25.848  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.848  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.848  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.848  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.889  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.890  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.890  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.890  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:25.902  1715 27070 D BSOHChargingDataCollector:  BSOH Sys-servce ... 
+12-07 21:51:25.902  1715 27070 D BSOHChargingDataCollector: performBatteryWork++
+12-07 21:51:25.902  1715 27070 D BSOHChargingDataCollector: performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:51:25.902  1715 27070 D BSOHChargingDataCollector: primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:51:25.909  1715 27070 D BSOHChargingDataCollector: 0 	 BattData addData data : BattData { voltage:3.905, current:0.683, soc:0.44, temperature:31.8, status:2, timestamp:1796660485909, voltage_chg:null}
+12-07 21:51:25.909  1715 27070 D BSOHChargingDataCollector: performBatteryWork--
+12-07 21:51:25.949  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:25.950  1538 19149 V MediaPlayerService: getDuration
+12-07 21:51:25.950  1538 19149 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:25.950  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.015  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.015  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.015  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.015  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.058  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.058  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.058  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.058  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.093 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:26.093 31153 31153 I EffectManager: isSupportDolbyAtmosOnThisAudioPath() : path is bluetooth (2)
+12-07 21:51:26.093 31153 31153 I UHQUpscalerManager: isUHQCompatibleBluetooth() : support is 0, mode is 1
+12-07 21:51:26.093 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:26.093 31153 31153 I EffectManager: isSupportVoiceBoostOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:26.093 31153 31153 I AudioPathManager: loadAudioPath() : loaded audio path is bluetooth (2)
+12-07 21:51:26.093 31153 31153 I EffectManager: isSupportVolumeNormalizationOnCurrentAudioPath() : path is bluetooth (2)
+12-07 21:51:26.094 31153 31153 I DVFSHelper: isNecessaryToBoostCPU() : isDolbyOn? false, isUHQUpscalerOn? false, isVoiceBoostOn? false, isVolumeNormalizationOn? false
+12-07 21:51:26.116 22255 22255 I adbd    : adbd service requested 'exec:screencap '-p''
+12-07 21:51:26.119  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.120  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.120  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.120  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.186  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.186  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.186  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.187  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.236  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.237  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.237  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.237  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.296  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.296  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.296  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.296  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.366  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.366  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.366  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.367  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.393 11928 11928 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-07 21:51:26.394 11928 11928 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-07 21:51:26.395 11928 11928 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: edmnativehelper
+12-07 21:51:26.396  1715  4424 I EDMNativeHelperService: isScreenCaptureEnabled
+12-07 21:51:26.396  1715  4424 D RestrictionPolicy: isScreenCaptureEnabled : ret=true userId=0
+12-07 21:51:26.396 11928 11928 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-07 21:51:26.397 11928 11928 I SurfaceComposerClient: captureDisplay:Display-4633128672291735931
+12-07 21:51:26.400  1414  1667 I SurfaceFlinger: Capture layer list: 	 Background for fc8c02a SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#25994(preserveDisplayColors:0)
+12-07 21:51:26.400  1414  1667 I SurfaceFlinger: Capture layer list: 	 fc8c02a SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#25993(preserveDisplayColors:0)
+12-07 21:51:26.400  1414  1667 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_8739#25988(preserveDisplayColors:0)
+12-07 21:51:26.400  1414  1667 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_2661#85(preserveDisplayColors:0)
+12-07 21:51:26.400  1414  1667 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_2661#84(preserveDisplayColors:0)
+12-07 21:51:26.428  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.428  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.428  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.428  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.450   563   563 D io_stats: !@   8,0 r 6411692 122566603 w 2524809 45725112 d 383672 38320516 f 202224 171924 iot 5313192 0 th 0 0 0 pt 0 inp 0 0 103100.234
+12-07 21:51:26.476  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.476  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.476  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.477  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.482  1715  4424 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/28 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=255422, buffered position=0, speed=1.0, updated=171303057, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:26.489  2750  2750 I MediaPlayerWrapper: onPlaybackStateChanged(): org.shivam.music.melodify : PlaybackState {state=PLAYING(3), position=255422, buffered position=0, speed=1.0, updated=171303057, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-07 21:51:26.493  2750  2750 I MediaPlayerWrapper: sendMediaUpdate(): Metadata has been updated for org.shivam.music.melodify
+12-07 21:51:26.493  2750  2750 I MediaPlayerList: sendMediaUpdate
+12-07 21:51:26.495  2750  2750 I bluetooth: system/btif/avrcp/avrcp_service.cc:571 SendMediaUpdate: track_changed=false :  play_state=true :  queue=false
+12-07 21:51:26.495  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2685 SendMediaUpdate: Metadata=false : play_status= true : queue=false : is_silence=false
+12-07 21:51:26.495  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2920 HandlePlayPosUpdate: 
+12-07 21:51:26.496  2750  3509 I avrcp   : system/profile/avrcp/device.cc:2740 HandlePlayStatusUpdate: 
+12-07 21:51:26.498  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1431 PlaybackPosNotificationResponse: Device not registered for update
+12-07 21:51:26.499  2750  3509 I avrcp   : system/profile/avrcp/device.cc:1318 PlaybackStatusNotificationResponse:  1
+12-07 21:51:26.499  2750  3509 W avrcp   : system/profile/avrcp/device.cc:1366 PlaybackStatusNotificationResponse: Not sending notification due to no state update xx:xx:xx:xx:72:ad
+12-07 21:51:26.529  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.530  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.530  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.530  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.549  1414  1570 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:51:26.587  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.588  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.588  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.588  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.651  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.651  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.651  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.651  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.709  1538  1683 V NuPlayerDriver: getCurrentPosition(0xb400007a43626800) 255663 (msec), at state 5
+12-07 21:51:26.709  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.709  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.710  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.710  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.728  1715  2285 D SemWifiSwitchForIndividualAppsService: isSkipPoorLinkCondition - result:1
+12-07 21:51:26.757  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.757  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.757  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.757  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.810  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.810  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.810  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.810  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)
+12-07 21:51:26.852 22255 22255 I adbd    : adbd service requested 'shell,v2,TERM=dumb:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '800''
+12-07 21:51:26.859  8739  8787 V MediaPlayerNative: getDuration_l
+12-07 21:51:26.859  1538  1683 V MediaPlayerService: getDuration
+12-07 21:51:26.859  1538  1683 V MediaPlayerService: [253] getDuration = 268165
+12-07 21:51:26.859  8739  8787 V MediaPlayer-JNI: getDuration: 268165 (msec)

@@ -1,0 +1,1275 @@
+--------- beginning of main
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.036 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.037 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.037 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+--------- beginning of system
+12-07 21:00:32.037 W/PermissionService( 1715): getPermissionFlags: Unknown user -1
+12-07 21:00:32.037 W/PermissionService( 1715): getPermissionFlags: Unknown user -1
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 I/SDHMS:RutCore( 4753): PSM_OPTION_LIMIT_APPS_AND_HOME: null
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.038 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 I/SDHMS:RutCore( 4753): Current options : ScreenBrightness(90), sScreenResolutionLevel(1), PerformanceRestricted, DataRestricted(PSM), AOD(Off), MotionSmoothness, DarkMode, 
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 I/SDHMS:RutCore( 4753): PSM gain = 120 -> Default(101), Brightness(4), Resolution(0), PerfRestrict(3), MotionSmoothness(6), DarkMode(6), 
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 I/SDHMS:RutCore( 4753): UPSM gain = 264 -> Default(245), Brightness(4), Resolution(0), PerfRestrict(3), MotionSmoothness(6), DarkMode(6), 
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.039 D/AdaptiveBrightnessLongtermModelBuilder[0]( 1715): Received android.intent.action.BATTERY_CHANGED
+12-07 21:00:32.039 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.040 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.040 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.040 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.040 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.040 D/SamsungBatteryInteractor( 2661): batteryCalculations: isBatteryCharging=true | isDirectPowerMode=false, isPluggedIn=true, batteryStatus=2, level=30, batteryOnline=4, chargerType=0
+12-07 21:00:32.043 D/KeyguardUpdateMonitor( 2661): handleBatteryUpdate
+12-07 21:00:32.044 I/ActivityManager( 1715): Changes in 10234 19 to 11, 0 to 384
+12-07 21:00:32.044 D/SemWifiApIntentHandler( 1715): rcvd:android.intent.action.BATTERY_LEVEL_CHANGED
+12-07 21:00:32.045 I/NotificationManager( 2661): com.android.systemui: notify(2114586869, charging_state, Notification(channel=CHR shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE color=0x00000000 category=sys groupKey=CHARGING vis=PUBLIC semFlags=0x0 semPriority=0 semMissedCount=0 semScenarioType=0)) as user
+12-07 21:00:32.051 W/PermissionService( 1715): getPermissionFlags: Unknown user -1
+12-07 21:00:32.051 W/PermissionService( 1715): getPermissionFlags: Unknown user -1
+12-07 21:00:32.052 I/ActivityManager( 1715): Changes in 10234 11 to 19, 384 to 0
+12-07 21:00:32.053 D/KeyguardSecIndicationController( 2661): addTrustAgentHelp false
+12-07 21:00:32.053 D/KeyguardSecIndicationPolicy( 2661):  remove Item pos = DEFAULT, type =     TRUST_AGENT_HELP
+12-07 21:00:32.053 D/KeyguardSecIndicationController( 2661): addUsbRestriction false/isSecure=true
+12-07 21:00:32.054 D/KeyguardSecIndicationPolicy( 2661):  remove Item pos = DEFAULT, type =      USB_RESTRICTION
+12-07 21:00:32.054 D/KeyguardSecIndicationController( 2661): addBatteryAndOwnerInfoIndication() battery status = BatteryStatus{status=2,level=30,plugged=2,chargingStatus=0,maxChargingWattage=-1,remaining=6233000ultraFastCharger=0}
+12-07 21:00:32.055 D/KeyguardSecIndicationPolicy( 2661):  add T Event pos = DEFAULT, type =              BATTERY, id =   576, text =  30%
+12-07 21:00:32.055 D/KeyguardSecIndicationPolicy( 2661): 1 h 43 m until full, duration = 3000
+12-07 21:00:32.055 D/KeyguardSecIndicationPolicy( 2661):   update top pos = DEFAULT, item = [id=575|ty=BATTERY_RESTING|pr=20|txt= 29%
+12-07 21:00:32.055 D/KeyguardSecIndicationPolicy( 2661): 1 h 45 m until full|ti=duration=PERSISTENT|an=false] -> [id=576|ty=BATTERY|pr=40|txt= 30%
+12-07 21:00:32.055 D/KeyguardSecIndicationPolicy( 2661): 1 h 43 m until full|ti=duration=3000|an=false]
+12-07 21:00:32.058 D/KeyguardSecIndicationPolicy( 2661): update Event pos = DEFAULT, type =      BATTERY_RESTING, id =   577, text =  30%
+12-07 21:00:32.058 D/KeyguardSecIndicationPolicy( 2661): 1 h 43 m until full
+12-07 21:00:32.059 D/KeyguardSecIndicationController( 2661): addContinuityLock false
+12-07 21:00:32.059 D/KeyguardSecIndicationPolicy( 2661):  remove Item pos = DEFAULT, type =      CONTINUITY_LOCK
+12-07 21:00:32.059 D/KeyguardSecIndicationPolicy( 2661): remove e mpty pos = DEFAULT, type =         UNLOCK_GUIDE
+12-07 21:00:32.059 D/KeyguardSecIndicationPolicy( 2661):  remove Item pos = DEFAULT, type =         UNLOCK_GUIDE
+12-07 21:00:32.070 I/SecNotificationsQSContainerController( 2661): setQsConstraints headerHeight - 168
+12-07 21:00:32.076 W/View    ( 2661): requestLayout() improperly called by com.android.systemui.qs.QSTouchAwareFrameLayout{7a4985f V.E...... ......ID 0,168-1080,2340 #7e0a0a7f com.android.systemui:id/qs_frame} during layout: running second layout pass
+12-07 21:00:32.078 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{bb1faee VFED..... ........ 0,0-79,68 aid=4}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:32.078 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{9834bae V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.View.draw:26752 
+12-07 21:00:32.078 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{491104f VFED..... ........ 0,0-1080,100 aid=0}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:32.078 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{8346df7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.View.draw:26752 
+12-07 21:00:32.101 I/SurfaceFlinger( 1414): SFWD update time=100045885780248
+12-07 21:00:32.103 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:32.245 I/Telecom ( 1715): SamsungTelecomServiceImpl : isInManagedCall - callingPackage : android / callingUser : UserHandle{0} / hasCrossUserAccess : true
+12-07 21:00:32.257 I/HoneySpace.NotificationListener( 3052): onNotificationPosted com.android.systemui: -1|com.android.systemui|2114586869|charging_state|10063: 0
+12-07 21:00:32.258 I/HoneySpace.NotificationListener( 3052): invalid notification: com.android.systemui UserHandle{-1}: canShowBadge is false
+12-07 21:00:32.258 I/Telecom ( 1715): SamsungTelecomServiceImpl : isInManagedCall - callingPackage : android / callingUser : UserHandle{0} / hasCrossUserAccess : true
+12-07 21:00:32.258 I/HoneySpace.BadgeDataSourceImpl( 3052): badge count emit id=63296779 pkg=PK(p='com.android.systemui', u=UserHandle{-1}) count=0 accepted=true subscribers=8
+12-07 21:00:32.266 D/Bubbles ( 2661): onEntryUpdated : shouldBubbleUp=false ,key=-1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.266 I/HoneySpace.NotificationListener( 3052): onNotificationPosted com.android.systemui: -1|com.android.systemui|2114586869|charging_state|10063: 0
+12-07 21:00:32.266 I/HoneySpace.NotificationListener( 3052): invalid notification: com.android.systemui UserHandle{-1}: canShowBadge is false
+12-07 21:00:32.267 I/HoneySpace.BadgeDataSourceImpl( 3052): badge count emit id=258347325 pkg=PK(p='com.android.systemui', u=UserHandle{-1}) count=0 accepted=true subscribers=8
+12-07 21:00:32.271 D/StackScrollerController( 2661): setIndicateAIContent (Skip) setValue : false
+12-07 21:00:32.274 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.274 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.275 I/LockscreenNotificationIconsOnlyController( 2661): onNotificationInfoUpdated 0
+12-07 21:00:32.275 I/AODNotificationManager( 2661): updateNotification() 
+12-07 21:00:32.282 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.285 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.290 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.315 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.315 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.315 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.315 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.322 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.329 D/StackScrollerController( 2661): setIndicateAIContent (Skip) setValue : false
+12-07 21:00:32.331 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.331 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.332 I/LockscreenNotificationIconsOnlyController( 2661): onNotificationInfoUpdated 0
+12-07 21:00:32.332 I/AODNotificationManager( 2661): updateNotification() 
+12-07 21:00:32.374 D/io_stats(  563): !@   8,0 r 6206016 119280747 w 2468422 44465384 d 378196 37667088 f 195786 168389 iot 5157080 0 th 0 0 0 pt 0 inp 0 0 100046.158
+12-07 21:00:32.467 D/Bubbles ( 2661): onEntryUpdated : shouldBubbleUp=false ,key=-1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.486 D/StackScrollerController( 2661): setIndicateAIContent (Skip) setValue : false
+12-07 21:00:32.488 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.488 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.488 I/LockscreenNotificationIconsOnlyController( 2661): onNotificationInfoUpdated 0
+12-07 21:00:32.489 I/AODNotificationManager( 2661): updateNotification() 
+12-07 21:00:32.498 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.500 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.500 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.510 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.510 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.510 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.510 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.516 D/LocalImageResolver( 2661): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-07 21:00:32.522 D/StackScrollerController( 2661): setIndicateAIContent (Skip) setValue : false
+12-07 21:00:32.524 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:32.524 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:32.524 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:32.524 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.524 D/ExpandableNotifRow( 2661): mMaxSmallHeight different before reInflateViews mMaxSmallHeight: 204 mTempSmallHeight:0 -1|com.android.systemui|2114586869|charging_state|10063
+12-07 21:00:32.524 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:32.525 I/LockscreenNotificationIconsOnlyController( 2661): onNotificationInfoUpdated 0
+12-07 21:00:32.525 I/AODNotificationManager( 2661): updateNotification() 
+12-07 21:00:32.532 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.379, soc:0.3, temperature:29.4, status:2, timestamp:1796657432532, voltage_chg:null}
+12-07 21:00:32.533 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:32.615 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input tap 540 2070'
+12-07 21:00:32.634 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:32.711 D/InputDispatcher( 1715): Inject motion (29273/2000): action=0x0, time=100046495000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-07 21:00:32.712 I/InputDispatcher( 1715): Delivering touch to (2661): action: 0x4, ab=0x0, f=0x0, d=0, 'd0163c6', t=1 
+12-07 21:00:32.712 I/InputDispatcher( 1715): Delivering touch to (28432): action: 0x0, ab=0x0, f=0x0, d=0, 'ca9db15', t=1 
+12-07 21:00:32.712 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme pointer 0
+12-07 21:00:32.713 D/PowerManagerService( 1715): [api] userActivityFromNative : touch displayId=0 eventTime=100046495
+12-07 21:00:32.713 I/GestureDetector( 1715): obtain mCurrentDownEvent. id: -304726587 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:16 com.android.server.wm.PointerEventDispatcher.onInputEvent:50 android.view.InputEventReceiver.dispatchInputEvent:366 
+12-07 21:00:32.713 I/GestureDetector( 1715): obtain mCurrentDownEvent. id: -304726587 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:12 com.android.server.wm.PointerEventDispatcher.onInputEvent:50 android.view.InputEventReceiver.dispatchInputEvent:366 
+12-07 21:00:32.714 D/PowerManagerService( 1715): UserActivityStateListenerState: 1
+12-07 21:00:32.718 I/VRI[PythonActivity]@164a69c(28432): call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[PythonActivity]@164a69c
+12-07 21:00:32.719 D/InputDispatcher( 1715): Inject motion (29273/2000): action=0x1, time=100046495000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-07 21:00:32.719 I/InputDispatcher( 1715): Delivering touch to (28432): action: 0x1, ab=0x0, f=0x0, d=0, 'ca9db15', t=1 
+12-07 21:00:32.719 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme pointer 1
+12-07 21:00:32.720 I/GestureDetector( 1715): obtain mCurrentMotionEventRaw. action: 1 id: -936011541
+12-07 21:00:32.720 I/GestureDetector( 1715): obtain mCurrentMotionEventRaw. action: 1 id: -936011541
+12-07 21:00:32.734 I/SurfaceFlinger( 1414): [VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_28432#25270] setFrameRateCategory: HighHint
+12-07 21:00:32.735 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:32.817 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:33.001 I/system_server( 1715): Background concurrent mark compact GC freed 33MB AllocSpace bytes, 584(11MB) LOS objects, 27% free, 124MB/172MB, paused 458us,10.523ms total 472.283ms
+12-07 21:00:33.013 I/GestureDetector( 1715): handleMessage TAP
+12-07 21:00:33.013 I/GestureDetector( 1715): handleMessage TAP
+12-07 21:00:33.507 I/SDHMS:LOAD( 4753): type: LoadsFreqs, value: 101:100:0:1694117:1728000:1728000:684156:2002000:533000:8:208:0
+12-07 21:00:33.526 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:33.526 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:33.526 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:33.526 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:33.534 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.417, soc:0.3, temperature:29.4, status:2, timestamp:1796657433534, voltage_chg:null}
+12-07 21:00:33.534 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:33.653 D/UsbStatsMonitor( 1715): 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+12-07 21:00:33.672 I/NSLocationMonitor( 1715): getGPSUsingApps() called
+12-07 21:00:33.673 I/NSLocationManager_FLP(16930): getGPSUsingApps, No change
+12-07 21:00:33.676 W/Binder  ( 1715): Outgoing transactions from this process must be FLAG_ONEWAY
+12-07 21:00:33.676 W/Binder  ( 1715): java.lang.Throwable
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.BinderProxy.transact(BinderProxy.java:600)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.bluetooth.IBluetoothGatt$Stub$Proxy.getAdvertisingSetUids(IBluetoothGatt.java:1089)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.bluetooth.BluetoothAdapter.getAdvertisingSetUids(BluetoothAdapter.java:1866)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.bluetooth.BluetoothAdapter.getHWUsingApps(BluetoothAdapter.java:2032)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at com.android.server.am.mars.filter.filter.BlueToothConnectedFilter.updateBTUsingPackages(qb/115755777 5f8ebf157db0202ec550e80690f157dead594ff77c3740857b697ae29fa7c1e0:21)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at com.android.server.am.FreecessController.freeze(qb/115755777 5f8ebf157db0202ec550e80690f157dead594ff77c3740857b697ae29fa7c1e0:125)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at com.android.server.am.FreecessHandler$MainHandler.handleLcdOnFreeze(qb/115755777 5f8ebf157db0202ec550e80690f157dead594ff77c3740857b697ae29fa7c1e0:54)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at com.android.server.am.FreecessHandler$MainHandler.handleMessage(qb/115755777 5f8ebf157db0202ec550e80690f157dead594ff77c3740857b697ae29fa7c1e0:1801)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.Looper.loopOnce(Looper.java:321)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.Looper.loop(Looper.java:422)
+12-07 21:00:33.676 W/Binder  ( 1715): 	at android.os.HandlerThread.run(HandlerThread.java:139)
+12-07 21:00:33.683 D/FreecessHandler( 1715): skipping freeze org.telegram.messenger(10362) result : 2
+12-07 21:00:33.825 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:33.994 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input tap 453 269'
+12-07 21:00:34.070 D/InputDispatcher( 1715): Inject motion (29278/2000): action=0x0, time=100047854000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-07 21:00:34.071 I/InputDispatcher( 1715): Delivering touch to (2661): action: 0x4, ab=0x0, f=0x0, d=0, 'd0163c6', t=1 
+12-07 21:00:34.071 I/InputDispatcher( 1715): Delivering touch to (28432): action: 0x0, ab=0x0, f=0x0, d=0, 'ca9db15', t=1 
+12-07 21:00:34.071 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme pointer 0
+12-07 21:00:34.072 I/GestureDetector( 1715): obtain mCurrentDownEvent. id: -988873091 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:16 com.android.server.wm.PointerEventDispatcher.onInputEvent:50 android.view.InputEventReceiver.dispatchInputEvent:366 
+12-07 21:00:34.072 D/PowerManagerService( 1715): [api] userActivityFromNative : touch displayId=0 eventTime=100047854
+12-07 21:00:34.072 I/GestureDetector( 1715): obtain mCurrentDownEvent. id: -988873091 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:12 com.android.server.wm.PointerEventDispatcher.onInputEvent:50 android.view.InputEventReceiver.dispatchInputEvent:366 
+12-07 21:00:34.092 D/InputDispatcher( 1715): Inject motion (29278/2000): action=0x1, time=100047854000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-07 21:00:34.093 I/InputDispatcher( 1715): Delivering touch to (28432): action: 0x1, ab=0x0, f=0x0, d=0, 'ca9db15', t=1 
+12-07 21:00:34.094 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme pointer 1
+12-07 21:00:34.094 I/GestureDetector( 1715): obtain mCurrentMotionEventRaw. action: 1 id: -680786728
+12-07 21:00:34.094 I/GestureDetector( 1715): obtain mCurrentMotionEventRaw. action: 1 id: -680786728
+12-07 21:00:34.373 I/GestureDetector( 1715): handleMessage TAP
+12-07 21:00:34.373 I/GestureDetector( 1715): handleMessage TAP
+12-07 21:00:34.375 D/io_stats(  563): !@ Read_top(KB): ogle.android.as(4691) 56 system_server(1715) 4
+12-07 21:00:34.375 D/io_stats(  563): !@ Write_top(KB): vendor.samsung.(1394) 8
+12-07 21:00:34.528 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:34.528 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:34.528 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:34.529 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:34.535 E/MBB-NETD( 1341): getTotalDataUsage: Error while reading mMacTotalDataMap map!!
+12-07 21:00:34.535 D/SemWifiTrafficPoller( 1715): getSoftApTotalTrafficInBytes:1
+12-07 21:00:34.536 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.5, soc:0.3, temperature:29.4, status:2, timestamp:1796657434536, voltage_chg:null}
+12-07 21:00:34.536 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:34.668 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_MOVE_END'
+12-07 21:00:34.745 D/InputDispatcher( 1715): Inject key (29283/2000): action=0, f=0x0, d=-1, time=100048529000000
+12-07 21:00:34.745 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:34.745 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:34.747 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:34.748 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:34.749 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:34.749 I/HBD     ( 5072): HoneyBoardService onKeyDown r:aeb33dab consumed:false 1 
+12-07 21:00:34.749 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:34.750 I/VRI[PythonActivity]@164a69c(28432): setInTouchMode(false), android.view.ViewRootImpl.checkForLeavingTouchModeAndConsume:11617 android.view.ViewRootImpl.-$$Nest$mcheckForLeavingTouchModeAndConsume:0 android.view.ViewRootImpl$EarlyPostImeInputStage.processKeyEvent:10079 android.view.ViewRootImpl$EarlyPostImeInputStage.onProcess:10063 android.view.ViewRootImpl$InputStage.deliver:9527 android.view.ViewRootImpl$InputStage.onDeliverToNext:9584 android.view.ViewRootImpl$InputStage.forward:9550 android.view.ViewRootImpl$AsyncInputStage.forward:9788 android.view.ViewRootImpl$ImeInputStage.onFinishedInputEvent:10048 android.view.inputmethod.InputMethodManager$PendingEvent.run:5690 
+12-07 21:00:34.752 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:34.758 D/InputDispatcher( 1715): Inject key (29283/2000): action=1, f=0x0, d=-1, time=100048542000000
+12-07 21:00:34.758 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:34.759 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:34.760 I/HBD     ( 5072): HoneyBoardService onKeyUp r:7229c1f6 consumed:false 0 
+12-07 21:00:34.761 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:34.768 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:34.786 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:34.833 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:34.842 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:34.919 D/InputDispatcher( 1715): Inject key (29288/2000): action=0, f=0x0, d=-1, time=100048703000000
+12-07 21:00:34.919 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:34.919 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:34.920 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:34.921 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:34.921 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:34.922 I/HBD     ( 5072): HoneyBoardService onKeyDown r:edcaf7b9 consumed:false 1 
+12-07 21:00:34.922 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:34.923 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:34.929 D/InputDispatcher( 1715): Inject key (29288/2000): action=1, f=0x0, d=-1, time=100048713000000
+12-07 21:00:34.930 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:34.930 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:34.931 I/HBD     ( 5072): HoneyBoardService onKeyUp r:4d750fd9 consumed:false 0 
+12-07 21:00:34.932 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.001 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.058 D/KeyguardSecIndicationPolicy( 2661):  remove Item pos = DEFAULT                             , id =   576, 
+12-07 21:00:35.058 D/KeyguardSecIndicationPolicy( 2661):   update top pos = DEFAULT, item = [id=576|ty=BATTERY|pr=40|txt= 30%
+12-07 21:00:35.058 D/KeyguardSecIndicationPolicy( 2661): 1 h 43 m until full|ti=duration=3000|an=false] -> [id=577|ty=BATTERY_RESTING|pr=20|txt= 30%
+12-07 21:00:35.058 D/KeyguardSecIndicationPolicy( 2661): 1 h 43 m until full|ti=duration=PERSISTENT|an=false]
+12-07 21:00:35.079 D/InputDispatcher( 1715): Inject key (29293/2000): action=0, f=0x0, d=-1, time=100048863000000
+12-07 21:00:35.079 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.079 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.080 D/PowerManagerService( 1715): [api] userActivityFromNative : button displayId=0 eventTime=100048863
+12-07 21:00:35.081 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.082 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.082 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.082 I/HBD     ( 5072): HoneyBoardService onKeyDown r:880fb91c consumed:false 0 
+12-07 21:00:35.083 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.083 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.089 D/InputDispatcher( 1715): Inject key (29293/2000): action=1, f=0x0, d=-1, time=100048873000000
+12-07 21:00:35.089 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.090 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.091 I/HBD     ( 5072): HoneyBoardService onKeyUp r:fd91b66b consumed:false 1 
+12-07 21:00:35.091 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.162 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.231 D/InputDispatcher( 1715): Inject key (29298/2000): action=0, f=0x0, d=-1, time=100049015000000
+12-07 21:00:35.231 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.231 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.232 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.234 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.234 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.234 I/HBD     ( 5072): HoneyBoardService onKeyDown r:1359d84e consumed:false 1 
+12-07 21:00:35.235 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.235 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.246 D/InputDispatcher( 1715): Inject key (29298/2000): action=1, f=0x0, d=-1, time=100049031000000
+12-07 21:00:35.247 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.248 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.249 I/HBD     ( 5072): HoneyBoardService onKeyUp r:4761249d consumed:false 0 
+12-07 21:00:35.250 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.316 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.318 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:35.390 D/InputDispatcher( 1715): Inject key (29303/2000): action=0, f=0x0, d=-1, time=100049175000000
+12-07 21:00:35.391 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.391 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.392 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.393 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.393 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.394 I/HBD     ( 5072): HoneyBoardService onKeyDown r:fe63934d consumed:false 0 
+12-07 21:00:35.394 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.394 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.400 D/InputDispatcher( 1715): Inject key (29303/2000): action=1, f=0x0, d=-1, time=100049184000000
+12-07 21:00:35.401 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.402 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.402 I/HBD     ( 5072): HoneyBoardService onKeyUp r:85e8fd78 consumed:false 0 
+12-07 21:00:35.403 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.466 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.529 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:35.530 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:35.530 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:35.530 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:35.534 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.376, soc:0.3, temperature:29.4, status:2, timestamp:1796657435534, voltage_chg:null}
+12-07 21:00:35.534 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:35.553 D/InputDispatcher( 1715): Inject key (29308/2000): action=0, f=0x0, d=-1, time=100049338000000
+12-07 21:00:35.554 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.554 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.555 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.556 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.556 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.557 I/HBD     ( 5072): HoneyBoardService onKeyDown r:f21af040 consumed:false 0 
+12-07 21:00:35.557 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.557 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.564 D/InputDispatcher( 1715): Inject key (29308/2000): action=1, f=0x0, d=-1, time=100049348000000
+12-07 21:00:35.564 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.565 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.566 I/HBD     ( 5072): HoneyBoardService onKeyUp r:6209a5a7 consumed:false 1 
+12-07 21:00:35.566 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.625 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.695 D/InputDispatcher( 1715): Inject key (29313/2000): action=0, f=0x0, d=-1, time=100049479000000
+12-07 21:00:35.696 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.696 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.697 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.698 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.698 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.698 I/HBD     ( 5072): HoneyBoardService onKeyDown r:e1cc87b9 consumed:false 0 
+12-07 21:00:35.698 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.699 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.705 D/InputDispatcher( 1715): Inject key (29313/2000): action=1, f=0x0, d=-1, time=100049489000000
+12-07 21:00:35.705 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.706 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.707 I/HBD     ( 5072): HoneyBoardService onKeyUp r:7887bbb4 consumed:false 1 
+12-07 21:00:35.707 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.778 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:35.842 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:35.849 D/InputDispatcher( 1715): Inject key (29318/2000): action=0, f=0x0, d=-1, time=100049633000000
+12-07 21:00:35.850 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:35.850 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.851 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.852 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:35.852 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:35.853 I/HBD     ( 5072): HoneyBoardService onKeyDown r:c4591fb1 consumed:false 1 
+12-07 21:00:35.853 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:35.854 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:35.860 D/InputDispatcher( 1715): Inject key (29318/2000): action=1, f=0x0, d=-1, time=100049644000000
+12-07 21:00:35.860 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:35.861 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:35.862 I/HBD     ( 5072): HoneyBoardService onKeyUp r:d611cbf9 consumed:false 1 
+12-07 21:00:35.863 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:35.940 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:36.015 D/InputDispatcher( 1715): Inject key (29323/2000): action=0, f=0x0, d=-1, time=100049799000000
+12-07 21:00:36.016 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.016 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.017 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.018 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.018 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.018 I/HBD     ( 5072): HoneyBoardService onKeyDown r:d0452c90 consumed:false 0 
+12-07 21:00:36.019 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.019 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.025 D/InputDispatcher( 1715): Inject key (29323/2000): action=1, f=0x0, d=-1, time=100049809000000
+12-07 21:00:36.025 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.026 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.027 I/HBD     ( 5072): HoneyBoardService onKeyUp r:9e17872a consumed:false 1 
+12-07 21:00:36.027 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.091 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:36.169 D/InputDispatcher( 1715): Inject key (29328/2000): action=0, f=0x0, d=-1, time=100049953000000
+12-07 21:00:36.169 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.169 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.170 D/PowerManagerService( 1715): [api] userActivityFromNative : button displayId=0 eventTime=100049953
+12-07 21:00:36.171 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.171 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.172 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.172 I/HBD     ( 5072): HoneyBoardService onKeyDown r:b4874466 consumed:false 1 
+12-07 21:00:36.172 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.173 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.183 D/InputDispatcher( 1715): Inject key (29328/2000): action=1, f=0x0, d=-1, time=100049967000000
+12-07 21:00:36.183 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.184 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.185 I/HBD     ( 5072): HoneyBoardService onKeyUp r:4b321ecd consumed:false 0 
+12-07 21:00:36.186 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.255 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:36.327 D/InputDispatcher( 1715): Inject key (29333/2000): action=0, f=0x0, d=-1, time=100050111000000
+12-07 21:00:36.327 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.327 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.328 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.329 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.329 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.329 I/HBD     ( 5072): HoneyBoardService onKeyDown r:0ffd31c9 consumed:false 0 
+12-07 21:00:36.330 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.330 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.336 D/InputDispatcher( 1715): Inject key (29333/2000): action=1, f=0x0, d=-1, time=100050120000000
+12-07 21:00:36.336 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.337 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.339 I/HBD     ( 5072): HoneyBoardService onKeyUp r:183db23c consumed:false 0 
+12-07 21:00:36.339 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.405 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:36.488 D/InputDispatcher( 1715): Inject key (29338/2000): action=0, f=0x0, d=-1, time=100050272000000
+12-07 21:00:36.489 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.489 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.490 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.491 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.491 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.492 I/HBD     ( 5072): HoneyBoardService onKeyDown r:0d85b5f1 consumed:false 1 
+12-07 21:00:36.492 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.492 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.494 D/InputDispatcher( 1715): Inject key (29338/2000): action=1, f=0x0, d=-1, time=100050278000000
+12-07 21:00:36.495 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.495 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.496 I/HBD     ( 5072): HoneyBoardService onKeyUp r:5c863ba8 consumed:false 0 
+12-07 21:00:36.497 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.532 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:36.532 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:36.532 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:36.533 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:36.541 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.449, soc:0.3, temperature:29.4, status:2, timestamp:1796657436541, voltage_chg:null}
+12-07 21:00:36.541 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:36.566 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_DEL'
+12-07 21:00:36.641 D/InputDispatcher( 1715): Inject key (29343/2000): action=0, f=0x0, d=-1, time=100050425000000
+12-07 21:00:36.641 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.641 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.642 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.643 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.643 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.643 I/HBD     ( 5072): HoneyBoardService onKeyDown r:797c87f1 consumed:false 0 
+12-07 21:00:36.643 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.644 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.650 D/InputDispatcher( 1715): Inject key (29343/2000): action=1, f=0x0, d=-1, time=100050434000000
+12-07 21:00:36.650 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.651 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.652 I/HBD     ( 5072): HoneyBoardService onKeyUp r:c89c4aef consumed:false 0 
+12-07 21:00:36.653 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.733 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input text Guzarish'
+12-07 21:00:36.814 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.814 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.814 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.815 D/PhoneWindowManagerExt( 1715): interceptKeyTi, metaState=41
+12-07 21:00:36.815 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x41, d=0, 'ca9db15'
+12-07 21:00:36.816 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.816 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.817 I/HBD     ( 5072): HoneyBoardService onKeyDown r:31d9ea5f consumed:false 1 
+12-07 21:00:36.817 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.818 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.824 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.824 D/KeyCombinationManager( 1715): There is no active rule. mDownTimes clear
+12-07 21:00:36.824 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.824 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.825 D/PhoneWindowManagerExt( 1715): interceptKeyTi, metaState=41
+12-07 21:00:36.825 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x41, d=0, 'ca9db15'
+12-07 21:00:36.826 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.826 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.827 I/HBD     ( 5072): HoneyBoardService onKeyDown r:52a8902d consumed:false 1 
+12-07 21:00:36.827 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.828 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.844 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.845 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.845 D/PhoneWindowManagerExt( 1715): interceptKeyTi, metaState=41
+12-07 21:00:36.846 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x41, d=0, 'ca9db15'
+12-07 21:00:36.847 I/HBD     ( 5072): HoneyBoardService onKeyUp r:dd22232e consumed:false 0 
+12-07 21:00:36.847 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:36.847 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.853 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.853 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.854 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.855 I/HBD     ( 5072): HoneyBoardService onKeyUp r:0074a79e consumed:false 0 
+12-07 21:00:36.856 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.862 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.862 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.862 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.863 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.864 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.864 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.864 I/HBD     ( 5072): HoneyBoardService onKeyDown r:ebd33195 consumed:false 0 
+12-07 21:00:36.865 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.865 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.876 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.877 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.878 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.879 I/HBD     ( 5072): HoneyBoardService onKeyUp r:964bd659 consumed:false 1 
+12-07 21:00:36.879 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.885 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.886 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.886 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.887 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.887 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.887 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.888 I/HBD     ( 5072): HoneyBoardService onKeyDown r:eeb40a24 consumed:false 1 
+12-07 21:00:36.888 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.889 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.900 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.900 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.902 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.903 I/HBD     ( 5072): HoneyBoardService onKeyUp r:b52b14a6 consumed:false 1 
+12-07 21:00:36.904 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.905 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.906 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.906 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.908 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.908 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.908 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.909 I/HBD     ( 5072): HoneyBoardService onKeyDown r:ba79e552 consumed:false 1 
+12-07 21:00:36.910 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.910 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.926 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.927 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.928 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.930 I/HBD     ( 5072): HoneyBoardService onKeyUp r:433f449e consumed:false 1 
+12-07 21:00:36.931 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.942 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.943 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.943 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.944 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.945 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.945 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.946 I/HBD     ( 5072): HoneyBoardService onKeyDown r:7174eb55 consumed:false 1 
+12-07 21:00:36.947 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.947 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.958 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.959 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.960 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.961 I/HBD     ( 5072): HoneyBoardService onKeyUp r:8faf090a consumed:false 0 
+12-07 21:00:36.962 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.968 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.968 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.969 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.970 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.971 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.971 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.972 I/HBD     ( 5072): HoneyBoardService onKeyDown r:a0423ad4 consumed:false 1 
+12-07 21:00:36.972 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.973 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:36.984 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.985 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.986 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.987 I/HBD     ( 5072): HoneyBoardService onKeyUp r:fa82b48b consumed:false 0 
+12-07 21:00:36.988 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:36.994 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:36.995 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:36.995 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:36.997 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:36.998 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:36.998 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:36.998 I/HBD     ( 5072): HoneyBoardService onKeyDown r:6afecd1e consumed:false 1 
+12-07 21:00:36.999 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:36.999 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:37.001 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:37.002 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:37.003 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:37.005 I/HBD     ( 5072): HoneyBoardService onKeyUp r:0692ee05 consumed:false 0 
+12-07 21:00:37.005 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:37.007 D/InputDispatcher( 1715): Inject key (29349/2000): action=0, f=0x0, d=-1, time=100050598201937
+12-07 21:00:37.008 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:37.008 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:37.009 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:37.010 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:37.010 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:37.011 I/HBD     ( 5072): HoneyBoardService onKeyDown r:1d002d2b consumed:false 1 
+12-07 21:00:37.012 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:37.012 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:37.032 D/InputDispatcher( 1715): Inject key (29349/2000): action=1, f=0x0, d=-1, time=100050598201937
+12-07 21:00:37.033 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:37.035 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:37.036 I/HBD     ( 5072): HoneyBoardService onKeyUp r:1995ec88 consumed:false 1 
+12-07 21:00:37.037 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:37.073 D/PowerManagerService( 1715): UserActivityStateListenerState: 0
+12-07 21:00:37.105 I/VRI[PythonActivity]@164a69c(28432): call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[PythonActivity]@164a69c
+12-07 21:00:37.118 I/SurfaceFlinger( 1414): [VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_28432#25270] setFrameRateCategory: NoPreference
+12-07 21:00:37.120 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:37.509 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:input keyevent KEYCODE_ENTER'
+12-07 21:00:37.534 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:37.534 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:37.534 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:37.534 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:37.538 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.925, current:1.397, soc:0.3, temperature:29.4, status:2, timestamp:1796657437537, voltage_chg:null}
+12-07 21:00:37.538 E/MBB-NETD( 1341): getTotalDataUsage: Error while reading mMacTotalDataMap map!!
+12-07 21:00:37.538 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:37.538 D/SemWifiTrafficPoller( 1715): getSoftApTotalTrafficInBytes:1
+12-07 21:00:37.581 D/InputDispatcher( 1715): Inject key (29354/2000): action=0, f=0x0, d=-1, time=100051365000000
+12-07 21:00:37.583 D/SingleKeyGesture( 1715): interceptKeyDown, info : KeyCode=KEYCODE_UNKNOWN, size=0
+12-07 21:00:37.583 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:37.583 D/PowerManagerService( 1715): [api] userActivityFromNative : button displayId=0 eventTime=100051365
+12-07 21:00:37.585 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x0 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:37.585 I/HBD     ( 5072): e resetMotionDetector: reason=onKeyDown 
+12-07 21:00:37.585 I/HBD     ( 5072): d skip onKeyDown as physical keyboard not connected 
+12-07 21:00:37.586 I/HBD     ( 5072): HoneyBoardService onKeyDown r:6a1729c9 consumed:false 1 
+12-07 21:00:37.586 I/HBD     ( 5072): e onUpdateEditorToolType was called with unKnown motion event. 
+12-07 21:00:37.586 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 0
+12-07 21:00:37.592 D/InputDispatcher( 1715): Inject key (29354/2000): action=1, f=0x0, d=-1, time=100051376000000
+12-07 21:00:37.593 D/PhoneWindowManager( 1715): interceptKeyTq interceptKeyResult=1
+12-07 21:00:37.594 I/InputDispatcher( 1715): Delivering key to (28432): action: 0x1 (0), f=0x0, m=0x0, d=0, 'ca9db15'
+12-07 21:00:37.595 I/HBD     ( 5072): HoneyBoardService onKeyUp r:bf86731c consumed:false 1 
+12-07 21:00:37.596 I/VRI[PythonActivity]@164a69c(28432): ViewPostIme key 1
+12-07 21:00:37.853 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:38.008 D/Am      ( 2480): Sardevice : isEnabled: false, deviceId: 65539, slot: 0, extId: 0
+12-07 21:00:38.010 D/MotionRecognitionService( 1715): [SAR] controlSARDevice ++ off, extID:ID(0:10003), maskedID(10003), slot 0
+12-07 21:00:38.010 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor disable[ CH0 : 0 , CH1 : 1] (SX9385 Grip sensor)
+12-07 21:00:38.010 I/MotionRecognitionService( 1715): [SAR] PROX disable, slot = 0, mEnabledSlot: 0
+12-07 21:00:38.011 I/SensorsGrip( 1381): [grip_sensor] enable: GripSensor: enable handle = 11 en = 0
+12-07 21:00:38.012 E/SensorsGrip( 1381): [grip_sensor] enable: mEnabled : 0, first_grip_event : 1
+12-07 21:00:38.013 D/SensorManager( 1715): unregisterListener :: com.samsung.android.gesture.MotionRecognitionSAR$GripSensorWrapper$1@b80fce6
+12-07 21:00:38.013 I/MotionRecognitionService( 1715): [SAR] disable (SX9385 Grip sensor)
+12-07 21:00:38.013 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor disable[ CH0 : 0 , CH1 : 0] (SX9385 Grip sensor)
+12-07 21:00:38.013 I/MotionRecognitionService( 1715): [SAR] callSARDeviceID Off : GRIP : PROX : GRIP2CH
+12-07 21:00:38.013 I/MotionRecognitionService( 1715): [SAR] callSARDeviceID IDs(10003 -> 0) , Active IDs(10003 -> 0) 
+12-07 21:00:38.013 D/MotionRecognitionService( 1715): [SAR] controlSARDevice -- 
+12-07 21:00:38.030 D/SatelliteController( 2480): isCarrierRoamingNtnEligible: satellite access is not allowed
+12-07 21:00:38.030 D/SatelliteController( 2480): evaluateCarrierRoamingNtnEligibilityChange: isCarrierRoamingNtnEligible=false
+12-07 21:00:38.030 E/SatelliteController( 2480): notifyNtnEligibility: mSatellitePhone is null
+12-07 21:00:38.030 V/SatelliteController( 2480): getWwanIsInService: return true
+12-07 21:00:38.030 D/SatelliteController( 2480): handleServiceStateForSatelliteConnectionViaCarrier: resetCarrierRoamingSatelliteModeParams: device is connected to terrestrial service or radio is off
+12-07 21:00:38.030 V/SatelliteController( 2480): getWwanIsInService: return true
+12-07 21:00:38.030 D/SatelliteController( 2480): handleServiceStateForSatelliteConnectionViaCarrier: clearing  current satellite per plmn configs for subId: 2
+12-07 21:00:38.030 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.030 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.030 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.030 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.031 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.031 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.031 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.031 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.031 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.032 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.032 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.032 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.032 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.033 D/SemWifiService( 1715): onServiceStateChanged : state - 0, dataNetworkType : 20
+12-07 21:00:38.033 D/SatelliteController( 2480): updateLastNotifiedNtnModeAndNotify: subId=2 initialized=true lastNotifiedNtnMode=false lastNotifiedNtnModePhone=false currNtnMode=false
+12-07 21:00:38.033 D/SatelliteController( 2480): updateLastNotifiedNtnModeAndNotify: not in NTN mode, clear per plmn configs
+12-07 21:00:38.033 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:38.033 D/SLocation( 1715): CellLocationManager - onServiceStateChanged 0
+12-07 21:00:38.033 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.033 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.034 W/Settings( 1715): Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-07 21:00:38.034 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.034 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.035 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.035 D/PhoneInterfaceManager( 2480): getAllCellInfo: package=android, uid=1000
+12-07 21:00:38.035 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.035 D/SemWifiApServiceImpl( 1715): onServiceStateChanged : 0dataNetworkType : 20,isUsingNonTerrestrialNetwork:false
+12-07 21:00:38.035 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.035 D/SemWifiApServiceImpl( 1715): serviceState.getNrFrequencyRange=1 / mPrev5GNewRadioState=2
+12-07 21:00:38.035 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.035 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.036 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.036 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.036 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.036 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.036 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.037 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.037 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.037 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.037 I/VolteServiceModule( 2813): onServiceStateChanged({mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false})
+12-07 21:00:38.037 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.037 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.037 I/VolteServiceModule( 2813): mIsLteEpsOnlyAttached(1):true
+12-07 21:00:38.037 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.037 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.037 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.037 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.037 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.038 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.038 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.038 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.038 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.038 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.038 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.038 D/SatelliteController( 2480): isUsingNonTerrestrialNetworkViaCarrier: subId=2 isUsingNtn=false
+12-07 21:00:38.038 D/SatelliteController( 2480): isUsingNonTerrestrialNetworkViaCarrier: phone is null for subId=-1
+12-07 21:00:38.039 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.039 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.039 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.039 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.040 D/GlobalActionsDialogLite( 2661): Service changed before actions created
+12-07 21:00:38.040 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.040 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.041 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.041 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.042 I/TelephonyCallbackForPdnController<0>( 2813): emcbsIndication: SUPPORTED, mobileDataNetworkType: 20
+12-07 21:00:38.043 I/NetworkUtil( 2813): Network Cap check : INTERNET : true
+12-07 21:00:38.043 I/NetworkUtil( 2813): isConnected = true isCellularOnly : true
+12-07 21:00:38.043 I/EPDG-0  ( 2649): [NetChangeController] getVoPS, NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0
+12-07 21:00:38.043 I/VolteServiceModule( 2813): onServiceStateChanged({mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false})
+12-07 21:00:38.043 I/VolteServiceModule( 2813): mIsLteEpsOnlyAttached(0):true
+12-07 21:00:38.043 I/EPDG-0  ( 2649): [NetChangeController] WWAN Voice[regi:1, roaming:0], WWAN Data[regi:0 rat:20 roaming:false], Ntn [feature:false isUsingNtn:false]
+12-07 21:00:38.043 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.043 I/TelephonyCallbackForPdnController<0>( 2813): onServiceStateChanged: state={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}Changed=AvailableServices:[2, 6]=>[2, 6]
+12-07 21:00:38.043 I/PdnController<0>( 2813): notifyDataConnectionState
+12-07 21:00:38.044 I/PdnController<0>( 2813): initialize PendedEPDGWeakSignal flag
+12-07 21:00:38.044 I/PdnController<0>( 2813): setPendedEPDGWeakSignal
+12-07 21:00:38.044 I/PdnController<0>( 2813): notifyDataConnectionState: needNotify=true networkType=20 isEpdgConnected=false dataNetType=20=>20 dataRegState=0=>0
+12-07 21:00:38.044 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10072, callingPid: 8139, resultForFine: DENIED_HARD
+12-07 21:00:38.044 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10072, callingPid: 8139, resultForCoarse: DENIED_HARD
+12-07 21:00:38.045 I/RegiMgr-Handler<0>( 2813): onDataConnectionStateChanged(): networkType [NR], isWifiConnected [false]
+12-07 21:00:38.045 E/#IMSREGI( 2813): (0, RJIL_IN) [NR] LATCH(DataConnect changed) : 168134.178s
+12-07 21:00:38.045 W/NSLocationMonitor( 1715): onServiceStateChanged, state=0 / channel=156750
+12-07 21:00:38.045 I/RegiMgr-Handler( 2813): handleMessage: EVENT_NETWORK_TYPE
+12-07 21:00:38.045 I/RegiMgr-NetEvtCtr<0>( 2813): onNetworkChanged: suspendByIrat=false
+12-07 21:00:38.045 I/NSLocationMonitor( 1715): networkType[20]=NR / nrState=false
+12-07 21:00:38.045 I/NetworkState( 2813): setAllCellInfo : Cleared by null set !!!!
+12-07 21:00:38.045 W/NSLocationMonitor( 1715): onServiceStateChanged, state=0 / channel=156750
+12-07 21:00:38.045 I/NSLocationMonitor( 1715): networkType[20]=NR / nrState=false
+12-07 21:00:38.045 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1445 android.content.Context.sendBroadcastMultiplePermissions:2808 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:62 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 
+12-07 21:00:38.046 I/TelephonyManagerWrapper<0>( 2813): getRilSimOperator: ETC
+12-07 21:00:38.046 I/SimManager<0>( 2813): hasIsim: [true]
+12-07 21:00:38.046 I/SimManager<0>( 2813): mSimState:LOADED, mIsimLoaded:true, hasIsim():true
+12-07 21:00:38.046 W/NetworkManager_FLP(16930): updateServiceStateChanged, serviceState=0 / isRegistered=true / channel=156750 / networkTypeName=NR / nr=false
+12-07 21:00:38.046 I/EPDG-0  ( 2649): [NetChangeController] getIsRssiDisabledForProfiling: returning: false
+12-07 21:00:38.047 I/RegiMgr<0>( 2813): updatePani RegisterTask[0][mProfile=RJIL VoLTE, mRegistrationRat=20, mPdnType=11, mState=REGISTERED, mObject=UserAgent - :
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  total records=24047
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[0]: time=12-07 20:57:35.498 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[1]: time=12-07 20:57:35.501 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[2]: time=12-07 20:57:47.093 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[3]: time=12-07 20:57:47.093 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[4]: time=12-07 20:57:47.095 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[5]: time=12-07 20:58:06.063 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[6]: time=12-07 20:58:06.063 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[7]: time=12-07 20:58:06.065 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[8]: time=12-07 20:58:31.213 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[9]: time=12-07 20:58:31.215 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[10]: time=12-07 20:58:31.215 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[11]: time=12-07 20:58:34.607 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[12]: time=12-07 20:58:34.609 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[13]: time=12-07 20:58:34.610 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[14]: time=12-07 20:59:48.781 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[15]: time=12-07 20:59:48.781 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[16]: time=12-07 20:59:48.784 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[17]: time=12-07 21:00:01.639 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[18]: time=12-07 21:00:01.639 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813):  rec[19]: time=12-07 21:00:01.652 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.047 I/RegiMgr<0>( 2813): curState=RegisteredState
+12-07 21:00:38.047 I/RegiMgr<0>( 2813): , mReason=, mPcscfHostname=null, mDeregiReason=41]
+12-07 21:00:38.047 I/EPDG-0  ( 2649): [SettingManager] getVoWifiPreference, 1
+12-07 21:00:38.047 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.047 W/NetworkManager_FLP(16930): updateServiceStateChanged, serviceState=0 / isRegistered=true / channel=156750 / networkTypeName=NR / nr=false
+12-07 21:00:38.047 I/ImsCallSessionManager( 2813): onDataConnectionStateChanged(): networkType [NR]isWifiConnected [false], phoneId [0]
+12-07 21:00:38.047 I/TelephonyCallbackForPdnController<0>( 2813): notifySnapshotState: snapshotState=0 old=0
+12-07 21:00:38.048 I/ImsIconManager<0>( 2813): onServiceStateChanged: {mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}
+12-07 21:00:38.048 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:91 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.048 I/ImsIconManager<0>( 2813): isSeparatedVo5gIcon oldCellularNetworkType :20 , newCellularNetworkType :20
+12-07 21:00:38.048 I/PaniGenerator<0>( 2813): generate: subId=2, network=20, pdn=11
+12-07 21:00:38.048 I/PaniGenerator<0>( 2813): generate: network=20, fallbackPlmn=405874
+12-07 21:00:38.048 I/PdnController<0>( 2813): getAllCellInfo mNeedCellLocationUpdate : true
+12-07 21:00:38.049 D/SemWifiService( 1715): received: android.intent.action.SERVICE_STATE
+12-07 21:00:38.050 D/CcncManager( 1715): onReceive - ACTION_SERVICE_STATE_CHANGED
+12-07 21:00:38.050 I/PdnController<0>( 2813): get latest cellInfo and store, subId = 2
+12-07 21:00:38.050 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.050 I/PaniGenerator( 2813): generate: change to NW PLMN(405867)
+12-07 21:00:38.050 I/PaniGenerator( 2813): NR Access Type FDD
+12-07 21:00:38.053 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:120 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.055 I/UserAgent<0>( 2813): updatePani
+12-07 21:00:38.055 I/EPDG-0  ( 2649): [NetChangeController] voiceNetType: 20 mActiveVoiceRat: 20
+12-07 21:00:38.055 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.055 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:143 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.056 I/SECIMSJ ( 2813): [5245]> 140
+12-07 21:00:38.056 I/StackIF ( 2813): updateRat: 24581 network: 20
+12-07 21:00:38.057 I/[IMS6.0]( 2813): IMS_onResponse()
+12-07 21:00:38.058 I/StackIF ( 2813): processMessage 2
+12-07 21:00:38.058 I/StackIF ( 2813): Processing Response
+12-07 21:00:38.058 I/EPDG-0  ( 2649): [NetChangeController] onNetworkStatusChanged, mCellularAvailable = true
+12-07 21:00:38.058 I/SECIMSJ ( 2813): [5245]< 600
+12-07 21:00:38.058 I/StackIF ( 2813): processResponse: reqId 600
+12-07 21:00:38.058 I/StackIF ( 2813): processResponse: handle 24581 result 0 reason 0
+12-07 21:00:38.059 I/GeolocationCon( 2813): handleMessage : what = SERVICE_STATE_CHANGED
+12-07 21:00:38.059 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.059 D/MULTISIM-PROD-REPO( 2661): onReceive() - action = android.intent.action.SERVICE_STATE
+12-07 21:00:38.059 I/ActivityManager( 1715): Changes in 10279 19 to 11, 0 to 384
+12-07 21:00:38.059 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.059 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.059 I/GeolocationCon( 2813): profile is null
+12-07 21:00:38.061 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.061 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.061 D/CellBroadcastReceiver(27267): onReceive Intent { act=android.intent.action.SERVICE_STATE flg=0x1000010 xflg=0x4 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-07 21:00:38.062 I/SECIMSJ ( 2813): [5246]> 80
+12-07 21:00:38.062 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.062 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.063 I/[IMS6.0]( 2813): IMS_onResponse()
+12-07 21:00:38.063 I/StackIF ( 2813): processMessage 2
+12-07 21:00:38.063 I/StackIF ( 2813): Processing Response
+12-07 21:00:38.063 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.063 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.063 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.063 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.064 D/CellBroadcastReceiver(27267): onServiceStateChanged, ss: 0 subId: 2
+12-07 21:00:38.064 D/CellBroadcastReceiver(27267): networkOperator: 405867
+12-07 21:00:38.064 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.065 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.065 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.065 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.065 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.065 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.065 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.066 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.066 D/FaceWidgetPagesController( 2661): onRefreshCarrierInfo()
+12-07 21:00:38.066 D/CellBroadcastReceiver(27267): isNetworkRoaming: false, ss: 0, networkOperator: 405867, simOperator: 405856, isReallyRoaming: false, flag: true
+12-07 21:00:38.066 D/CellBroadcastReceiver(27267): Final roamingOperator: 
+12-07 21:00:38.066 D/CellBroadcastReceiver(27267): mockmodem is running? = false
+12-07 21:00:38.067 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.067 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.067 D/CellBroadcastReceiver(27267): update supported roaming operator as 
+12-07 21:00:38.067 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.067 D/MULTISIM-PROD-REPO( 2661): HANDLE_MSG(2000)
+12-07 21:00:38.067 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.067 I/SECIMSJ ( 2813): [5246]< 602
+12-07 21:00:38.068 I/StackIF ( 2813): processResponse: reqId 602
+12-07 21:00:38.068 I/StackIF ( 2813): processResponse: handle 24581 result 0 reason 0
+12-07 21:00:38.069 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.069 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.069 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.069 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.069 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.069 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.069 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.070 D/FaceWidgetClockRoamManager( 2661): isNetworkRoamingState id=2
+12-07 21:00:38.070 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.070 D/FaceWidgetClockRoamManager( 2661): isNetworkRoamingState false
+12-07 21:00:38.070 D/FaceWidgetClockRoamManager( 2661): onRefreshCarrierInfo(pre, now): false, false
+12-07 21:00:38.070 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.070 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.070 D/FaceWidgetClockPage( 2661): onRefreshCarrierInfo : isChanged false mIsRoaming false
+12-07 21:00:38.070 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.070 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.070 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.071 I/Telecom ( 1715): SamsungTelecomServiceImpl : isInCall - callingPackage : com.android.systemui / callingUser : UserHandle{0} / hasCrossUserAccess : true
+12-07 21:00:38.071 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:38.071 D/CarrierTextController( 2661): info.location: Keyguard, info.carrierText: Jio True5G | Jio, info.carrierTextShort: Jio True5G | Jio
+12-07 21:00:38.072 D/CarrierTextController( 2661): info.location: null, info.carrierText: Jio True5G | Jio, info.carrierTextShort: Jio True5G | Jio
+12-07 21:00:38.072 D/AiAgentEffect( 2661): onPrivacyItemsChanged privacyItems.size = 0
+12-07 21:00:38.072 D/AiAgentEffect( 2661): onPrivacyItemsChanged privacyItems isEmpty or found item is null
+12-07 21:00:38.072 I/ActivityManager( 1715): Changes in 10279 11 to 19, 384 to 0
+12-07 21:00:38.073 I/GeolocationCon<0>( 2813): onNetworkCountryIsoChanged: mCountryIso = in, iso = in
+12-07 21:00:38.075 D/ShadeCarrierGroup( 2661): handleUpdateCarrierInfo [Jio True5G | Jio] isLatin=false
+12-07 21:00:38.078 V/PhoneGlobals( 2480): handleServiceStateChanged
+12-07 21:00:38.079 D/NotificationMgr( 2480): updateNetworkSelection, Use Samsung codes instead of AOSP codes
+12-07 21:00:38.079 V/PhoneGlobals( 2480): subId=-1, mDefaultDataSubId=2, ss roaming=false
+12-07 21:00:38.079 I/Telephony( 2480): TelecomAccountRegistry$TelecomAccountTelephonyCallback: TelecomAccountRegistry: onServiceStateChanged: newState=0, mServiceState=0
+12-07 21:00:38.081 I/Telephony( 2480): TelecomAccountRegistry$AccountEntry: isRttCurrentlySupported -- regular acct,, hasVoiceAvailability: true, isRttSupported: false, alwaysAllowWhileRoaming: false, isRoaming: false, isOnWfc: false
+12-07 21:00:38.081 V/PhoneGlobals( 2480): handleServiceStateChanged
+12-07 21:00:38.081 D/NotificationMgr( 2480): updateNetworkSelection, Use Samsung codes instead of AOSP codes
+12-07 21:00:38.081 V/PhoneGlobals( 2480): subId=2, mDefaultDataSubId=2, ss roaming=false
+12-07 21:00:38.082 D/PhoneRestrictionPolicy( 1715): isOperationAllowed >>> slotNum: 0 function: 1
+12-07 21:00:38.085 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:38.085 V/PhoneGlobals( 2480): updateDataRoamingStatus
+12-07 21:00:38.085 V/PhoneGlobals( 2480): updateDataRoamingStatus dataAllowed=true, disallowReasons=[], dataIsNowRoaming=false, RoamingNumeric=405867, CallingReason=3
+12-07 21:00:38.090 I/SecNotificationsQSContainerController( 2661): setQsConstraints headerHeight - 168
+12-07 21:00:38.092 W/View    ( 2661): requestLayout() improperly called by com.android.systemui.qs.QSTouchAwareFrameLayout{7a4985f V.E...... ......ID 0,168-1080,2340 #7e0a0a7f com.android.systemui:id/qs_frame} during layout: running second layout pass
+12-07 21:00:38.377 D/io_stats(  563): !@   8,0 r 6206016 119280747 w 2468432 44465420 d 378196 37667088 f 195786 168390 iot 5157100 0 th 0 0 0 pt 0 inp 0 0 100052.162
+12-07 21:00:38.378 D/io_stats(  563): !@ Write_top(KB): m.android.phone(2480) 12 kworker/u16:8(17039) 12 .sec.imsservice(2813) 8
+12-07 21:00:38.524 D/PowerManagerService( 1715): [api] setMasterBrightnessLimit : lowerLimit : -1  upperLimit : 665  brightnessLimitPeriod : 200 (uid: 1000 pid: 4753)
+12-07 21:00:38.524 D/BrightnessLimitController( 1715): MB_LIMIT set BrightnessLimit immediately
+12-07 21:00:38.526 D/Am      ( 2480): Sardevice : isEnabled: true, deviceId: 65539, slot: 0, extId: 0
+12-07 21:00:38.528 D/MotionRecognitionService( 1715): [SAR] controlSARDevice ++ on, extID:ID(0:10003), maskedID(10003), slot 0
+12-07 21:00:38.528 I/MotionRecognitionService( 1715): [SAR] enable (SX9385 Grip sensor)
+12-07 21:00:38.529 D/SensorService( 1715): [GripSensor] ++ setGripThdWithMCC  (65560)
+12-07 21:00:38.530 D/SensorService( 1715): GripSensor: MCC Path does not exist 
+12-07 21:00:38.531 I/SensorsGrip( 1381): [grip_sensor] enable: GripSensor: enable handle = 11 en = 1
+12-07 21:00:38.535 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:38.535 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:38.535 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:38.535 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:38.535 I/SensorsGrip( 1381): [grip_sensor] readEvents: GripSensor: grip 1ch data = RELEASE
+12-07 21:00:38.536 I/SensorsGrip( 1381): [grip_sensor] readEvents: GripSensor: grip 2ch data = RELEASE
+12-07 21:00:38.540 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.926, current:1.518, soc:0.3, temperature:29.4, status:2, timestamp:1796657438540, voltage_chg:null}
+12-07 21:00:38.540 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:38.550 D/CcncManager( 1715): CMD_UPDATE_DEVICE_INFO_AND_STATUS
+12-07 21:00:38.553 D/CcncManager( 1715): getKnoxMode - restrictions not found: default_b2c
+12-07 21:00:38.564 E/SensorsGrip( 1381): [grip_sensor] enable: mEnabled : 1, first_grip_event : 1
+12-07 21:00:38.565 D/SensorManager( 1715): registerListener :: 16777227, SX9385 Grip sensor, 200000, 0, com.samsung.android.gesture.MotionRecognitionSAR$GripSensorWrapper$1@b80fce6
+12-07 21:00:38.565 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor enable [ CH0 : 1 , CH1 : 0] (SX9385 Grip sensor)
+12-07 21:00:38.565 I/MotionRecognitionService( 1715): [SAR] PROX enable, slot = 0, mEnabledSlot: 0
+12-07 21:00:38.565 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor enable [ CH0 : 1 , CH1 : 1] (SX9385 Grip sensor)
+12-07 21:00:38.565 I/MotionRecognitionService( 1715): [SAR] callSARDeviceID On : GRIP : PROX : GRIP2CH
+12-07 21:00:38.565 I/MotionRecognitionService( 1715): [SAR] callSARDeviceID IDs(0 -> 10003) , Active IDs(0 -> 10003) 
+12-07 21:00:38.565 D/MotionRecognitionService( 1715): [SAR] controlSARDevice -- 
+12-07 21:00:38.569 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor onSensorChanged : 5.0 , 5.0 , 0.0 , 0.0 , 0.0
+12-07 21:00:38.569 I/MotionRecognitionService( 1715): [SAR] SX9385 Grip sensor onSensorChanged : 5.0 , 5.0 , 0.0 , 0.0 , 0.0
+12-07 21:00:38.572 D/SatelliteController( 2480): isCarrierRoamingNtnEligible: satellite access is not allowed
+12-07 21:00:38.573 D/SatelliteController( 2480): evaluateCarrierRoamingNtnEligibilityChange: isCarrierRoamingNtnEligible=false
+12-07 21:00:38.573 E/SatelliteController( 2480): notifyNtnEligibility: mSatellitePhone is null
+12-07 21:00:38.573 V/SatelliteController( 2480): getWwanIsInService: return true
+12-07 21:00:38.573 D/SatelliteController( 2480): handleServiceStateForSatelliteConnectionViaCarrier: resetCarrierRoamingSatelliteModeParams: device is connected to terrestrial service or radio is off
+12-07 21:00:38.573 V/SatelliteController( 2480): getWwanIsInService: return true
+12-07 21:00:38.573 D/SatelliteController( 2480): handleServiceStateForSatelliteConnectionViaCarrier: clearing  current satellite per plmn configs for subId: 2
+12-07 21:00:38.573 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.573 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.573 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.573 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.575 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.575 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.575 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.575 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.575 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.576 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.576 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.576 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.576 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.577 D/SatelliteController( 2480): updateLastNotifiedNtnModeAndNotify: subId=2 initialized=true lastNotifiedNtnMode=false lastNotifiedNtnModePhone=false currNtnMode=false
+12-07 21:00:38.577 D/SatelliteController( 2480): updateLastNotifiedNtnModeAndNotify: not in NTN mode, clear per plmn configs
+12-07 21:00:38.578 D/SemWifiService( 1715): onServiceStateChanged : state - 0, dataNetworkType : 20
+12-07 21:00:38.578 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:38.578 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.578 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.578 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.578 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.578 D/SLocation( 1715): CellLocationManager - onServiceStateChanged 0
+12-07 21:00:38.578 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.578 W/Settings( 1715): Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-07 21:00:38.578 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.578 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.578 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.578 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.579 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.579 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.579 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.579 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.579 D/SemWifiApServiceImpl( 1715): onServiceStateChanged : 0dataNetworkType : 20,isUsingNonTerrestrialNetwork:false
+12-07 21:00:38.579 D/SemWifiApServiceImpl( 1715): serviceState.getNrFrequencyRange=3 / mPrev5GNewRadioState=2
+12-07 21:00:38.579 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.579 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.579 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.579 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.580 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.580 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.580 I/VolteServiceModule( 2813): onServiceStateChanged({mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false})
+12-07 21:00:38.580 I/VolteServiceModule( 2813): mIsLteEpsOnlyAttached(1):true
+12-07 21:00:38.580 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.580 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.580 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.580 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.580 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.580 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.580 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.581 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.581 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.581 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.581 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.581 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.581 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.582 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.582 D/SatelliteController( 2480): isUsingNonTerrestrialNetworkViaCarrier: subId=2 isUsingNtn=false
+12-07 21:00:38.582 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.582 D/SatelliteController( 2480): isUsingNonTerrestrialNetworkViaCarrier: phone is null for subId=-1
+12-07 21:00:38.582 D/GlobalActionsDialogLite( 2661): Service changed before actions created
+12-07 21:00:38.583 I/LocationAccessPolicy( 1715): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.583 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.584 I/LocationAccessPolicy( 1715): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.584 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.585 I/TelephonyCallbackForPdnController<0>( 2813): emcbsIndication: SUPPORTED, mobileDataNetworkType: 20
+12-07 21:00:38.586 I/VolteServiceModule( 2813): onServiceStateChanged({mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false})
+12-07 21:00:38.586 I/EPDG-0  ( 2649): [NetChangeController] getVoPS, NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0
+12-07 21:00:38.586 I/NetworkUtil( 2813): Network Cap check : INTERNET : true
+12-07 21:00:38.586 I/NetworkUtil( 2813): isConnected = true isCellularOnly : true
+12-07 21:00:38.587 I/EPDG-0  ( 2649): [NetChangeController] WWAN Voice[regi:1, roaming:0], WWAN Data[regi:0 rat:20 roaming:false], Ntn [feature:false isUsingNtn:false]
+12-07 21:00:38.587 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.587 I/VolteServiceModule( 2813): mIsLteEpsOnlyAttached(0):true
+12-07 21:00:38.587 I/TelephonyCallbackForPdnController<0>( 2813): onServiceStateChanged: state={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}Changed=AvailableServices:[2, 6]=>[2, 6]
+12-07 21:00:38.587 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10072, callingPid: 8139, resultForFine: DENIED_HARD
+12-07 21:00:38.587 I/PdnController<0>( 2813): notifyDataConnectionState
+12-07 21:00:38.587 I/PdnController<0>( 2813): initialize PendedEPDGWeakSignal flag
+12-07 21:00:38.587 I/PdnController<0>( 2813): setPendedEPDGWeakSignal
+12-07 21:00:38.588 I/PdnController<0>( 2813): notifyDataConnectionState: needNotify=true networkType=20 isEpdgConnected=false dataNetType=20=>20 dataRegState=0=>0
+12-07 21:00:38.588 I/LocationAccessPolicy( 1715): checkLocationPermission - callingUid: 10072, callingPid: 8139, resultForCoarse: DENIED_HARD
+12-07 21:00:38.589 W/NSLocationMonitor( 1715): onServiceStateChanged, state=0 / channel=156750
+12-07 21:00:38.589 I/RegiMgr-Handler<0>( 2813): onDataConnectionStateChanged(): networkType [NR], isWifiConnected [false]
+12-07 21:00:38.589 I/NSLocationMonitor( 1715): networkType[20]=NR / nrState=true
+12-07 21:00:38.589 W/NSLocationMonitor( 1715): onServiceStateChanged, state=0 / channel=156750
+12-07 21:00:38.590 I/NSLocationMonitor( 1715): networkType[20]=NR / nrState=true
+12-07 21:00:38.590 E/#IMSREGI( 2813): (0, RJIL_IN) [NR] LATCH(DataConnect changed) : 168134.723s
+12-07 21:00:38.590 I/RegiMgr-Handler( 2813): handleMessage: EVENT_NETWORK_TYPE
+12-07 21:00:38.590 I/RegiMgr-NetEvtCtr<0>( 2813): onNetworkChanged: suspendByIrat=false
+12-07 21:00:38.590 I/NetworkState( 2813): setAllCellInfo : Cleared by null set !!!!
+12-07 21:00:38.590 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1445 android.content.Context.sendBroadcastMultiplePermissions:2808 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:62 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 
+12-07 21:00:38.591 I/EPDG-0  ( 2649): [NetChangeController] getIsRssiDisabledForProfiling: returning: false
+12-07 21:00:38.591 I/EPDG-0  ( 2649): [SettingManager] getVoWifiPreference, 1
+12-07 21:00:38.591 I/TelephonyManagerWrapper<0>( 2813): getRilSimOperator: ETC
+12-07 21:00:38.591 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.591 I/SimManager<0>( 2813): hasIsim: [true]
+12-07 21:00:38.591 W/NetworkManager_FLP(16930): updateServiceStateChanged, serviceState=0 / isRegistered=true / channel=156750 / networkTypeName=NR / nr=true
+12-07 21:00:38.591 I/SimManager<0>( 2813): mSimState:LOADED, mIsimLoaded:true, hasIsim():true
+12-07 21:00:38.592 W/NetworkManager_FLP(16930): updateServiceStateChanged, serviceState=0 / isRegistered=true / channel=156750 / networkTypeName=NR / nr=true
+12-07 21:00:38.593 I/ImsCallSessionManager( 2813): onDataConnectionStateChanged(): networkType [NR]isWifiConnected [false], phoneId [0]
+12-07 21:00:38.593 I/TelephonyCallbackForPdnController<0>( 2813): notifySnapshotState: snapshotState=0 old=0
+12-07 21:00:38.593 I/RegiMgr<0>( 2813): updatePani RegisterTask[0][mProfile=RJIL VoLTE, mRegistrationRat=20, mPdnType=11, mState=REGISTERED, mObject=UserAgent - :
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  total records=24050
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[0]: time=12-07 20:57:47.093 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[1]: time=12-07 20:57:47.095 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[2]: time=12-07 20:58:06.063 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[3]: time=12-07 20:58:06.063 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[4]: time=12-07 20:58:06.065 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[5]: time=12-07 20:58:31.213 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[6]: time=12-07 20:58:31.215 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[7]: time=12-07 20:58:31.215 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[8]: time=12-07 20:58:34.607 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[9]: time=12-07 20:58:34.609 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[10]: time=12-07 20:58:34.610 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[11]: time=12-07 20:59:48.781 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[12]: time=12-07 20:59:48.781 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[13]: time=12-07 20:59:48.784 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[14]: time=12-07 21:00:01.639 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[15]: time=12-07 21:00:01.639 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[16]: time=12-07 21:00:01.652 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[17]: time=12-07 21:00:38.056 processed=ReadyState org=RegisteredState dest=<null> what=34(0x22)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[18]: time=12-07 21:00:38.062 processed=ReadyState org=RegisteredState dest=<null> what=50(0x32)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813):  rec[19]: time=12-07 21:00:38.062 processed=RegisteredState org=RegisteredState dest=<null> what=2000(0x7d0)
+12-07 21:00:38.593 I/RegiMgr<0>( 2813): curState=RegisteredState
+12-07 21:00:38.593 I/RegiMgr<0>( 2813): , mReason=, mPcscfHostname=null, mDeregiReason=41]
+12-07 21:00:38.593 I/ImsIconManager<0>( 2813): onServiceStateChanged: {mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=156750, duplexMode()=1, mCellBandwidths=[10000, 100000], mOperatorAlphaLong=Jio True5G, mOperatorAlphaShort=Jio True5G, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=20(NR_SA), getRilDataRadioTechnology=20(NR_SA), mCssIndicator=unsupported, NonCellular=false, Snap=0, PsOnly=true, OptRadioTech=0, MsimSubmode=0, IsVoiceCallAvailable=true, mIsEmergencyOnly=false, isUsingCarrierAggregation=true, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=IWLAN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=NR rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityNr:{ mPci = [****] mTac = [****] mNrArfcn = [****] mBands = [28] mMcc = 405 mMnc = 867 mNci = [****] mAlphaLong = Jio True5G mAlphaShort = Jio True5G mAdditionalPlmns = {} } voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 NrVopsSupportInfo :  mVopsSupport = 1 mEmcSupport = 1 mEmfSupport = 0 } nrState=**** rRplmn=405867 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL satelliteTechnology=NT_RADIO_TECHNOLOGY_UNKNOWN}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=Jio True5G, mOperatorAlphaShortRaw=Jio True5G, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}
+12-07 21:00:38.594 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:91 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.594 I/ImsIconManager<0>( 2813): isSeparatedVo5gIcon oldCellularNetworkType :20 , newCellularNetworkType :20
+12-07 21:00:38.594 I/PaniGenerator<0>( 2813): generate: subId=2, network=20, pdn=11
+12-07 21:00:38.594 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.594 I/PaniGenerator<0>( 2813): generate: network=20, fallbackPlmn=405874
+12-07 21:00:38.594 I/PdnController<0>( 2813): getAllCellInfo mNeedCellLocationUpdate : true
+12-07 21:00:38.595 I/PdnController<0>( 2813): get latest cellInfo and store, subId = 2
+12-07 21:00:38.595 I/PaniGenerator( 2813): generate: change to NW PLMN(405867)
+12-07 21:00:38.595 D/SemWifiService( 1715): received: android.intent.action.SERVICE_STATE
+12-07 21:00:38.596 I/PaniGenerator( 2813): NR Access Type FDD
+12-07 21:00:38.596 D/CcncManager( 1715): onReceive - ACTION_SERVICE_STATE_CHANGED
+12-07 21:00:38.599 I/EPDG-0  ( 2649): [NetChangeController] voiceNetType: 20 mActiveVoiceRat: 20
+12-07 21:00:38.600 I/EPDG-0  ( 2649): [Subscription] isAirplaneMode, result=false
+12-07 21:00:38.601 I/UserAgent<0>( 2813): updatePani
+12-07 21:00:38.602 I/SECIMSJ ( 2813): [5247]> 140
+12-07 21:00:38.602 I/StackIF ( 2813): updateRat: 24581 network: 20
+12-07 21:00:38.602 I/SECIMSJ ( 2813): [5248]> 80
+12-07 21:00:38.602 I/[IMS6.0]( 2813): IMS_onResponse()
+12-07 21:00:38.602 I/StackIF ( 2813): processMessage 2
+12-07 21:00:38.603 I/StackIF ( 2813): Processing Response
+12-07 21:00:38.603 I/SECIMSJ ( 2813): [5247]< 600
+12-07 21:00:38.603 I/StackIF ( 2813): processResponse: reqId 600
+12-07 21:00:38.603 I/EPDG-0  ( 2649): [NetChangeController] onNetworkStatusChanged, mCellularAvailable = true
+12-07 21:00:38.603 I/StackIF ( 2813): processResponse: handle 24581 result 0 reason 0
+12-07 21:00:38.603 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:120 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.603 I/[IMS6.0]( 2813): IMS_onResponse()
+12-07 21:00:38.603 I/StackIF ( 2813): processMessage 2
+12-07 21:00:38.603 I/GeolocationCon( 2813): handleMessage : what = SERVICE_STATE_CHANGED
+12-07 21:00:38.603 I/StackIF ( 2813): Processing Response
+12-07 21:00:38.604 I/SECIMSJ ( 2813): [5248]< 602
+12-07 21:00:38.604 I/StackIF ( 2813): processResponse: reqId 602
+12-07 21:00:38.604 I/StackIF ( 2813): processResponse: handle 24581 result 0 reason 0
+12-07 21:00:38.604 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.604 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.604 I/GeolocationCon( 2813): matchTimingReqLocation ,match=0, timing=4
+12-07 21:00:38.604 I/GeolocationCon( 2813): profile is null
+12-07 21:00:38.605 I/GeolocationCon<0>( 2813): onNetworkCountryIsoChanged: mCountryIso = in, iso = in
+12-07 21:00:38.606 W/ContextImpl( 1715): Calling a method in the system process without a qualified user: android.app.ContextImpl.sendBroadcastMultiplePermissions:1478 com.android.server.TelephonyRegistry.broadcastServiceStateChanged:143 com.android.server.TelephonyRegistry.notifyServiceStateForPhoneId:183 com.android.internal.telephony.ITelephonyRegistry$Stub.onTransact:683 android.os.Binder.execTransactInternal:1405 
+12-07 21:00:38.609 D/MULTISIM-PROD-REPO( 2661): onReceive() - action = android.intent.action.SERVICE_STATE
+12-07 21:00:38.610 D/MULTISIM-PROD-REPO( 2661): HANDLE_MSG(2000)
+12-07 21:00:38.610 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.610 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.610 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.610 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.611 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.611 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.611 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.612 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.612 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.612 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.613 D/CarrierTextController( 2661): carrierTextForSimState(2)-(order: 0) : Jio True5G | Jio, Jio True5G | Jio
+12-07 21:00:38.613 I/ActivityManager( 1715): Changes in 10279 19 to 11, 0 to 384
+12-07 21:00:38.613 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:38.613 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.613 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.613 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.614 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:38.614 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:38.614 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.614 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.614 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:38.614 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:38.614 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:38.614 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:38.614 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:38.614 D/CarrierTextController( 2661): setCarrierText : Jio True5G | Jio, Jio True5G | Jio allSimsMissing : false anySimReady : true
+12-07 21:00:38.614 D/CellBroadcastReceiver(27267): onReceive Intent { act=android.intent.action.SERVICE_STATE flg=0x1000010 xflg=0x4 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-07 21:00:38.615 D/FaceWidgetPagesController( 2661): onRefreshCarrierInfo()
+12-07 21:00:38.615 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:38.615 D/CellBroadcastReceiver(27267): onServiceStateChanged, ss: 0 subId: 2
+12-07 21:00:38.615 D/CellBroadcastReceiver(27267): networkOperator: 405867
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.616 D/CellBroadcastReceiver(27267): isNetworkRoaming: false, ss: 0, networkOperator: 405867, simOperator: 405856, isReallyRoaming: false, flag: true
+12-07 21:00:38.616 D/CellBroadcastReceiver(27267): Final roamingOperator: 
+12-07 21:00:38.616 D/CellBroadcastReceiver(27267): mockmodem is running? = false
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): com.android.systemui is aware of fine but the app-ops permission is specifically denied.
+12-07 21:00:38.616 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForFine: DENIED_SOFT
+12-07 21:00:38.617 D/CellBroadcastReceiver(27267): update supported roaming operator as 
+12-07 21:00:38.617 I/LocationAccessPolicy( 2480): com.android.systemui is aware of coarse but the app-ops permission is specifically denied.
+12-07 21:00:38.617 I/LocationAccessPolicy( 2480): checkLocationPermission - callingUid: 10063, callingPid: 2661, resultForCoarse: DENIED_SOFT
+12-07 21:00:38.619 D/FaceWidgetClockRoamManager( 2661): isNetworkRoamingState id=2
+12-07 21:00:38.619 D/FaceWidgetClockRoamManager( 2661): isNetworkRoamingState false
+12-07 21:00:38.619 D/FaceWidgetClockRoamManager( 2661): onRefreshCarrierInfo(pre, now): false, false
+12-07 21:00:38.619 I/ActivityManager( 1715): Changes in 10279 11 to 19, 384 to 0
+12-07 21:00:38.619 D/FaceWidgetClockPage( 2661): onRefreshCarrierInfo : isChanged false mIsRoaming false
+12-07 21:00:38.620 V/PhoneGlobals( 2480): handleServiceStateChanged
+12-07 21:00:38.620 D/NotificationMgr( 2480): updateNetworkSelection, Use Samsung codes instead of AOSP codes
+12-07 21:00:38.620 V/PhoneGlobals( 2480): subId=-1, mDefaultDataSubId=2, ss roaming=false
+12-07 21:00:38.620 I/Telephony( 2480): TelecomAccountRegistry$TelecomAccountTelephonyCallback: TelecomAccountRegistry: onServiceStateChanged: newState=0, mServiceState=0
+12-07 21:00:38.620 I/Telecom ( 1715): SamsungTelecomServiceImpl : isInCall - callingPackage : com.android.systemui / callingUser : UserHandle{0} / hasCrossUserAccess : true
+12-07 21:00:38.621 D/CarrierTextController( 2661): info.location: Keyguard, info.carrierText: Jio True5G | Jio, info.carrierTextShort: Jio True5G | Jio
+12-07 21:00:38.622 D/CarrierTextController( 2661): info.location: null, info.carrierText: Jio True5G | Jio, info.carrierTextShort: Jio True5G | Jio
+12-07 21:00:38.622 D/ShadeCarrierGroup( 2661): handleUpdateCarrierInfo [Jio True5G | Jio] isLatin=false
+12-07 21:00:38.623 I/Telephony( 2480): TelecomAccountRegistry$AccountEntry: isRttCurrentlySupported -- regular acct,, hasVoiceAvailability: true, isRttSupported: false, alwaysAllowWhileRoaming: false, isRoaming: false, isOnWfc: false
+12-07 21:00:38.623 V/PhoneGlobals( 2480): handleServiceStateChanged
+12-07 21:00:38.623 D/NotificationMgr( 2480): updateNetworkSelection, Use Samsung codes instead of AOSP codes
+12-07 21:00:38.623 V/PhoneGlobals( 2480): subId=2, mDefaultDataSubId=2, ss roaming=false
+12-07 21:00:38.625 D/PhoneRestrictionPolicy( 1715): isOperationAllowed >>> slotNum: 0 function: 1
+12-07 21:00:38.627 V/PhoneGlobals( 2480): updateDataRoamingStatus
+12-07 21:00:38.628 V/PhoneGlobals( 2480): updateDataRoamingStatus dataAllowed=true, disallowReasons=[], dataIsNowRoaming=false, RoamingNumeric=405867, CallingReason=3
+12-07 21:00:38.646 I/SecNotificationsQSContainerController( 2661): setQsConstraints headerHeight - 168
+12-07 21:00:38.648 W/View    ( 2661): requestLayout() improperly called by com.android.systemui.qs.QSTouchAwareFrameLayout{7a4985f V.E...... ......ID 0,168-1080,2340 #7e0a0a7f com.android.systemui:id/qs_frame} during layout: running second layout pass
+12-07 21:00:38.863 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:38.904 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{491104f VFED..... ........ 0,0-1080,100 aid=0}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:38.904 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{8346df7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-07 21:00:38.919 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:38.919 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:39.098 D/CcncManager( 1715): CMD_UPDATE_DEVICE_INFO_AND_STATUS
+12-07 21:00:39.106 D/CcncManager( 1715): getKnoxMode - restrictions not found: default_b2c
+12-07 21:00:39.536 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:39.536 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:39.536 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:39.537 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:39.544 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.926, current:1.462, soc:0.3, temperature:29.4, status:2, timestamp:1796657439544, voltage_chg:null}
+12-07 21:00:39.544 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:39.690 I/NSLocationMonitor( 1715): getGPSUsingApps() called
+12-07 21:00:39.690 I/NSLocationManager_FLP(16930): getGPSUsingApps, No change
+12-07 21:00:39.704 D/FreecessHandler( 1715): skipping freeze org.telegram.messenger(10362) result : 2
+12-07 21:00:39.872 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:39.902 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:39.904 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{491104f VFED..... ........ 0,0-1080,100 aid=0}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:39.904 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{8346df7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-07 21:00:39.919 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:40.452 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:40.537 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:40.537 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:40.537 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:40.538 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:40.542 E/MBB-NETD( 1341): getTotalDataUsage: Error while reading mMacTotalDataMap map!!
+12-07 21:00:40.542 D/SemWifiTrafficPoller( 1715): getSoftApTotalTrafficInBytes:1
+12-07 21:00:40.546 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.926, current:1.471, soc:0.3, temperature:29.4, status:2, timestamp:1796657440546, voltage_chg:null}
+12-07 21:00:40.546 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:40.881 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:41.019 I/TUIThread( 2836): epoll_call: EPOLL_SKIP
+12-07 21:00:41.148 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:41.148 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:41.148 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.148 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.148 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:41.148 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:41.148 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:41.148 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.148 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.148 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:41.149 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:41.149 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.149 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.149 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:41.150 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:41.151 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.151 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.151 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:41.152 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:41.152 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:41.152 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.152 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.152 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:41.153 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:41.153 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:41.153 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:41.153 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:41.539 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:41.539 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:41.539 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:41.540 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:41.547 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.926, current:1.455, soc:0.3, temperature:29.4, status:2, timestamp:1796657441547, voltage_chg:null}
+12-07 21:00:41.547 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:41.745 I/SDHMS:y ( 4753): SIOP:: AP:403 BAT:294 USB:298 CHG:417 DC:415 PA:367 WIFI:384 CF:360 BLK:0 SUBBAT:0 LRPTHM:360 SKIN:359 SKINF:347 SKINB:359 LRP:359 LRP2:359 LRF2:347 LRB2:359 SPK:320 AP2:359 CHG2:344 MEM2:358 WIFI2:357 DNSPK:292 AVGCUR:1427 AVGSYS:0 POWER:5600
+12-07 21:00:41.890 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:41.920 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:41.921 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{491104f VFED..... ........ 0,0-1080,100 aid=0}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:41.922 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{8346df7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-07 21:00:41.938 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:42.098 D/HeatmapThread( 1410): Updated plugType via uevent: 2
+12-07 21:00:42.101 E/BatteryDump( 1394): !@new_battery_dump : 3926,1455,2025,3150,30,294,298,417,0,0,358,417,0,Charging,NO_CHARGING,Normal,Good,USB,1,Normal,0,0,9420,0x8000,0x10010000,0x0,0,0,0,v0004,0,0/0-0-0-0,0000,0000,00000000,0,0,0,0,0,0,346,37906,2982,990,0,
+12-07 21:00:42.105 D/[SS]BattFunctions( 1715): [sendRemainingChargingTimeChangedIntent]remainingChargingTime:6222 ,mLastRemainingChargingTime:6233
+12-07 21:00:42.105 I/sehhealth-service( 1394): updateLrpSysfs: write: 359
+12-07 21:00:42.107 I/AODBatteryManager( 2661): updateBatteryData: ACTION_BATTERY_CHANGED: false, isSleepModeChanged:false ,isRemainingTimeChanged: true, isUSBRestriction: false
+12-07 21:00:42.108 I/ChargingInfoManager( 2661): updateChargingInfo: newState = AOD ChargingInfo [mState=BATTERY_AND_REMAIN_TIME, mIsCharging=true, mIsPlugged=true, mIsFullyCharged=false, mIsBatteryProtectMode=false, mBetteryLevel=30, mBetteryProtectModeType0, mIsSlowChargingfalse], oldState = AOD ChargingInfo [mState=BATTERY_AND_REMAIN_TIME, mIsCharging=true, mIsPlugged=true, mIsFullyCharged=false, mIsBatteryProtectMode=false, mBetteryLevel=30, mBetteryProtectModeType0, mIsSlowChargingfalse]
+12-07 21:00:42.108 D/PowerUI.ChargingTimeRepository( 2661): Remaining charging time changed: 6222
+12-07 21:00:42.109 D/PowerUI.ChargingInfoCtrl( 2661): NoticeNoOp NOOP|plug=2|chgType=1|status=2|fc=true|chg=true|full=false|ownerSuw=true|sm=0|boot=true|aft5s=true|dismissed=false|showing=true
+12-07 21:00:42.380 D/io_stats(  563): !@   8,0 r 6206016 119280747 w 2468434 44465428 d 378196 37667088 f 195786 168390 iot 5157108 0 th 0 0 0 pt 0 inp 0 0 100056.164
+12-07 21:00:42.381 D/io_stats(  563): !@ Write_top(KB): vendor.samsung.(1394) 8
+12-07 21:00:42.452 I/SurfaceFlinger( 1414): SFWD update time=100056236650356
+12-07 21:00:42.469 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:42.541 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:42.541 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:42.541 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:42.541 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:42.549 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.923, current:1.437, soc:0.3, temperature:29.4, status:2, timestamp:1796657442549, voltage_chg:null}
+12-07 21:00:42.549 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:42.899 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:42.919 I/SurfaceFlinger( 1414): Current= 60, Period= 60, hwcPeriod= 60
+12-07 21:00:42.920 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=androidx.compose.ui.platform.AndroidComposeView{491104f VFED..... ........ 0,0-1080,100 aid=0}, caller=android.view.ViewGroup.setRequestedFrameRate:10202 androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:131 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 
+12-07 21:00:42.920 I/View    ( 2661): setRequestedFrameRate frameRate=NaN, this=android.view.View{8346df7 V.ED..... ........ 0,0-0,0}, caller=androidx.compose.ui.platform.Api35Impl.setRequestedFrameRate:0 androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:140 android.view.View.draw:27033 android.view.View.updateDisplayListIfDirty:25845 android.view.ViewGroup.recreateChildDisplayList:5031 
+12-07 21:00:42.935 D/SurfaceFlinger( 1414): GPIS:: requestGpisForClientComposition
+12-07 21:00:43.393 D/SatelliteController( 2480): isInCarrierRoamingNbIotNtn: satellite is disabled
+12-07 21:00:43.393 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:43.393 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.393 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.393 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:43.394 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:43.394 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:43.394 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.394 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.394 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:43.396 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:43.396 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.396 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.396 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:43.398 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 2
+12-07 21:00:43.398 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.398 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.398 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:43.399 D/SatelliteController( 2480): getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-07 21:00:43.399 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: config: null
+12-07 21:00:43.399 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.399 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.399 D/SatelliteController( 2480): getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-07 21:00:43.399 D/SatelliteController( 2480): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-07 21:00:43.399 D/TelephonyConfigUpdateInstallReceiver( 2480): getConfigParser: domain=satellite
+12-07 21:00:43.399 V/SatelliteController( 2480): satelliteConfigParser is not ready
+12-07 21:00:43.399 D/SatelliteController( 2480): isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-07 21:00:43.542 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:43.542 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:43.542 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:43.543 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:43.548 E/MBB-NETD( 1341): getTotalDataUsage: Error while reading mMacTotalDataMap map!!
+12-07 21:00:43.548 D/SemWifiTrafficPoller( 1715): getSoftApTotalTrafficInBytes:1
+12-07 21:00:43.550 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.923, current:1.4, soc:0.3, temperature:29.4, status:2, timestamp:1796657443550, voltage_chg:null}
+12-07 21:00:43.551 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:43.640 I/SDHMS:LOAD( 4753): type: LoadsFreqs, value: 101:101:0:1694117:1728000:1728000:798588:2002000:533000:4:208:0
+12-07 21:00:43.908 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:44.382 D/io_stats(  563): !@   8,0 r 6206016 119280747 w 2468437 44465440 d 378196 37667088 f 195786 168390 iot 5157112 0 th 0 0 0 pt 0 inp 0 0 100058.166
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [                 contacts = {contacts=311, raw_contacts=698, data=3250, account={secphone(1)=44, secphone(2)=1, sim(3)=49, sim2(5)=0, agg(6)=0, google(7)=5, google(9)=50, whatsapp(10)=234, samsung(11)=0, google(12)=37, google(14)=116, com.github.android(15)=0, google(24)=43, com.microsoft.workaccount(26)=0, com.microsoft.workaccount(27)=0, com.microsoft.workaccount(28)=0, com.microsoft.workaccount(34)=0, mobileservice(39)=0, www.instagram.com(42)=0, telegram(43)=119}, trash=0, trash_acc={}, trash_sync=0, database=contacts2.db} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [               aggregated = {[1,10,24,43]=2, [1,10,43]=18, [1,10]=17, [1,43]=1, [1,9,24]=1, [10,10,3,3]=1, [10,12,3,43]=1, [10,14,24,3,43]=1, [10,14,24,3]=4, [10,14,24]=1, [10,24,43]=2, [10,24]=11, [10,3,43]=4, [10,3]=21, [10,9,43]=1, [10,9]=1, [10]=2, [12,10,14,43]=1, [12,10,24]=1, [12,10,43]=14, [12,10]=12, [12,12,10,43]=1, [12,3]=1, [12]=4, [14,10,24,10,43]=1, [14,10,24]=2, [14,10,43]=20, [14,10]=39, [14,14,10,3,43]=1, [14,3]=3, [14]=41, [1]=5, [24,10,43]=1, [24,10]=7, [24,43]=3, [24]=4, [2]=1, [3,43]=1, [3]=10, [43]=19, [7,10,43]=3, [7,10]=2, [9,10,14,24]=1, [9,10,43]=23, [9,10]=14, [9,12]=1, [9,24,10]=1, [9,9,10,43]=1, [9]=5} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [                  request = {} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [                    calls = {types={[100]=2, [500]=6, [1000]=1978, [1150]=14}, database=calllog.db} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [                  profile = {contacts=0, raw_contacts=0, data=0, account={secphone(1)=0, sim(3)=0, sim2(4)=0, agg(5)=0, google(6)=0, google(8)=0, whatsapp(9)=0, samsung(10)=0, google(11)=0, google(13)=0, com.github.android(14)=0, google(23)=0, com.microsoft.workaccount(25)=0, com.microsoft.workaccount(26)=0, com.microsoft.workaccount(27)=0, com.microsoft.workaccount(33)=0, mobileservice(38)=0, www.instagram.com(41)=0, telegram(42)=0}, trash=0, trash_acc={}, trash_sync=0, database=profile.db} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [               sa_profile = {contacts=0, raw_contacts=0, data=0, account={secphone(1)=0, sim(3)=0, sim2(4)=0, agg(5)=0, google(6)=0, google(8)=0, whatsapp(9)=0, samsung(10)=0, google(11)=0, google(13)=0, com.github.android(14)=0, google(23)=0, com.microsoft.workaccount(25)=0, com.microsoft.workaccount(26)=0, com.microsoft.workaccount(27)=0, com.microsoft.workaccount(33)=0, mobileservice(38)=0, www.instagram.com(41)=0, telegram(42)=0}, trash=0, trash_acc={}, trash_sync=0, database=profile_sa.db} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: [                      etc = {binders=0, country_iso=IN, version=16.0.29, db_version=2103, db_size=2, db_wal_size=3, csc=/INS, sec_enabled=false, is_roaming=false} ]
+12-07 21:00:44.471 V/CpEventLog(u0)( 8236): [P] cp_state: ------------------------------------------------------------------------------
+12-07 21:00:44.543 D/BSOHChargingDataCollector( 1715):  BSOH Sys-servce ... 
+12-07 21:00:44.544 D/BSOHChargingDataCollector( 1715): performBatteryWork++
+12-07 21:00:44.544 D/BSOHChargingDataCollector( 1715): performBatteryWork battery com.android.server.bsoh.device.PrimeBattery@cccaf64
+12-07 21:00:44.544 D/BSOHChargingDataCollector( 1715): primeBatt readVoltage from sysFsBattVolt,  path : /sys/class/power_supply/battery/batt_voltage_now
+12-07 21:00:44.552 D/BSOHChargingDataCollector( 1715): 0 	 BattData addData data : BattData { voltage:3.923, current:1.438, soc:0.3, temperature:29.4, status:2, timestamp:1796657444552, voltage_chg:null}
+12-07 21:00:44.552 D/BSOHChargingDataCollector( 1715): performBatteryWork--
+12-07 21:00:44.656 I/adbd    (22255): adbd service requested 'exec:screencap '-p''
+12-07 21:00:44.842 W/libbinder.BackendUnifiedServiceManager(29359): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-07 21:00:44.843 W/libbinder.BpBinder(29359): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-07 21:00:44.845 W/libbinder.BackendUnifiedServiceManager(29359): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: edmnativehelper
+12-07 21:00:44.845 I/EDMNativeHelperService( 1715): isScreenCaptureEnabled
+12-07 21:00:44.845 D/RestrictionPolicy( 1715): isScreenCaptureEnabled : ret=true userId=0
+12-07 21:00:44.846 W/libbinder.ProcessState(29359): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-07 21:00:44.846 I/SurfaceComposerClient(29359): captureDisplay:Display-4633128672291735931
+12-07 21:00:44.849 I/SurfaceFlinger( 1414): Capture layer list: 	 Background for d82ce1b SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#25276(preserveDisplayColors:0)
+12-07 21:00:44.849 I/SurfaceFlinger( 1414): Capture layer list: 	 d82ce1b SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#25275(preserveDisplayColors:0)
+12-07 21:00:44.849 I/SurfaceFlinger( 1414): Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_28432#25270(preserveDisplayColors:0)
+12-07 21:00:44.849 I/SurfaceFlinger( 1414): Capture layer list: 	 VRI-StatusBar$_2661#85(preserveDisplayColors:0)
+12-07 21:00:44.849 I/SurfaceFlinger( 1414): Capture layer list: 	 VRI-NavigationBar0$_2661#84(preserveDisplayColors:0)
+12-07 21:00:44.916 D/SemWifiSwitchForIndividualAppsService( 1715): isSkipPoorLinkCondition - result:1
+12-07 21:00:45.181 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:run-as org.shivam.music.melodify cat files/telemetry/events.jsonl'
+12-07 21:00:45.298 I/adbd    (22255): adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -v time -t 1200'

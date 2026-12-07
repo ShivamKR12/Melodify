@@ -1,6 +1,6 @@
 # Melodify — Review handoff
 
-**Updated:** 2026-12-06 | **Target version:** `0.1.22` (`shivam/consolidated-device-pass` -> `main`)
+**Updated:** 2026-12-07 | **Target version:** `0.1.22` + OI-022 follow-up (`shivam/consolidated-device-pass`; `origin/main` at `40d72be`)
 **Last device-tested device:** Samsung Galaxy A17 5G (`SM_A176B`, `RZCY91AQGKW`, Android 16 / SDK 37, arm64-v8a, Mali-G68, 1080×2340).
 **CI & Releases:** Automated Test CI (`.github/workflows/test.yml`) + Android APK & Release pipeline (`.github/workflows/build.yml`, backfilled `v0.1.3`–`v0.1.21` Latest, releasing `v0.1.22`).
 
@@ -23,6 +23,20 @@ The `02_Source_Code/KivyMusicApp/` folder is kept as a pre-rename snapshot; live
 - **Test & KB automation (`OI-018`):**
   - Expanded headless battery to 42 suites (`--workers 4 --all`, per-worker isolated `MELODIFY_DB_PATH`, 1,230 fuzz vectors, 18/18 semantic mutation suite `100.0%`), living Knowledge Base (`docs/kb/`), and `.github/workflows/test.yml` Linux CI.
 
+## Post-`v0.1.22` follow-up — OI-022 / DEC-028 (2026-12-07)
+
+Three commits landed after the v0.1.22 review refresh (`3563287`, `84bc7e2`, `0774892`):
+1. Flat YouTube metadata no longer shows `Unknown Artist`; `extract_stream` artist/title/duration propagate into `active_track` and SQLite.
+2. Song-title tofu fixed with `app.font_for_text` per-script fallback (Punjabi/Tamil/Telugu/Bengali/Gujarati/Kannada/Malayalam/Arabic/CJK) on `QuickPicksItem`, `HomeTrackCard`, `ArtistAlbumCard`, `TrackListItem`, `QueueListItem`.
+3. Instrumental breaks render as `MDIcon(icon="music-note")` in synced lyrics; ~20 s Kesariya drift fixed via duration-aware LRCLIB scoring; frame-1 Home flash replaced by a matched 4-row QuickPicks skeleton + post-layout reveal; `MDListItem` leading layout forced on init.
+
+Evidence: `test_oi022_regressions.py` 6/6, 18/18 mutants killed, and
+`06_Runtime_Evidence/device_pass_20261207_oi022_final/` (Kesariya/Guzarish search,
+player, lyrics over time, filter dialog, frame-1 Home). KB still records OI-022 as
+**Implemented + Headless-Verified** with a **partial device** tier: the pass
+`summary.json` reports `played:false` / `in_lyrics:false` even though screenshots
+show the screens, so a clean re-pass is needed before claiming Device-Verified.
+
 ## Verification by tier (GEMINI.md §20–§25)
 
 | Tier | Status | Evidence |
@@ -37,6 +51,8 @@ The `02_Source_Code/KivyMusicApp/` folder is kept as a pre-rename snapshot; live
 - **Windows host proxy quirk (`OI-005`):** local Windows MITM proxy rejects direct YouTube TLS inside `test_07_youtube_provider_search`; Linux CI passes without it.
 - **Active navigation jank follow-up:** `melodify_final_0.1.20.perfetto-trace` saw 109 jank-count increments across an 18s multi-`FadeTransition` session (`05_Performance/PERFETTO_ANALYSIS_20261206.md`).
 - **Search programmatic fill hint overlap & Android progressive packet streaming** (documented in `01_Project_Overview/Known_Issues.md`).
+- **OI-022 device tier partial:** screenshots exist but `device_pass_20261207_oi022_final/summary.json` reports `played:false` / `in_lyrics:false`; needs a clean re-pass before Device-Verified.
+- **Archive:** this refresh is packaged as `Melodify_Review_Package_20261207.zip`; the prior `Melodify_Review_Package.zip` (v0.1.22) is kept for history.
 
 ## Environments
 

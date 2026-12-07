@@ -4,6 +4,14 @@ Complete Conventional Commit history is available via `git log`. This is the rev
 
 | Commit | Date | Change |
 |---|---|---|
+| `0774892` | 2026-12-07 | `fix(ui)`: force parent `MDListItem` layout when `leading_container` initializes (OI-022) |
+| `84bc7e2` | 2026-12-07 | `fix(home)`: opaque, top-pinned Home skeleton across tall viewports (OI-022) |
+| `3563287` | 2026-12-07 | `fix(playback,ui)`: resolve Unknown Artist, title tofu, instrumental lyrics glyph, lyric sync drift & frame-1 silhouette (OI-022 / DEC-028) |
+| `40d72be` | 2026-12-06 | `chore(release,kb,review)`: refresh Review_Package, close OI-002/007/012/014/021, bump `v0.1.22` |
+| `94e8129` / `9f76303` / `a3cd875` | 2026-12-06 | offline noise filtering, two-pass mini-player dismiss, AppUnicodeFont across KivyMD 2.0 labels |
+| `1e1a1a1` / `191ac3b` | 2026-12-06 | `v0.1.21` release and OI-004 Device-Verified Perfetto analysis |
+| `432ba0c`–`e8e835b` | 2026-12-06 | OI-020 Search/DB overhaul; DEC-026 adaptive bitrate, LRU, keyset pagination, Perfetto; `v0.1.19`/`v0.1.20` releases |
+| `003016d`/`df22000` | 2026-12-04 | library sub-screen tap routing, visible shimmer, nav gating, FAB polish; `v0.1.18` device pass |
 | `c0a7034` | 2026-11-30 | `fix(ui)`: screen-level recycled-row tap fallback (device-unverified) |
 | `a1d5af6` / `4f9c395` / `b5100af` | 2026-11-30 | iterative row-tap and search-pill fixes; tags `v0.1.10`–`v0.1.12` |
 | `a9e8035` | 2026-11-30 | `fix(ui)`: restore library row/chip taps, precise scrolling, state-layer reset, Latin+Devanagari font, compilation filter, Spotify chip removal, JioSaavn badge, lyrics sync offset; tag `v0.1.9` |
