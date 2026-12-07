@@ -511,17 +511,31 @@
             size_hint: None, None
             size: (root.width, root.height) if app.home_loading else (0, 0)
             pos_hint: {"x": 0, "y": 0}
+            theme_bg_color: "Custom"
             md_bg_color: app.theme_cls.backgroundColor
+            canvas.before:
+                Color:
+                    rgba: app.theme_cls.backgroundColor if app.home_loading else [0, 0, 0, 0]
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
             opacity: 1 if app.home_loading else 0
             disabled: not app.home_loading
-            padding: ["0dp", "68dp", "0dp", "88dp"]
-            spacing: "10dp"
+            padding: ["0dp", "0dp", "0dp", "88dp"]
+            spacing: "8dp"
 
             MDBoxLayout:
                 orientation: "vertical"
                 adaptive_height: True
-                padding: ["16dp", "0dp", "16dp", "8dp"]
+                padding: ["16dp", "68dp", "16dp", "12dp"]
                 spacing: "10dp"
+                canvas.before:
+                    Color:
+                        rgba: [1, 1, 1, 1] if app.home_loading else [0, 0, 0, 0]
+                    Rectangle:
+                        texture: app.home_header_texture
+                        pos: self.pos
+                        size: self.size
                 MelodifyShimmerLine:
                     width: dp(96)
                     height: dp(12)
@@ -539,7 +553,7 @@
                     MDBoxLayout:
                         adaptive_size: True
                         height: "48dp"
-                        padding: ["0dp", "8dp", "8dp", "8dp"]
+                        padding: ["8dp", "8dp", "8dp", "8dp"]
                         spacing: "8dp"
                         MelodifyShimmerLine:
                             width: dp(56)
@@ -591,6 +605,10 @@
                     MelodifyShimmerQuickRow:
                     MelodifyShimmerQuickRow:
                     MelodifyShimmerQuickRow:
+
+            # Push skeleton header and Quick picks grid cleanly to the top on tall viewports
+            Widget:
+                size_hint_y: 1
 
         # Floating top bar: transparent over the gradient, opaque once content scrolls under it
         MDBoxLayout:
