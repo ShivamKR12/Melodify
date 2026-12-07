@@ -1628,7 +1628,7 @@ class CatalogCoordinator:
                     return
 
                 def _on_permissions(permissions, grant_results):
-                    res_map = dict(zip(permissions, grant_results))
+                    res_map = dict(zip(permissions, grant_results, strict=False))
                     app_logger.info("Android SDK %d permissions result: %s", sdk_int, res_map)
                     granted = any(bool(res_map.get(sp, False)) for sp in storage_perms)
                     if callback:

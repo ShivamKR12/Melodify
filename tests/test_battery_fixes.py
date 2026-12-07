@@ -58,7 +58,7 @@ app = MusicApp()
 root = app.build()
 app.root = root
 
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 sm = root.ids.screen_manager
@@ -67,7 +67,7 @@ print("Initial screens loaded:", [s.name for s in sm.screens])
 # 5. Test Now Playing Screen Top Bar & Title
 print("\n--- Test 5: Now Playing Screen Title & Color Alignment ---")
 app.switch_screen("player")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 player_screen = sm.get_screen("player")
@@ -102,7 +102,7 @@ print(" PASS: All miniplayer text labels yield touch events to the card, enablin
 # 7. Test Playlist Screen Empty Row Collapse & Touch Leak Prevention
 print("\n--- Test 7: Playlist Screen Empty Gap Collapse & Touch Leak Prevention ---")
 app.open_playlist("Offline Songs")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 pl_screen = sm.get_screen("playlist")
@@ -144,7 +144,7 @@ print("\n--- Test 9: Up Next Bottomsheet with Offline Songs ---")
 t0 = time.perf_counter()
 app.show_queue_sheet()
 queue_build_ms = (time.perf_counter() - t0) * 1000.0
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 assert hasattr(app, "queue_box"), "queue_box not found"
 queue_rows = list(getattr(app.queue_box, "data", []) or [])
@@ -159,7 +159,7 @@ app.queue_sheet.set_state("close")
 # 10. Test Real Artist Profile Screen
 print("\n--- Test 10: Real Artist Profile Screen ---")
 app.open_artist("MC Square")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 artist_screen = sm.get_screen("artist")
 print(f"Active artist name: {app.active_artist_name}")
@@ -173,7 +173,7 @@ print(" PASS: Artist Profile displays 100% real dynamic data from SQLite library
 # 11. Test Favorites Screen Real Data & Album Art
 print("\n--- Test 11: Favorites Screen Real Data & Album Art ---")
 app.show_favorites()
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 fav_screen = sm.get_screen("favorites")
 print(f"Favorites info: {app.favorites_info}")
@@ -187,7 +187,7 @@ print("\n--- Test 12: Carousel and Miniplayer Artwork Synchronization ---")
 track_to_play = app.playlist_model.tracks[0] if app.playlist_model.tracks else None
 if track_to_play:
     app.play_selected_track(track_to_play)
-    for i in range(10):
+    for _i in range(10):
         Clock.tick()
     active_art = app.player_controller.active_track.album_art
     carousel_art = app._carousel_active_card._fit_img.source

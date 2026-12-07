@@ -39,7 +39,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install "kivy==2.3.1" "kivymd==2.0.0" "materialyoucolor==3.0.4" \
             "asynckivy==0.6.4" "pillow==11.2.1" "requests==2.32.5" \
-            "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil"
+            "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil" \
+            "pytest" "ruff" "hypothesis" "mutmut"
+
+      - name: Verify static analysis (ruff)
+        run: ruff check main.py app_core controllers models services utils views tests tools
 
       - name: Verify Living Knowledge Base & rulebook parity
         run: python tools/kb_sync.py check-rules
@@ -52,6 +56,18 @@ jobs:
           NO_PROXY: "127.0.0.1,localhost"
         run: |
           xvfb-run -a python -X utf8 tests/run_all_tests.py --workers 4 --all | tee test-summary.log
+
+      - name: Run AST mutation gate (mutmut)
+        env:
+          KIVY_HEADLESS: "1"
+          KIVY_LOG_MODE: "PYTHON"
+          KIVY_NO_ARGS: "1"
+          NO_PROXY: "127.0.0.1,localhost"
+        run: |
+          xvfb-run -a mutmut run
+          mutmut export-cicd-stats
+          cat mutants/mutmut-cicd-stats.json
+          python -c "import json, sys; s=json.load(open('mutants/mutmut-cicd-stats.json')); sys.exit(0 if s['total'] > 0 and s['killed'] == s['total'] and s['survived'] == 0 else 1)"
 
       - name: Run UI interaction latency benchmark
         env:

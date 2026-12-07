@@ -37,7 +37,7 @@ def run_test(on_complete=None):
         # Verify no red circular heart card overlays the artwork
         header_card = fav_art.parent
         for child in header_card.children:
-            if hasattr(child, "md_bg_color") and getattr(child, "md_bg_color") == [0.95, 0.2, 0.3, 0.9]:
+            if hasattr(child, "md_bg_color") and child.md_bg_color == [0.95, 0.2, 0.3, 0.9]:
                 raise AssertionError("Found red circular heart overlay obstructing Favorites artwork!")
         results["favorites_artwork_unobstructed"] = True
         print("  [PASS] Favorite Songs header artwork is clean and unobstructed.")

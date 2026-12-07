@@ -16,13 +16,13 @@ source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf,otf,json,md
 
 # (list) List of directory to exclude (let empty to not exclude anything)
-source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, docs, recipes, android_src, android_res, Review_Package, tools, telemetry, .agents, .github, .opencode
+source.exclude_dirs = tests, cache, bin, .buildozer, .git, __pycache__, .pytest_cache, .ruff_cache, .hypothesis, mutants, docs, recipes, android_src, android_res, Review_Package, tools, telemetry, .agents, .github, .opencode
 
 # (list) List of exclusions using pattern matching
-source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, telemetry/*, .agents/*, .github/*, .opencode/*, *.db, *.db-journal, *.db-wal, *.db-shm, *.zip, *.apk, test_tone.wav
+source.exclude_patterns = tests/*, cache/*, bin/*, Review_Package/*, tools/*, telemetry/*, mutants/*, .hypothesis/*, .ruff_cache/*, .agents/*, .github/*, .opencode/*, *.db, *.db-journal, *.db-wal, *.db-shm, *.zip, *.apk, test_tone.wav
 
 # (str) Application versioning (method 1)
-version = 0.1.23
+version = 0.1.24
 
 # (str) Presplash matching Light theme Home background (#FAFAFC) so Android shows one seamless startup
 presplash.filename = %(source.dir)s/assets/presplash.png

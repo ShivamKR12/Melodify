@@ -108,6 +108,34 @@ class PlaybackWorkerCancellationTests(unittest.TestCase):
         self.assertTrue(prev_cancel.is_set())
         self.assertGreater(ctrl.audio_engine._request_generation, prev_gen)
 
+    def test_request_generation_blocks_stale_callbacks_even_with_unset_cancel_event(self):
+        engine = AudioEngine()
+        try:
+            fresh_event = threading.Event()
+            with engine.lock:
+                engine._request_generation += 1
+                old_gen = engine._request_generation
+            self.assertTrue(engine._is_request_current(fresh_event, old_gen))
+
+            with engine.lock:
+                engine._request_generation += 1
+                new_gen = engine._request_generation
+
+            self.assertFalse(
+                engine._is_request_current(fresh_event, old_gen),
+                "Stale req_gen must be rejected even if cancel_event was not tripped",
+            )
+            self.assertTrue(engine._is_request_current(fresh_event, new_gen))
+
+            dispatched = []
+            engine._schedule_if_current(fresh_event, dispatched.append, "stale", req_gen=old_gen)
+            engine._schedule_if_current(fresh_event, dispatched.append, "current", req_gen=new_gen)
+            for _ in range(5):
+                Clock.tick()
+            self.assertEqual(dispatched, ["current"])
+        finally:
+            engine.cleanup_player(cancel_workers=True)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

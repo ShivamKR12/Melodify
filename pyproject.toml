@@ -1,0 +1,44 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = [
+    ".buildozer",
+    ".git",
+    "Review_Package",
+    "bin",
+    "cache",
+    "mutants",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "B"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"utils/des.py" = ["F821"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mutmut]
+source_paths = [
+    "utils/text_normalization.py",
+]
+also_copy = [
+    "controllers",
+    "models",
+    "services",
+    "utils",
+    "app_core",
+    "views",
+    "main.py",
+    "fonts",
+    "assets",
+]
+pytest_add_cli_args = ["-q", "-o", "addopts="]
+pytest_add_cli_args_test_selection = [
+    "tests/test_unicode_provider_matching.py",
+    "tests/test_provider_contracts.py",
+]
+mutate_only_covered_lines = true

@@ -252,7 +252,7 @@ class DSPPipeline:
     def _rebuild_filters_locked(self) -> None:
         coeffs = [
             design_peaking_biquad(freq, gain, self.sample_rate, q=1.41)
-            for freq, gain in zip(ISO_EQ_FREQUENCIES, self._bands_db)
+            for freq, gain in zip(ISO_EQ_FREQUENCIES, self._bands_db, strict=False)
         ]
         if _HAS_NUMPY:
             self._sos = np.asarray(coeffs, dtype=np.float64)

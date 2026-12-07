@@ -86,6 +86,10 @@ telemetry_token.txt
 # Local agent tooling and generated review archive
 .agents/
 *.zip
+mutants/
+.hypothesis/
+.pytest_cache/
+.ruff_cache/
 
 # Runtime telemetry event logs (desktop runs / headless tests)
 telemetry/

@@ -51,6 +51,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertIn("_320.mp4", stream_320)
         print(f"\n[PASS] Test 1: DES Decrypted 320k URL -> {stream_320}")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_02_jiosaavn_search_and_metadata(self):
         """Verifies JioSaavn search returns structured 320kbps tracks."""
         results = self.jiosaavn.search("Arijit Singh", limit=4)
@@ -63,6 +67,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue(first["stream_url"].startswith("https://aac.saavncdn.com/"))
         print(f"\n[PASS] Test 2: JioSaavn Track -> '{first['title']}' by {first['artist']} (320kbps stream: {first['stream_url'][:45]}...)")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_03_jiosaavn_track_details(self):
         """Verifies single song details resolution with JioSaavn API."""
         details = self.jiosaavn.get_track_details("QcfFd62t")
@@ -87,6 +95,10 @@ class TestMultiSourceProviders(unittest.TestCase):
             self.assertEqual(extracted, expected)
         print("\n[PASS] Test 4: Spotify Base62 ID extraction validated across 5 variants")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_05_spotify_public_playlist_extraction(self):
         """Verifies zero-auth Spotify public playlist extraction via embed."""
         pl = self.spotify.get_playlist("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")
@@ -99,6 +111,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue(t0["video_id"].startswith("sp_"))
         print(f"\n[PASS] Test 5: Spotify Playlist Extracted -> '{pl['title']}' ({len(tracks)} tracks, sample: '{t0['title']}')")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_06_spotify_track_oembed(self):
         """Verifies single track metadata extraction via Spotify oEmbed."""
         td = self.spotify.get_track_details("4uLU6hMCjMI75M1A2tKUQC")
@@ -108,6 +124,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue(td["artwork"].startswith("http"))
         print(f"\n[PASS] Test 6: Spotify oEmbed Track -> '{td['title']}' by {td['artist']}")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_07_youtube_provider_search(self):
         """Verifies YouTube flat search via yt-dlp."""
         res = self.youtube.search("Coldplay Yellow", limit=3)
@@ -117,6 +137,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertEqual(len(t0["video_id"]), 11)
         print(f"\n[PASS] Test 7: YouTube Search -> '{t0['title']}' (id: {t0['video_id']})")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_08_multi_source_router_parallel_search(self):
         """Verifies MusicProviderRouter parallel search returns merged multi-source results."""
         results = self.router.search("Diljit Dosanjh", provider="all", limit=6)
@@ -125,6 +149,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue("jiosaavn" in sources or "youtube" in sources)
         print(f"\n[PASS] Test 8: Multi-Source Search -> {len(results)} items, sources: {sources}")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_09_stream_arbitration_jiosaavn(self):
         """Verifies router stream resolution for direct JioSaavn 320kbps stream."""
         track = {
@@ -141,6 +169,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue(res["url"].startswith("https://aac.saavncdn.com/"))
         print(f"\n[PASS] Test 9: Stream Arbitration (JioSaavn) -> 320kbps direct CDN URL resolved")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_10_stream_arbitration_spotify_matcher(self):
         """Verifies router matches Spotify track against JioSaavn or YouTube."""
         sp_track = {
@@ -154,6 +186,10 @@ class TestMultiSourceProviders(unittest.TestCase):
         self.assertTrue(res["url"].startswith("http"))
         print(f"\n[PASS] Test 10: Stream Arbitration (Spotify Matcher) -> Resolved via {res['source']}: {res['url'][:45]}...")
 
+    @unittest.skipUnless(
+        os.environ.get("MELODIFY_LIVE_PROVIDER_TESTS") == "1",
+        "Live network smoke test; run with MELODIFY_LIVE_PROVIDER_TESTS=1",
+    )
     def test_11_spotify_playlist_sqlite_import(self):
         """Verifies 1-click import of public Spotify playlist into SQLite."""
         test_url = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"
@@ -233,4 +269,7 @@ class TestMultiSourceProviders(unittest.TestCase):
         print("\n[PASS] Test 13: Audio header validation verified safely")
 
 if __name__ == "__main__":
+    if "--live" in sys.argv:
+        sys.argv.remove("--live")
+        os.environ["MELODIFY_LIVE_PROVIDER_TESTS"] = "1"
     unittest.main()

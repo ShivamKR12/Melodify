@@ -3,7 +3,10 @@ import re
 import glob
 import struct
 import hashlib
+from services.logger import get_logger
 from utils.media_utils import get_cache_dir
+
+logger = get_logger("LocalAudio")
 
 SINGER_KEYWORDS = [
     'singh', 'kaur', 'khan', 'ali', 'sharma', 'verma', 'gill', 'sethi', 'nautiyal',

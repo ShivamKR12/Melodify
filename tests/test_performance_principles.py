@@ -82,7 +82,7 @@ def test_animated_background_reuses_vertex_buffer():
     # The formulas and their ordering must be unchanged by the refactor.
     expected = _reference_gradient_vertices(bg, 1.0)
     assert len(first) == len(expected)
-    assert all(abs(a - b) < 1e-9 for a, b in zip(first, expected)), "vertex math changed"
+    assert all(abs(a - b) < 1e-9 for a, b in zip(first, expected, strict=True)), "vertex math changed"
 
     # Same buffer object is refilled; a copy is published so Kivy sees a change.
     buffer_id = id(bg._vertex_buf)

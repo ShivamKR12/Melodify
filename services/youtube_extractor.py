@@ -789,14 +789,14 @@ class YouTubeExtractor:
                         get_telemetry().record_provider_outcome(
                             "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0, code,
                         )
-                        raise last_err
+                        raise last_err from None
                     if retryable and attempt < self.max_retries_per_tier:
                         if not self._wait_backoff(self._compute_backoff(attempt), cancel_event):
                             get_telemetry().record_provider_outcome(
                                 "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0,
                                 ExtractionErrorCode.CANCELLED,
                             )
-                            raise YouTubeExtractionError(ExtractionErrorCode.CANCELLED, "Extraction cancelled")
+                            raise YouTubeExtractionError(ExtractionErrorCode.CANCELLED, "Extraction cancelled") from None
                         continue
                     break  # Step to next client tier
 
@@ -913,7 +913,7 @@ class YouTubeExtractor:
                         get_telemetry().record_provider_outcome(
                             "youtube", "extract_metadata", False, (time.perf_counter() - t_op) * 1000.0, code,
                         )
-                        raise YouTubeExtractionError(code, classify_extraction_error(err_text)[1], raw_message=err_text, retryable=False)
+                        raise YouTubeExtractionError(code, classify_extraction_error(err_text)[1], raw_message=err_text, retryable=False) from exc
                     if retryable and attempt < self.max_retries_per_tier:
                         if not self._wait_backoff(self._compute_backoff(attempt), cancel_event):
                             get_telemetry().record_provider_outcome(

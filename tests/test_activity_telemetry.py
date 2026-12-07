@@ -72,7 +72,7 @@ def test_http_sharing_endpoints():
         # unauthorized must fail
         try:
             urllib.request.urlopen(f"{base}/health", timeout=5)
-            assert False, "expected unauthorized"
+            raise AssertionError("expected unauthorized")
         except Exception as exc:
             assert "401" in str(exc) or "Error 401" in str(exc), exc
 

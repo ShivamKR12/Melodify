@@ -13,11 +13,12 @@ import unicodedata
 def normalize_text(value: object) -> str:
     """Return a case-folded alphanumeric key that preserves all scripts."""
     text = unicodedata.normalize("NFKC", str(value or ""))
-    return "".join(
+    filtered = "".join(
         ch.casefold()
         for ch in text
         if ch.isalnum() or unicodedata.category(ch).startswith("M")
     )
+    return unicodedata.normalize("NFKC", filtered)
 
 
 def titles_match(query_title: str, result_title: str) -> bool:

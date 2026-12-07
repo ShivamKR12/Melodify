@@ -173,7 +173,8 @@ class PlaylistOptionsCoordinator:
                     err = res.get("error", "Failed to import playlist")
                     Clock.schedule_once(lambda dt: app.show_toast(f"Spotify error: {err}"), 0)
             except Exception as e:
-                Clock.schedule_once(lambda dt: app.show_toast(f"Import error: {e}"), 0)
+                err_msg = str(e)
+                Clock.schedule_once(lambda dt, m=err_msg: app.show_toast(f"Import error: {m}"), 0)
 
         threading.Thread(target=_bg, daemon=True).start()
 

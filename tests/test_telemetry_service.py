@@ -198,7 +198,7 @@ def test_integration_extractor_and_buffer_telemetry():
     with patch.object(ext, "_open_ydl", side_effect=lambda opts: _FailYdl(opts)):
         try:
             ext.extract_stream("K4cOLyY5o3I")
-            assert False, "Expected YouTubeExtractionError"
+            raise AssertionError("Expected YouTubeExtractionError")
         except YouTubeExtractionError as exc:
             assert exc.code == ExtractionErrorCode.UNAVAILABLE
 

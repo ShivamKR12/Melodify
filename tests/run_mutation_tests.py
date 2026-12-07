@@ -189,6 +189,55 @@ MUTANTS: List[MutantSpec] = [
         "tests/test_screen_touch_fallback.py",
         "Remove double-tap guard in dispatch_recycled_row_tap",
     ),
+    # 7. OI-023 Repeat modes, MediaStore content://, worker generation guard & telemetry privacy
+    MutantSpec(
+        "MUT-REP-01",
+        "controllers/player_controller.py",
+        'if self.repeat_mode == "all":\n                next_idx = 0',
+        'if self.repeat_mode in ("all", "off"):\n                next_idx = 0',
+        "tests/test_repeat_modes.py",
+        "Re-introduce Repeat Off wrap-around bug at queue end",
+    ),
+    MutantSpec(
+        "MUT-REP-02",
+        "controllers/player_controller.py",
+        'if self.repeat_mode == "one":\n            if self.active_track:',
+        "if self.is_repeat:\n            if self.active_track:",
+        "tests/test_repeat_modes.py",
+        "Re-introduce Repeat All track replay bug on natural track end",
+    ),
+    MutantSpec(
+        "MUT-MS-01",
+        "utils/local_audio_utils.py",
+        'path_val = f"content://media/external/audio/media/{ms_id}"',
+        'path_val = path_val or f"content://media/external/audio/media/{ms_id}"',
+        "tests/test_mediastore_uri_playback.py",
+        "Break unreachable MediaStore _data content:// fallback replacement",
+    ),
+    MutantSpec(
+        "MUT-GEN-01",
+        "services/audio_engine.py",
+        "if req_gen is not None and req_gen != self._request_generation:\n            return False",
+        "if False:\n            return False",
+        "tests/test_playback_worker_cancellation.py",
+        "Disable monotonic _request_generation staleness guard in AudioEngine",
+    ),
+    MutantSpec(
+        "MUT-TEL-01",
+        "services/telemetry_http.py",
+        'def __init__(self, telemetry: ActivityTelemetry, host: str = "127.0.0.1", port: int = 8765):',
+        'def __init__(self, telemetry: ActivityTelemetry, host: str = "0.0.0.0", port: int = 8765):',
+        "tests/test_telemetry_privacy.py",
+        "Revert TelemetryHTTPServer default bind host back to 0.0.0.0",
+    ),
+    MutantSpec(
+        "MUT-TEL-02",
+        "main.py",
+        "telemetry_http_enabled = BooleanProperty(False)",
+        "telemetry_http_enabled = BooleanProperty(True)",
+        "tests/test_telemetry_privacy.py",
+        "Revert telemetry_http_enabled default back to True",
+    ),
 ]
 
 

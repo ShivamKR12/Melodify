@@ -64,6 +64,8 @@ CORE_MODULES = [
     ("OI-023 Unicode Multilingual Matching", "tests/test_unicode_provider_matching.py"),
     ("OI-023 Playback Worker Cancellation Race", "tests/test_playback_worker_cancellation.py"),
     ("OI-023 Telemetry Privacy & Toggle", "tests/test_telemetry_privacy.py"),
+    ("OI-024 Hypothesis Property & Stateful Fuzzing", "tests/test_hypothesis_properties.py"),
+    ("OI-024 Offline Provider Contracts", "tests/test_provider_contracts.py"),
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),

@@ -351,8 +351,8 @@ def fuzz_recycled_row_tap(rng: random.Random) -> int:
             def collide_point(self, lx, ly):
                 return self.x <= lx <= self.x + self.width and self.y <= ly <= self.y + self.height
 
-            def dispatch(self, evt):
-                dispatched.append((evt, self))
+            def dispatch(self, evt, out=dispatched):
+                out.append((evt, self))
 
             def on_release(self):
                 pass

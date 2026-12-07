@@ -429,8 +429,9 @@ class SearchCoordinator:
             app_logger.info(f"[THREAD SUCCESS] _async_url_extractor completed for {video_id}: {meta['title']}")
             Clock.schedule_once(lambda dt: app._on_url_extracted(meta), 0)
         except Exception as e:
-            app_logger.error(f"[THREAD FAILED] _async_url_extractor error: {e}")
-            Clock.schedule_once(lambda dt: app._on_search_error(f"Link extraction failed: {e}"), 0)
+            err_msg = str(e)
+            app_logger.error(f"[THREAD FAILED] _async_url_extractor error: {err_msg}")
+            Clock.schedule_once(lambda dt, m=err_msg: app._on_search_error(f"Link extraction failed: {m}"), 0)
 
     def on_url_extracted(self, meta: dict) -> None:
         app = self.app
@@ -499,7 +500,8 @@ class SearchCoordinator:
                 else:
                     Clock.schedule_once(lambda dt: app.show_toast(f"Spotify: {res.get('error')}"), 0)
         except Exception as e:
-            Clock.schedule_once(lambda dt: app._on_search_error(f"Spotify extraction error: {e}"), 0)
+            err_msg = str(e)
+            Clock.schedule_once(lambda dt, m=err_msg: app._on_search_error(f"Spotify extraction error: {m}"), 0)
 
     def async_yt_search(self, query: str, trace_id: Optional[str] = None) -> None:
         app = self.app
@@ -513,8 +515,9 @@ class SearchCoordinator:
             app_logger.info(f"[THREAD SUCCESS] MusicApp._async_yt_search for '{query}' -> {len(entries)} items")
             Clock.schedule_once(lambda dt: app._on_search_results(entries, query), 0)
         except Exception as e:
-            app_logger.error(f"[THREAD FAILED] MusicApp._async_yt_search error for '{query}': {e}")
-            Clock.schedule_once(lambda dt: app._on_search_error(str(e)), 0)
+            err_msg = str(e)
+            app_logger.error(f"[THREAD FAILED] MusicApp._async_yt_search error for '{query}': {err_msg}")
+            Clock.schedule_once(lambda dt, m=err_msg: app._on_search_error(m), 0)
 
     def on_search_results(self, entries: list, query: str) -> None:
         app = self.app
