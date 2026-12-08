@@ -1090,6 +1090,8 @@ Builder.load_string('''
         icon: "history"
     MDListItemHeadlineText:
         text: root.text
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
     MDListItemTrailingIcon:
         icon: "arrow-top-right"
 
@@ -1100,6 +1102,8 @@ Builder.load_string('''
         icon_color: app.theme_cls.primaryColor
     MDListItemHeadlineText:
         text: root.text
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
     MDListItemTrailingIcon:
         icon: "arrow-top-right"
 

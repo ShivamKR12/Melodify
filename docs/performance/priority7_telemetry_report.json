@@ -1,23 +1,23 @@
 {
-  "generated_utc": "2026-11-26T19:15:39Z",
+  "generated_utc": "2026-12-08T19:32:50Z",
   "windows_desktop_live_telemetry": {
     "cold_startup": {
-      "cold_startup_ms": 9118.07,
+      "cold_startup_ms": 3908.25,
       "stages_ms": {
-        "build_done": 5778.54,
-        "on_start": 5779.39,
-        "splash_ready": 8774.08,
-        "app_usable": 9118.07
+        "build_done": 3613.88,
+        "on_start": 3616.39,
+        "splash_ready": 3908.25,
+        "app_usable": 3908.25
       }
     },
     "time_to_first_audio": {
       "count": 1,
-      "min_ms": 112.017,
-      "avg_ms": 112.017,
-      "p50_ms": 112.017,
-      "p95_ms": 112.017,
-      "p99_ms": 112.017,
-      "max_ms": 112.017,
+      "min_ms": 84.943,
+      "avg_ms": 84.943,
+      "p50_ms": 84.943,
+      "p95_ms": 84.943,
+      "p99_ms": 84.943,
+      "max_ms": 84.943,
       "last_track": "Telemetry Verification Sine"
     },
     "buffering": {
@@ -29,36 +29,40 @@
     },
     "frame_pacing": {
       "count": 56,
-      "min_ms": 7.832,
-      "avg_ms": 445.457,
-      "p50_ms": 29.462,
-      "p95_ms": 2107.399,
-      "p99_ms": 4277.832,
-      "max_ms": 5111.406,
+      "min_ms": 13.085,
+      "avg_ms": 433.44,
+      "p50_ms": 65.235,
+      "p95_ms": 2456.602,
+      "p99_ms": 3112.757,
+      "max_ms": 3317.514,
       "total_frames_recorded": 56,
-      "missed_16ms_count": 40,
-      "missed_16ms_pct": 71.43,
-      "jank_33ms_count": 26,
-      "avg_fps": 2.24
+      "missed_16ms_count": 55,
+      "missed_16ms_pct": 98.21,
+      "missed_8ms_count": 56,
+      "missed_8ms_pct": 100.0,
+      "missed_7ms_count": 56,
+      "missed_7ms_pct": 100.0,
+      "jank_33ms_count": 55,
+      "avg_fps": 2.31
     },
     "memory_rss_mb": {
-      "current_mb": 1132.02,
-      "baseline_mb": 221.62,
-      "peak_mb": 1132.02,
-      "delta_mb": 910.4,
-      "sample_count": 23
+      "current_mb": 1043.13,
+      "baseline_mb": 139.23,
+      "peak_mb": 1043.13,
+      "delta_mb": 903.9,
+      "sample_count": 24
     },
     "dsp_cpu": {
-      "count": 6,
-      "min_ms": 0.815,
-      "avg_ms": 12.149,
-      "p50_ms": 14.349,
-      "p95_ms": 21.755,
-      "p99_ms": 23.293,
-      "max_ms": 23.677,
-      "total_compute_seconds": 0.0729,
-      "total_audio_seconds": 0.5573,
-      "realtime_cpu_load_pct": 13.081
+      "count": 35,
+      "min_ms": 0.239,
+      "avg_ms": 2.678,
+      "p50_ms": 0.53,
+      "p95_ms": 12.634,
+      "p99_ms": 14.48,
+      "max_ms": 14.649,
+      "total_compute_seconds": 0.0937,
+      "total_audio_seconds": 3.2,
+      "realtime_cpu_load_pct": 2.929
     },
     "network": {
       "total_bytes_downloaded": 0,
@@ -79,12 +83,12 @@
         "error_codes": {},
         "latency_ms": {
           "count": 4,
-          "min_ms": 1731.464,
-          "avg_ms": 2827.034,
-          "p50_ms": 2529.418,
-          "p95_ms": 4316.925,
-          "p99_ms": 4477.655,
-          "max_ms": 4517.837
+          "min_ms": 1376.513,
+          "avg_ms": 6449.613,
+          "p50_ms": 7636.509,
+          "p95_ms": 8938.74,
+          "p99_ms": 9106.883,
+          "max_ms": 9148.919
         }
       },
       "jiosaavn:search": {
@@ -97,12 +101,12 @@
         "error_codes": {},
         "latency_ms": {
           "count": 1,
-          "min_ms": 1157.419,
-          "avg_ms": 1157.419,
-          "p50_ms": 1157.419,
-          "p95_ms": 1157.419,
-          "p99_ms": 1157.419,
-          "max_ms": 1157.419
+          "min_ms": 418.496,
+          "avg_ms": 418.496,
+          "p50_ms": 418.496,
+          "p95_ms": 418.496,
+          "p99_ms": 418.496,
+          "max_ms": 418.496
         }
       },
       "youtube:search": {
@@ -115,12 +119,12 @@
         "error_codes": {},
         "latency_ms": {
           "count": 1,
-          "min_ms": 1731.837,
-          "avg_ms": 1731.837,
-          "p50_ms": 1731.837,
-          "p95_ms": 1731.837,
-          "p99_ms": 1731.837,
-          "max_ms": 1731.837
+          "min_ms": 1376.629,
+          "avg_ms": 1376.629,
+          "p50_ms": 1376.629,
+          "p95_ms": 1376.629,
+          "p99_ms": 1376.629,
+          "max_ms": 1376.629
         }
       },
       "youtube:extract_stream": {
@@ -133,41 +137,41 @@
         "error_codes": {},
         "latency_ms": {
           "count": 1,
-          "min_ms": 2581.805,
-          "avg_ms": 2581.805,
-          "p50_ms": 2581.805,
-          "p95_ms": 2581.805,
-          "p99_ms": 2581.805,
-          "max_ms": 2581.805
+          "min_ms": 4873.616,
+          "avg_ms": 4873.616,
+          "p50_ms": 4873.616,
+          "p95_ms": 4873.616,
+          "p99_ms": 4873.616,
+          "max_ms": 4873.616
         }
       }
     },
     "live_provider_probes": {
       "jiosaavn_search": {
         "ok": true,
-        "latency_ms": 1157.49,
-        "count_or_ext": 5,
+        "latency_ms": 418.83,
+        "count_or_ext": 10,
         "error": null
       },
       "youtube_search": {
         "ok": true,
-        "latency_ms": 1731.86,
+        "latency_ms": 1376.73,
         "count_or_ext": 3,
         "error": null
       },
       "youtube_stream_extract": {
         "ok": true,
-        "latency_ms": 2581.83,
+        "latency_ms": 4873.74,
         "count_or_ext": "mp4",
         "error": null
       }
     }
   },
   "android_device_verification": {
-    "package_id": "org.shivam.music.kivymusicapp",
-    "timestamp_utc": "2026-11-26T19:15:33Z",
+    "package_id": "org.shivam.music.melodify",
+    "timestamp_utc": "2026-12-08T19:32:40Z",
     "adb_devices": [
-      "RZCY91AQGKW            device product:a17xins model:SM_A176B device:a17x transport_id:1"
+      "RZCY91AQGKW            device product:a17xins model:SM_A176B device:a17x transport_id:2"
     ],
     "device_info": {
       "serial": "RZCY91AQGKW",
@@ -191,14 +195,14 @@
     "host_build_capability": {
       "platform": "win32",
       "wsl_installed": false,
-      "wsl_detail": "The Windows Subsystem for Linux is not installed. You can install by running 'wsl.exe --install'.\n\n\nFor more information please visit https://aka.ms/wslinstall",
+      "wsl_detail": "Command '['wsl', '-l', '-q']' timed out after 8.0 seconds",
       "buildozer_on_host": false,
       "buildozer_version": ""
     },
     "apk_installed": false,
     "device_verification_status": "BLOCKED_APK_NOT_INSTALLED",
     "blockers": [
-      "Package 'org.shivam.music.kivymusicapp' is not installed on SM-A176B (RZCY91AQGKW).",
+      "Package 'org.shivam.music.melodify' is not installed on SM-A176B (RZCY91AQGKW).",
       "Windows host cannot run `buildozer android debug` (WSL distro not installed)."
     ],
     "runtime_metrics": null

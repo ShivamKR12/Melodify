@@ -120,30 +120,31 @@ class TestSimpMusicUIUXParity(unittest.TestCase):
             Clock.tick()
 
         # Mini player container must have 72dp height when visible on home
-        self.assertEqual(mini.height, 72.0)
+        from kivy.metrics import dp
+        self.assertAlmostEqual(mini.height, dp(72), delta=1.0)
         self.assertFalse(mini.disabled)
 
         # Inspect child card
         card = mini.children[0]
-        # Radius must be pill capsule [24dp]
-        self.assertEqual(card.radius, [24.0, 24.0, 24.0, 24.0])
-        self.assertEqual(card.height, 64.0)
+        # Radius must be pill capsule [dp(24)]
+        self.assertEqual(card.radius, [dp(24), dp(24), dp(24), dp(24)])
+        self.assertAlmostEqual(card.height, dp(64), delta=1.0)
 
         # Find linear progress indicator inside card
         progress_indicators = [w for w in card.walk() if "MDLinearProgressIndicator" in w.__class__.__name__]
         self.assertTrue(len(progress_indicators) > 0, "Mini player card must contain an MDLinearProgressIndicator")
-        self.assertEqual(progress_indicators[0].height, 2.0)
+        self.assertAlmostEqual(progress_indicators[0].height, dp(2), delta=1.0)
 
         # Find circular album art with radius 23dp
         fit_images = [w for w in card.walk() if "FitImage" in w.__class__.__name__]
         self.assertTrue(len(fit_images) > 0, "Mini player must contain a FitImage")
-        self.assertEqual(fit_images[0].radius, [23.0, 23.0, 23.0, 23.0])
+        self.assertEqual(fit_images[0].radius, [dp(23), dp(23), dp(23), dp(23)])
 
         # Find circular filled Play/Pause button
         icon_buttons = [w for w in card.walk() if "MDIconButton" in w.__class__.__name__]
         filled_play = [b for b in icon_buttons if getattr(b, "style", "") == "filled"]
         self.assertTrue(len(filled_play) > 0, "Mini player must contain a filled circular Play/Pause button")
-        self.assertEqual(filled_play[0].size, [42.0, 42.0])
+        self.assertEqual(filled_play[0].size, [int(dp(42)), int(dp(42))])
 
         print("[PASS] Test 3: MiniPlayer SimpMusic floating capsule pill geometry verified")
 

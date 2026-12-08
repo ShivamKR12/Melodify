@@ -58,6 +58,12 @@ class ApplicationLifecycle:
         app = self.app
         get_activity_telemetry().record("lifecycle", "app_on_pause", origin="app_core/lifecycle.py:on_pause")
         try:
+            # Set window clearcolor to dark on pause so Android system translucency/call screens don't blend with light app window
+            from kivy.core.window import Window
+            from kivy.utils import platform
+            if platform == "android":
+                Window.clearcolor = [0, 0, 0, 1]
+
             if hasattr(app, "player_controller") and app.player_controller:
                 pc = app.player_controller
                 pc.persist_session_snapshot(wait=False)
@@ -75,6 +81,10 @@ class ApplicationLifecycle:
         app = self.app
         get_activity_telemetry().record("lifecycle", "app_on_resume", origin="app_core/lifecycle.py:on_resume")
         try:
+            from kivy.core.window import Window
+            if hasattr(app, "theme_cls") and app.theme_cls:
+                Window.clearcolor = list(app.theme_cls.backgroundColor)
+
             if hasattr(app, "player_controller") and app.player_controller:
                 pc = app.player_controller
                 if pc.active_track:
