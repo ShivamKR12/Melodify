@@ -38,14 +38,26 @@ jobs:
             "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil" \
             "pytest" "ruff" "hypothesis" "mutmut"
 
-      - name: Run full-app mutmut across all 6 packages (no file/count caps)
+      - name: Clean stale mutmut state & run clean pytest pre-check
         env:
           KIVY_HEADLESS: "1"
           KIVY_LOG_MODE: "PYTHON"
           KIVY_NO_ARGS: "1"
           NO_PROXY: "127.0.0.1,localhost"
+          SDL_AUDIODRIVER: "dummy"
         run: |
-          xvfb-run -a mutmut run
+          rm -rf mutants mutmut-results.txt
+          xvfb-run -a python -m pytest tests/ -q --tb=short
+
+      - name: Run full-app mutmut across all 6 packages (forkserver, --max-children 2)
+        env:
+          KIVY_HEADLESS: "1"
+          KIVY_LOG_MODE: "PYTHON"
+          KIVY_NO_ARGS: "1"
+          NO_PROXY: "127.0.0.1,localhost"
+          SDL_AUDIODRIVER: "dummy"
+        run: |
+          xvfb-run -a mutmut run --max-children 2
           mutmut export-cicd-stats
           cat mutants/mutmut-cicd-stats.json
           mutmut results --all false > mutmut-results.txt || true

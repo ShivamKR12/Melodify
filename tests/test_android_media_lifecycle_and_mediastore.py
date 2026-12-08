@@ -166,114 +166,116 @@ def test_2_integration_audio_focus_routes_and_transport():
         pc.media_lifecycle = AndroidMediaLifecycleCoordinator(pc, jni_backend=jni)
         pc.media_lifecycle._state_file_dir = tmpdir
 
-        tracks = [
-            TrackModel(video_id="t1", title="Track One", artist="Artist A", local_path=wav_path, duration=3),
-            TrackModel(video_id="t2", title="Track Two", artist="Artist B", local_path=wav_path, duration=3),
-        ]
-        pc.set_custom_queue(tracks, start_track=tracks[0])
-        pc.audio_engine.muted = True
-        pc.audio_engine.volume = 0.8
+        try:
+            tracks = [
+                TrackModel(video_id="t1", title="Track One", artist="Artist A", local_path=wav_path, duration=3),
+                TrackModel(video_id="t2", title="Track Two", artist="Artist B", local_path=wav_path, duration=3),
+            ]
+            pc.set_custom_queue(tracks, start_track=tracks[0])
+            pc.audio_engine.muted = True
+            pc.audio_engine.volume = 0.8
 
-        # 2a. Focus denied blocks starting playback
-        jni.focus_granted = False
-        pc.play()
-        assert pc.is_playing is False, "Playback must not start when AudioFocus is denied"
+            # 2a. Focus denied blocks starting playback
+            jni.focus_granted = False
+            pc.play()
+            assert pc.is_playing is False, "Playback must not start when AudioFocus is denied"
 
-        # 2b. Focus granted -> starts playback + foreground service + MediaSession
-        jni.focus_granted = True
-        pc.play()
-        Clock.tick()
-        assert pc.is_playing is True
-        assert jni.started_calls and jni.started_calls[-1][0] == "Track One"
-        assert jni.wakelock_states[-1] is True
-        assert os.path.exists(os.path.join(tmpdir, "playback_service_state.json"))
+            # 2b. Focus granted -> starts playback + foreground service + MediaSession
+            jni.focus_granted = True
+            pc.play()
+            Clock.tick()
+            assert pc.is_playing is True
+            assert jni.started_calls and jni.started_calls[-1][0] == "Track One"
+            assert jni.wakelock_states[-1] is True
+            assert os.path.exists(os.path.join(tmpdir, "playback_service_state.json"))
 
-        # 2c. AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> reduces output multiplier while keeping user volume 0.8
-        pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
-        Clock.tick()
-        assert pc.audio_engine._is_ducked is True
-        assert pc.audio_engine.volume == 0.8
-        assert pc.is_playing is True
+            # 2c. AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> reduces output multiplier while keeping user volume 0.8
+            pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
+            Clock.tick()
+            assert pc.audio_engine._is_ducked is True
+            assert pc.audio_engine.volume == 0.8
+            assert pc.is_playing is True
 
-        pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_GAIN)
-        Clock.tick()
-        assert pc.audio_engine._is_ducked is False
+            pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_GAIN)
+            Clock.tick()
+            assert pc.audio_engine._is_ducked is False
 
-        # 2d. AUDIOFOCUS_LOSS_TRANSIENT (phone call) pauses and AUDIOFOCUS_GAIN resumes cleanly
-        pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS_TRANSIENT)
-        Clock.tick()
-        assert pc.is_playing is False
-        assert pc.media_lifecycle.paused_by_transient_focus is True
+            # 2d. AUDIOFOCUS_LOSS_TRANSIENT (phone call) pauses and AUDIOFOCUS_GAIN resumes cleanly
+            pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS_TRANSIENT)
+            Clock.tick()
+            assert pc.is_playing is False
+            assert pc.media_lifecycle.paused_by_transient_focus is True
 
-        pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_GAIN)
-        Clock.tick()
-        assert pc.is_playing is True
-        assert pc.media_lifecycle.paused_by_transient_focus is False
+            pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_GAIN)
+            Clock.tick()
+            assert pc.is_playing is True
+            assert pc.media_lifecycle.paused_by_transient_focus is False
 
-        # 2e. ACTION_AUDIO_BECOMING_NOISY & Bluetooth disconnect pause immediately
-        pc.media_lifecycle.on_os_broadcast("android.media.AUDIO_BECOMING_NOISY")
-        Clock.tick()
-        assert pc.is_playing is False
+            # 2e. ACTION_AUDIO_BECOMING_NOISY & Bluetooth disconnect pause immediately
+            pc.media_lifecycle.on_os_broadcast("android.media.AUDIO_BECOMING_NOISY")
+            Clock.tick()
+            assert pc.is_playing is False
 
-        pc.play()
-        Clock.tick()
-        assert pc.is_playing is True
-        pc.media_lifecycle.on_os_broadcast(
-            "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
-            _MockIntent({"android.bluetooth.profile.extra.STATE": 0}),
-        )
-        Clock.tick()
-        assert pc.is_playing is False
+            pc.play()
+            Clock.tick()
+            assert pc.is_playing is True
+            pc.media_lifecycle.on_os_broadcast(
+                "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
+                _MockIntent({"android.bluetooth.profile.extra.STATE": 0}),
+            )
+            Clock.tick()
+            assert pc.is_playing is False
 
-        # 2f. Wired headset unplug pauses immediately
-        pc.play()
-        Clock.tick()
-        pc.media_lifecycle.on_os_broadcast("android.intent.action.HEADSET_PLUG", _MockIntent({"state": 0}))
-        Clock.tick()
-        assert pc.is_playing is False
+            # 2f. Wired headset unplug pauses immediately
+            pc.play()
+            Clock.tick()
+            pc.media_lifecycle.on_os_broadcast("android.intent.action.HEADSET_PLUG", _MockIntent({"state": 0}))
+            Clock.tick()
+            assert pc.is_playing is False
 
-        # 2g. AUDIOFOCUS_LOSS (permanent loss) pauses & abandons focus cleanly
-        pc.play()
-        Clock.tick()
-        pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS)
-        Clock.tick()
-        assert pc.is_playing is False
-        assert jni.abandoned_count >= 1
+            # 2g. AUDIOFOCUS_LOSS (permanent loss) pauses & abandons focus cleanly
+            pc.play()
+            Clock.tick()
+            pc.media_lifecycle.on_os_audio_focus_change(AUDIOFOCUS_LOSS)
+            Clock.tick()
+            assert pc.is_playing is False
+            assert jni.abandoned_count >= 1
 
-        # 2h. Notification broadcast transport controls (PLAY_PAUSE -> PAUSE -> PLAY -> FAVORITE -> SHUFFLE -> SEEK -> NEXT -> STOP)
-        pc.media_lifecycle.on_os_broadcast(ACTION_PLAY_PAUSE)
-        Clock.tick()
-        assert pc.is_playing is True
-        pc.media_lifecycle.on_os_broadcast(ACTION_PAUSE)
-        Clock.tick()
-        assert pc.is_playing is False
-        pc.media_lifecycle.on_os_broadcast(ACTION_PLAY)
-        Clock.tick()
-        assert pc.is_playing is True
-        prev_fav = bool(pc.is_favorite)
-        pc.media_lifecycle.on_os_broadcast(ACTION_FAVORITE)
-        Clock.tick()
-        assert bool(pc.is_favorite) is (not prev_fav)
-        prev_shuf = bool(pc.is_shuffle)
-        pc.media_lifecycle.on_os_broadcast(ACTION_SHUFFLE)
-        Clock.tick()
-        assert bool(pc.is_shuffle) is (not prev_shuf)
-        pc.media_lifecycle.on_os_broadcast(ACTION_SEEK, _MockIntent({"seek_ms": 1200}))
-        Clock.tick()
-        assert abs(float(pc.current_time) - 1.2) < 0.05
-        svc_state = json.load(open(os.path.join(tmpdir, "playback_service_state.json"), "r", encoding="utf-8"))
-        assert "is_favorite" in svc_state and "is_shuffle" in svc_state and "artwork" in svc_state
-        pc.media_lifecycle.on_os_broadcast(ACTION_NEXT)
-        Clock.tick()
-        assert pc.active_track.video_id == "t2"
-        pc.media_lifecycle.on_os_broadcast(ACTION_STOP)
-        Clock.tick()
-        assert pc.is_playing is False
-        assert jni.stop_calls >= 1
-
-        pc.stop()
-        pc.audio_engine.cleanup_player(cancel_workers=True)
-        print("  [PASS] AudioFocus duck/transient/loss, noisy/BT/headset unplug, and MediaSession/notification controls passed.")
+            # 2h. Notification broadcast transport controls (PLAY_PAUSE -> PAUSE -> PLAY -> FAVORITE -> SHUFFLE -> SEEK -> NEXT -> STOP)
+            pc.media_lifecycle.on_os_broadcast(ACTION_PLAY_PAUSE)
+            Clock.tick()
+            assert pc.is_playing is True
+            pc.media_lifecycle.on_os_broadcast(ACTION_PAUSE)
+            Clock.tick()
+            assert pc.is_playing is False
+            pc.media_lifecycle.on_os_broadcast(ACTION_PLAY)
+            Clock.tick()
+            assert pc.is_playing is True
+            prev_fav = bool(pc.is_favorite)
+            pc.media_lifecycle.on_os_broadcast(ACTION_FAVORITE)
+            Clock.tick()
+            assert bool(pc.is_favorite) is (not prev_fav)
+            prev_shuf = bool(pc.is_shuffle)
+            pc.media_lifecycle.on_os_broadcast(ACTION_SHUFFLE)
+            Clock.tick()
+            assert bool(pc.is_shuffle) is (not prev_shuf)
+            pc.media_lifecycle.on_os_broadcast(ACTION_SEEK, _MockIntent({"seek_ms": 1200}))
+            Clock.tick()
+            assert abs(float(pc.current_time) - 1.2) < 0.05
+            with open(os.path.join(tmpdir, "playback_service_state.json"), "r", encoding="utf-8") as fh:
+                svc_state = json.load(fh)
+            assert "is_favorite" in svc_state and "is_shuffle" in svc_state and "artwork" in svc_state
+            pc.media_lifecycle.on_os_broadcast(ACTION_NEXT)
+            Clock.tick()
+            assert pc.active_track.video_id == "t2"
+            pc.media_lifecycle.on_os_broadcast(ACTION_STOP)
+            Clock.tick()
+            assert pc.is_playing is False
+            assert jni.stop_calls >= 1
+            print("  [PASS] AudioFocus duck/transient/loss, noisy/BT/headset unplug, and MediaSession/notification controls passed.")
+        finally:
+            pc.audio_engine.cleanup_player(cancel_workers=True)
+            pc.stop()
 
 
 def test_3_integration_process_recreation_restore():

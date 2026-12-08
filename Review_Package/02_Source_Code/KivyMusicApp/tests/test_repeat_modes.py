@@ -30,15 +30,28 @@ def _make_tracks(count=3):
 
 
 class RepeatModeTests(unittest.TestCase):
+    def setUp(self):
+        self._controllers = []
+
+    def tearDown(self):
+        for ctrl in self._controllers:
+            try:
+                ctrl.audio_engine.cleanup_player(cancel_workers=True)
+                ctrl.stop()
+            except Exception:
+                pass
+
     def _controller_with(self, mode: str, count: int = 3, start_idx: int = 0):
         tracks = _make_tracks(count)
         ctrl = PlayerController(playlist_model=PlaylistModel())
+        self._controllers.append(ctrl)
+        ctrl.audio_engine.resolve_and_play_track = lambda meta: True
+        ctrl.media_lifecycle.request_audio_focus = lambda: True
         ctrl.set_custom_queue(tracks, start_track=tracks[start_idx])
         while ctrl.repeat_mode != mode:
             ctrl.cycle_repeat_mode()
         play_calls = []
         ctrl.audio_engine.resolve_and_play_track = lambda meta: (play_calls.append(meta.get("video_id") or meta.get("id")), True)[1]
-        ctrl.media_lifecycle.request_audio_focus = lambda: True
         return ctrl, tracks, play_calls
 
     def test_repeat_off_stops_at_queue_end(self):

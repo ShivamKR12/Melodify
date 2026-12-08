@@ -53,3 +53,5 @@ also_copy = [
 ]
 pytest_add_cli_args = ["-q", "-o", "addopts="]
 mutate_only_covered_lines = true
+process_isolation = "forkserver"
+forkserver_warmup = "none"
