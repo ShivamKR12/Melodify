@@ -446,6 +446,26 @@ def test_5_excluded_android_sfx_and_messenger_noise():
         print("  [PASS] Android/media, WhatsApp voice notes, and <10s SFX excluded while real music preserved.")
 
 
+def test_6_service_state_path_matches_foreground_service():
+    """App and service must read/write the same stop-flag file on device."""
+    from service.main import _service_state_path as service_path
+
+    previous = os.environ.get("ANDROID_PRIVATE")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        os.environ["ANDROID_PRIVATE"] = tmpdir
+        try:
+            coordinator = AndroidMediaLifecycleCoordinator(None)
+            app_path = coordinator._service_state_path()
+            svc_path = service_path()
+            assert app_path == svc_path, (app_path, svc_path)
+        finally:
+            if previous is None:
+                os.environ.pop("ANDROID_PRIVATE", None)
+            else:
+                os.environ["ANDROID_PRIVATE"] = previous
+    print("  [PASS] App and service resolve the same playback_service_state.json on Android.")
+
+
 if __name__ == "__main__":
     print("=" * 72)
     print("PRIORITY 6 ANDROID LIFECYCLE & SCOPED STORAGE BRIDGE VERIFICATION")
@@ -455,4 +475,5 @@ if __name__ == "__main__":
     test_3_integration_process_recreation_restore()
     test_4_integration_android_mediastore_scoped_storage()
     test_5_excluded_android_sfx_and_messenger_noise()
+    test_6_service_state_path_matches_foreground_service()
     print("\nALL PRIORITY 6 ANDROID BRIDGE CHECKS PASSED (Mocked JNI Verified; Physical APK Unverified).")

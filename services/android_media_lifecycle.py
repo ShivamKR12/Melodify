@@ -164,6 +164,12 @@ class AndroidMediaLifecycleCoordinator:
     def _service_state_path(self) -> str:
         if self._state_file_dir:
             return os.path.join(self._state_file_dir, "playback_service_state.json")
+        # The service process reads ANDROID_PRIVATE/playback_service_state.json.
+        # Keep that path authoritative on device; deriving it from user_data_dir
+        # here used to write a different file, so stop_service was never seen.
+        env_dir = os.environ.get("ANDROID_PRIVATE")
+        if platform == "android" and env_dir:
+            return os.path.join(env_dir, "playback_service_state.json")
         if platform == "android":
             try:
                 from kivy.app import App
@@ -174,7 +180,6 @@ class AndroidMediaLifecycleCoordinator:
                         return os.path.join(base, "files", "playback_service_state.json")
             except Exception:
                 pass
-        env_dir = os.environ.get("ANDROID_PRIVATE")
         if env_dir:
             return os.path.join(env_dir, "playback_service_state.json")
         return os.path.join(os.path.dirname(os.path.dirname(__file__)), "cache", "playback_service_state.json")
@@ -462,9 +467,14 @@ class AndroidMediaLifecycleCoordinator:
     def stop_foreground_service(self) -> None:
         self._write_service_state({"stop_service": True, "is_playing": False, "updated_at": time.time()})
         self._set_wakelock(False)
-        if self._jni is not None:
-            self._jni.stop_service()
-        elif platform == "android" and self.foreground_service_running:
+        if self._jni is not None and hasattr(self._jni, "stop_service"):
+            try:
+                self._jni.stop_service()
+            except Exception:
+                pass
+        # Always try the direct Android stop: foreground_service_running can be
+        # False from a failed confirmation while the service is actually alive.
+        if platform == "android":
             try:
                 from jnius import autoclass
                 PythonActivity = autoclass("org.kivy.android.PythonActivity")

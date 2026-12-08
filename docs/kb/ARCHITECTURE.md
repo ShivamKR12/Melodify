@@ -55,7 +55,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 80 Python 
 ### Services & Audio/Providers (`services/`)
 - `services/activity_telemetry.py` (755L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
 - `services/android_audio_fx.py` (96L) — Android Hardware AudioEffect Integration (Equalizer & PresetReverb via pyjnius). — Symbols: `AndroidAudioEffectBridge`(attach, apply, release)
-- `services/android_media_lifecycle.py` (963L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
+- `services/android_media_lifecycle.py` (973L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
 - `services/audio_engine.py` (1556L) — Audio Engine & Playback Coordinator. — Symbols: `_PCMDeckHandle`(volume, volume, play, stop, unload...), `AudioEngine`(_handle_adaptive_quality_change, _handle_buffer_metrics, _cache_path_from_id, resolve_and_play_track, _is_request_current...), `get_cache_dir()`, `extract_video_id()`
 - `services/audio_output.py` (260L) — PCM Hardware Audio Output Backends. — Symbols: `_SDL_AudioSpec`, `BasePCMOutput`(write, queued_seconds, played_seconds, reset_frame_counter, pause...), `SDL2PCMOutput`(write, queued_seconds, pause, resume, flush...), `NullPCMOutput`(_drain_elapsed, write, queued_seconds, pause, resume...), `create_pcm_output()`
 - `services/autoeq_service.py` (68L) — AutoEq Headphone Correction Profiles Service. — Symbols: `get_all_autoeq_profiles()`, `get_autoeq_profile_names()`, `get_autoeq_curve()`, `search_autoeq_profiles()`
@@ -95,7 +95,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 80 Python 
 - `views/screens.py` (261L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
 
 ### Android Native Service & Java
-- `service/main.py` (219L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
+- `service/main.py` (242L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
 
 ### Tooling (`tools/`)
 - `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`

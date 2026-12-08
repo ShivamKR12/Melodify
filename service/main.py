@@ -20,6 +20,10 @@ except Exception:
 NOTIFICATION_CHANNEL_ID = "kivymusic_playback_channel"
 NOTIFICATION_ID = 4109
 SERVICE_STATE_FILENAME = "playback_service_state.json"
+# A foreground service must not outlive its app session. Active playback keeps
+# refreshing state; after this long with no activity the service stops itself.
+IDLE_STOP_S = 10 * 60
+STARTUP_GRACE_S = 90
 
 
 def _service_state_path() -> str:
@@ -174,6 +178,9 @@ def run_foreground_loop() -> None:
 
     last_sig = None
     last_token_req_ts = 0.0
+    started_at = time.monotonic()
+    last_progress_at = started_at
+    last_seen_state_ts = 0.0
     while True:
         state = _read_service_state()
         if state.get("stop_service"):
@@ -183,6 +190,22 @@ def run_foreground_loop() -> None:
             except Exception:
                 pass
             break
+
+        state_ts = float(state.get("updated_at") or 0.0)
+        if state.get("is_playing") or state_ts > last_seen_state_ts:
+            last_progress_at = time.monotonic()
+            last_seen_state_ts = state_ts
+        # If the app died without writing stop_service, leave a short startup
+        # grace then self-stop once there has been no active playback for 10 min.
+        if not state.get("is_playing"):
+            idle_for = time.monotonic() - last_progress_at
+            if idle_for > IDLE_STOP_S or (not state_ts and idle_for > STARTUP_GRACE_S):
+                try:
+                    service.stopForeground(True)
+                    service.stopSelf()
+                except Exception:
+                    pass
+                break
 
         has_token = False
         if bridge is not None:
