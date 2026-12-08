@@ -158,6 +158,9 @@ app.queue_sheet.set_state("close")
 
 # 10. Test Real Artist Profile Screen
 print("\n--- Test 10: Real Artist Profile Screen ---")
+from models.database import add_track as _bat_add_track, flush_db_writes as _bat_flush
+_bat_add_track(video_id="bat_mc_square_1", title="Rom Rom", artist="MC Square", url="", duration=195)
+_bat_flush()
 app.open_artist("MC Square")
 for _i in range(10):
     Clock.tick()

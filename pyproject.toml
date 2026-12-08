@@ -40,8 +40,6 @@ also_copy = [
     "recipes",
     "album_art.png",
     "album_art2.png",
-    "views/main.kv",
-    "views/screens",
     "docs",
     "tools",
     "service",
