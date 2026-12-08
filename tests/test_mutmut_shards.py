@@ -13,6 +13,9 @@ os.environ.setdefault("KIVY_LOG_MODE", "PYTHON")
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+# Under mutmut this test is copied into <repo>/mutants/tests where pyproject.toml
+# and the workflow files do not exist; read config from the authoritative root.
+_REPO_ROOT = REPO_ROOT if (REPO_ROOT / "pyproject.toml").is_file() else REPO_ROOT.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -32,13 +35,13 @@ class MutmutShardTests(unittest.TestCase):
     def test_every_shard_is_wired_into_github_mutation_workflows(self) -> None:
         wf_text = "\n".join(
             p.read_text(encoding="utf-8")
-            for p in sorted((REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
+            for p in sorted((_REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
         )
         for shard_name in SHARDS:
             self.assertIn(shard_name, wf_text, f"Shard {shard_name!r} missing from .github/workflows/mutation-*.yml")
 
     def test_mutation_workflows_run_only_on_relevant_source_or_test_changes(self) -> None:
-        workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
+        workflows = sorted((_REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
         self.assertGreaterEqual(len(workflows), 6)
         for path in workflows:
             text = path.read_text(encoding="utf-8")
@@ -53,7 +56,7 @@ class MutmutShardTests(unittest.TestCase):
             self.assertNotIn('docs/**"', push_block)
 
     def test_scoped_pyproject_builds_valid_toml_and_avoids_overwrite(self) -> None:
-        raw = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        raw = (_REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         for shard_name, spec in SHARDS.items():
             scoped = build_scoped_pyproject(raw, shard_name, repo_root=REPO_ROOT)
             parsed = tomllib.loads(scoped)

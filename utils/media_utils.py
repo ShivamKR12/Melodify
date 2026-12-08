@@ -26,7 +26,7 @@ def _access_index_path(cache_dir: str) -> str:
 
 def get_cache_access_index(cache_dir=None) -> dict:
     """Return {filename: last_access_epoch} for cached media files."""
-    cache_dir = cache_dir or get_cache_dir()
+    cache_dir = cache_dir or get_cache_dir() or "cache"
     global _access_index, _access_loaded_for
     with _access_lock:
         if _access_loaded_for != cache_dir:
@@ -46,7 +46,7 @@ def get_cache_access_index(cache_dir=None) -> dict:
 
 def touch_cache_access(file_path: str, cache_dir=None) -> None:
     """Record a cache-file use and persist the access index off the UI thread."""
-    cache_dir = cache_dir or get_cache_dir()
+    cache_dir = cache_dir or get_cache_dir() or "cache"
     name = os.path.basename(file_path or "")
     if not name or name == _ACCESS_INDEX_NAME:
         return
@@ -300,7 +300,7 @@ def download_artwork(video_id, custom_url=None, cache_dir=None, on_success=None)
     if not video_id or str(video_id).startswith("loc_") or str(video_id).startswith("local_"):
         return "album_art.png"
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        cache_dir = get_cache_dir() or "cache"
 
     thumb_path = os.path.join(cache_dir, f"{video_id}.jpg")
     if os.path.exists(thumb_path) and os.path.getsize(thumb_path) > 0:
@@ -382,7 +382,7 @@ def ensure_artworks_downloaded(tracks, on_track_updated=None, cache_dir=None):
     if not tracks:
         return
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        cache_dir = get_cache_dir() or "cache"
 
     def _batch_worker():
         import time
@@ -426,7 +426,7 @@ def enforce_max_cache_size(cache_dir=None, max_size_mb=5000):
     sidecar index, with st_mtime as fallback for files never touched in-app.
     """
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        cache_dir = get_cache_dir() or "cache"
 
     if not os.path.exists(cache_dir):
         return
@@ -484,7 +484,7 @@ def enforce_max_cache_size(cache_dir=None, max_size_mb=5000):
 def get_cache_size_mb(cache_dir=None) -> float:
     """Calculates total size of files in cache_dir in Megabytes."""
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        cache_dir = get_cache_dir() or "cache"
     if not os.path.exists(cache_dir):
         return 0.0
     total = 0
@@ -500,7 +500,7 @@ def clear_cache_files(cache_dir=None) -> tuple[int, int]:
     """Cleans temporary playback and network cache files while keeping user offline library intact.
     Returns (files_removed, bytes_freed)."""
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        cache_dir = get_cache_dir() or "cache"
     if not os.path.exists(cache_dir):
         return (0, 0)
     removed = 0
