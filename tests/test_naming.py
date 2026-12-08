@@ -3,6 +3,10 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Under mutmut, tests are copied into <repo>/mutants/tests without buildozer.spec
+# or the source tree; inspect the authoritative checkout instead.
+if not os.path.isfile(os.path.join(ROOT, "buildozer.spec")):
+    ROOT = os.path.dirname(ROOT)
 
 
 def _read(rel):
