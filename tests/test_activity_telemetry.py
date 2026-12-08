@@ -22,7 +22,7 @@ from services.telemetry_http import TelemetryHTTPServer
 
 
 def test_events_traces_and_redaction():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         t = ActivityTelemetry(base_dir=tmp)
         t.start()
         tid = t.start_trace("unit:action")
@@ -55,7 +55,7 @@ def test_events_traces_and_redaction():
 
 
 def test_http_sharing_endpoints():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         t = ActivityTelemetry(base_dir=tmp)
         t.start()
         t.record("user_action", "http_test", attrs={"value": 1})
@@ -96,7 +96,7 @@ def test_http_sharing_endpoints():
 def test_app_kv_action_hook():
     import tempfile
 
-    with tempfile.TemporaryDirectory() as kv_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as kv_dir:
         with open(os.path.join(kv_dir, "dummy.kv"), "w", encoding="utf-8") as fh:
             fh.write("MDIconButton:\n    on_release: app.do_thing()\n")
 

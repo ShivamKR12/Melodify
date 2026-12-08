@@ -1,3 +1,4 @@
+import math
 import os
 from kivy.event import EventDispatcher
 from kivy.properties import StringProperty, NumericProperty, BooleanProperty
@@ -7,8 +8,9 @@ def _safe_int(value, default: int = 0) -> int:
     if value is None or value == "":
         return default
     try:
-        return int(float(value))
-    except (TypeError, ValueError):
+        parsed = float(value)
+        return int(parsed) if math.isfinite(parsed) else default
+    except (TypeError, ValueError, OverflowError):
         return default
 
 

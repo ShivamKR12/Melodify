@@ -45,15 +45,15 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 77 Python 
 - `app_core/state.py` (164L) — Application State Schema, Presets & Persisted Settings Hydration. — Symbols: `AppState`(init_ui_handles, hydrate_settings_from_db)
 
 ### Controllers (`controllers/`)
-- `controllers/player_controller.py` (764L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...), `format_duration()`
+- `controllers/player_controller.py` (772L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...), `format_duration()`
 
 ### Data Models & DB Worker (`models/`)
 - `models/database.py` (1593L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `schedule_background_io()`, `get_db_worker_status()`
 - `models/db_worker.py` (331L) — Dedicated Single-Writer SQLite Database Worker & Unicode-Safe Text Sanitizer (Priority 5). — Symbols: `DatabaseWorker`(get_active_path, set_db_path, _ensure_started_locked, _get_writer_conn, _run_loop...), `sanitize_text()`, `configure_connection()`
-- `models/track_model.py` (267L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
+- `models/track_model.py` (269L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
 
 ### Services & Audio/Providers (`services/`)
-- `services/activity_telemetry.py` (728L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
+- `services/activity_telemetry.py` (755L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
 - `services/android_audio_fx.py` (96L) — Android Hardware AudioEffect Integration (Equalizer & PresetReverb via pyjnius). — Symbols: `AndroidAudioEffectBridge`(attach, apply, release)
 - `services/android_media_lifecycle.py` (963L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
 - `services/audio_engine.py` (1556L) — Audio Engine & Playback Coordinator. — Symbols: `_PCMDeckHandle`(volume, volume, play, stop, unload...), `AudioEngine`(_handle_adaptive_quality_change, _handle_buffer_metrics, _cache_path_from_id, resolve_and_play_track, _is_request_current...), `get_cache_dir()`, `extract_video_id()`
@@ -76,7 +76,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 77 Python 
 - `services/spotify_provider.py` (211L) — Spotify Music & Metadata Provider. — Symbols: `SpotifyProvider`(extract_spotify_id, _extract_next_data, get_playlist, get_track_details, search...)
 - `services/telemetry_http.py` (184L) — Token-protected local/LAN HTTP export for the unified telemetry store. — Symbols: `TelemetryHTTPServer`(_token_path, _load_or_create_token, start, stop, info)
 - `services/telemetry_service.py` (461L) — Runtime performance and reliability telemetry collector. — Symbols: `PerformanceTelemetry`(reset, record_startup_stage, mark_cold_startup_complete, begin_play_request, mark_first_audio...), `read_process_rss_mb()`, `get_telemetry()`
-- `services/youtube_extractor.py` (945L) — Hardened YouTube Extraction Pipeline (Priority 3 Subsystem). — Symbols: `YtdlpLogBridge`(debug, warning, error, snapshot_messages), `ExtractionErrorCode`, `YouTubeExtractionError`, `PoTokenProviderManager`(register_callback, set_server_url, set_static_token, clear, _read_settings_tokens...), `ClientTier`, `_CachedStreamEntry`
+- `services/youtube_extractor.py` (947L) — Hardened YouTube Extraction Pipeline (Priority 3 Subsystem). — Symbols: `YtdlpLogBridge`(debug, warning, error, snapshot_messages), `ExtractionErrorCode`, `YouTubeExtractionError`, `PoTokenProviderManager`(register_callback, set_server_url, set_static_token, clear, _read_settings_tokens...), `ClientTier`, `_CachedStreamEntry`
 - `services/youtube_provider.py` (127L) — YouTube Music Provider. — Symbols: `YouTubeProvider`(extract_video_id, search, get_track_details, get_stream_url, get_playlist)
 
 ### Utilities (`utils/`)
@@ -85,7 +85,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 77 Python 
 - `utils/haptics.py` (86L) — Lightweight cross-platform haptic feedback. — Symbols: `vibrate()`, `tick()`, `confirm()`, `swipe()`
 - `utils/interaction_state.py` (93L) — Reset transient button/ripple feedback when a screen or overlay is dismissed. — Symbols: `reset_transient_feedback()`, `clear_press_feedback()`
 - `utils/local_audio_utils.py` (1141L) — Symbols: `is_channel_or_junk()`, `clean_tags()`, `parse_audio_name()`, `extract_embedded_artwork()`, `find_folder_artwork()`
-- `utils/media_utils.py` (533L) — Symbols: `get_cache_access_index()`, `touch_cache_access()`, `format_time()`, `get_cache_dir()`, `extract_video_id()`
+- `utils/media_utils.py` (535L) — Symbols: `get_cache_access_index()`, `touch_cache_access()`, `format_time()`, `get_cache_dir()`, `extract_video_id()`
 - `utils/motion.py` (53L) — Cheap render-only micro-interactions (icon pop, snap-back helpers). — Symbols: `_PopTransform`(_origin, _sync_origin), `pop_widget()`
 - `utils/text_normalization.py` (30L) — Unicode-safe text normalization for cross-provider matching. — Symbols: `normalize_text()`, `titles_match()`
 - `utils/theme_utils.py` (311L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`

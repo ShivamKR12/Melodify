@@ -165,7 +165,7 @@ class TestTrueLRU(unittest.TestCase):
         self.assertIn("c", ex._stream_cache)
 
     def test_disk_eviction_uses_access_index_not_mtime(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             names = ["fresh.mp3", "old.mp3", "middle.mp3"]
             now = time.time()
             for i, name in enumerate(names):

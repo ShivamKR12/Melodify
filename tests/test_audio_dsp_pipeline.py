@@ -114,7 +114,7 @@ def test_3_real_codec_decoding_and_seek():
     ffmpeg = shutil.which("ffmpeg")
     assert ffmpeg, "ffmpeg binary must exist on PATH for compressed codec verification"
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         src_wav = os.path.join(tmpdir, "tone.wav")
         _write_wav(src_wav, _make_sine_pcm(523.25, seconds=3.0, amp=0.35))
 
@@ -158,7 +158,7 @@ def test_4_real_http_range_buffer_manager():
     ffmpeg = shutil.which("ffmpeg")
     assert ffmpeg, "ffmpeg binary required for test fixture"
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         wav_p = os.path.join(tmpdir, "src.wav")
         mp3_p = os.path.join(tmpdir, "sample.mp3")
         _write_wav(wav_p, _make_sine_pcm(440.0, seconds=6.0, amp=0.3))
@@ -300,7 +300,7 @@ def test_6_hardware_sdl2_device_smoke():
 
 def test_7_dual_deck_equal_power_crossfade_promotion():
     print("\n--- [Integration - Dual Deck Crossfade] 7. AudioEngine Deck B Promotion & Handle Cleanup ---")
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         wav_a = os.path.join(tmpdir, "deck_a.wav")
         wav_b = os.path.join(tmpdir, "deck_b.wav")
         _write_wav(wav_a, _make_sine_pcm(440.0, seconds=6.0, amp=0.0005))

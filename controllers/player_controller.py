@@ -365,14 +365,22 @@ class PlayerController(EventDispatcher):
             self.toggle_play()
 
     def seek(self, pos: float):
-        """Seek to position in seconds."""
-        self.current_time = float(pos)
-        self.formatted_current_time = format_duration(pos)
+        """Seek to position in seconds, clamped within [0, duration]."""
+        try:
+            pos_f = float(pos or 0.0)
+        except (TypeError, ValueError):
+            pos_f = 0.0
+        if pos_f != pos_f:  # NaN guard
+            pos_f = 0.0
+        dur_f = float(self.duration or 0.0)
+        clamped = max(0.0, min(pos_f, dur_f) if dur_f > 0 else pos_f)
+        self.current_time = clamped
+        self.formatted_current_time = format_duration(clamped)
         if self.active_track:
-            self.active_track.current_time = pos
-        log_event("playback", "seek", position=round(float(pos or 0.0), 1),
-                  duration=round(float(self.duration or 0.0), 1))
-        self.audio_engine.seek(pos)
+            self.active_track.current_time = clamped
+        log_event("playback", "seek", position=round(clamped, 1),
+                  duration=round(dur_f, 1))
+        self.audio_engine.seek(clamped)
         self.media_lifecycle.sync_playback_state(
             self.active_track, self.is_playing, self.current_time, self.duration, force=True
         )

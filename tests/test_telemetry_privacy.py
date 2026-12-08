@@ -36,14 +36,14 @@ class _DummyApp:
 class TelemetryPrivacyTests(unittest.TestCase):
     def test_opt_in_default_and_localhost_bind_default(self):
         self.assertFalse(bool(MusicApp.telemetry_http_enabled.defaultvalue))
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             tel = ActivityTelemetry(base_dir=tmp)
             srv = TelemetryHTTPServer(tel, port=0)
             self.assertEqual(srv.host, "127.0.0.1")
             tel.stop()
 
     def test_bearer_header_and_query_token_auth(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             tel = ActivityTelemetry(base_dir=tmp)
             tel.start()
             srv = TelemetryHTTPServer(tel, port=0)

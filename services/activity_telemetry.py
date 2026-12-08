@@ -189,6 +189,7 @@ class ActivityTelemetry:
 
     def stop(self) -> None:
         self.record("lifecycle", "telemetry_stopped", origin=_origin())
+        self._uninstall_touch_hook()
         self._stop.set()
         self._queue.put(None)
         if self._writer_thread is not None:
@@ -378,6 +379,21 @@ class ActivityTelemetry:
                 attrs={"error": self._touch_hook_error},
             )
 
+    def _uninstall_touch_hook(self) -> None:
+        if not self._touch_hook_active:
+            return
+        try:
+            from kivy.core.window import Window
+
+            Window.unbind(
+                on_touch_down=self._on_window_touch_down,
+                on_touch_move=self._on_window_touch_move,
+                on_touch_up=self._on_window_touch_up,
+            )
+        except Exception:
+            pass
+        self._touch_hook_active = False
+
     def _install_dispatch_hook(self) -> None:
         """Deprecated alias retained for callers written before the Window hook."""
         self._install_touch_hook()
@@ -392,39 +408,50 @@ class ActivityTelemetry:
                 self._tap_slop_px = 12.0
         return self._tap_slop_px
 
+    def _ud_keys(self) -> tuple[str, str, str]:
+        p = f"_tel_{id(self)}"
+        return f"{p}_pos", f"{p}_t", f"{p}_moved"
+
     def _on_window_touch_down(self, _window, touch) -> None:
         try:
-            if not getattr(touch, "is_touch", True):
+            if not self._enabled or not getattr(touch, "is_touch", True):
                 return
+            k_pos, k_t, k_moved = self._ud_keys()
             ud = touch.ud
-            if "_tel_down_t" in ud:
+            if k_t in ud:
                 return  # duplicate down for the same gesture
-            ud["_tel_down_pos"] = (float(touch.x), float(touch.y))
-            ud["_tel_down_t"] = time.perf_counter()
-            ud["_tel_moved"] = 0.0
+            ud[k_pos] = (float(touch.x), float(touch.y))
+            ud[k_t] = time.perf_counter()
+            ud[k_moved] = 0.0
         except Exception:
             pass
 
     def _on_window_touch_move(self, _window, touch) -> None:
         try:
-            start = touch.ud.get("_tel_down_pos")
+            if not self._enabled:
+                return
+            k_pos, _k_t, k_moved = self._ud_keys()
+            start = touch.ud.get(k_pos)
             if start is None:
                 return
             dist = ((touch.x - start[0]) ** 2 + (touch.y - start[1]) ** 2) ** 0.5
-            touch.ud["_tel_moved"] = max(float(touch.ud.get("_tel_moved", 0.0)), dist)
+            touch.ud[k_moved] = max(float(touch.ud.get(k_moved, 0.0)), dist)
         except Exception:
             pass
 
     def _on_window_touch_up(self, _window, touch) -> None:
         try:
+            if not self._enabled:
+                return
             ud = getattr(touch, "ud", None)
             if not ud:
                 return
-            t0 = ud.pop("_tel_down_t", None)
+            k_pos, k_t, k_moved = self._ud_keys()
+            t0 = ud.pop(k_t, None)
             if t0 is None:
                 return
-            start = ud.pop("_tel_down_pos", (touch.x, touch.y))
-            moved = float(ud.pop("_tel_moved", 0.0))
+            start = ud.pop(k_pos, (touch.x, touch.y))
+            moved = float(ud.pop(k_moved, 0.0))
             duration_ms = (time.perf_counter() - t0) * 1000.0
             dx = float(touch.x) - start[0]
             dy = float(touch.y) - start[1]

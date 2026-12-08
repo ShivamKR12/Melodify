@@ -157,7 +157,7 @@ def test_1_unit_sdk_permissions_and_snapshot_contract():
 
 def test_2_integration_audio_focus_routes_and_transport():
     print("\n--- [Integration - Mocked JNI] 2. AudioFocus, Noisy/Bluetooth Disconnects & Transport Controls ---")
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         wav_path = os.path.join(tmpdir, "sample.wav")
         _make_wav(wav_path, seconds=2.5)
 
@@ -272,12 +272,13 @@ def test_2_integration_audio_focus_routes_and_transport():
         assert jni.stop_calls >= 1
 
         pc.stop()
+        pc.audio_engine.cleanup_player(cancel_workers=True)
         print("  [PASS] AudioFocus duck/transient/loss, noisy/BT/headset unplug, and MediaSession/notification controls passed.")
 
 
 def test_3_integration_process_recreation_restore():
     print("\n--- [Integration] 3. Process-Recreation Playback Snapshot Persistence & Restoration ---")
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         db_file = os.path.join(tmpdir, "lifecycle_restore.db")
         orig_path = db._WORKER.get_active_path()
         try:
@@ -320,7 +321,7 @@ def test_3_integration_process_recreation_restore():
 
 def test_4_integration_android_mediastore_scoped_storage():
     print("\n--- [Integration - Mocked ContentResolver] 4. Android MediaStore & Path Deduplication ---")
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         real_wav = os.path.join(tmpdir, "desi_vibe.wav")
         _make_wav(real_wav, seconds=1.2)
 
@@ -401,7 +402,7 @@ def test_5_excluded_android_sfx_and_messenger_noise():
     assert is_excluded_local_audio("/storage/emulated/0/Music/effect.wav", duration_sec=3) is True
     assert is_excluded_local_audio("/storage/emulated/0/Music/Game_Changer.mp3", duration_sec=190) is False
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         music_dir = os.path.join(tmpdir, "Music")
         sfx_dir = os.path.join(tmpdir, "Android", "media", "Pokemon", "audio")
         wa_dir = os.path.join(tmpdir, "WhatsApp", "Media", "WhatsApp Audio")

@@ -23,22 +23,33 @@ addopts = "-q"
 
 [tool.mutmut]
 source_paths = [
-    "utils/text_normalization.py",
-]
-also_copy = [
+    "app_core",
     "controllers",
     "models",
     "services",
     "utils",
-    "app_core",
     "views",
+]
+also_copy = [
     "main.py",
+    "buildozer.spec",
     "fonts",
     "assets",
+    "android_res",
+    "android_src",
+    "recipes",
+    "album_art.png",
+    "album_art2.png",
+    "views",
+    "docs",
+    "tools",
+    "service",
+    "AGENTS.md",
+    "GEMINI.md",
+    "RULES.md",
+    "requirements.lock.txt",
+    "requirements.txt",
+    ".github",
 ]
 pytest_add_cli_args = ["-q", "-o", "addopts="]
-pytest_add_cli_args_test_selection = [
-    "tests/test_unicode_provider_matching.py",
-    "tests/test_provider_contracts.py",
-]
 mutate_only_covered_lines = true

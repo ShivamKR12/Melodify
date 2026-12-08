@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import socket
@@ -127,8 +128,9 @@ def is_podcast_item(item: dict) -> bool:
     title = str(item.get('title') or '').lower()
     artist = str(item.get('artist') or item.get('uploader') or item.get('channel') or '').lower()
     try:
-        dur = int(float(item.get('duration') or 0))
-    except (TypeError, ValueError):
+        raw_dur = float(item.get('duration') or 0)
+        dur = int(raw_dur) if math.isfinite(raw_dur) else 0
+    except (TypeError, ValueError, OverflowError):
         dur = 0
     cats = [str(c).lower() for c in (item.get('categories') or [])]
     tags = [str(t).lower() for t in (item.get('tags') or [])]

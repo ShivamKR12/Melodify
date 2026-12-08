@@ -44,6 +44,7 @@ _SECRET_KV_RE = re.compile(
     r"(?i)(po_token|potoken|token|sig|lsig|signature|s|api_key|key|cookie|authorization)=([^&\s'\",;]+)"
 )
 _B64_POT_RE = re.compile(r"(?i)((?:web|mweb|android|ios|tv)[^\s+]*\.(?:gvs|player|subs)\+)([^\s'\",;]+)")
+_AUTH_HEADER_RE = re.compile(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9\-._~+/]+=*")
 
 
 def redact_sensitive_text(text: Any) -> str:
@@ -54,6 +55,7 @@ def redact_sensitive_text(text: Any) -> str:
     s = _URL_QUERY_RE.sub(r"\1?<redacted>", s)
     s = _B64_POT_RE.sub(r"\1<redacted>", s)
     s = _SECRET_KV_RE.sub(r"\1=<redacted>", s)
+    s = _AUTH_HEADER_RE.sub(r"\1 <redacted>", s)
     return s
 
 

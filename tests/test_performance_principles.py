@@ -112,8 +112,21 @@ def test_high_refresh_frame_budgets():
 def test_home_prefetch_includes_ui_thread_shelves():
     forgotten = [{"artist": "F"}]
     daily = [{"artist": "D"}]
-    with patch.object(db_mod, "get_forgotten_favorites", MagicMock(return_value=forgotten)) as mock_forgotten, \
-         patch.object(db_mod, "get_daily_mix", MagicMock(return_value=daily)) as mock_daily:
+    mock_forgotten = MagicMock(return_value=forgotten)
+    mock_daily = MagicMock(return_value=daily)
+    import app_core.catalog_coordinator as cc_mod
+    orig_rs = cc_mod.resolve_symbol
+
+    def _patched_rs(name, fallback):
+        if name == "get_forgotten_favorites":
+            return mock_forgotten
+        if name == "get_daily_mix":
+            return mock_daily
+        return orig_rs(name, fallback)
+
+    with patch.object(db_mod, "get_forgotten_favorites", mock_forgotten), \
+         patch.object(db_mod, "get_daily_mix", mock_daily), \
+         patch.object(cc_mod, "resolve_symbol", side_effect=_patched_rs):
         coord = CatalogCoordinator(SimpleNamespace())
         snapshot = coord.prefetch_home_db()
     assert snapshot["forgotten"] == forgotten
