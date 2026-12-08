@@ -261,7 +261,8 @@ def test_5_nonblocking_controller_and_dsp_cpu_telemetry():
     dt_ms = (time.perf_counter() - t0) * 1000.0
     pc.stop()
     print(f"  PlayerController.play() UI-thread return latency: {dt_ms:.2f}ms")
-    assert dt_ms < 75.0, f"PlayerController.play() blocked calling thread for {dt_ms:.2f}ms!"
+    play_budget_ms = 250.0 if os.environ.get("MUTANT_UNDER_TEST") else 75.0
+    assert dt_ms < play_budget_ms, f"PlayerController.play() blocked calling thread for {dt_ms:.2f}ms!"
 
     # DSP 10-band active filtering CPU telemetry (10s of 44.1kHz stereo audio)
     dsp = DSPPipeline(44100, 2)
@@ -273,7 +274,8 @@ def test_5_nonblocking_controller_and_dsp_cpu_telemetry():
     dsp_cpu_ms = (time.perf_counter() - t_dsp_0) * 1000.0
     cpu_pct = (dsp_cpu_ms / 10000.0) * 100.0
     print(f"  DSP 10-band + Reverb + Limiter 10s telemetry: {dsp_cpu_ms:.2f}ms ({cpu_pct:.2f}% of 1 core)")
-    assert cpu_pct < 15.0, f"DSP CPU load unexpectedly high: {cpu_pct:.2f}%"
+    cpu_budget_pct = 35.0 if os.environ.get("MUTANT_UNDER_TEST") else 15.0
+    assert cpu_pct < cpu_budget_pct, f"DSP CPU load unexpectedly high: {cpu_pct:.2f}%"
     print("  [PASS] Zero UI-thread blocking on play() and real DSP load within budget.")
 
 

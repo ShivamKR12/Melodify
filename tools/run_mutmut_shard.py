@@ -1,12 +1,15 @@
 """Run an isolated per-subsystem mutmut shard without altering git-tracked pyproject.toml.
 
-Splits full-app AST mutation testing across independent GitHub Actions boxes:
-  - appcore: app_core/ (12 modules)
-  - services_audio: audio/DSP/playback/lyrics/lifecycle/sync services (11 modules)
-  - services_platform: providers/recommendation/telemetry/logging services (15 modules)
-  - utils: utils/ (9 modules)
-  - controllers_models: controllers/ + models/ (4 modules)
-  - views: views/ (2 modules)
+Splits full-app AST mutation testing across 19 small GitHub Actions matrix runners
+with zero reduction in total modules or mutations (all 53 modules across 6 packages):
+  - app_core (2): appcore_catalog (3), appcore_core (9)
+  - controllers & models (3): controllers_player (1), models_database (1), models_core (2)
+  - services Audio & Media (4): services_audio_engine (1), services_audio_pipeline (4),
+    services_audio_android (3), services_audio_lyrics_sync (3)
+  - services Providers & Telemetry (5): services_youtube (2), services_providers (6),
+    services_recs (2), services_telemetry (2), services_observability (3)
+  - utils (4): utils_des (1), utils_local_audio (1), utils_media (3), utils_ui (4)
+  - views (1): views (2)
 """
 
 from __future__ import annotations
@@ -27,36 +30,109 @@ from typing import Dict, Iterator, List, Tuple
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ALL_PACKAGES: Tuple[str, ...] = ("app_core", "controllers", "models", "services", "utils", "views")
 
-SERVICES_AUDIO_FILES: Tuple[str, ...] = (
+APPCORE_CATALOG_FILES: Tuple[str, ...] = (
+    "app_core/catalog_coordinator.py",
+    "app_core/playlist_options_coordinator.py",
+    "app_core/search_coordinator.py",
+)
+
+APPCORE_CORE_FILES: Tuple[str, ...] = (
+    "app_core/__init__.py",
+    "app_core/bootstrap.py",
+    "app_core/lifecycle.py",
+    "app_core/lyrics_coordinator.py",
+    "app_core/navigation_coordinator.py",
+    "app_core/playback_ui_coordinator.py",
+    "app_core/service_container.py",
+    "app_core/settings_coordinator.py",
+    "app_core/state.py",
+)
+
+CONTROLLERS_PLAYER_FILES: Tuple[str, ...] = (
+    "controllers/player_controller.py",
+)
+
+MODELS_DATABASE_FILES: Tuple[str, ...] = (
+    "models/database.py",
+)
+
+MODELS_CORE_FILES: Tuple[str, ...] = (
+    "models/db_worker.py",
+    "models/track_model.py",
+)
+
+SERVICES_AUDIO_ENGINE_FILES: Tuple[str, ...] = (
     "services/audio_engine.py",
+)
+
+SERVICES_AUDIO_PIPELINE_FILES: Tuple[str, ...] = (
     "services/decoder_manager.py",
     "services/dsp_pipeline.py",
     "services/audio_output.py",
     "services/buffer_manager.py",
+)
+
+SERVICES_AUDIO_ANDROID_FILES: Tuple[str, ...] = (
+    "services/android_media_lifecycle.py",
     "services/android_audio_fx.py",
     "services/autoeq_service.py",
+)
+
+SERVICES_AUDIO_LYRICS_SYNC_FILES: Tuple[str, ...] = (
     "services/lyrics_service.py",
-    "services/android_media_lifecycle.py",
     "services/listen_together_service.py",
     "services/discord_rpc_service.py",
 )
 
-SERVICES_PLATFORM_FILES: Tuple[str, ...] = (
-    "services/__init__.py",
+SERVICES_YOUTUBE_FILES: Tuple[str, ...] = (
     "services/youtube_extractor.py",
     "services/youtube_provider.py",
+)
+
+SERVICES_PROVIDERS_FILES: Tuple[str, ...] = (
+    "services/__init__.py",
     "services/spotify_provider.py",
     "services/jiosaavn_provider.py",
     "services/music_provider_base.py",
     "services/music_provider_router.py",
+    "services/sponsorblock_service.py",
+)
+
+SERVICES_RECS_FILES: Tuple[str, ...] = (
     "services/recommendation_engine.py",
     "services/recommendation_scoring.py",
-    "services/sponsorblock_service.py",
+)
+
+SERVICES_TELEMETRY_FILES: Tuple[str, ...] = (
     "services/activity_telemetry.py",
     "services/telemetry_service.py",
+)
+
+SERVICES_OBSERVABILITY_FILES: Tuple[str, ...] = (
     "services/telemetry_http.py",
     "services/perfetto_trace.py",
     "services/logger.py",
+)
+
+UTILS_DES_FILES: Tuple[str, ...] = (
+    "utils/des.py",
+)
+
+UTILS_LOCAL_AUDIO_FILES: Tuple[str, ...] = (
+    "utils/local_audio_utils.py",
+)
+
+UTILS_MEDIA_FILES: Tuple[str, ...] = (
+    "utils/media_utils.py",
+    "utils/content_filters.py",
+    "utils/text_normalization.py",
+)
+
+UTILS_UI_FILES: Tuple[str, ...] = (
+    "utils/theme_utils.py",
+    "utils/haptics.py",
+    "utils/interaction_state.py",
+    "utils/motion.py",
 )
 
 
@@ -69,32 +145,113 @@ class ShardSpec:
 
 
 SHARDS: Dict[str, ShardSpec] = {
-    "appcore": ShardSpec(
-        name="appcore",
-        title="app_core coordinators & bootstrap",
+    "appcore_catalog": ShardSpec(
+        name="appcore_catalog",
+        title="app_core catalog, playlist options & search coordinators (3 modules)",
         source_paths=("app_core",),
+        only_mutate=APPCORE_CATALOG_FILES,
     ),
-    "services_audio": ShardSpec(
-        name="services_audio",
-        title="services (audio, DSP, buffering, lyrics, Android lifecycle)",
+    "appcore_core": ShardSpec(
+        name="appcore_core",
+        title="app_core bootstrap, lifecycle, navigation, settings, state (9 modules)",
+        source_paths=("app_core",),
+        only_mutate=APPCORE_CORE_FILES,
+    ),
+    "controllers_player": ShardSpec(
+        name="controllers_player",
+        title="controllers/player_controller.py (1 module)",
+        source_paths=("controllers",),
+        only_mutate=CONTROLLERS_PLAYER_FILES,
+    ),
+    "models_database": ShardSpec(
+        name="models_database",
+        title="models/database.py (1 module)",
+        source_paths=("models",),
+        only_mutate=MODELS_DATABASE_FILES,
+    ),
+    "models_core": ShardSpec(
+        name="models_core",
+        title="models/db_worker.py & track_model.py (2 modules)",
+        source_paths=("models",),
+        only_mutate=MODELS_CORE_FILES,
+    ),
+    "services_audio_engine": ShardSpec(
+        name="services_audio_engine",
+        title="services/audio_engine.py (1 module)",
         source_paths=("services",),
-        only_mutate=SERVICES_AUDIO_FILES,
+        only_mutate=SERVICES_AUDIO_ENGINE_FILES,
     ),
-    "services_platform": ShardSpec(
-        name="services_platform",
-        title="services (providers, recommendations, telemetry, logging)",
+    "services_audio_pipeline": ShardSpec(
+        name="services_audio_pipeline",
+        title="services decoder, DSP, audio output & buffer manager (4 modules)",
         source_paths=("services",),
-        only_mutate=SERVICES_PLATFORM_FILES,
+        only_mutate=SERVICES_AUDIO_PIPELINE_FILES,
     ),
-    "utils": ShardSpec(
-        name="utils",
-        title="utils (filters, theming, local audio, text normalization)",
+    "services_audio_android": ShardSpec(
+        name="services_audio_android",
+        title="services Android lifecycle, audio FX & AutoEQ (3 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_AUDIO_ANDROID_FILES,
+    ),
+    "services_audio_lyrics_sync": ShardSpec(
+        name="services_audio_lyrics_sync",
+        title="services lyrics, listen together & Discord RPC (3 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_AUDIO_LYRICS_SYNC_FILES,
+    ),
+    "services_youtube": ShardSpec(
+        name="services_youtube",
+        title="services YouTube extractor & provider (2 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_YOUTUBE_FILES,
+    ),
+    "services_providers": ShardSpec(
+        name="services_providers",
+        title="services Spotify, JioSaavn, router & SponsorBlock (6 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_PROVIDERS_FILES,
+    ),
+    "services_recs": ShardSpec(
+        name="services_recs",
+        title="services recommendation engine & scoring (2 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_RECS_FILES,
+    ),
+    "services_telemetry": ShardSpec(
+        name="services_telemetry",
+        title="services activity & performance telemetry (2 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_TELEMETRY_FILES,
+    ),
+    "services_observability": ShardSpec(
+        name="services_observability",
+        title="services telemetry HTTP, Perfetto & logger (3 modules)",
+        source_paths=("services",),
+        only_mutate=SERVICES_OBSERVABILITY_FILES,
+    ),
+    "utils_des": ShardSpec(
+        name="utils_des",
+        title="utils/des.py (1 module)",
         source_paths=("utils",),
+        only_mutate=UTILS_DES_FILES,
     ),
-    "controllers_models": ShardSpec(
-        name="controllers_models",
-        title="controllers & models (player state, SQLite WAL worker)",
-        source_paths=("controllers", "models"),
+    "utils_local_audio": ShardSpec(
+        name="utils_local_audio",
+        title="utils/local_audio_utils.py (1 module)",
+        source_paths=("utils",),
+        only_mutate=UTILS_LOCAL_AUDIO_FILES,
+    ),
+    "utils_media": ShardSpec(
+        name="utils_media",
+        title="utils media, content filters & text normalization (3 modules)",
+        source_paths=("utils",),
+        only_mutate=UTILS_MEDIA_FILES,
+    ),
+    "utils_ui": ShardSpec(
+        name="utils_ui",
+        title="utils theme, haptics, interaction state & motion (4 modules)",
+        source_paths=("utils",),
+        only_mutate=UTILS_UI_FILES,
     ),
     "views": ShardSpec(
         name="views",

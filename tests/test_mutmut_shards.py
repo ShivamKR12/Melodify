@@ -20,14 +20,22 @@ from tools.run_mutmut_shard import SHARDS, build_scoped_pyproject, validate_shar
 
 
 class MutmutShardTests(unittest.TestCase):
-    def test_six_shards_cover_all_53_modules_without_gaps_or_overlaps(self) -> None:
+    def test_fine_shards_cover_all_53_modules_without_gaps_or_overlaps(self) -> None:
         res = validate_shards(REPO_ROOT)
         self.assertTrue(res["ok"], res)
-        self.assertEqual(len(SHARDS), 6)
+        self.assertEqual(len(SHARDS), 19)
         self.assertEqual(res["total_expected"], res["total_covered"])
         self.assertGreaterEqual(res["total_covered"], 53)
         self.assertEqual(res["duplicates"], [])
         self.assertEqual(res["uncovered"], [])
+
+    def test_every_shard_is_wired_into_github_mutation_workflows(self) -> None:
+        wf_text = "\n".join(
+            p.read_text(encoding="utf-8")
+            for p in sorted((REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
+        )
+        for shard_name in SHARDS:
+            self.assertIn(shard_name, wf_text, f"Shard {shard_name!r} missing from .github/workflows/mutation-*.yml")
 
     def test_scoped_pyproject_builds_valid_toml_and_avoids_overwrite(self) -> None:
         raw = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")

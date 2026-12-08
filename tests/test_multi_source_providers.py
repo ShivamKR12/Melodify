@@ -39,6 +39,14 @@ class TestMultiSourceProviders(unittest.TestCase):
         cls.engine.muted = True
         cls.engine.volume = 0.0
 
+    @classmethod
+    def tearDownClass(cls):
+        if getattr(cls, "engine", None) is not None:
+            try:
+                cls.engine.cleanup_player(cancel_workers=True)
+            except Exception:
+                pass
+
     def test_01_pure_python_des_decryption(self):
         """Verifies pure-Python DES-ECB URL decryption matches JioSaavn CDN format."""
         cipher = des(b"38346591", ECB, padmode=PAD_PKCS5)

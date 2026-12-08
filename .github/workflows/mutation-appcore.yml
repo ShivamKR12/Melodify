@@ -17,9 +17,15 @@ concurrency:
 
 jobs:
   mutmut-appcore:
-    name: AST Mutation — app_core (12 modules)
+    name: AST Mutation — ${{ matrix.shard }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - appcore_catalog
+          - appcore_core
 
     steps:
       - name: Checkout repository
@@ -47,14 +53,14 @@ jobs:
             "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil" \
             "pytest" "ruff" "hypothesis" "mutmut"
 
-      - name: Run mutmut shard (appcore)
+      - name: Run mutmut shard (${{ matrix.shard }})
         env:
           KIVY_HEADLESS: "1"
           KIVY_LOG_MODE: "PYTHON"
           KIVY_NO_ARGS: "1"
           NO_PROXY: "127.0.0.1,localhost"
           SDL_AUDIODRIVER: "dummy"
-        run: xvfb-run -a python -u tools/run_mutmut_shard.py --shard appcore
+        run: xvfb-run -a python -u tools/run_mutmut_shard.py --shard ${{ matrix.shard }}
 
       - name: Export fallback stats on cancellation
         if: always()
@@ -64,11 +70,11 @@ jobs:
             mutmut results --all false > mutmut-results.txt || true
           fi
 
-      - name: Upload app_core mutation report
+      - name: Upload ${{ matrix.shard }} mutation report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mutmut-appcore-report-${{ github.run_number }}
+          name: mutmut-${{ matrix.shard }}-report-${{ github.run_number }}
           path: |
             mutants/mutmut-cicd-stats.json
             mutmut-results.txt

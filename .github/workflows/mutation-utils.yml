@@ -17,9 +17,17 @@ concurrency:
 
 jobs:
   mutmut-utils:
-    name: AST Mutation — utils (9 modules)
+    name: AST Mutation — ${{ matrix.shard }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - utils_des
+          - utils_local_audio
+          - utils_media
+          - utils_ui
 
     steps:
       - name: Checkout repository
@@ -47,14 +55,14 @@ jobs:
             "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil" \
             "pytest" "ruff" "hypothesis" "mutmut"
 
-      - name: Run mutmut shard (utils)
+      - name: Run mutmut shard (${{ matrix.shard }})
         env:
           KIVY_HEADLESS: "1"
           KIVY_LOG_MODE: "PYTHON"
           KIVY_NO_ARGS: "1"
           NO_PROXY: "127.0.0.1,localhost"
           SDL_AUDIODRIVER: "dummy"
-        run: xvfb-run -a python -u tools/run_mutmut_shard.py --shard utils
+        run: xvfb-run -a python -u tools/run_mutmut_shard.py --shard ${{ matrix.shard }}
 
       - name: Export fallback stats on cancellation
         if: always()
@@ -64,11 +72,11 @@ jobs:
             mutmut results --all false > mutmut-results.txt || true
           fi
 
-      - name: Upload utils mutation report
+      - name: Upload ${{ matrix.shard }} mutation report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mutmut-utils-report-${{ github.run_number }}
+          name: mutmut-${{ matrix.shard }}-report-${{ github.run_number }}
           path: |
             mutants/mutmut-cicd-stats.json
             mutmut-results.txt

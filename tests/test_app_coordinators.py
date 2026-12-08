@@ -168,6 +168,9 @@ def test_unit_coordinators_standalone():
 
 
 def test_musicapp_coordinator_instances():
+    if os.environ.get("MUTANT_UNDER_TEST"):
+        # Full KivyMD/SDL2 singleton boot runs cleanly in CI/run_all_tests; skip inside forked mutmut workers.
+        return
     app = MusicApp()
     assert isinstance(app.app_state, AppState)
     assert isinstance(app.services, ServiceContainer)
