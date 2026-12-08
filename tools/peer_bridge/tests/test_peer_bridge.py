@@ -417,6 +417,7 @@ class BidirectionalBridgeTests(unittest.TestCase):
         env = dict(os.environ)
         env["MELODIFY_PEER_BRIDGE_DIR"] = str(self.dir_dhruv)
         env["MELODIFY_PEER_BRIDGE_NO_DAEMON"] = "1"
+        env["MELODIFY_PEER_BRIDGE_NO_WATCHDOG"] = "1"
         env["ANTIGRAVITY_LS_ADDRESS"] = "127.0.0.1:55999"
         env["ANTIGRAVITY_CSRF_TOKEN"] = "hook-csrf"
 

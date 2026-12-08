@@ -276,4 +276,12 @@
 - **Verification Criteria & Rollback:**
   - `ruff check`, `test_mutmut_shards.py`, `test_kb_sync.py`, and `test_hypothesis_properties.py` pass locally; `test.yml` (`50/50` + `pytest`) and all 6 `mutation-*.yml` boxes complete with `mutmut-cicd-stats.json` artifacts on `main`. Cleanly revertible per commit.
 
+### DEC-032 — Self-Healing Peer Bridge: Autostart + Watchdog + Peer-IP Drift Repair
+- **Status:** Designed (`2026-12-08`, OI-025)
+- **Why:** Networking broke repeatedly because (1) the daemon only started from an agent SessionStart hook, (2) firewall rules were installed once manually, (3) Tailscale IPs drifted and peer configs kept stale URLs, and (4) nothing restarted or repaired these automatically. A fix that requires a human to remember a command will regress.
+- **Decision:** Add `tools/peer_bridge/watchdog.py` with a bounded `run_once()` (daemon liveness → firewall rule check → peer `/v1/network/status` IP discovery + config URL repair → `sync_with_peers()` → heartbeat JSON) and a `watch_loop()` (default 60s). Register a per-user autostart launcher (Windows Startup folder `.bat`, POSIX `.desktop`) via `install.py --install-autostart`; the Antigravity/OpenCode `session_hook.py` also ensures a detached watchdog is alive unless `MELODIFY_PEER_BRIDGE_NO_WATCHDOG=1`. Firewall elevation stays a **one-time UAC/sudo** action — the watchdog detects and reports missing rules but never silently tries to bypass OS permissions.
+- **Rejected alternatives:** relying on manual `OneClick_Connect_PeerBridge.bat` (fails when no agent session opens), hard-coding Tailscale IPs (they drift), and auto-elevating at every boot (unsafe/noisy).
+- **Gotchas:** heartbeat freshness (not a PID) avoids stale-lock problems across crashes; URL repair only trusts a peer's own `/v1/network/status` response over the authenticated bridge; prefer Tailscale when reachable, else LAN; never overwrite a peer token; stop-event and interval are bounded for tests.
+- **Verification contract:** unit tests mock `PeerClient`, config save, firewall status, daemon start, and autostart file creation; no real OS autostart registration in tests. Full/large suites run in GitHub Actions only per current `AGENTS.md`.
+
 

@@ -117,6 +117,14 @@ def run_hook(stdin_payload: Dict[str, Any], event: str = "session_start") -> Dic
     claims = list_active_claims()
     latest_handoff = get_latest_handoff()
     notes = []
+    if os.environ.get("MELODIFY_PEER_BRIDGE_NO_WATCHDOG", "") != "1":
+        try:
+            from tools.peer_bridge.watchdog import ensure_watchdog_running
+
+            if ensure_watchdog_running(workspace_root=cfg.workspace_root):
+                notes.append("Peer-bridge watchdog started (self-heals daemon, firewall, peer URLs).")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[session_hook] watchdog start skipped: {exc}", file=sys.stderr)
     env_pid = os.environ.get("ANTIGRAVITY_PROJECT_ID", "").strip()
     hook_cwd = str(stdin_payload.get("cwd") or os.getcwd()).replace("\\", "/").lower()
     cfg_root = str(cfg.workspace_root or "").replace("\\", "/").lower()

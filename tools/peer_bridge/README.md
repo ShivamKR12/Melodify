@@ -115,6 +115,11 @@ explicitly listed. Secret-like filenames and `.git` internals remain blocked by
 3. **Direct `git`, `gh`, and `adb` CLI Tools (`git_exec`, `gh_exec`, `adb_exec`):**
    - Run `git`, `gh`, and `adb` locally or on a peer PC with `shell=False`, hidden Windows execution, redacted output, and configurable `cli_access_mode` (`full` by default).
 
+5. **Self-healing watchdog + autostart (`watchdog.py`, OI-025/DEC-032):**
+   - `python tools/peer_bridge/watchdog.py --once` runs one bounded pass: restart the daemon if dead, check inbound firewall rules, ask each peer for its current Tailscale/LAN IPs and repair a drifted URL (only from the peer's authenticated `/v1/network/status`, token untouched), sync state, and write `~/.gemini/melodify_peer_bridge/watchdog_state.json`.
+   - `python tools/peer_bridge/watchdog.py --watch --interval 60` runs that pass continuously; `install.py --install-autostart` (or `watchdog.py --install-autostart`) writes a per-user Windows Startup `.bat` / POSIX `.desktop` launcher so it starts at login. `session_hook.py` also starts a detached watchdog on `SessionStart` unless `MELODIFY_PEER_BRIDGE_NO_WATCHDOG=1`.
+   - Firewall elevation is still a **one-time** UAC/sudo step (`OneClick_Connect_PeerBridge.bat`); if rules go missing the watchdog reports the exact `manual_command` in its heartbeat instead of trying to bypass OS permissions.
+
 4. **Automatic Two-Way Sync Reminders (`sync_manager.py`, `sync_with_peers`):**
    - `peer_daemon.py` runs a background watcher (`sync_poll_interval_s = 45`) that exchanges lightweight `sync_reminder` notes on commit/branch/WIP changes; `SessionStart` and `PreInvocation` surface unread reminders and active claims automatically.
 

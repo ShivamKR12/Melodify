@@ -318,6 +318,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Install configs + firewall rules + detached daemon + verify all peers",
     )
     parser.add_argument(
+        "--install-autostart",
+        action="store_true",
+        help="Install a per-user watchdog launcher that heals daemon/firewall/peer-IP drift on login",
+    )
+    parser.add_argument(
+        "--uninstall-autostart",
+        action="store_true",
+        help="Remove the per-user watchdog launcher",
+    )
+    parser.add_argument(
         "--android-studio-mcp-url",
         default="",
         help="Local JetBrains/Android Studio MCP Server URL (e.g., http://127.0.0.1:64342/mcp)",
@@ -381,12 +391,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.android_studio:
         as_files = install_android_studio_mcp(cfg)
 
+    launcher: Optional[Path] = None
+    if args.install_autostart:
+        from tools.peer_bridge.watchdog import install_autostart
+
+        launcher = install_autostart(interval_s=60)
+    elif args.uninstall_autostart:
+        from tools.peer_bridge.watchdog import uninstall_autostart
+
+        uninstall_autostart()
+
     print(f"Config saved : {config_path()}")
     print(f"Node name    : {cfg.node_name}")
     print(f"Listen addr  : {cfg.listen_host}:{cfg.listen_port}")
     print(f"Peers        : {list(cfg.peers.keys()) or ['<none configured yet>']}")
     if plugin_path:
         print(f"Plugin dir   : {plugin_path}")
+    if launcher:
+        print(f"Autostart    : {launcher}")
     if args.android_studio:
         if as_files:
             for mf in as_files:
