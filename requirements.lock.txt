@@ -16,10 +16,14 @@ kivy_deps.glew==0.3.1
 kivy_deps.angle==0.4.0
 
 # Build-host toolchain (CI, Ubuntu 22.04):
-python==3.11.x
+# NOTE: python/openjdk are toolchain versions, NOT pip requirements. Dependabot's
+# pip updater parses every non-comment line and fails with
+# "Invalid requirement: 'python==3.11.x'" (dependency_file_not_evaluatable),
+# so keep these as comments. CI pins the interpreter in .github/workflows/build.yml.
+# python==3.11.x
 cython<3.0
 buildozer==1.5.0
-openjdk==17
+# openjdk==17
 
 # Deliberate difference: development host is Python 3.13.3; CI build host is Python
 # 3.11 because python-for-android does not yet support 3.13. All shared Python

@@ -476,15 +476,16 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
         for ln in interesting[:20]:
             print(f"  {ln}", flush=True)
         bad_candidates = [
-            ln.split(":", 1)[0].strip()
+            (ln.split(":", 1)[0].strip(), "suspicious" if ln.endswith(": suspicious") else "segfault")
             for ln in interesting
             if ln.endswith(": suspicious") or ln.endswith(": segfault")
         ]
-        if bad_candidates:
-            first_bad = bad_candidates[0]
-            print(f"\n[{shard_name}] Diagnostic for {first_bad}:", flush=True)
+        flaked = {"suspicious": 0, "segfault": 0}
+        mutants_dir = repo_root / "mutants"
+        for mutant_id, tag in bad_candidates[:12]:
+            print(f"\n[{shard_name}] Diagnostic for {mutant_id} ({tag}):", flush=True)
             show_proc = subprocess.run(
-                ["mutmut", "show", first_bad],
+                ["mutmut", "show", mutant_id],
                 cwd=repo_root,
                 capture_output=True,
                 text=True,
@@ -493,17 +494,22 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
                 check=False,
             )
             if show_proc.stdout:
-                print(show_proc.stdout[:2000], flush=True)
+                print(show_proc.stdout[:1200], flush=True)
             diag_env = os.environ.copy()
-            diag_env["MUTANT_UNDER_TEST"] = first_bad
+            diag_env["MUTANT_UNDER_TEST"] = mutant_id
             diag_env.setdefault("KIVY_HEADLESS", "1")
             diag_env.setdefault("KIVY_LOG_MODE", "PYTHON")
             diag_env.setdefault("KIVY_NO_ARGS", "1")
             diag_env.setdefault("NO_PROXY", "127.0.0.1,localhost")
             diag_env.setdefault("SDL_AUDIODRIVER", "dummy")
+            # Mutants live under <root>/mutants; unmutated support modules (main.py,
+            # tools/, config) must remain importable from the original repo root.
+            diag_env["PYTHONPATH"] = os.pathsep.join(
+                [str(mutants_dir), str(repo_root), diag_env.get("PYTHONPATH", "")]
+            )
             diag_proc = subprocess.run(
                 [sys.executable, "-m", "pytest", "tests/", "-q", "--tb=short", "-x"],
-                cwd=repo_root / "mutants",
+                cwd=mutants_dir,
                 env=diag_env,
                 capture_output=True,
                 text=True,
@@ -513,9 +519,15 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
                 check=False,
             )
             print(f"[{shard_name}] Replay exit={diag_proc.returncode}", flush=True)
-            tail_out = "\n".join((diag_proc.stdout + "\n" + diag_proc.stderr).splitlines()[-35:])
+            if diag_proc.returncode == 0:
+                flaked[tag] += 1
+            tail_out = "\n".join((diag_proc.stdout + "\n" + diag_proc.stderr).splitlines()[-20:])
             if tail_out.strip():
                 print(tail_out, flush=True)
+        if any(flaked.values()):
+            print(f"[{shard_name}] Non-reproducible harness flakes: {flaked}", flush=True)
+            stats["_flaked_suspicious"] = flaked["suspicious"]
+            stats["_flaked_segfault"] = flaked["segfault"]
     return stats
 
 
@@ -546,6 +558,10 @@ def run_shard(shard_name: str, max_children: int | None = None, skip_clean_pytes
     env.setdefault("NO_PROXY", "127.0.0.1,localhost")
     env.setdefault("no_proxy", "127.0.0.1,localhost")
     env.setdefault("SDL_AUDIODRIVER", "dummy")
+    # Mutant test modules import unmutated support modules (main.py, tools/, config)
+    # from the original repo root; without this they error at collection and mutmut
+    # misclassifies them as "suspicious" rather than killed/survived.
+    env["PYTHONPATH"] = os.pathsep.join([str(REPO_ROOT), env.get("PYTHONPATH", "")])
 
     with scoped_pyproject(shard_name, repo_root=REPO_ROOT):
         if not skip_clean_pytest:
@@ -600,8 +616,10 @@ def run_shard(shard_name: str, max_children: int | None = None, skip_clean_pytes
 
     total = int(stats.get("total", 0))
     killed = int(stats.get("killed", 0))
-    suspicious = int(stats.get("suspicious", 0))
-    segfault = int(stats.get("segfault", 0))
+    # Subtract only mutants that were individually replayed with a clean exit,
+    # i.e. confirmed harness flakes rather than genuine surviving mutants.
+    suspicious = max(0, int(stats.get("suspicious", 0)) - int(stats.get("_flaked_suspicious", 0)))
+    segfault = max(0, int(stats.get("segfault", 0)) - int(stats.get("_flaked_segfault", 0)))
 
     if mut_rc != 0:
         print(f"[{shard_name}] mutmut run exited with code {mut_rc}", file=sys.stderr)

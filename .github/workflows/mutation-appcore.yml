@@ -3,10 +3,21 @@ name: "Mutation: app_core"
 on:
   push:
     branches: [ main ]
-    paths-ignore:
-      - "Review_Package/**"
-      - "docs/**"
-      - "*.md"
+    # Mutation suites are expensive: run only when mutated sources, tests, or the
+    # mutation harness/config change. Docs, review package and requirements edits
+    # must not trigger 6 x 20-minute CI boxes.
+    paths:
+      - "tools/run_mutmut_shard.py"
+      - "pyproject.toml"
+      - "main.py"
+      - "tests/**"
+      - "app_core/**"
+      - "controllers/**"
+      - "models/**"
+      - "services/**"
+      - "utils/**"
+      - "views/**"
+      - ".github/workflows/mutation-*.yml"
   workflow_dispatch:
   schedule:
     - cron: "0 22 * * 0"

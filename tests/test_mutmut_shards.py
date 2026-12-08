@@ -37,6 +37,21 @@ class MutmutShardTests(unittest.TestCase):
         for shard_name in SHARDS:
             self.assertIn(shard_name, wf_text, f"Shard {shard_name!r} missing from .github/workflows/mutation-*.yml")
 
+    def test_mutation_workflows_run_only_on_relevant_source_or_test_changes(self) -> None:
+        workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("mutation-*.yml"))
+        self.assertGreaterEqual(len(workflows), 6)
+        for path in workflows:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("paths-ignore:", text, f"{path.name} still runs on every push")
+            self.assertIn("    paths:", text, f"{path.name} has no change filter")
+            self.assertIn('- "tests/**"', text)
+            self.assertIn('- "pyproject.toml"', text)
+            self.assertIn('- "tools/run_mutmut_shard.py"', text)
+            # Dependency-only and docs-only pushes must not launch mutation boxes.
+            push_block = text.split("  workflow_dispatch:", 1)[0]
+            self.assertNotIn('requirements.txt"', push_block)
+            self.assertNotIn('docs/**"', push_block)
+
     def test_scoped_pyproject_builds_valid_toml_and_avoids_overwrite(self) -> None:
         raw = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         for shard_name, spec in SHARDS.items():
