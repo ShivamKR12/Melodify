@@ -25,6 +25,12 @@ os.environ["KIVY_HEADLESS"] = "1"
 os.environ["KIVY_LOG_MODE"] = "PYTHON"
 
 APP_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# Under mutmut the tests live in <repo>/mutants/tests and support files are read
+# from the authoritative checkout one level up; resolve them from whichever root
+# actually contains buildozer.spec so mutation runs don't fail at collection.
+_REPO_DIR = APP_DIR if os.path.isfile(os.path.join(APP_DIR, "buildozer.spec")) else os.path.abspath(
+    os.path.join(APP_DIR, os.pardir)
+)
 sys.path.insert(0, APP_DIR)
 os.chdir(APP_DIR)
 
@@ -118,7 +124,7 @@ def test_1_unit_sdk_permissions_and_snapshot_contract():
 
     # Verify buildozer.spec foreground service declaration & API 33 permissions
     cfg = configparser.ConfigParser()
-    cfg.read(os.path.join(APP_DIR, "buildozer.spec"), encoding="utf-8")
+    cfg.read(os.path.join(_REPO_DIR, "buildozer.spec"), encoding="utf-8")
     perms = cfg.get("app", "android.permissions")
     svcs = cfg.get("app", "services")
     assert "READ_MEDIA_AUDIO" in perms
@@ -126,8 +132,8 @@ def test_1_unit_sdk_permissions_and_snapshot_contract():
     assert "FOREGROUND_SERVICE_MEDIA_PLAYBACK" in perms
     assert "WAKE_LOCK" in perms
     assert "MusicPlayback:service/main.py:foreground" in svcs
-    assert os.path.exists(os.path.join(APP_DIR, "service", "main.py"))
-    assert os.path.exists(os.path.join(APP_DIR, "android_src", "org", "shivam", "music", "MediaSessionBridge.java"))
+    assert os.path.exists(os.path.join(_REPO_DIR, "service", "main.py"))
+    assert os.path.exists(os.path.join(_REPO_DIR, "android_src", "org", "shivam", "music", "MediaSessionBridge.java"))
     for res_name in (
         "ic_music_note.xml",
         "ic_media_prev.xml",
@@ -138,12 +144,12 @@ def test_1_unit_sdk_permissions_and_snapshot_contract():
         "ic_favorite_filled.xml",
         "ic_shuffle.xml",
     ):
-        assert os.path.exists(os.path.join(APP_DIR, "android_res", "drawable", res_name)), res_name
+        assert os.path.exists(os.path.join(_REPO_DIR, "android_res", "drawable", res_name)), res_name
     assert "android_src" in cfg.get("app", "android.add_src")
     assert "android_res/drawable:drawable" in cfg.get("app", "android.add_resources")
 
     # Verify service/main.py compiles cleanly
-    with open(os.path.join(APP_DIR, "service", "main.py"), "r", encoding="utf-8") as sf:
+    with open(os.path.join(_REPO_DIR, "service", "main.py"), "r", encoding="utf-8") as sf:
         compile(sf.read(), "service/main.py", "exec")
 
     snap = PlaybackSessionSnapshot(
