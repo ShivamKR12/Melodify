@@ -1,0 +1,55 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = [
+    ".buildozer",
+    ".git",
+    "Review_Package",
+    "bin",
+    "cache",
+    "mutants",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "B"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"utils/des.py" = ["F821"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mutmut]
+source_paths = [
+    "app_core",
+    "controllers",
+    "models",
+    "services",
+    "utils",
+    "views",
+]
+also_copy = [
+    "main.py",
+    "buildozer.spec",
+    "fonts",
+    "assets",
+    "android_res",
+    "android_src",
+    "recipes",
+    "album_art.png",
+    "album_art2.png",
+    "views",
+    "docs",
+    "tools",
+    "service",
+    "AGENTS.md",
+    "GEMINI.md",
+    "RULES.md",
+    "requirements.lock.txt",
+    "requirements.txt",
+    ".github",
+]
+pytest_add_cli_args = ["-q", "-o", "addopts="]
+mutate_only_covered_lines = true

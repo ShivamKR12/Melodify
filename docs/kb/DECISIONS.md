@@ -252,7 +252,7 @@
   - All new & existing suites pass locally + in GitHub Actions Linux CI (`test.yml`), keeping `Android` real-device `content://` playback explicitly labeled **Headless/Mock-Verified (Android physical device pass pending)** unless tested on hardware. Cleanly revertible per-commit.
 
 ### DEC-030 — Enterprise QA Layer 2: `ruff` Static Gate, `hypothesis` Shrinking Fuzzers, Real `mutmut` AST Mutation + Expanded Regression Mutants, Offline/Live Provider Split & `SM_A176B` Pass (`OI-024`)
-- **Status:** Implemented + Headless-Verified (`2026-12-08`; CI & physical `SM_A176B` pass next)
+- **Status:** CI-Verified ✅ (`2026-12-08`, CI `47993548833` on `285266d` `1m55s`; physical `SM_A176B` pass pending reconnection)
 - **Why:**
   1. Initial `ruff check` (`--select E9,F63,F7,F82,B`) immediately caught **8 real production `F821` undefined-name crashes** (`except Exception as e:` variables captured lazily inside `Clock.schedule_once(lambda dt: ...)` across `playlist_options_coordinator.py` and `search_coordinator.py`, and missing `logger` definition across 4 exception handlers in `utils/local_audio_utils.py`) plus `B023`/`B007`/`B011`/`B904`/`B905` defects.
   2. Custom seeded PRNG fuzzing (`test_fuzz_property_based.py`) lacks Hypothesis input shrinking and stateful queue/repeat exploration; `run_mutation_tests.py` lacked mutants for newly fixed `OI-023` invariants while real AST mutation (`mutmut`) provides non-circular fault injection across covered lines.

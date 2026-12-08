@@ -6,8 +6,10 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-os.chdir(r"C:\Users\Shivam\Desktop\Music\KivyMusicApp")
-sys.path.insert(0, r"C:\Users\Shivam\Desktop\Music\KivyMusicApp")
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+os.chdir(REPO_ROOT)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 from kivy.clock import Clock
 from kivy.core.window import Window
@@ -56,7 +58,7 @@ app = MusicApp()
 root = app.build()
 app.root = root
 
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 sm = root.ids.screen_manager
@@ -65,7 +67,7 @@ print("Initial screens loaded:", [s.name for s in sm.screens])
 # 5. Test Now Playing Screen Top Bar & Title
 print("\n--- Test 5: Now Playing Screen Title & Color Alignment ---")
 app.switch_screen("player")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 player_screen = sm.get_screen("player")
@@ -100,7 +102,7 @@ print(" PASS: All miniplayer text labels yield touch events to the card, enablin
 # 7. Test Playlist Screen Empty Row Collapse & Touch Leak Prevention
 print("\n--- Test 7: Playlist Screen Empty Gap Collapse & Touch Leak Prevention ---")
 app.open_playlist("Offline Songs")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 
 pl_screen = sm.get_screen("playlist")
@@ -139,19 +141,25 @@ print(" PASS: Dynamic Artwork Theming toggle functions cleanly with instant stat
 
 # 9. Test Up Next Bottomsheet with Offline Songs
 print("\n--- Test 9: Up Next Bottomsheet with Offline Songs ---")
+t0 = time.perf_counter()
 app.show_queue_sheet()
-for i in range(10):
+queue_build_ms = (time.perf_counter() - t0) * 1000.0
+for _i in range(10):
     Clock.tick()
 assert hasattr(app, "queue_box"), "queue_box not found"
-print(f"Queue bottomsheet items rendered: {len(app.queue_box.children)}")
-assert len(app.queue_box.children) > 0, "Queue bottomsheet rendered 0 items!"
-print(" PASS: Up Next bottomsheet populated successfully with real track items!")
+queue_rows = list(getattr(app.queue_box, "data", []) or [])
+print(f"Queue bottomsheet rows: {len(queue_rows)} (data build {queue_build_ms:.1f} ms)")
+assert len(queue_rows) > 0, "Queue bottomsheet rendered 0 items!"
+# The old eager MDList builder spent ~8 s constructing the first 20 rows of a
+# 350+ track library. RecycleView must only build dicts up front.
+assert queue_build_ms < 1500.0, f"Queue sheet data build too slow: {queue_build_ms:.1f} ms"
+print(" PASS: Up Next bottomsheet populated successfully with virtualized real track items!")
 app.queue_sheet.set_state("close")
 
 # 10. Test Real Artist Profile Screen
 print("\n--- Test 10: Real Artist Profile Screen ---")
 app.open_artist("MC Square")
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 artist_screen = sm.get_screen("artist")
 print(f"Active artist name: {app.active_artist_name}")
@@ -165,7 +173,7 @@ print(" PASS: Artist Profile displays 100% real dynamic data from SQLite library
 # 11. Test Favorites Screen Real Data & Album Art
 print("\n--- Test 11: Favorites Screen Real Data & Album Art ---")
 app.show_favorites()
-for i in range(10):
+for _i in range(10):
     Clock.tick()
 fav_screen = sm.get_screen("favorites")
 print(f"Favorites info: {app.favorites_info}")
@@ -179,7 +187,7 @@ print("\n--- Test 12: Carousel and Miniplayer Artwork Synchronization ---")
 track_to_play = app.playlist_model.tracks[0] if app.playlist_model.tracks else None
 if track_to_play:
     app.play_selected_track(track_to_play)
-    for i in range(10):
+    for _i in range(10):
         Clock.tick()
     active_art = app.player_controller.active_track.album_art
     carousel_art = app._carousel_active_card._fit_img.source

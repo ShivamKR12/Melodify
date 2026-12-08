@@ -44,8 +44,20 @@ def _install_touch_feedback_reset(cls):
     original_move = cls.on_touch_move
 
     def on_touch_up(self, touch, *args):
+        # ButtonBehavior only dispatches `on_release` for a gesture it owns.
+        # A parent ScrollView that takes over the drag leaves `on_release`
+        # undispatched, so stamping unconditionally made the screen-level
+        # fallback in views/screens.py believe the row had already fired and
+        # the tap was lost (device-verified 2026-12-02).
+        #
+        # The stamp must also share Kivy's clock: `touch.time_start` comes from
+        # `time.time()`, while `time.monotonic()` uses a different epoch, so the
+        # fallback's `_last_release_time >= touch.time_start` guard was always
+        # false and every normal tap dispatched `on_release` twice.
+        owns_gesture = getattr(touch, "grab_current", None) is self
         result = original_up(self, touch, *args)
-        self._last_release_time = time.monotonic()
+        if owns_gesture:
+            self._last_release_time = getattr(touch, "time_start", time.time())
         if getattr(touch, "grab_current", None) is self or (
             self.collide_point(*touch.pos) and not getattr(self, "disabled", False)
         ):
@@ -141,6 +153,40 @@ class TouchBlockingFabButton(MDFabButton):
 Factory.register("TouchBlockingFabButton", cls=TouchBlockingFabButton)
 
 
+class HiddenCollapseIconButton(MDIconButton):
+    """Icon button that fully disappears (size + touches) while disabled/hidden.
+
+    KivyMD's ``MDIcon`` resets ``size`` from its own KV rule, so a KV-side
+    ``size: (0, 0) if hidden`` binding is unreliable. Enforcing it in Python
+    also keeps a hidden disabled widget from swallowing taps in Kivy, where
+    ``Widget.on_touch_down`` returns True for any disabled collider.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.bind(disabled=self._sync_hidden, opacity=self._sync_hidden)
+        Clock.schedule_once(self._sync_hidden, 0)
+
+    def _sync_hidden(self, *args):
+        if self.disabled or self.opacity <= 0:
+            self.size = (0, 0)
+        else:
+            self.size = (dp(40), dp(40))
+
+    def on_touch_down(self, touch):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().on_touch_down(touch)
+
+    def on_touch_up(self, touch):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().on_touch_up(touch)
+
+
+Factory.register("HiddenCollapseIconButton", cls=HiddenCollapseIconButton)
+
+
 class RoundedSettingsItem(MDListItem):
     """Settings row whose ripple follows the card's rounded top/bottom corners."""
 
@@ -204,6 +250,12 @@ class MarqueeLabel(ScrollView):
         super().__init__(**kwargs)
         if not self.height or self.height == 100:
             self.height = "24dp"
+        from kivy.core.text import LabelBase
+        from kivymd.app import MDApp
+        unicode_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
+        running_app = MDApp.get_running_app()
+        if running_app and hasattr(running_app, "font_for_text"):
+            unicode_font = running_app.font_for_text(self.text)
         self._anim = None
         self._label = MDLabel(
             text=self.text,
@@ -211,6 +263,8 @@ class MarqueeLabel(ScrollView):
             role=self.role,
             bold=self.bold,
             halign=self.halign,
+            theme_font_name="Custom",
+            font_name=unicode_font,
             adaptive_size=True,
             height=self.height
         )
@@ -226,6 +280,10 @@ class MarqueeLabel(ScrollView):
         self._schedule_marquee()
 
     def _on_prop_change(self, *args):
+        from kivymd.app import MDApp
+        running_app = MDApp.get_running_app()
+        if running_app and hasattr(running_app, "font_for_text"):
+            self._label.font_name = running_app.font_for_text(self.text)
         self._label.text = self.text
         self._label.font_style = self.font_style
         self._label.role = self.role
@@ -374,13 +432,26 @@ from kivymd.uix.screenmanager import MDScreenManager
 
 class LazyScreenManager(MDScreenManager):
     """
-    High-performance ScreenManager that dynamically instantiates screens on-demand:
-    - Eliminates 3.5+ seconds of startup overhead by not building 16 unviewed screens at launch.
+    High-performance ScreenManager that lazily loads KV rules and instantiates screens on-demand:
+    - Keeps startup fast by parsing only home.kv upfront and loading other screens on first visit.
     - Transparent drop-in replacement for MDScreenManager.
     - Guarantees screen existence on get_screen() and switch_screen().
     """
+    _screens_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screens")
+
+    @classmethod
+    def _ensure_screen_kv_loaded(cls, name: str) -> None:
+        kv_path = os.path.join(cls._screens_dir, f"{name}.kv")
+        if not os.path.isfile(kv_path):
+            return
+        norm_kv = os.path.normcase(os.path.abspath(kv_path))
+        loaded = {os.path.normcase(os.path.abspath(f)) for f in Builder.files}
+        if norm_kv not in loaded:
+            Builder.load_file(kv_path)
+
     def get_screen(self, name):
         if not self.has_screen(name):
+            self._ensure_screen_kv_loaded(name)
             import views.screens as screens
             clean_name = name.replace("_", "").lower()
             candidates = {
@@ -509,6 +580,11 @@ class EmbeddedRecycleView(RecycleView):
                     continue
                 if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
                     return handled  # already fired through normal ButtonBehavior
+                # Stamp before dispatching so the screen-level fallback in
+                # views/screens.py does not replay this release (the row never
+                # grabbed the touch, so `TrackListItem.on_release` has no
+                # `last_touch` to stamp from).
+                view._last_release_time = getattr(touch, "time_start", time.time())
                 view.dispatch("on_release")
                 return True
         return handled
@@ -545,10 +621,33 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         self.always_release = True
 
     def _sync_containers(self, *args):
-        if "leading_container" in self.ids:
-            self.ids.leading_container.width = dp(40)
-        if "trailing_container" in self.ids:
-            self.ids.trailing_container.width = dp(24) if self.source_icon else 0
+        parent_needs_layout = False
+        lc = self.ids.get("leading_container")
+        if lc is not None and lc.width != dp(40):
+            lc.width = dp(40)
+            parent_needs_layout = True
+        tc_box = self.ids.get("trailing_container")
+        target_tw = dp(24) if self.source_icon else 0
+        if tc_box is not None and tc_box.width != target_tw:
+            tc_box.width = target_tw
+            parent_needs_layout = True
+        text_box = self.ids.get("text_container")
+        if lc is not None and text_box is not None and lc.width > 0 and text_box.x < lc.right:
+            parent_needs_layout = True
+        if parent_needs_layout:
+            if hasattr(self, "do_layout"):
+                self.do_layout()
+            elif hasattr(self, "_trigger_layout"):
+                self._trigger_layout()
+            if text_box is not None and text_box.parent is not None and hasattr(text_box.parent, "do_layout"):
+                text_box.parent.do_layout()
+        if text_box is not None and text_box.width > 0 and text_box.children:
+            if any(abs(c.x - text_box.x) > 2 or abs(c.width - text_box.width) > 2 for c in text_box.children):
+                text_box._trigger_layout()
+
+    def on_kv_post(self, base_widget):
+        super().on_kv_post(base_widget)
+        Clock.schedule_once(self._sync_containers, 0)
 
     def on_source_icon(self, *args):
         Clock.schedule_once(self._sync_containers, 0)
@@ -659,7 +758,12 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         from kivymd.app import MDApp
         from utils import haptics
 
-        self._last_release_time = time.monotonic()
+        # Share the clock used by `touch.time_start` (see
+        # _install_touch_feedback_reset): a monotonic stamp can never satisfy
+        # the fallback's duplicate guard in views/screens.py.
+        touch = getattr(self, "last_touch", None)
+        if touch is not None:
+            self._last_release_time = getattr(touch, "time_start", time.time())
         haptics.tick()
         app = MDApp.get_running_app()
         if self.track_obj:
@@ -680,6 +784,39 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
                     album_art=self.artwork or "album_art.png",
                 )
             app.play_selected_track(matched)
+
+
+class QueueListItem(RecycleDataViewBehavior, MDListItem):
+    """Virtualized Up Next row (RecycleView viewclass).
+
+    The queue sheet used to build one MDListItem per track eagerly. With a
+    350+ track library that cost ~25 s of KivyMD widget construction (ripple
+    FBOs, theming, labels) and blocked the UI thread; RecycleView only builds
+    the handful of rows that are actually visible.
+    """
+
+    title = StringProperty("")
+    artist = StringProperty("")
+    duration = StringProperty("")
+    artwork = StringProperty("album_art.png")
+    is_active = BooleanProperty(False)
+    track_obj = ObjectProperty(None, allownone=True)
+
+    def on_release(self):
+        from kivymd.app import MDApp
+
+        app = MDApp.get_running_app()
+        try:
+            if getattr(app, "queue_sheet", None):
+                app.queue_sheet.set_state("close")
+        except Exception:
+            pass
+        if self.track_obj:
+            app.play_selected_track(self.track_obj)
+
+
+Factory.register("QueueListItem", cls=QueueListItem)
+
 
 class SearchHistoryItem(MDListItem):
     text = StringProperty("")
@@ -741,6 +878,7 @@ class MiniPlayerCard(MDCard):
             return super().on_touch_down(touch)
         touch.ud['mini_down_pos'] = touch.pos
         touch.ud['mini_swiped'] = False
+        touch.ud['mini_dismissed'] = False
         return super().on_touch_down(touch)
 
     def on_touch_move(self, touch):
@@ -748,27 +886,37 @@ class MiniPlayerCard(MDCard):
             ox, oy = touch.ud['mini_down_pos']
             dy_down = oy - touch.y  # In Kivy, y=0 is at bottom; dragging down yields positive dy_down
             dx = abs(touch.x - ox)
-            from kivy.metrics import dp
             if dy_down >= dp(18) and dy_down > dx * 0.9:
                 touch.ud['mini_swiped'] = True
+                touch.ud['mini_dismissed'] = True
+                if hasattr(self, 'state'):
+                    self.state = 'normal'
+                from utils.interaction_state import clear_press_feedback
+                clear_press_feedback(self)
         return super().on_touch_move(touch)
 
     def on_touch_up(self, touch):
-        if 'mini_down_pos' in touch.ud:
-            ox, oy = touch.ud.pop('mini_down_pos')
+        down_pos = touch.ud.get('mini_down_pos')
+        if down_pos is not None:
+            ox, oy = down_pos
             dy_down = oy - touch.y
             dx = abs(touch.x - ox)
-            from kivy.metrics import dp
-            if touch.ud.pop('mini_swiped', False) or (dy_down >= dp(18) and dy_down > dx * 0.9):
-                if hasattr(self, 'state'):
-                    self.state = 'normal'
-                if getattr(touch, 'grab_current', None) is self:
-                    touch.ungrab(self)
+            if touch.ud.get('mini_swiped') or (dy_down >= dp(18) and dy_down > dx * 0.9):
+                touch.ud['mini_dismissed'] = True
+        if touch.ud.get('mini_dismissed'):
+            if hasattr(self, 'state'):
+                self.state = 'normal'
+            from utils.interaction_state import clear_press_feedback
+            clear_press_feedback(self)
+            if getattr(touch, 'grab_current', None) is self:
+                touch.ungrab(self)
+            if not touch.ud.get('mini_dismiss_acted'):
+                touch.ud['mini_dismiss_acted'] = True
                 from kivymd.app import MDApp
                 app = MDApp.get_running_app()
                 if app and hasattr(app, "dismiss_mini_player"):
                     app.dismiss_mini_player()
-                return True
+            return True
         return super().on_touch_up(touch)
 
 Factory.register('MiniPlayerCard', cls=MiniPlayerCard)
@@ -878,11 +1026,17 @@ Builder.load_string('''
 
     MDListItemHeadlineText:
         text: root.title
-        font_name: app.resolved_unicode_font_name
+        max_lines: 1
+        shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
 
     MDListItemSupportingText:
         text: root.artist
-        font_name: app.resolved_unicode_font_name
+        max_lines: 1
+        shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
 
     MDListItemTrailingIcon:
         icon: root.source_icon if root.source_icon else ""
@@ -892,6 +1046,44 @@ Builder.load_string('''
         disabled: not bool(root.source_icon)
         size: (dp(24), dp(24)) if root.source_icon else (0, 0)
         width: dp(24) if root.source_icon else 0
+
+<QueueListItem>:
+    radius: [12, 12, 12, 12]
+    md_bg_color: app.theme_cls.surfaceContainerHighestColor if root.is_active else app.theme_cls.surfaceContainerColor
+    ripple_behavior: True
+
+    MDListItemLeadingAvatar:
+        source: root.artwork if root.artwork else "album_art.png"
+        radius: [dp(8), dp(8), dp(8), dp(8)]
+        size_hint: None, None
+        size: "40dp", "40dp"
+        disabled: True
+
+    MDListItemHeadlineText:
+        text: root.title
+        bold: root.is_active
+        max_lines: 1
+        shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
+        theme_text_color: "Custom" if root.is_active else "Primary"
+        text_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceColor
+
+    MDListItemSupportingText:
+        text: (root.artist + " • " + root.duration) if root.duration else root.artist
+        max_lines: 1
+        shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
+
+    MDListItemTrailingIcon:
+        icon: "volume-high" if root.is_active else ""
+        theme_icon_color: "Custom" if root.is_active else "Primary"
+        icon_color: app.theme_cls.primaryColor if root.is_active else app.theme_cls.onSurfaceVariantColor
+        opacity: 1 if root.is_active else 0
+        disabled: not root.is_active
+        size: (dp(24), dp(24)) if root.is_active else (0, 0)
+        width: dp(24) if root.is_active else 0
 
 <SearchHistoryItem>:
     MDListItemLeadingIcon:
@@ -1049,7 +1241,9 @@ Builder.load_string('''
                 max_lines: 1
                 shorten: True
                 shorten_from: "right"
-                
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
+
             MDLabel:
                 text: root.artist
                 font_style: "Body"
@@ -1058,6 +1252,8 @@ Builder.load_string('''
                 max_lines: 1
                 shorten: True
                 shorten_from: "right"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
                 theme_text_color: "Custom"
                 text_color: app.theme_cls.onSurfaceVariantColor
 
@@ -1100,6 +1296,8 @@ Builder.load_string('''
                 shorten: True
                 shorten_from: "right"
                 halign: "left"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
 
             MDLabel:
                 text: root.artist
@@ -1110,6 +1308,8 @@ Builder.load_string('''
                 shorten: True
                 shorten_from: "right"
                 halign: "left"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
                 theme_text_color: "Custom"
                 text_color: app.theme_cls.onSurfaceVariantColor
 
@@ -1138,6 +1338,8 @@ Builder.load_string('''
         adaptive_height: True
         max_lines: 1
         shorten: True
+        theme_font_name: "Custom"
+        font_name: app.font_for_text(self.text)
         shorten_from: "right"
     MDLabel:
         text: root.subtitle
@@ -1269,11 +1471,35 @@ class YouTubeLoadingCircle(Widget):
         self._anim_rot = None
         self._anim_arc = None
         self._anim_angle = None
-        self.bind(active=self._on_active, opacity=self._on_visibility, parent=self._on_parent)
-        Clock.schedule_once(lambda dt: self._start_anims() if (self.active and self.opacity > 0) else None, 0)
+        self.bind(
+            active=self._sync_anim_state,
+            opacity=self._sync_anim_state,
+            parent=self._sync_anim_state,
+            disabled=self._sync_anim_state,
+            size=self._sync_anim_state,
+        )
+        Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
+
+    def _should_animate(self) -> bool:
+        return bool(
+            self.active
+            and self.opacity > 0
+            and self.parent is not None
+            and not self.disabled
+            and self.width > 0
+            and self.height > 0
+        )
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            if not self._anim_rot:
+                self._start_anims()
+        else:
+            self._stop_anims()
 
     def _start_anims(self):
         self._stop_anims()
+        self.angle = 0
         self.arc_progress = 0
         self.arc_angle = 0
         # Continuous rotation (1.25s per full rotation like YouTube)
@@ -1284,7 +1510,7 @@ class YouTubeLoadingCircle(Widget):
         self._anim_arc = Animation(arc_progress=1, duration=1.45, t='in_out_cubic')
         self._anim_arc.repeat = True
         self._anim_arc.start(self)
-        # Arc angle for dash_offset (full circle over 1.45s)
+        # Arc angle progression around circumference
         self._anim_angle = Animation(arc_angle=360, duration=1.45, t='linear')
         self._anim_angle.repeat = True
         self._anim_angle.start(self)
@@ -1301,22 +1527,16 @@ class YouTubeLoadingCircle(Widget):
             self._anim_angle = None
 
     def _on_active(self, instance, value):
-        if value and self.opacity > 0 and self.parent:
+        if value and self.opacity > 0 and self.parent and not self.disabled:
             self._start_anims()
         else:
             self._stop_anims()
 
     def _on_visibility(self, instance, value):
-        if value > 0 and self.active and self.parent:
-            self._start_anims()
-        else:
-            self._stop_anims()
+        self._sync_anim_state()
 
     def _on_parent(self, instance, value):
-        if value is None:
-            self._stop_anims()
-        elif self.active and self.opacity > 0:
-            self._start_anims()
+        self._sync_anim_state()
 
 
 Builder.load_string('''
@@ -1327,36 +1547,54 @@ Builder.load_string('''
             angle: root.angle
             origin: root.center
         Color:
-            rgba: root.color
+            rgba: root.color[:3] + [root.color[3] * 0.16]
         # Faint full track
         Line:
             circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 360)
             width: root.line_width
             cap: 'round'
-            dashes: [0.001, 360]
-        # YouTube-style growing/shrinking arc with rounded caps
+        Color:
+            rgba: root.color
+        # YouTube-style smooth growing/shrinking open arc with rounded caps (gapless along arc)
         Line:
-            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), 0, 280)
+            circle: (root.center_x, root.center_y, max(dp(4), min(root.width, root.height) / 2 - root.line_width), root.arc_angle, root.arc_angle + 45.0 + 215.0 * (1.0 - abs(2.0 * root.arc_progress - 1.0)))
             width: root.line_width
             cap: 'round'
-            dashes: [max(dp(1), root.arc_progress * 280), max(dp(1), (1.0 - root.arc_progress) * 280)]
-            dash_offset: -root.arc_angle * 0.1
+            dashes: [max(dp(12), max(root.width, root.height) * 4.0), 0.001]
         PopMatrix
 
 <ShimmerLoading>:
-    canvas.after:
-        Color:
-            rgba: root.base_color
+    # Symmetric rounded stencil mask with clamped radius so zero-size hidden widgets
+    # never emit degenerate corner arcs in OpenGL ES (Android Adreno / Mali).
+    canvas.before:
+        Clear
+        StencilPush
         RoundedRectangle:
             pos: self.pos
-            size: self.size
-            radius: root.radius
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
+        StencilUse
+    canvas:
         Color:
-            rgba: (1, 1, 1, 1)
+            rgba: root.base_color if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0, 0, 0, 0]
+        RoundedRectangle:
+            pos: self.pos
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
+        Color:
+            rgba: root.highlight_color if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0, 0, 0, 0]
         Rectangle:
             texture: root._shimmer_tex
             pos: (self.x - self.width * 0.5 + root._progress * self.width * 2.0), self.y
-            size: (self.width * 0.5, self.height)
+            size: (self.width * 0.5, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+    canvas.after:
+        Clear
+        StencilUnUse
+        RoundedRectangle:
+            pos: self.pos
+            size: (self.width, self.height) if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else (0, 0)
+            radius: [min(float(r), max(0.0, min(self.width, self.height) * 0.49)) for r in (root.radius if len(root.radius) == 4 else [root.radius[0]] * 4)] if (self.width > 2 and self.height > 2 and self.opacity > 0.01) else [0]
+        StencilPop
 
 <PlayerTimelineSlider>:
     canvas:
@@ -1442,19 +1680,115 @@ class AnimatedBackground(Widget):
         self.mesh.indices = indices
 
         self._tick_event = None
+        self._gpu_shader_active = False
+        self._shader_ctx = None
+        self._shader_rect = None
+        self._init_gpu_shader()
         self.bind(pos=self._update_geom, size=self._update_geom)
         self.bind(color_primary=self._update_colors, color_secondary=self._update_colors, color_tertiary=self._update_colors)
         self.bind(is_active=self._on_active_change, variation=self._on_variation_change)
         Clock.schedule_once(lambda dt: self._sync_tick_state(), 0.5)
+
+    def _init_gpu_shader(self):
+        """Attach a procedural GLSL fragment shader on live OpenGL/GLES runs for zero-CPU per-frame waves."""
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            return
+        try:
+            from kivy.graphics import RenderContext
+
+            fs = """
+$HEADER$
+uniform float u_time;
+uniform vec2 u_pos;
+uniform vec2 u_size;
+uniform vec4 u_c1;
+uniform vec4 u_c2;
+uniform vec4 u_c3;
+uniform float u_mode;
+void main(void) {
+    vec2 res = max(u_size, vec2(10.0, 10.0));
+    vec2 uv = clamp(tex_coord0, 0.0, 1.0);
+    if (u_mode > 1.5 && u_mode < 2.5) {
+        vec2 center = vec2(0.5, 0.55) * res;
+        vec2 d = (uv * res) - center;
+        float dist = length(d);
+        float w1 = sin(dist * 0.015 - u_time * 2.0);
+        float w2 = cos((d.x + d.y) * 0.01 + u_time * 1.2);
+        float b = (w1 * 0.5 + 0.5) * 0.7 + (w2 * 0.5 + 0.5) * 0.3;
+        vec3 col = vec3(
+            u_c1.r * b + u_c2.r * (1.0 - b),
+            u_c1.g * b + u_c2.g * (1.0 - b),
+            u_c1.b * b + u_c3.b * (1.0 - b)
+        );
+        float a = min(0.65, (u_c1.a + u_c2.a) * 0.5 * (0.8 + 0.2 * w1));
+        gl_FragColor = vec4(col, a);
+    } else if (u_mode >= 2.5) {
+        float rib = sin(uv.x * 3.5 + u_time * 0.8) + cos(uv.y * 2.0 - u_time * 0.6);
+        float b = clamp(rib * 0.25 + 0.5, 0.0, 1.0);
+        vec3 col = vec3(
+            u_c1.r * b + u_c3.r * (1.0 - b),
+            u_c2.g * b + u_c1.g * (1.0 - b),
+            u_c3.b * b + u_c2.b * (1.0 - b)
+        );
+        float a = 0.45 + 0.15 * sin(u_time * 0.5 + uv.x * 2.0);
+        gl_FragColor = vec4(col, a);
+    } else {
+        vec2 rot = vec2(0.5 + 0.25 * sin(u_time * 0.6), 0.5 + 0.25 * cos(u_time * 0.5));
+        float b = clamp(1.0 - length(uv - rot), 0.0, 1.0);
+        vec3 col = vec3(
+            u_c1.r * uv.x + u_c2.r * (1.0 - uv.x),
+            u_c2.g * uv.y + u_c3.g * (1.0 - uv.y),
+            u_c3.b * b + u_c1.b * (1.0 - b)
+        );
+        gl_FragColor = vec4(col, 0.55);
+    }
+}
+"""
+            ctx = RenderContext(
+                use_parent_projection=True,
+                use_parent_modelview=True,
+                use_parent_frag_modelview=True,
+            )
+            ctx.shader.fs = fs
+            if not ctx.shader.success:
+                return
+            with ctx:
+                Color(1, 1, 1, 1)
+                self._shader_rect = Rectangle(pos=self.pos, size=self.size)
+            overlay_idx = self.canvas.before.children.index(self._overlay_col)
+            self.canvas.before.insert(overlay_idx, ctx)
+            self._shader_ctx = ctx
+            self._gpu_shader_active = True
+            self._sync_shader_uniforms()
+            self.mesh.vertices = []
+        except Exception:
+            self._shader_ctx = None
+            self._gpu_shader_active = False
+
+    def _sync_shader_uniforms(self):
+        if not self._gpu_shader_active or self._shader_ctx is None:
+            return
+        mode = 2.0 if self.variation == "ripple" else (3.0 if self.variation == "aurora" else 1.0)
+        self._shader_ctx["u_time"] = float(self._t)
+        self._shader_ctx["u_pos"] = [float(self.x), float(self.y)]
+        self._shader_ctx["u_size"] = [float(max(10, self.width)), float(max(10, self.height))]
+        self._shader_ctx["u_c1"] = [float(x) for x in self.color_primary]
+        self._shader_ctx["u_c2"] = [float(x) for x in self.color_secondary]
+        self._shader_ctx["u_c3"] = [float(x) for x in self.color_tertiary]
+        self._shader_ctx["u_mode"] = mode
 
     def _update_geom(self, *args):
         self._bg_rect.pos = self.pos
         self._bg_rect.size = self.size
         self._overlay_rect.pos = self.pos
         self._overlay_rect.size = self.size
+        if self._shader_rect is not None:
+            self._shader_rect.pos = self.pos
+            self._shader_rect.size = self.size
+        self._sync_shader_uniforms()
 
     def _update_colors(self, *args):
-        pass
+        self._sync_shader_uniforms()
 
     def _sync_tick_state(self):
         from kivymd.app import MDApp
@@ -1465,7 +1799,7 @@ class AnimatedBackground(Widget):
 
         should_run = self.is_active and (self.variation != "off") and is_player_current
         if should_run and self._tick_event is None:
-            self._tick_event = Clock.schedule_interval(self._tick, 1.0 / 25.0)
+            self._tick_event = Clock.schedule_interval(self._tick_render, 1.0 / 30.0)
         elif not should_run and self._tick_event is not None:
             Clock.unschedule(self._tick_event)
             self._tick_event = None
@@ -1474,7 +1808,7 @@ class AnimatedBackground(Widget):
 
     def start_animation(self):
         if self._tick_event is None and self.is_active and self.variation != "off":
-            self._tick_event = Clock.schedule_interval(self._tick, 1.0 / 25.0)
+            self._tick_event = Clock.schedule_interval(self._tick_render, 1.0 / 30.0)
 
     def stop_animation(self):
         if self._tick_event is not None:
@@ -1482,6 +1816,7 @@ class AnimatedBackground(Widget):
             self._tick_event = None
 
     def _on_variation_change(self, instance, variation):
+        self._sync_shader_uniforms()
         self._sync_tick_state()
 
     def _on_active_change(self, instance, active):
@@ -1490,7 +1825,7 @@ class AnimatedBackground(Widget):
             self.mesh.vertices = []
         else:
             self._sync_tick_state()
-            self._tick(0.016)
+            self._tick_render(0.016)
 
     def _apply_extracted_colors(self, p, s, t):
         self.color_primary = p
@@ -1540,6 +1875,26 @@ class AnimatedBackground(Widget):
         self.color_primary = p
         self.color_secondary = s
         self.color_tertiary = t
+
+    def _tick_render(self, dt):
+        """Run GPU fragment shader uniform updates when available, else fallback CPU mesh."""
+        if not self.is_active or self.variation == "off":
+            self.stop_animation()
+            if self.mesh.vertices:
+                self.mesh.vertices = []
+            return
+        if self._gpu_shader_active and self._shader_ctx is not None:
+            from kivymd.app import MDApp
+
+            app = MDApp.get_running_app()
+            if app and hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+                if app.root.ids.screen_manager.current not in ("player", "lyrics"):
+                    self.stop_animation()
+                    return
+            self._t += dt * self.speed
+            self._sync_shader_uniforms()
+            return
+        self._tick(dt)
 
     def _tick(self, dt):
         if not self.is_active or self.variation == "off":
@@ -1652,19 +2007,29 @@ class SleeveFanWidget(Widget):
         self._rebuild_retries = 0
         for prop in ("artworks", "ring_color", "round_covers"):
             self.bind(**{prop: self._schedule_rebuild})
-        self.bind(size=self._schedule_rebuild)
+        self.bind(pos=self._schedule_rebuild, size=self._schedule_rebuild)
         Clock.schedule_once(self._rebuild, 0)
 
     def _schedule_rebuild(self, *args):
-        Clock.schedule_once(lambda dt: self._rebuild(), 0)
+        Clock.unschedule(self._rebuild)
+        Clock.schedule_once(self._rebuild, 0)
+
+    _TEX_CACHE = {}
 
     def _load_textures(self):
         """Loads textures for existing artwork files only; newest first (DB rows come newest first)."""
         covers = []
         for path in (self.artworks or [])[:self.slots]:
             try:
-                if path and os.path.exists(path):
-                    covers.append(CoreImage(path).texture)
+                if not path:
+                    continue
+                tex = self._TEX_CACHE.get(path)
+                if tex is None and os.path.exists(path):
+                    tex = CoreImage(path).texture
+                    if len(self._TEX_CACHE) < 128:
+                        self._TEX_CACHE[path] = tex
+                if tex is not None:
+                    covers.append(tex)
             except Exception:
                 pass
         return covers
@@ -1740,6 +2105,8 @@ class ShimmerLoading(StencilView):
     _shimmer_tex = ObjectProperty(None)
     _anim = None
 
+    _SHIMMER_TEX_CACHE = {}
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         # The demo is dark-only; use neutral light-theme surfaces when the app
@@ -1756,34 +2123,74 @@ class ShimmerLoading(StencilView):
             self.base_color = [0.87, 0.87, 0.89, 1.0]
             self.highlight_color = [1, 1, 1, 0.55]
         self._shimmer_tex = self._build_shimmer_texture()
-        self.bind(base_color=self._on_colors, highlight_color=self._on_colors)
-        if self.auto_start:
-            Clock.schedule_once(lambda dt: self._start_anim(), 0)
+        self.bind(
+            base_color=self._on_colors,
+            highlight_color=self._on_colors,
+            opacity=self._sync_anim_state,
+            disabled=self._sync_anim_state,
+            size=self._sync_anim_state,
+            auto_start=self._sync_anim_state,
+        )
+        Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
     def _build_shimmer_texture(self):
-        """Build a 64x1 gradient texture: transparent -> highlight -> transparent."""
+        """Load the pre-baked 64x1 shimmer band texture once, falling back to procedural build."""
+        cached = self._SHIMMER_TEX_CACHE.get("band")
+        if cached is not None:
+            return cached
+
+        band_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "shimmer_band.png")
+        if os.path.isfile(band_path):
+            try:
+                tex = CoreImage(band_path).texture
+                if tuple(tex.size) == (64, 1):
+                    self._SHIMMER_TEX_CACHE["band"] = tex
+                    return tex
+            except Exception:
+                pass
+
         from kivy.graphics.texture import Texture
 
         width = 64
-        r, g, b, a = self.highlight_color
         buf = bytearray()
         for i in range(width):
             t = i / (width - 1)
             alpha = (1.0 - abs(2.0 * t - 1.0)) ** 1.5
-            buf.extend(
-                (
-                    int(max(0.0, min(1.0, r)) * 255),
-                    int(max(0.0, min(1.0, g)) * 255),
-                    int(max(0.0, min(1.0, b)) * 255),
-                    int(max(0.0, min(1.0, a)) * alpha * 255),
-                )
-            )
+            buf.extend((255, 255, 255, int(alpha * 255)))
         tex = Texture.create(size=(width, 1), colorfmt="rgba")
         tex.blit_buffer(bytes(buf), colorfmt="rgba", bufferfmt="ubyte")
+        self._SHIMMER_TEX_CACHE["band"] = tex
         return tex
 
     def _on_colors(self, instance, value):
-        self._shimmer_tex = self._build_shimmer_texture()
+        pass
+
+    def _should_animate(self) -> bool:
+        if not (
+            self.auto_start
+            and self.parent is not None
+            and not self.disabled
+            and self.opacity > 0
+            and self.width > 0
+            and self.height > 0
+        ):
+            return False
+        # Do not burn 60fps frames while an ancestor skeleton/container is hidden or collapsed.
+        node = self.parent
+        while node is not None and node is not node.parent:
+            if getattr(node, "disabled", False) or getattr(node, "opacity", 1) == 0:
+                return False
+            if node.width <= 0 or node.height <= 0:
+                return False
+            node = getattr(node, "parent", None)
+        return True
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            if not self._anim:
+                self._start_anim()
+        else:
+            self._stop_anim()
 
     def _start_anim(self):
         self._stop_anim()
@@ -1802,8 +2209,8 @@ class ShimmerLoading(StencilView):
     def on_parent(self, instance, parent):
         if parent is None:
             self._stop_anim()
-        elif self.auto_start:
-            self._start_anim()
+        else:
+            Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
 
 Factory.register('ShimmerLoading', cls=ShimmerLoading)
@@ -1877,6 +2284,50 @@ Builder.load_string('''
                 width: dp(80)
             MelodifyShimmerLine:
                 width: dp(52)
+                height: dp(8)
+
+<MelodifyShimmerQuickRow@MDBoxLayout>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: dp(64)
+    spacing: dp(12)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_x: 0.56
+        spacing: dp(10)
+        ShimmerLoading:
+            size_hint: None, None
+            size: dp(48), dp(48)
+            pos_hint: {"center_y": .5}
+            radius: [dp(8)]
+        MDBoxLayout:
+            orientation: "vertical"
+            adaptive_height: True
+            pos_hint: {"center_y": .5}
+            spacing: dp(6)
+            MelodifyShimmerLine:
+                width: dp(104)
+            MelodifyShimmerLine:
+                width: dp(72)
+                height: dp(8)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_x: 0.44
+        spacing: dp(10)
+        ShimmerLoading:
+            size_hint: None, None
+            size: dp(48), dp(48)
+            pos_hint: {"center_y": .5}
+            radius: [dp(8)]
+        MDBoxLayout:
+            orientation: "vertical"
+            adaptive_height: True
+            pos_hint: {"center_y": .5}
+            spacing: dp(6)
+            MelodifyShimmerLine:
+                width: dp(76)
+            MelodifyShimmerLine:
+                width: dp(48)
                 height: dp(8)
 
 <MelodifyShimmerShelf@MDBoxLayout>:

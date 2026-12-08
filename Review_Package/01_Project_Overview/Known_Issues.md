@@ -1,8 +1,9 @@
 # Known problems, behaviour and engineering decisions
 
-Everything below is honest about what is open vs resolved as of `v0.1.22` + OI-022 follow-up commits (`2026-12-07`).
+Everything below is honest about what is open vs resolved as of `v0.1.24` (`2026-12-08`, merged to `main`).
 
-## Resolved in `v0.1.16` -> `v0.1.22`
+## Resolved in `v0.1.16` -> `v0.1.24`
+- **OI-024 / DEC-030 QA Layer 2 + static/fuzzing bug fixes (`2026-12-08`):** **CI-Verified ✅ (`47993548833` on `285266d`, `1m55s`)**. Added `ruff` static gate (`0` errors; fixed `8` `F821` undefined-name crashes in deferred lambdas/handlers), unbounded `hypothesis` suite across all 7 app layers (`test_hypothesis_properties.py` — caught & fixed `normalize_text` NFKC idempotency on `'U¨'`, `is_podcast_item` & `TrackModel._safe_int` `inf` `OverflowError`, `redact_sensitive_text` `Bearer` header leak, `PlayerController.seek` negative clamp), removed hard file/test limits on `mutmut` (53 modules / 6 packages via `.github/workflows/mutation.yml`, fixed `ActivityTelemetry.stop()` Window hook/UD-key leak), split offline `test_provider_contracts.py` from live `MELODIFY_LIVE_PROVIDER_TESTS=1`, and expanded `run_mutation_tests.py` (`24/24` killed `100.0%`). Physical `SM_A176B` pass for `OI-023`/`v0.1.24` pending hardware reconnection.
 - **Library card taps, back navigation & hidden overlay touch blocking (`OI-001`, `OI-009`, `OI-012`):** **Resolved & Device-Verified** (`v0.1.18`–`v0.1.22`).
 - **MiniPlayer swipe-down dismissal (`OI-002`):** **Resolved & Device-Verified** (`v0122_02_mini_before_swipe.png` -> `v0122_03_mini_after_swipe.png`); fixed two-pass `on_touch_up` fallthrough in `MiniPlayerCard`.
 - **Hindi Devanagari lyrics & mixed-script row tofu (`OI-012`):** **Resolved & Device-Verified** (`v0122_07_hindi_lyrics_verified.png`, `v0122_04_library_downloaded.png`); fixed KivyMD 2.0 `theme_font_name='Custom'` override and put bundled `fonts/NotoSansDevanagari.ttf` first on Android.

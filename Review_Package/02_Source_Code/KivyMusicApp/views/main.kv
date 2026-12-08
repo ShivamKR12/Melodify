@@ -1,26 +1,7 @@
 #:import get_color_from_hex kivy.utils.get_color_from_hex
 
-#:include views/screens/splash.kv
+# Only Home is parsed upfront; remaining 20 screen KV files load on first visit via LazyScreenManager.
 #:include views/screens/home.kv
-#:include views/screens/search.kv
-#:include views/screens/library.kv
-#:include views/screens/settings.kv
-#:include views/screens/player.kv
-#:include views/screens/analytics.kv
-#:include views/screens/wrapped.kv
-#:include views/screens/notifications.kv
-#:include views/screens/recently_played.kv
-#:include views/screens/album.kv
-#:include views/screens/artist.kv
-#:include views/screens/playlist.kv
-#:include views/screens/browse.kv
-#:include views/screens/podcasts.kv
-#:include views/screens/mood.kv
-#:include views/screens/equalizer.kv
-#:include views/screens/listen_together.kv
-#:include views/screens/auth.kv
-#:include views/screens/favorites.kv
-#:include views/screens/lyrics.kv
 
 <FitImage>:
     mipmap: True
@@ -48,13 +29,10 @@ MDBoxLayout:
 
     LazyScreenManager:
         id: screen_manager
-        current: "splash"
+        current: "home"
         transition: __import__('kivy.uix.screenmanager').uix.screenmanager.SlideTransition(duration=0.18)
 
-        SplashScreen:
         HomeScreen:
-        SearchScreen:
-        LibraryScreen:
 
     # Global Mini Player (Mobile Only - Floating Capsule Pill)
     MDBoxLayout:
@@ -167,9 +145,12 @@ MDBoxLayout:
         id: bottom_nav
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
-        opacity: 1 if screen_manager.current in ["home", "search", "library"] else 0
-        height: dp(80) if screen_manager.current in ["home", "search", "library"] else 0
-        disabled: False if screen_manager.current in ["home", "search", "library"] else True
+        # Stay hidden while the Home shimmer is up: the skeleton is a full-screen
+        # loading state, so revealing the nav underneath makes it look like the
+        # chrome is "loading in" at the bottom (2026-12-04 report).
+        opacity: 1 if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
+        height: dp(80) if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
+        disabled: not (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"])
 
         NavBarItem:
             icon: "home"

@@ -82,7 +82,7 @@ def test_animated_background_reuses_vertex_buffer():
     # The formulas and their ordering must be unchanged by the refactor.
     expected = _reference_gradient_vertices(bg, 1.0)
     assert len(first) == len(expected)
-    assert all(abs(a - b) < 1e-9 for a, b in zip(first, expected)), "vertex math changed"
+    assert all(abs(a - b) < 1e-9 for a, b in zip(first, expected, strict=True)), "vertex math changed"
 
     # Same buffer object is refilled; a copy is published so Kivy sees a change.
     buffer_id = id(bg._vertex_buf)
@@ -112,8 +112,21 @@ def test_high_refresh_frame_budgets():
 def test_home_prefetch_includes_ui_thread_shelves():
     forgotten = [{"artist": "F"}]
     daily = [{"artist": "D"}]
-    with patch.object(db_mod, "get_forgotten_favorites", MagicMock(return_value=forgotten)) as mock_forgotten, \
-         patch.object(db_mod, "get_daily_mix", MagicMock(return_value=daily)) as mock_daily:
+    mock_forgotten = MagicMock(return_value=forgotten)
+    mock_daily = MagicMock(return_value=daily)
+    import app_core.catalog_coordinator as cc_mod
+    orig_rs = cc_mod.resolve_symbol
+
+    def _patched_rs(name, fallback):
+        if name == "get_forgotten_favorites":
+            return mock_forgotten
+        if name == "get_daily_mix":
+            return mock_daily
+        return orig_rs(name, fallback)
+
+    with patch.object(db_mod, "get_forgotten_favorites", mock_forgotten), \
+         patch.object(db_mod, "get_daily_mix", mock_daily), \
+         patch.object(cc_mod, "resolve_symbol", side_effect=_patched_rs):
         coord = CatalogCoordinator(SimpleNamespace())
         snapshot = coord.prefetch_home_db()
     assert snapshot["forgotten"] == forgotten
@@ -173,10 +186,68 @@ def test_suggestions_use_in_memory_history_cache():
     print("[PASS] Suggestions come from memory, never SQLite")
 
 
+def test_home_ui_snapshot_roundtrip():
+    quick_picks = SimpleNamespace(data=[{"title": "Snap Song", "artist": "Artist A", "artwork": "album_art.png", "track_obj": SimpleNamespace(to_dict=lambda: {"title": "Snap Song", "artist": "Artist A", "url": "http://x", "video_id": "v1"})}])
+    mood_list = SimpleNamespace(data=[{"name": "Focus", "subtitle": "Deep", "artwork": "album_art.png"}])
+    kicker = SimpleNamespace(text="FRESH")
+    home = SimpleNamespace(ids=_Ids(quick_picks_list=quick_picks, mood_playlists_list=mood_list, quick_picks_kicker=kicker))
+    sm = SimpleNamespace(get_screen=lambda name: home)
+    app = SimpleNamespace(
+        root=SimpleNamespace(ids=_Ids(screen_manager=sm)),
+        home_greeting="",
+        get_greeting=lambda: "Good evening",
+    )
+    coord = CatalogCoordinator(app)
+    stored = {}
+    with patch.object(db_mod, "save_cache_payload", side_effect=lambda k, v: stored.update({k: v})), \
+         patch.object(db_mod, "load_cache_payload", side_effect=lambda k: stored.get(k)), \
+         patch("app_core.catalog_coordinator.threading.Thread", side_effect=lambda target, **kw: SimpleNamespace(start=target)):
+        coord.save_home_ui_snapshot(home)
+        quick_picks.data = []
+        mood_list.data = []
+        restored = coord.restore_home_ui_snapshot()
+
+    assert restored is True
+    assert len(quick_picks.data) == 1
+    assert quick_picks.data[0]["title"] == "Snap Song"
+    assert quick_picks.data[0]["track_obj"].video_id == "v1"
+    assert mood_list.data[0]["name"] == "Focus"
+    print("[PASS] Home UI snapshot save/restore roundtrip hydrates shelves cleanly")
+
+
+def test_lazy_listen_together_not_triggered_on_playback():
+    from app_core.playback_ui_coordinator import PlaybackUICoordinator
+
+    class _LazyApp:
+        services = SimpleNamespace(_listen_together_service=None)
+        player_controller = SimpleNamespace(active_track=None, is_playing=False)
+
+        @property
+        def listen_together_service(self):
+            raise AssertionError("listen_together_service property must not be eagerly constructed")
+
+    coord = PlaybackUICoordinator(_LazyApp())
+    coord.on_player_playing_change(None, True)
+    coord.broadcast_listen_together_state()
+    print("[PASS] PlaybackUICoordinator skips uninitialized lazy ListenTogetherService")
+
+
+def test_playlist_model_deferred_auto_load():
+    from models import track_model as tm_mod
+
+    with patch.object(tm_mod, "get_all_tracks", side_effect=AssertionError("DB read on auto_load=False")):
+        pm = tm_mod.PlaylistModel(auto_load=False)
+    assert pm.tracks == []
+    print("[PASS] PlaylistModel(auto_load=False) skips eager SQLite read")
+
+
 if __name__ == "__main__":
     test_animated_background_reuses_vertex_buffer()
     test_high_refresh_frame_budgets()
     test_home_prefetch_includes_ui_thread_shelves()
     test_stale_search_results_are_ignored()
     test_suggestions_use_in_memory_history_cache()
+    test_home_ui_snapshot_roundtrip()
+    test_lazy_listen_together_not_triggered_on_playback()
+    test_playlist_model_deferred_auto_load()
     print("\n[ALL PASSED] Performance principles suite succeeded!")

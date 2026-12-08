@@ -44,9 +44,18 @@ class CatalogCoordinator:
     def __init__(self, app: Any):
         self.app = app
         self._home_db_cache: dict[str, Any] = {}
+        self._lib_refresh_gen: int = 0
+        self._lib_last_refreshed_at: float = 0.0
+        self._lib_last_track_count: int = -1
 
     def prefetch_home_db(self) -> dict[str, Any]:
         """Read all Home-shelf data off the UI thread (GEMINI.md §10/§13)."""
+        app = self.app
+        if getattr(app, "playlist_model", None) is not None and not app.playlist_model.tracks:
+            try:
+                app.playlist_model.load_from_db()
+            except Exception as exc:
+                app_logger.debug(f"Deferred playlist_model load failed: {exc}")
         cache: dict[str, Any] = {}
         jobs = {
             "top_artists": (resolve_symbol("get_top_artists", db_mod.get_top_artists), (1,)),
@@ -265,6 +274,130 @@ class CatalogCoordinator:
         except Exception as e:
             app_logger.error(f"Error loading analytics data: {e}")
 
+    @staticmethod
+    def _serialize_shelf_items(items: list) -> list:
+        out = []
+        for item in items or []:
+            t_obj = item.get("track_obj")
+            t_dict = t_obj.to_dict() if (t_obj and hasattr(t_obj, "to_dict")) else None
+            out.append({
+                "title": item.get("title", ""),
+                "artist": item.get("artist", ""),
+                "artwork": item.get("artwork", "album_art.png"),
+                "text": item.get("text", item.get("title", "")),
+                "name": item.get("name", ""),
+                "subtitle": item.get("subtitle", ""),
+                "track_dict": t_dict,
+            })
+        return out
+
+    def save_home_ui_snapshot(self, home) -> None:
+        """Persist current rendered Home shelves cleanly off the UI thread for instant next startup."""
+        try:
+            shelf_ids = (
+                "quick_picks_list", "listen_again_list", "mood_playlists_list",
+                "trending_list", "featured_list", "home_podcasts_list",
+                "forgotten_favorites_list", "daily_mix_list",
+            )
+            label_ids = (
+                "quick_picks_kicker", "quick_picks_title", "listen_again_kicker", "listen_again_title",
+                "trending_kicker", "trending_title", "featured_kicker", "featured_title",
+                "forgotten_favorites_kicker", "forgotten_favorites_title", "daily_mix_kicker", "daily_mix_title",
+            )
+            snap = {
+                "labels": {lid: home.ids[lid].text for lid in label_ids if lid in home.ids},
+                "shelves": {
+                    sid: self._serialize_shelf_items(list(getattr(home.ids[sid], "data", []) or []))
+                    for sid in shelf_ids
+                    if sid in home.ids
+                },
+            }
+            threading.Thread(
+                target=lambda: db_mod.save_cache_payload("home_ui_snapshot", snap),
+                daemon=True,
+                name="SaveHomeSnapshot",
+            ).start()
+        except Exception as exc:
+            app_logger.debug(f"save_home_ui_snapshot skipped: {exc}")
+
+    def restore_home_ui_snapshot(self) -> bool:
+        """Hydrate Home immediately from the saved UI snapshot without blocking on full DB scans."""
+        app = self.app
+        if not hasattr(app, "root") or not app.root or "screen_manager" not in app.root.ids:
+            return False
+        snap = db_mod.load_cache_payload("home_ui_snapshot")
+        if not isinstance(snap, dict):
+            return False
+        shelves = snap.get("shelves") or {}
+        if not shelves.get("quick_picks_list"):
+            return False
+        home = app.root.ids.screen_manager.get_screen("home")
+        app.home_greeting = app.get_greeting()
+        for lid, txt in (snap.get("labels") or {}).items():
+            if lid in home.ids and txt:
+                home.ids[lid].text = str(txt)
+        for sid, raw_items in shelves.items():
+            if sid not in home.ids or not isinstance(raw_items, list):
+                continue
+            rebuilt = []
+            for row in raw_items:
+                if not isinstance(row, dict):
+                    continue
+                if row.get("name"):
+                    rebuilt.append({
+                        "name": row.get("name", ""),
+                        "subtitle": row.get("subtitle", ""),
+                        "artwork": row.get("artwork", "album_art.png"),
+                    })
+                else:
+                    td = row.get("track_dict")
+                    t_obj = TrackModel.from_dict(td) if isinstance(td, dict) else None
+                    rebuilt.append({
+                        "title": row.get("title", ""),
+                        "artist": row.get("artist", ""),
+                        "artwork": row.get("artwork", "album_art.png"),
+                        "track_obj": t_obj,
+                        "text": row.get("text", row.get("title", "")),
+                    })
+            if rebuilt:
+                home.ids[sid].data = rebuilt
+        self.force_home_layout()
+        return True
+
+    def force_home_layout(self) -> None:
+        """Synchronize Home RecycleView grids and scroll container before first reveal."""
+        app = self.app
+        if not hasattr(app, "root") or not app.root or "screen_manager" not in app.root.ids:
+            return
+        sm = app.root.ids.screen_manager
+        if hasattr(sm, "has_screen") and not sm.has_screen("home"):
+            return
+        home = sm.get_screen("home")
+        for sid in ("quick_picks_list", "trending_list", "podcasts_list", "new_releases_list", "albums_list", "artists_list"):
+            rv = home.ids.get(sid)
+            if rv is None:
+                continue
+            try:
+                rv.refresh_from_data()
+                rv.refresh_from_layout(items=True)
+                lm = getattr(rv, "layout_manager", None)
+                if lm is not None and hasattr(lm, "do_layout"):
+                    lm.do_layout()
+                if hasattr(rv, "do_layout"):
+                    rv.do_layout()
+            except Exception:
+                pass
+        scroll = home.ids.get("home_scroll")
+        if scroll is not None:
+            try:
+                scroll.do_layout()
+            except Exception:
+                pass
+        try:
+            home.do_layout()
+        except Exception:
+            pass
+
     def populate_home_screen_data(self) -> None:
         app = self.app
         if not hasattr(app, "root") or not app.root or not hasattr(app.root, "ids") or "screen_manager" not in app.root.ids:
@@ -362,15 +495,30 @@ class CatalogCoordinator:
             get_rep = resolve_symbol("get_on_repeat", db_mod.get_on_repeat)
             get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
 
+            from utils.local_audio_utils import is_excluded_local_audio
+
             quick_picks_tracks = []
             try:
                 for row in (_db("continue", get_cont, 8) or []):
                     t = _row_track(row)
-                    if t and t not in quick_picks_tracks:
+                    if t and t not in quick_picks_tracks and not is_excluded_local_audio(
+                        getattr(t, "local_path", ""), getattr(t, "duration", None), getattr(t, "title", "")
+                    ):
                         quick_picks_tracks.append(t)
             except Exception:
                 pass
-            for t in tracks:
+            curated_tracks = [
+                t for t in tracks
+                if not str(getattr(t, "video_id", "")).startswith("loc_")
+            ]
+            local_music_tracks = [
+                t for t in tracks
+                if str(getattr(t, "video_id", "")).startswith("loc_")
+                and not is_excluded_local_audio(
+                    getattr(t, "local_path", ""), getattr(t, "duration", None), getattr(t, "title", "")
+                )
+            ]
+            for t in curated_tracks + local_music_tracks:
                 if t not in quick_picks_tracks:
                     quick_picks_tracks.append(t)
             quick_picks_tracks = quick_picks_tracks[:shelf_limit]
@@ -418,7 +566,6 @@ class CatalogCoordinator:
                 pass
             if not trending_tracks:
                 trending_tracks = tracks[::-1][:shelf_limit]
-            _set_rv_data("trending_list", [self._track_card_data(t) for t in trending_tracks[:shelf_limit]])
 
             featured_tracks = []
             try:
@@ -438,7 +585,6 @@ class CatalogCoordinator:
                     pass
             if not featured_tracks:
                 featured_tracks = tracks[::2] + tracks[1::2]
-            _set_rv_data("featured_list", [self._track_card_data(t) for t in featured_tracks[:shelf_limit]])
 
             pod_items = []
             try:
@@ -468,7 +614,6 @@ class CatalogCoordinator:
                             })
             except Exception:
                 pass
-            _set_rv_data("home_podcasts_list", pod_items[:shelf_limit])
 
             forgotten_tracks = []
             try:
@@ -481,7 +626,6 @@ class CatalogCoordinator:
                 pass
             if not forgotten_tracks:
                 forgotten_tracks = tracks[::-1][:shelf_limit]
-            _set_rv_data("forgotten_favorites_list", [self._track_card_data(t) for t in forgotten_tracks[:shelf_limit]])
 
             daily_mix_tracks = []
             try:
@@ -494,7 +638,20 @@ class CatalogCoordinator:
                 pass
             if not daily_mix_tracks:
                 daily_mix_tracks = (tracks[1::2] + tracks[::2])[:shelf_limit]
-            _set_rv_data("daily_mix_list", [self._track_card_data(t) for t in daily_mix_tracks[:shelf_limit]])
+
+            def _apply_lower_shelves(_dt=None):
+                _set_rv_data("trending_list", [self._track_card_data(t) for t in trending_tracks[:shelf_limit]])
+                _set_rv_data("featured_list", [self._track_card_data(t) for t in featured_tracks[:shelf_limit]])
+                _set_rv_data("home_podcasts_list", pod_items[:shelf_limit])
+                _set_rv_data("forgotten_favorites_list", [self._track_card_data(t) for t in forgotten_tracks[:shelf_limit]])
+                _set_rv_data("daily_mix_list", [self._track_card_data(t) for t in daily_mix_tracks[:shelf_limit]])
+                self.save_home_ui_snapshot(home)
+
+            if os.environ.get("KIVY_HEADLESS") == "1":
+                _apply_lower_shelves()
+            else:
+                # Spread lower-shelf RecycleView commits to the next frame so Frame 1 stays under 16.67 ms
+                Clock.schedule_once(_apply_lower_shelves, 0)
 
             if os.environ.get("KIVY_HEADLESS") != "1":
                 threading.Thread(target=app._bg_fetch_dynamic_recommendations, args=(app.home_mood,), daemon=True).start()
@@ -560,6 +717,7 @@ class CatalogCoordinator:
             if all_new_tracks:
                 ensure_dl = resolve_symbol("ensure_artworks_downloaded", media_utils.ensure_artworks_downloaded)
                 ensure_dl(all_new_tracks, on_track_updated=app.on_artwork_downloaded)
+            self.save_home_ui_snapshot(home)
         except Exception as e:
             app_logger.warning(f"_apply_dynamic_shelves error: {e}")
 
@@ -717,7 +875,15 @@ class CatalogCoordinator:
             elif filter_name == "Downloaded":
                 app.show_downloaded()
 
-    def refresh_library_data(self) -> None:
+    def _apply_library_snapshot(
+        self,
+        fav_tracks: list,
+        artists: dict,
+        mp_tracks: list,
+        dl_tracks: list,
+        ra: list,
+        sync_songs: bool = True,
+    ) -> None:
         app = self.app
         if not hasattr(app, "root") or not app.root:
             return
@@ -726,43 +892,95 @@ class CatalogCoordinator:
             if not sm.has_screen("library"):
                 return
             lib = sm.get_screen("library")
-            get_pl = resolve_symbol("get_playlist_tracks", db_mod.get_playlist_tracks)
-            get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
-            get_rec_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
-
-            fav_tracks = [TrackModel.from_dict(r) for r in get_pl("Favorites")]
             app._update_library_tile(lib, "favorites_fan", [t.album_art for t in fav_tracks])
             if "favorites_count_text" in lib.ids:
                 lib.ids.favorites_count_text.text = (
                     f"{len(fav_tracks)} songs" if fav_tracks else "Tap the heart on any song to save it here"
                 )
 
-            artists = {}
-            for t in (app.playlist_model.tracks if getattr(app, "playlist_model", None) else []):
-                name = (t.artist or "Unknown Artist").strip()
-                if name and name not in artists:
-                    artists[name] = t.album_art or ""
             app._update_library_tile(lib, "artists_fan", list(artists.values()))
             if "artists_count_text" in lib.ids:
                 lib.ids.artists_count_text.text = f"{len(artists)} artist{'s' if len(artists) != 1 else ''}"
 
-            mp_tracks = [TrackModel.from_dict(r) for r in get_hvy(limit=3)]
             app._update_library_tile(lib, "most_played_fan", [t.album_art for t in mp_tracks])
             if "most_played_count_text" in lib.ids:
                 lib.ids.most_played_count_text.text = f"{len(mp_tracks)} tracks"
 
-            dl_tracks = [TrackModel.from_dict(r) for r in get_pl("Offline Songs")]
             app._update_library_tile(lib, "downloaded_fan", [t.album_art for t in dl_tracks])
             if "downloaded_count_text" in lib.ids:
                 lib.ids.downloaded_count_text.text = f"{len(dl_tracks)} songs" if dl_tracks else "Import local audio"
 
             if "recently_added_list" in lib.ids:
-                ra = [TrackModel.from_dict(r) for r in get_rec_add(limit=10)]
-                lib.ids.recently_added_list.data = [
+                new_ra = [
                     {"title": t.title, "artist": t.artist, "artwork": t.album_art, "track_obj": t}
                     for t in ra
                 ]
-            app._sync_library_songs()
+                if getattr(lib.ids.recently_added_list, "data", None) != new_ra:
+                    lib.ids.recently_added_list.data = new_ra
+            if sync_songs and getattr(app, "library_filter", "Library") == "Songs":
+                app._sync_library_songs()
+            self._lib_last_refreshed_at = time.monotonic()
+            self._lib_last_track_count = len(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else 0
+        except Exception as e:
+            app_logger.error(f"[refresh_library_data error]: {e}")
+
+    def refresh_library_data(self, blocking: bool = False, force: bool = False) -> None:
+        app = self.app
+        if not hasattr(app, "root") or not app.root:
+            return
+        try:
+            sm = app.root.ids.screen_manager
+            if not sm.has_screen("library"):
+                return
+            track_cnt = len(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else 0
+            if (
+                not blocking
+                and not force
+                and self._lib_last_track_count == track_cnt
+                and (time.monotonic() - self._lib_last_refreshed_at) < 2.0
+            ):
+                return
+
+            get_pl = resolve_symbol("get_playlist_tracks", db_mod.get_playlist_tracks)
+            get_hvy = resolve_symbol("get_heavy_rotation", db_mod.get_heavy_rotation)
+            get_rec_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
+            tracks_snapshot = list(app.playlist_model.tracks) if getattr(app, "playlist_model", None) else []
+
+            def _read_snapshot():
+                fav_tracks = [TrackModel.from_dict(r) for r in get_pl("Favorites")]
+                artists = {}
+                for t in tracks_snapshot:
+                    name = (t.artist or "Unknown Artist").strip()
+                    if name and name not in artists:
+                        artists[name] = t.album_art or ""
+                mp_tracks = [TrackModel.from_dict(r) for r in get_hvy(limit=3)]
+                dl_tracks = [TrackModel.from_dict(r) for r in get_pl("Offline Songs")]
+                ra = [TrackModel.from_dict(r) for r in get_rec_add(limit=10)]
+                return fav_tracks, artists, mp_tracks, dl_tracks, ra
+
+            if blocking:
+                fav_tracks, artists, mp_tracks, dl_tracks, ra = _read_snapshot()
+                self._apply_library_snapshot(fav_tracks, artists, mp_tracks, dl_tracks, ra)
+                return
+
+            self._lib_refresh_gen += 1
+            gen = self._lib_refresh_gen
+
+            def _bg():
+                try:
+                    snap = _read_snapshot()
+                except Exception as e:
+                    app_logger.error(f"[refresh_library_data worker error]: {e}")
+                    return
+
+                def _apply(dt):
+                    if gen != self._lib_refresh_gen:
+                        return
+                    self._apply_library_snapshot(*snap)
+
+                Clock.schedule_once(_apply, 0)
+
+            threading.Thread(target=_bg, daemon=True, name="LibraryRefreshWorker").start()
         except Exception as e:
             app_logger.error(f"[refresh_library_data error]: {e}")
 
@@ -824,7 +1042,64 @@ class CatalogCoordinator:
         except Exception as e:
             app_logger.error(f"[_populate_playlists_grid error]: {e}")
 
+    @staticmethod
+    def _library_song_row(track: TrackModel) -> dict:
+        return {
+            "title": track.title, "artist": track.artist,
+            "artwork": track.album_art, "track_obj": track,
+        }
+
+    def load_more_library_songs(self) -> None:
+        """Append the next keyset page when the Library Songs list is scrolled down."""
+        app = self.app
+        if getattr(app, "_library_songs_loading", False):
+            return
+        cursor = getattr(app, "_library_songs_cursor", None)
+        if not cursor:
+            return
+        app._library_songs_loading = True
+        try:
+            if not hasattr(app, "root") or not app.root:
+                return
+            sm = app.root.ids.screen_manager
+            if not sm.has_screen("library"):
+                return
+            page = db_mod.get_tracks_page(
+                limit=50,
+                before_added_at=cursor.get("added_at"),
+                before_video_id=cursor.get("video_id"),
+            )
+            lib = sm.get_screen("library")
+            rv = lib.ids.get("library_list")
+            if rv is None:
+                return
+            rows = list(rv.data)
+            rows.extend(self._library_song_row(TrackModel.from_dict(t)) for t in page["items"])
+            rv.data = rows
+            app._library_songs_cursor = page["next_cursor"]
+        except Exception as exc:
+            app_logger.error(f"[load_more_library_songs error]: {exc}")
+        finally:
+            app._library_songs_loading = False
+
+    def _on_library_scroll_stop(self, *args) -> None:
+        """Load another page when the Songs list is near its bottom."""
+        app = self.app
+        if getattr(app, "library_filter", "Library") != "Songs":
+            return
+        if not getattr(app, "_library_songs_cursor", None):
+            return
+        try:
+            sm = app.root.ids.screen_manager
+            scroll = sm.get_screen("library").ids.get("library_scroll")
+            if scroll is not None and scroll.scroll_y > 0.12:
+                return
+        except Exception:
+            return
+        self.load_more_library_songs()
+
     def sync_library_songs(self) -> None:
+        """Load the FIRST page only; more pages arrive as the user scrolls (DEC-026 part 3)."""
         app = self.app
         if not hasattr(app, "root") or not app.root:
             return
@@ -832,13 +1107,20 @@ class CatalogCoordinator:
             sm = app.root.ids.screen_manager
             if sm.has_screen("library"):
                 lib = sm.get_screen("library")
-                if "library_list" in lib.ids:
-                    lib.ids.library_list.data = [
-                        {"title": t.title, "artist": t.artist, "artwork": t.album_art, "track_obj": t}
-                        for t in app.playlist_model.tracks[:20]
+                rv = lib.ids.get("library_list")
+                if rv is not None:
+                    page = db_mod.get_tracks_page(limit=50)
+                    rv.data = [
+                        self._library_song_row(TrackModel.from_dict(t))
+                        for t in page["items"]
                     ]
-        except Exception:
-            pass
+                    app._library_songs_cursor = page["next_cursor"]
+                    scroll = lib.ids.get("library_scroll")
+                    if scroll is not None and not getattr(app, "_library_scroll_bound", False):
+                        scroll.bind(on_scroll_stop=lambda *_: self._on_library_scroll_stop())
+                        app._library_scroll_bound = True
+        except Exception as exc:
+            app_logger.error(f"[sync_library_songs error]: {exc}")
 
     def open_album(self, album_name="New Releases", artist_name="Various Artists", artwork="album_art.png", tracks=None) -> None:
         app = self.app
@@ -1346,7 +1628,7 @@ class CatalogCoordinator:
                     return
 
                 def _on_permissions(permissions, grant_results):
-                    res_map = dict(zip(permissions, grant_results))
+                    res_map = dict(zip(permissions, grant_results, strict=False))
                     app_logger.info("Android SDK %d permissions result: %s", sdk_int, res_map)
                     granted = any(bool(res_map.get(sp, False)) for sp in storage_perms)
                     if callback:

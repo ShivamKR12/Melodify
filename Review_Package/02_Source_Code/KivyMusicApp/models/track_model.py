@@ -1,7 +1,24 @@
+import math
 import os
 from kivy.event import EventDispatcher
 from kivy.properties import StringProperty, NumericProperty, BooleanProperty
 from models.database import get_all_tracks, add_track, is_favorite, init_db
+
+def _safe_int(value, default: int = 0) -> int:
+    if value is None or value == "":
+        return default
+    try:
+        parsed = float(value)
+        return int(parsed) if math.isfinite(parsed) else default
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _safe_str(value, default: str = "") -> str:
+    if value is None:
+        return default
+    return str(value)
+
 
 class TrackModel(EventDispatcher):
     video_id = StringProperty("")
@@ -106,33 +123,33 @@ class TrackModel(EventDispatcher):
             mtype = str(raw_mtype).lower()
 
         return cls(
-            video_id=vid,
-            title=data.get("title", "Unknown Title"),
-            artist=data.get("artist", "Unknown Artist"),
-            url=data.get("url", f"https://www.youtube.com/watch?v={vid}" if vid else ""),
+            video_id=_safe_str(vid),
+            title=_safe_str(data.get("title"), "Unknown Title") or "Unknown Title",
+            artist=_safe_str(data.get("artist"), "Unknown Artist") or "Unknown Artist",
+            url=_safe_str(data.get("url")) or (f"https://www.youtube.com/watch?v={vid}" if vid else ""),
             album_art=art,
-            local_path=local_path,
-            duration=int(data.get("duration", 180)),
-            lyrics=data.get("lyrics") or data.get("plainLyrics") or "",
-            synced_lyrics=data.get("synced_lyrics") or data.get("syncedLyrics") or "",
+            local_path=_safe_str(local_path),
+            duration=max(0, _safe_int(data.get("duration"), 180)),
+            lyrics=_safe_str(data.get("lyrics") or data.get("plainLyrics")),
+            synced_lyrics=_safe_str(data.get("synced_lyrics") or data.get("syncedLyrics")),
             is_favorite=is_fav_val,
             is_downloaded=bool(local_path and os.path.exists(local_path)),
-            source=data.get("source", "youtube") or "youtube",
-            source_id=data.get("source_id", "") or vid,
-            bitrate=int(data.get("bitrate", 128) or 128),
-            isrc=data.get("isrc", "") or "",
+            source=_safe_str(data.get("source"), "youtube") or "youtube",
+            source_id=_safe_str(data.get("source_id")) or _safe_str(vid),
+            bitrate=max(0, _safe_int(data.get("bitrate"), 128)),
+            isrc=_safe_str(data.get("isrc")),
             media_type=mtype,
-            album=data.get("album", "") or "",
-            album_artist=data.get("album_artist", "") or "",
-            genre=data.get("genre", "") or "",
-            description=data.get("description", "") or "",
-            view_count=int(data.get("view_count", 0) or 0),
-            like_count=int(data.get("like_count", 0) or 0),
-            channel=data.get("channel", "") or data.get("uploader", "") or "",
-            channel_id=data.get("channel_id", "") or data.get("uploader_id", "") or "",
-            release_date=str(data.get("release_date") or data.get("release_year") or ""),
-            chapters=str(data.get("chapters") or ""),
-            track_number=int(data.get("track_number", 0) or 0),
+            album=_safe_str(data.get("album")),
+            album_artist=_safe_str(data.get("album_artist")),
+            genre=_safe_str(data.get("genre")),
+            description=_safe_str(data.get("description")),
+            view_count=max(0, _safe_int(data.get("view_count"), 0)),
+            like_count=max(0, _safe_int(data.get("like_count"), 0)),
+            channel=_safe_str(data.get("channel") or data.get("uploader")),
+            channel_id=_safe_str(data.get("channel_id") or data.get("uploader_id")),
+            release_date=_safe_str(data.get("release_date") or data.get("release_year")),
+            chapters=_safe_str(data.get("chapters")),
+            track_number=max(0, _safe_int(data.get("track_number"), 0)),
         )
 
     def to_dict(self):
@@ -196,10 +213,11 @@ DEFAULT_TRACKS_SEED = [
 ]
 
 class PlaylistModel(EventDispatcher):
-    def __init__(self, **kwargs):
+    def __init__(self, auto_load: bool = True, **kwargs):
         super().__init__(**kwargs)
         self.tracks = []
-        self.load_from_db()
+        if auto_load:
+            self.load_from_db()
 
     def load_from_db(self):
         """Load songs from SQLite database, strictly filtering out podcasts."""

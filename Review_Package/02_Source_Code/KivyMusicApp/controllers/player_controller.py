@@ -10,6 +10,7 @@ from models.database import (
     record_track_skip, update_local_track_path
 )
 from services.android_media_lifecycle import AndroidMediaLifecycleCoordinator
+from services.activity_telemetry import log_event
 from services.audio_engine import AudioEngine
 from services.discord_rpc_service import DiscordRPCService
 from services.logger import get_logger
@@ -17,6 +18,14 @@ from utils import haptics
 from utils.theme_utils import update_theme_from_image
 
 logger = get_logger("PlayerController")
+
+
+def format_duration(seconds: float) -> str:
+    """Format a duration in seconds into ``MM:SS`` without negative overflow."""
+    sec = max(0, int(seconds or 0))
+    m, s = divmod(sec, 60)
+    return f"{m:02d}:{s:02d}"
+
 
 class PlayerController(EventDispatcher):
     playlist_model = ObjectProperty(None, allownone=True)
@@ -55,6 +64,7 @@ class PlayerController(EventDispatcher):
         self.audio_engine.on_buffer_metrics = self._on_audio_buffer_metrics
         self.audio_engine.on_error = self._on_audio_error
         self.audio_engine.on_track_loaded = self._on_audio_track_loaded
+        self.audio_engine.on_metadata_loaded = self._on_audio_metadata_loaded
         self.audio_engine.on_sponsorblock_skipped = self._on_sponsorblock_skipped
         self.audio_engine.on_crossfade_trigger = self._on_crossfade_trigger
         self.audio_engine.on_crossfade_track_advanced = self._on_crossfade_track_advanced
@@ -79,12 +89,15 @@ class PlayerController(EventDispatcher):
         self.queue.insert(insert_at, track)
         if track not in self.user_ordered_queue:
             self.user_ordered_queue.append(track)
+        log_event("playback", "queue_enqueue", video_id=getattr(track, "video_id", ""),
+                  queue_size=len(self.queue))
         return True
 
     def set_custom_queue(self, tracks: list, start_track=None):
         """Sets an explicit ordered playback queue (e.g. from an active playlist or offline scan)."""
         if not tracks:
             return
+        log_event("playback", "queue_custom", size=len(tracks), shuffled=bool(self.is_shuffle))
         self.user_ordered_queue = list(tracks)
         if self.is_shuffle and start_track and start_track in tracks:
             rest = [t for t in tracks if t != start_track]
@@ -96,6 +109,11 @@ class PlayerController(EventDispatcher):
             self.queue_index = self.queue.index(start_track) if (start_track and start_track in self.queue) else 0
         if start_track and start_track in self.queue:
             self.active_track = start_track
+            dur = float(getattr(start_track, "duration", 0) or 180.0)
+            self.duration = dur
+            self.formatted_duration = format_duration(dur)
+            self.current_time = 0.0
+            self.formatted_current_time = "00:00"
 
     def rebuild_queue(self):
         """Rebuilds internal ordered and shuffled playback queues."""
@@ -114,6 +132,8 @@ class PlayerController(EventDispatcher):
         """Toggle playlist shuffle mode preserving non-repeating queue order."""
         haptics.tick()
         self.is_shuffle = not self.is_shuffle
+        log_event("playback", "playback_shuffle", enabled=bool(self.is_shuffle),
+                  queue_size=len(self.queue or []))
         if not self.queue:
             self.rebuild_queue()
         elif self.is_shuffle:
@@ -143,6 +163,7 @@ class PlayerController(EventDispatcher):
         self.repeat_mode = modes[(modes.index(self.repeat_mode) + 1) % len(modes)]
         self.is_repeat = (self.repeat_mode in ("all", "one"))
         self.audio_engine.repeat_one = (self.repeat_mode == "one")
+        log_event("playback", "playback_repeat", mode=self.repeat_mode)
 
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
@@ -171,6 +192,7 @@ class PlayerController(EventDispatcher):
     def toggle_mute(self):
         """Toggles audio mute state."""
         self.is_muted = not self.is_muted
+        log_event("audio", "mute_toggled", muted=bool(self.is_muted))
         if self.is_muted:
             self._pre_mute_volume = self.volume if self.volume > 0 else 1.0
             self.audio_engine.set_muted(True)
@@ -191,6 +213,7 @@ class PlayerController(EventDispatcher):
         vid = getattr(self.active_track, "video_id", "")
         target_status = not self.is_favorite
         haptics.confirm()
+        log_event("library", "favorite_toggled", video_id=vid, favorite=bool(target_status))
         # 1. Optimistic UI update in the current frame (<1ms latency)
         self.is_favorite = target_status
         self.active_track.is_favorite = target_status
@@ -220,16 +243,15 @@ class PlayerController(EventDispatcher):
 
     def set_track(self, track: TrackModel):
         if self.active_track != track:
-            self.audio_engine.cleanup_player()
+            self.audio_engine.cleanup_player(cancel_workers=True)
         self.active_track = track
         self.current_time = 0.0
         self.formatted_current_time = "00:00"
         dur = float(getattr(track, "duration", 0) or 180.0)
         self.duration = dur
-        dsec = max(0, int(dur))
-        dm, ds = divmod(dsec, 60)
-        self.formatted_duration = f"{dm:02d}:{ds:02d}"
-        is_dl = getattr(track, "is_downloaded", False) or bool(getattr(track, "local_path", "") and os.path.exists(getattr(track, "local_path", "")))
+        self.formatted_duration = format_duration(dur)
+        lp = str(getattr(track, "local_path", "") or "")
+        is_dl = getattr(track, "is_downloaded", False) or bool(lp and (lp.startswith("content://") or os.path.exists(lp)))
         self.buffer_progress = 1.0 if is_dl else 0.0
         self.buffer_time = dur if is_dl else 0.0
         if self.active_track:
@@ -242,6 +264,16 @@ class PlayerController(EventDispatcher):
             self.queue_index = len(self.queue) - 1
         vid = getattr(track, "video_id", "")
         self.is_favorite = getattr(track, "is_favorite", False)
+        self._tel_buffer_milestone = 0
+        self._tel_download_milestone = -1
+        log_event(
+            "playback", "track_selected",
+            video_id=vid,
+            title=str(getattr(track, "title", ""))[:80],
+            artist=str(getattr(track, "artist", ""))[:60],
+            source=str(getattr(track, "source", "")),
+            downloaded=bool(is_dl),
+        )
         if vid:
             # Asynchronously verify database favorite status & record play count without blocking the UI thread
             def _async_track_init(t_vid, target_track):
@@ -264,6 +296,11 @@ class PlayerController(EventDispatcher):
         """Explicitly starts or resumes playback without blocking the main UI thread."""
         if not self.active_track:
             return
+        log_event(
+            "playback", "play",
+            video_id=getattr(self.active_track, "video_id", ""),
+            resume=bool(self.audio_engine.paused and self.audio_engine.player),
+        )
         if not self.media_lifecycle.request_audio_focus():
             logger.warning("OS declined audio focus; holding playback cleanly")
             self.is_playing = False
@@ -306,10 +343,12 @@ class PlayerController(EventDispatcher):
         if not self.active_track:
             return
         haptics.tick()
+        log_event("playback", "toggle_play", was_playing=bool(self.is_playing))
 
         if self.is_playing:
             self.audio_engine.pause()
             self.is_playing = False
+            log_event("playback", "pause", position=round(float(self.current_time), 1))
             self.media_lifecycle.sync_playback_state(
                 self.active_track, False, self.current_time, self.duration, force=True
             )
@@ -326,20 +365,28 @@ class PlayerController(EventDispatcher):
             self.toggle_play()
 
     def seek(self, pos: float):
-        """Seek to position in seconds."""
-        self.current_time = float(pos)
-        sec = max(0, int(pos or 0))
-        m, s = divmod(sec, 60)
-        self.formatted_current_time = f"{m:02d}:{s:02d}"
+        """Seek to position in seconds, clamped within [0, duration]."""
+        try:
+            pos_f = float(pos or 0.0)
+        except (TypeError, ValueError):
+            pos_f = 0.0
+        if pos_f != pos_f:  # NaN guard
+            pos_f = 0.0
+        dur_f = float(self.duration or 0.0)
+        clamped = max(0.0, min(pos_f, dur_f) if dur_f > 0 else pos_f)
+        self.current_time = clamped
+        self.formatted_current_time = format_duration(clamped)
         if self.active_track:
-            self.active_track.current_time = pos
-        self.audio_engine.seek(pos)
+            self.active_track.current_time = clamped
+        log_event("playback", "seek", position=round(clamped, 1),
+                  duration=round(dur_f, 1))
+        self.audio_engine.seek(clamped)
         self.media_lifecycle.sync_playback_state(
             self.active_track, self.is_playing, self.current_time, self.duration, force=True
         )
 
-    def get_next_track(self):
-        """Calculates next track based on queue and repeat mode without random repeating."""
+    def get_next_track(self, respect_repeat_one: bool = True):
+        """Calculate next track: Repeat One replays current when respected, Repeat All wraps, Repeat Off stops at queue end."""
         if not self.queue:
             if self.playlist_model and hasattr(self.playlist_model, 'tracks') and self.playlist_model.tracks:
                 self.rebuild_queue()
@@ -347,11 +394,11 @@ class PlayerController(EventDispatcher):
                 return None
         if not self.queue:
             return None
-        if self.repeat_mode == "one":
+        if respect_repeat_one and self.repeat_mode == "one":
             return self.active_track or self.queue[self.queue_index]
         next_idx = self.queue_index + 1
         if next_idx >= len(self.queue):
-            if self.repeat_mode in ("all", "off"):
+            if self.repeat_mode == "all":
                 next_idx = 0
             else:
                 return None
@@ -388,10 +435,14 @@ class PlayerController(EventDispatcher):
                     target=lambda v=vid, l=played, d=dur: record_track_skip(v, l, d),
                     daemon=True,
                 ).start()
-        next_t = self.get_next_track()
+        next_t = self.get_next_track(respect_repeat_one=False)
         if not next_t:
+            log_event("playback", "next_track", advanced=False, reason="queue_end")
             self.is_playing = False
             return
+        log_event("playback", "next_track", advanced=True,
+                  from_video_id=getattr(self.active_track, "video_id", "") if self.active_track else "",
+                  to_video_id=getattr(next_t, "video_id", ""))
         self.set_track(next_t)
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
@@ -402,7 +453,11 @@ class PlayerController(EventDispatcher):
         haptics.tick()
         prev_t = self.get_prev_track()
         if not prev_t:
+            log_event("playback", "prev_track", advanced=False, reason="queue_start")
             return
+        log_event("playback", "prev_track", advanced=True,
+                  from_video_id=getattr(self.active_track, "video_id", "") if self.active_track else "",
+                  to_video_id=getattr(prev_t, "video_id", ""))
         self.set_track(prev_t)
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
@@ -446,14 +501,20 @@ class PlayerController(EventDispatcher):
         """Passes 10-band equalizer settings to the underlying AudioEngine."""
         if hasattr(self, "audio_engine") and self.audio_engine:
             self.audio_engine.set_equalizer(bands, reverb)
+            log_event("audio", "equalizer_applied", bands=len(bands or []), reverb=bool(reverb))
 
     def set_crossfade_duration(self, seconds: float):
         """Sets the DJ-style crossfade duration on the audio engine."""
         if hasattr(self, "audio_engine") and self.audio_engine:
             self.audio_engine.crossfade_duration = max(0.0, float(seconds))
+            log_event("settings", "crossfade_duration",
+                      seconds=round(max(0.0, float(seconds)), 2))
 
     def _on_sponsorblock_skipped(self, start_pos: float, end_pos: float):
         """Callback when SponsorBlock automatically skips a non-music segment."""
+        log_event("playback", "sponsorblock_skip",
+                  start=round(float(start_pos or 0.0), 1),
+                  end=round(float(end_pos or 0.0), 1))
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
         if app and hasattr(app, "show_toast"):
@@ -469,6 +530,9 @@ class PlayerController(EventDispatcher):
         next_t = self.get_next_track()
         if not next_t or next_t == self.active_track:
             return
+        log_event("playback", "crossfade_started",
+                  from_video_id=getattr(self.active_track, "video_id", "") if self.active_track else "",
+                  to_video_id=getattr(next_t, "video_id", ""))
         next_dict = next_t.to_dict() if hasattr(next_t, "to_dict") else {
             "video_id": getattr(next_t, "video_id", ""),
             "title": getattr(next_t, "title", ""),
@@ -491,9 +555,7 @@ class PlayerController(EventDispatcher):
             self.queue_index = self.queue.index(next_t)
         dur = float(getattr(next_t, "duration", 0) or (next_info or {}).get("duration") or 180.0)
         self.duration = dur
-        dsec = max(0, int(dur))
-        dm, ds = divmod(dsec, 60)
-        self.formatted_duration = f"{dm:02d}:{ds:02d}"
+        self.formatted_duration = format_duration(dur)
         vid = getattr(next_t, "video_id", "")
         self.is_favorite = is_favorite(vid) if vid else getattr(next_t, "is_favorite", False)
         if vid:
@@ -511,15 +573,13 @@ class PlayerController(EventDispatcher):
             sec = max(0, int(elapsed or 0))
             if getattr(self, "_last_disp_sec", -1) != sec:
                 self._last_disp_sec = sec
-                m, s = divmod(sec, 60)
-                self.formatted_current_time = f"{m:02d}:{s:02d}"
+                self.formatted_current_time = format_duration(sec)
             if duration > 0:
                 self.duration = float(duration)
                 dsec = max(0, int(duration or 0))
                 if getattr(self, "_last_disp_dur_sec", -1) != dsec:
                     self._last_disp_dur_sec = dsec
-                    dm, ds = divmod(dsec, 60)
-                    self.formatted_duration = f"{dm:02d}:{ds:02d}"
+                    self.formatted_duration = format_duration(dsec)
         if self.active_track and not self.is_seeking:
             self.active_track.current_time = elapsed
             if duration > 0 and self.active_track.duration != duration:
@@ -529,10 +589,15 @@ class PlayerController(EventDispatcher):
             )
 
     def _on_audio_track_end(self):
-        if self.is_repeat:
+        log_event("playback", "track_ended", repeat=bool(self.repeat_mode == "one"),
+                  repeat_mode=self.repeat_mode,
+                  video_id=getattr(self.active_track, "video_id", "") if self.active_track else "")
+        if self.repeat_mode == "one":
             if self.active_track:
                 self.active_track.current_time = 0
-            self.toggle_play()
+            # AudioEngine already cleaned up the finished player at EOF; replay directly.
+            self.is_playing = False
+            self.play()
         else:
             self.next_track()
 
@@ -552,6 +617,7 @@ class PlayerController(EventDispatcher):
 
     def _on_audio_loading(self, is_loading):
         self.is_loading = is_loading
+        log_event("playback", "playback_loading", loading=bool(is_loading))
         if self.active_track:
             self.active_track.is_loading = is_loading
 
@@ -559,11 +625,25 @@ class PlayerController(EventDispatcher):
         self.status_text = f"Downloading: {percent_str}"
         if self.active_track:
             self.active_track.download_progress = percent_str
+        try:
+            pct = int(float(str(percent_str).strip().rstrip("%")))
+        except Exception:
+            return
+        milestone = (pct // 25) * 25
+        if milestone > getattr(self, "_tel_download_milestone", -1):
+            self._tel_download_milestone = milestone
+            log_event("download", "download_progress", percent=milestone,
+                      video_id=getattr(self.active_track, "video_id", "") if self.active_track else "")
 
     def _on_audio_buffer_update(self, progress: float):
         self.buffer_progress = max(0.0, min(1.0, float(progress or 0.0)))
         if self.duration > 0:
             self.buffer_time = self.buffer_progress * self.duration
+        milestone = int(self.buffer_progress * 4) * 25
+        if milestone > getattr(self, "_tel_buffer_milestone", 0):
+            self._tel_buffer_milestone = milestone
+            log_event("playback", "buffer_progress", percent=milestone,
+                      buffer_seconds=round(float(self.buffer_time or 0.0), 1))
 
     def _on_audio_buffer_metrics(self, metrics):
         self.buffer_progress = max(0.0, min(1.0, float(metrics.download_progress or 0.0)))
@@ -581,6 +661,8 @@ class PlayerController(EventDispatcher):
         if self.active_track:
             self.active_track.is_loading = False
         logger.error("Audio error: %s", clean_err)
+        log_event("playback", "playback_error", message=clean_err[:160],
+                  video_id=getattr(self.active_track, "video_id", "") if self.active_track else "")
 
         try:
             from kivymd.app import MDApp
@@ -628,7 +710,11 @@ class PlayerController(EventDispatcher):
             return
         self.buffer_progress = 1.0
         self.buffer_time = self.duration
+        log_event("download", "track_ready",
+                  video_id=getattr(self.active_track, "video_id", "") if self.active_track else "",
+                  extension=os.path.splitext(str(path))[1][:8])
         if self.active_track:
+            self._on_audio_metadata_loaded(info)
             self.active_track.local_path = path
             self.active_track.is_downloaded = True
             art = info.get("artwork") if info else None
@@ -641,3 +727,46 @@ class PlayerController(EventDispatcher):
                     update_local_track_path(vid, path, dur)
                 except Exception:
                     pass
+
+    def _on_audio_metadata_loaded(self, info: dict) -> None:
+        """Enrich active_track with resolved artist/title/duration after stream extraction."""
+        if not info or not self.active_track:
+            return
+        trk = self.active_track
+        info_vid = str(info.get("id") or info.get("video_id") or "").strip()
+        trk_vid = str(getattr(trk, "video_id", "") or "").strip()
+        if info_vid and trk_vid and info_vid != trk_vid:
+            return
+        changed = False
+        new_artist = str(info.get("artist") or "").strip()
+        cur_artist = str(getattr(trk, "artist", "") or "").strip()
+        if new_artist and new_artist.lower() not in ("unknown", "unknown artist"):
+            if not cur_artist or cur_artist.lower() in ("unknown", "unknown artist"):
+                trk.artist = new_artist
+                changed = True
+        new_title = str(info.get("title") or "").strip()
+        cur_title = str(getattr(trk, "title", "") or "").strip()
+        if new_title and new_title.lower() not in ("unknown", "unknown title"):
+            if not cur_title or cur_title.lower() in ("unknown", "unknown title"):
+                trk.title = new_title
+                changed = True
+        try:
+            new_dur = float(info.get("duration") or 0)
+        except (TypeError, ValueError):
+            new_dur = 0.0
+        if new_dur > 0 and (not getattr(trk, "duration", 0) or abs(float(trk.duration) - 180.0) < 0.01):
+            trk.duration = new_dur
+            self.duration = new_dur
+            changed = True
+        if changed:
+            self.media_lifecycle.sync_playback_state(
+                trk, self.is_playing, self.current_time, self.duration, force=True
+            )
+            if trk_vid:
+                def _persist_enriched():
+                    try:
+                        from models.database import add_track
+                        add_track(trk)
+                    except Exception:
+                        pass
+                threading.Thread(target=_persist_enriched, daemon=True, name="TrackMetaPersist").start()

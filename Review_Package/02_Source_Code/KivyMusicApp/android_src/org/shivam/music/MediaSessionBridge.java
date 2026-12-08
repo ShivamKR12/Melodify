@@ -443,7 +443,7 @@ public final class MediaSessionBridge {
         if (session == null || context == null) {
             return;
         }
-        String safeTitle = (title != null && !title.isEmpty()) ? title : "Kivy Music";
+        String safeTitle = (title != null && !title.isEmpty()) ? title : "Melodify";
         String safeArtist = (artist != null) ? artist : "";
         String safeAlbum = (album != null) ? album : "";
         long safeDur = Math.max(0L, durationMs);
@@ -549,7 +549,7 @@ public final class MediaSessionBridge {
                 ? new Notification.Builder(service, channelId)
                 : new Notification.Builder(service);
 
-        String safeTitle = (title != null && !title.isEmpty()) ? title : "Kivy Music";
+        String safeTitle = (title != null && !title.isEmpty()) ? title : "Melodify";
         String safeArtist = (artist != null && !artist.isEmpty()) ? artist : "Playing Audio";
 
         builder.setContentTitle(safeTitle)

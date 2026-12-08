@@ -91,13 +91,37 @@ class PlaylistOptionsCoordinator:
             app.show_toast(f"Playlist '{name}' created!")
             app.open_playlist(name)
 
+        def on_import_spotify(*args):
+            if app.playlist_dialog:
+                app.playlist_dialog.dismiss()
+            self.show_import_spotify_dialog()
+
+        spotify_option = MDListItem(
+            MDListItemLeadingIcon(
+                icon="spotify",
+                theme_icon_color="Custom",
+                icon_color=(0.11, 0.72, 0.33, 1.0),
+            ),
+            MDListItemHeadlineText(text="Import from Spotify"),
+            MDListItemSupportingText(text="Create playlist from a public Spotify link"),
+            MDListItemTrailingIcon(icon="chevron-right"),
+            on_release=on_import_spotify,
+        )
+
         app.playlist_dialog = MDDialog(
             MDDialogHeadlineText(text="New Playlist"),
-            MDDialogSupportingText(text="Enter a name for your new playlist:"),
-            MDDialogContentContainer(text_field, orientation="vertical"),
+            MDDialogSupportingText(text="Enter a name, or import a public Spotify playlist:"),
+            MDDialogContentContainer(
+                text_field,
+                MDDivider(),
+                spotify_option,
+                orientation="vertical",
+                spacing="8dp",
+            ),
             MDDialogButtonContainer(
                 MDButton(MDButtonText(text="CANCEL"), style="text", on_release=lambda x: app.playlist_dialog.dismiss()),
                 MDButton(MDButtonText(text="CREATE"), style="text", on_release=on_create),
+                spacing="8dp",
             ),
         )
         app.playlist_dialog.open()
@@ -149,7 +173,8 @@ class PlaylistOptionsCoordinator:
                     err = res.get("error", "Failed to import playlist")
                     Clock.schedule_once(lambda dt: app.show_toast(f"Spotify error: {err}"), 0)
             except Exception as e:
-                Clock.schedule_once(lambda dt: app.show_toast(f"Import error: {e}"), 0)
+                err_msg = str(e)
+                Clock.schedule_once(lambda dt, m=err_msg: app.show_toast(f"Import error: {m}"), 0)
 
         threading.Thread(target=_bg, daemon=True).start()
 

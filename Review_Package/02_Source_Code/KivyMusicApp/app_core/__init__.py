@@ -1,4 +1,4 @@
-"""Modular core coordinators for KivyMusicApp.
+"""Modular core coordinators for Melodify.
 
 Breaks the monolithic MusicApp God-object cleanly into single-responsibility
 components matching GEMINI.md Sections 3 and 25:

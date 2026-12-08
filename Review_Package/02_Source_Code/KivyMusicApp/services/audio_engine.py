@@ -31,6 +31,7 @@ from services.decoder_manager import BasePCMDecoder, DecoderManager, probe_durat
 from services.dsp_pipeline import DSPPipeline, ensure_scipy_loaded_async, mix_crossfade
 from services.logger import get_logger
 from services.sponsorblock_service import SponsorBlockService
+from services.activity_telemetry import log_event
 from services.telemetry_service import get_telemetry
 from services.youtube_extractor import (
     YouTubeExtractionError,
@@ -175,6 +176,9 @@ class AudioEngine:
             except Exception:
                 pass
         self.buffer_manager = BufferManager(min_buffer_seconds=3.5)
+        # DEC-026: remembered quality ceiling from adaptive feedback. Applied to
+        # subsequent extractions/stream refreshes (never mid-download URL swaps).
+        self._active_max_abr_kbps: Optional[int] = None
         self._android_fx = AndroidAudioEffectBridge()
         self._pcm_output: Optional[BasePCMOutput] = None
         self._pcm_deck_a: Optional[_PCMDeckHandle] = None
@@ -196,16 +200,28 @@ class AudioEngine:
         self.buffer_progress = 0.0
         self.on_error: Optional[Callable[[str], None]] = None
         self.on_track_loaded: Optional[Callable[[str, dict], None]] = None
+        self.on_metadata_loaded: Optional[Callable[[dict], None]] = None
         self.on_sponsorblock_skipped: Optional[Callable[[float, float], None]] = None
         self.on_crossfade_trigger: Optional[Callable[[], None]] = None
         self.on_crossfade_track_advanced: Optional[Callable[[dict], None]] = None
 
         self.lock = threading.RLock()
         self.cancel_event = threading.Event()
+        self._request_generation: int = 0
         self._render_stop_event = threading.Event()
         self._render_thread: Optional[threading.Thread] = None
 
         self.buffer_manager.on_metrics_update = self._handle_buffer_metrics
+        self.buffer_manager.on_quality_change = self._handle_adaptive_quality_change
+
+    def _handle_adaptive_quality_change(self, bitrate_bps: int) -> None:
+        """Record an adaptive downgrade/upgrade and remember it for re-extraction."""
+        kbps = max(32, int(bitrate_bps / 1000))
+        self._active_max_abr_kbps = kbps
+        log_event(
+            "playback", "adaptive_bitrate",
+            bitrate_bps=int(bitrate_bps), max_abr_kbps=kbps,
+        )
 
     def _handle_buffer_metrics(self, metrics: BufferMetrics) -> None:
         self.buffer_progress = metrics.download_progress
@@ -250,7 +266,7 @@ class AudioEngine:
             track_dict.get("title") or track_dict.get("video_id") or track_dict.get("id") or ""
         )
 
-        local_path = track_dict.get("local_path") or ""
+        local_path = str(track_dict.get("local_path") or "")
         meta = {
             "id": track_dict.get("video_id", "") or track_dict.get("id", ""),
             "title": track_dict.get("title", "Unknown"),
@@ -260,24 +276,52 @@ class AudioEngine:
             "source": track_dict.get("source", "youtube"),
         }
         if local_path and os.path.exists(local_path) and os.path.isfile(local_path):
-            return self.start_play(local_path, meta, _preserve_token=True)
-
-        # Spawn async worker for cache lookup + stream resolution + playback
-        with self.lock:
+            # Cancel any pending remote callback and bump request generation before local start.
             self.cancel_event.set()
             self.cleanup_player()
+            with self.lock:
+                self.cancel_event = threading.Event()
+                self._request_generation += 1
+            return self.start_play(local_path, meta, _preserve_token=True)
+
+        # Spawn async worker for cache lookup + MediaStore/stream resolution + playback.
+        # NEVER hold `self.lock` while cleanup_player() joins the render thread:
+        # that thread needs the same lock and the UI would stall for the full
+        # 500 ms timeout. Signal cancellation first, tear down outside the lock,
+        # then install a fresh cancellation token and request generation.
+        self.cancel_event.set()
+        with self.lock:
             self.loading = True
+        self.cleanup_player()
+        with self.lock:
             self.cancel_event = threading.Event()
             current_cancel = self.cancel_event
+            self._request_generation += 1
+            req_gen = self._request_generation
 
-        Clock.schedule_once(lambda dt: self._set_loading(True), 0)
+        Clock.schedule_once(lambda dt: self._set_loading_if_current(True, current_cancel, req_gen), 0)
 
         def _worker():
             try:
+                if local_path.startswith("content://"):
+                    if not self._is_request_current(current_cancel, req_gen):
+                        return
+                    from utils.local_audio_utils import resolve_android_content_uri_to_file
+                    resolved_local = resolve_android_content_uri_to_file(local_path)
+                    if not self._is_request_current(current_cancel, req_gen):
+                        return
+                    self._schedule_if_current(
+                        current_cancel, self._set_main_thread_info, meta, resolved_local, req_gen=req_gen
+                    )
+                    self._schedule_if_current(
+                        current_cancel, self._play_file, resolved_local, meta, is_completed_local=True, req_gen=req_gen
+                    )
+                    return
+
                 vid = meta["id"]
                 cached = self._cache_path_from_id(vid) if vid else ""
-                if cached and not current_cancel.is_set():
-                    self._download_and_play(cached, current_cancel, meta)
+                if cached and self._is_request_current(current_cancel, req_gen):
+                    self._download_and_play(cached, current_cancel, meta, req_gen=req_gen)
                     return
 
                 target_src = track_dict.get("stream_url") or ""
@@ -295,34 +339,72 @@ class AudioEngine:
                         logger.warning("Stream resolution fallback for %s: %s", meta["id"], redact_sensitive_text(exc))
                         target_src = track_dict.get("url", "")
 
-                if not target_src and meta["id"]:
+                if not target_src and meta["id"] and not str(meta["id"]).startswith("ms_"):
                     target_src = f"https://www.youtube.com/watch?v={meta['id']}"
 
-                if current_cancel.is_set():
+                if not self._is_request_current(current_cancel, req_gen):
                     return
                 if not target_src:
                     raise RuntimeError("No playable URL or local path found for track")
 
-                self._download_and_play(target_src, current_cancel, meta)
+                self._download_and_play(target_src, current_cancel, meta, req_gen=req_gen)
             except Exception as exc:
-                if not current_cancel.is_set():
+                if self._is_request_current(current_cancel, req_gen):
                     safe_msg = redact_sensitive_text(exc)
                     logger.error("resolve_and_play_track error: %s", safe_msg)
                     if self.on_error:
-                        Clock.schedule_once(lambda dt, m=safe_msg: self.on_error(m), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                        self._schedule_if_current(current_cancel, self.on_error, safe_msg, req_gen=req_gen)
+                    self._clear_loading_if_current(current_cancel, req_gen)
 
         threading.Thread(target=_worker, daemon=True, name="ResolvePlayWorker").start()
         return True
+
+    def _is_request_current(self, cancel_event: Optional[threading.Event], req_gen: Optional[int] = None) -> bool:
+        """Check both cancellation token and monotonic request generation."""
+        if cancel_event is not None and cancel_event.is_set():
+            return False
+        if req_gen is not None and req_gen != self._request_generation:
+            return False
+        return True
+
+    def _set_loading_if_current(self, state: bool, cancel_event: Optional[threading.Event], req_gen: Optional[int] = None) -> None:
+        if self._is_request_current(cancel_event, req_gen):
+            self._set_loading(state)
+
+    def _clear_loading_if_current(self, cancel_event: Optional[threading.Event], req_gen: Optional[int] = None) -> None:
+        if self._is_request_current(cancel_event, req_gen):
+            Clock.schedule_once(lambda dt: self._set_loading_if_current(False, cancel_event, req_gen), 0)
+
+    def _schedule_if_current(self, cancel_event, fn, *args, req_gen: Optional[int] = None, **kwargs) -> None:
+        """Marshal a playback callback to the UI thread only if still current."""
+        def _run(dt, _fn=fn, _args=args, _kwargs=kwargs):
+            if not self._is_request_current(cancel_event, req_gen):
+                return
+            try:
+                _fn(*_args, **_kwargs)
+            except Exception as exc:
+                logger.debug("Cancelled/stale playback callback skipped: %s", redact_sensitive_text(exc))
+
+        Clock.schedule_once(_run, 0)
 
     def start_play(self, url_or_path: str, track_info: Optional[dict] = None, _preserve_token: bool = False) -> bool:
         """Initiate playback for a local file or remote YouTube/HTTP track."""
         if not url_or_path:
             return False
 
+        # A new explicit play request invalidates every callback from the
+        # previous request, including cached and local-file paths.
+        if not _preserve_token:
+            self.cancel_event.set()
+            with self.lock:
+                self._request_generation += 1
+
         if not _preserve_token:
             label = (track_info or {}).get("title") or os.path.basename(str(url_or_path))
             self._active_play_token = self._telemetry.begin_play_request(label)
+
+        if str(url_or_path).startswith("content://"):
+            return self.resolve_and_play_track({**(track_info or {}), "local_path": str(url_or_path)})
 
         # 1. Existing local audio file -> open immediately
         if os.path.exists(url_or_path) and os.path.isfile(url_or_path):
@@ -334,6 +416,10 @@ class AudioEngine:
                 return False
             info = dict(track_info or {"title": os.path.basename(url_or_path), "duration": 0})
             self.cleanup_player()
+            # Install a fresh token so crossfade staging does not inherit the
+            # cancelled event from the previous request.
+            with self.lock:
+                self.cancel_event = threading.Event()
             self._set_main_thread_info(info, url_or_path)
             self._play_file(url_or_path, info, is_completed_local=True)
             return True
@@ -345,11 +431,21 @@ class AudioEngine:
         cache_dir = get_cache_dir()
         cached_audio = self._cache_path_from_id(video_id) if video_id else ""
         if cached_audio and os.path.exists(cached_audio) and is_valid_audio_header(cached_audio):
+            # DEC-026 part 2: a replayed cache file is an LRU use, so protect it
+            # from size-based eviction. Lazily imported to avoid module cycles.
+            try:
+                from utils.media_utils import touch_cache_access
+
+                touch_cache_access(cached_audio, cache_dir)
+            except Exception:
+                pass
             meta_path = os.path.join(cache_dir, f"{video_id}.json")
             cached_meta = self._load_cached_metadata(meta_path) or {}
             if track_info:
                 cached_meta.update(track_info)
             self.cleanup_player()
+            with self.lock:
+                self.cancel_event = threading.Event()
             self._set_main_thread_info(cached_meta, cached_audio)
             thumb_path = os.path.join(cache_dir, f"{video_id}.jpg")
             art = cached_meta.get("artwork")
@@ -361,17 +457,24 @@ class AudioEngine:
             self._play_file(cached_audio, cached_meta, is_completed_local=True)
             return True
 
-        # 3. Online stream / YouTube download & progressive streaming
+        # 3. Online stream / YouTube download & progressive streaming.
+        # Same rule as resolve_and_play_track: no lock while joining the
+        # render thread.
+        self.cancel_event.set()
         with self.lock:
-            self.cancel_event.set()
-            self.cleanup_player()
             self.loading = True
+        self.cleanup_player()
+        with self.lock:
             self.cancel_event = threading.Event()
             current_cancel = self.cancel_event
+            if not _preserve_token:
+                self._request_generation += 1
+            req_gen = self._request_generation
 
         threading.Thread(
             target=self._download_and_play,
             args=(url_or_path, current_cancel, track_info),
+            kwargs={"req_gen": req_gen},
             daemon=True,
             name="StreamDownloadWorker",
         ).start()
@@ -435,6 +538,7 @@ class AudioEngine:
         if cancel_workers:
             with self.lock:
                 self.cancel_event.set()
+                self._request_generation += 1
         Clock.unschedule(self._update)
 
         with self.lock:
@@ -503,11 +607,13 @@ class AudioEngine:
             watch_url,
             force_refresh=force_refresh,
             cancel_event=cancel_event or self.cancel_event,
+            max_abr_kbps=self._active_max_abr_kbps,
         )
 
-    def _download_and_play(self, target: str, cancel_event: threading.Event, user_info=None):
+    def _download_and_play(self, target: str, cancel_event: threading.Event, user_info=None, req_gen: Optional[int] = None):
+        handoff_to_play = False
         try:
-            Clock.schedule_once(lambda dt: self._set_loading(True), 0)
+            Clock.schedule_once(lambda dt: self._set_loading_if_current(True, cancel_event, req_gen), 0)
             track_id = (user_info.get("id") or user_info.get("video_id")) if user_info else ""
             if not track_id:
                 track_id = extract_video_id(target)
@@ -515,12 +621,12 @@ class AudioEngine:
 
             # 0. Local path passed directly into worker
             if os.path.exists(target) and os.path.isfile(target) and is_valid_audio_header(target):
-                if cancel_event.is_set():
+                if not self._is_request_current(cancel_event, req_gen):
                     return
                 clean_info = dict(user_info or {"id": video_id, "title": os.path.basename(target), "duration": 0})
-                Clock.schedule_once(lambda dt: self._set_main_thread_info(clean_info, target), 0)
-                Clock.schedule_once(lambda dt: self._play_file(target, clean_info, is_completed_local=True), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                self._schedule_if_current(cancel_event, self._set_main_thread_info, clean_info, target, req_gen=req_gen)
+                self._schedule_if_current(cancel_event, self._play_file, target, clean_info, is_completed_local=True, req_gen=req_gen)
+                handoff_to_play = True
                 return
 
             cache_dir = get_cache_dir()
@@ -531,24 +637,31 @@ class AudioEngine:
             if cached_audio and os.path.exists(cached_audio) and is_valid_audio_header(cached_audio):
                 cached_meta = self._load_cached_metadata(meta_path) or {}
                 if user_info:
-                    cached_meta.update(user_info)
-                if cancel_event.is_set():
+                    for key, val in user_info.items():
+                        if val in (None, "", 0):
+                            continue
+                        if key == "artist" and str(val).strip().lower() in ("unknown", "unknown artist") and cached_meta.get("artist"):
+                            continue
+                        if key == "title" and str(val).strip().lower() in ("unknown", "unknown title") and cached_meta.get("title"):
+                            continue
+                        cached_meta[key] = val
+                if not self._is_request_current(cancel_event, req_gen):
                     return
-                Clock.schedule_once(lambda dt: self._set_main_thread_info(cached_meta, cached_audio), 0)
+                self._schedule_if_current(cancel_event, self._set_main_thread_info, cached_meta, cached_audio, req_gen=req_gen)
                 if cached_meta.get("artwork") and os.path.exists(cached_meta["artwork"]) and self.on_artwork_loaded:
-                    Clock.schedule_once(lambda dt, a=cached_meta["artwork"]: self.on_artwork_loaded(a), 0)
-                Clock.schedule_once(lambda dt: self._play_file(cached_audio, cached_meta, is_completed_local=True), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                    self._schedule_if_current(cancel_event, self.on_artwork_loaded, cached_meta["artwork"], req_gen=req_gen)
+                self._schedule_if_current(cancel_event, self._play_file, cached_audio, cached_meta, is_completed_local=True, req_gen=req_gen)
+                handoff_to_play = True
                 return
 
-            if cancel_event.is_set():
+            if not self._is_request_current(cancel_event, req_gen):
                 return
 
             # 2. Direct CDN HTTP stream (JioSaavn or already resolved CDN URL)
             is_yt_watch = ("youtube.com/" in target or "youtu.be/" in target)
             is_direct_http = target.startswith(("http://", "https://")) and not is_yt_watch
             if is_direct_http:
-                self._stream_direct_http(target, video_id, cancel_event, user_info)
+                self._stream_direct_http(target, video_id, cancel_event, user_info, req_gen=req_gen)
                 return
 
             # 3. YouTube watch URL / bare ID extraction (with expiry + refresh hooks)
@@ -564,10 +677,13 @@ class AudioEngine:
                     "Could not extract playable audio format from YouTube",
                 )
 
+            user_artist = (user_info.get("artist", "") if user_info else "").strip()
+            if user_artist.lower() in ("unknown", "unknown artist"):
+                user_artist = ""
             clean_info = {
                 "id": video_id,
                 "title": extracted.get("title") or (user_info.get("title", "Unknown") if user_info else "Unknown"),
-                "artist": extracted.get("artist") or (user_info.get("artist", "") if user_info else ""),
+                "artist": (extracted.get("artist") or "").strip() or user_artist,
                 "duration": int(extracted.get("duration") or (user_info.get("duration", 0) if user_info else 0)),
                 "artwork": "",
                 "watch_url": full_url,
@@ -604,6 +720,7 @@ class AudioEngine:
                         force_refresh=True,
                         cancel_event=cancel_event or self.cancel_event,
                         excluded_tiers=failed_tiers,
+                        max_abr_kbps=self._active_max_abr_kbps,
                     )
                     if fresh and fresh.get("url"):
                         used_tier = str(fresh.get("client_tier") or "")
@@ -616,14 +733,17 @@ class AudioEngine:
                     logger.warning("YouTube stream refresh failed (%s): %s", video_id, redact_sensitive_text(ref_err))
                 return None
 
-            Clock.schedule_once(lambda dt: self._set_main_thread_info(clean_info, stream_url), 0)
+            if not self._is_request_current(cancel_event, req_gen):
+                return
+
+            self._schedule_if_current(cancel_event, self._set_main_thread_info, clean_info, stream_url, req_gen=req_gen)
             if clean_info.get("artwork") and self.on_artwork_loaded:
-                Clock.schedule_once(lambda dt, a=clean_info["artwork"]: self.on_artwork_loaded(a), 0)
+                self._schedule_if_current(cancel_event, self.on_artwork_loaded, clean_info["artwork"], req_gen=req_gen)
 
             # Desktop PCM path: decode directly from signed HTTP stream while BufferManager caches cleanly offline!
             if platform != "android" and DecoderManager.has_ffmpeg():
-                Clock.schedule_once(lambda dt: self._play_file(stream_url, clean_info, is_completed_local=False), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                self._schedule_if_current(cancel_event, self._play_file, stream_url, clean_info, is_completed_local=False, req_gen=req_gen)
+                handoff_to_play = True
 
                 final_ext = ext if ext in ("m4a", "mp3", "webm", "opus", "ogg") else "m4a"
                 final_cache_path = os.path.join(cache_dir, f"{video_id}.{final_ext}")
@@ -652,16 +772,17 @@ class AudioEngine:
                 def _on_done(fpath: str, metrics: BufferMetrics):
                     self._save_cached_metadata(meta_path, clean_info)
                     self._notify_cache_completed(video_id, fpath, clean_info)
-                    if not started[0] and not cancel_event.is_set():
+                    if not started[0] and self._is_request_current(cancel_event, req_gen):
                         started[0] = True
-                        Clock.schedule_once(lambda dt: self._play_file(fpath, clean_info, is_completed_local=True), 0)
-                        Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                        self._schedule_if_current(cancel_event, self._play_file, fpath, clean_info, is_completed_local=True, req_gen=req_gen)
 
                 def _on_err(msg: str):
-                    if not cancel_event.is_set() and self.on_error:
+                    if self._is_request_current(cancel_event, req_gen) and self.on_error:
                         safe_m = redact_sensitive_text(msg)
-                        Clock.schedule_once(lambda dt, m=safe_m: self.on_error(m), 0)
-                    Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                        self._schedule_if_current(cancel_event, self.on_error, safe_m, req_gen=req_gen)
+                    self._clear_loading_if_current(cancel_event, req_gen)
+
+                handoff_to_play = True
 
                 self.buffer_manager.download_http_stream(
                     stream_url=stream_url,
@@ -678,18 +799,18 @@ class AudioEngine:
         except InterruptedError:
             pass
         except Exception as exc:
-            if not cancel_event.is_set():
+            if self._is_request_current(cancel_event, req_gen):
                 logger.error("AudioEngine stream/playback error: %s", _redact_url(str(exc)))
                 if self.on_error:
                     err_str = _redact_url(str(exc))
-                    Clock.schedule_once(lambda dt, e=err_str: self.on_error(e), 0)
-            Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                    self._schedule_if_current(cancel_event, self.on_error, err_str, req_gen=req_gen)
+                self._clear_loading_if_current(cancel_event, req_gen)
         finally:
             with self.lock:
-                if not cancel_event.is_set():
-                    Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                if self._is_request_current(cancel_event, req_gen) and not handoff_to_play:
+                    self._clear_loading_if_current(cancel_event, req_gen)
 
-    def _stream_direct_http(self, stream_url: str, track_id: str, cancel_event: threading.Event, user_info=None):
+    def _stream_direct_http(self, stream_url: str, track_id: str, cancel_event: threading.Event, user_info=None, req_gen: Optional[int] = None):
         """Play direct HTTP CDN audio stream via PCM decoder + BufferManager background caching."""
         try:
             cache_dir = get_cache_dir()
@@ -713,13 +834,13 @@ class AudioEngine:
                         self._download_thumbnail(clean_info["artwork"], thumb_path)
                     if os.path.exists(thumb_path) and os.path.getsize(thumb_path) > 0:
                         cached_meta["artwork"] = thumb_path
-                if cancel_event.is_set():
+                if not self._is_request_current(cancel_event, req_gen):
                     return
-                Clock.schedule_once(lambda dt: self._set_main_thread_info(cached_meta, target_path), 0)
+                self._schedule_if_current(cancel_event, self._set_main_thread_info, cached_meta, target_path, req_gen=req_gen)
                 if cached_meta.get("artwork") and os.path.exists(cached_meta["artwork"]) and self.on_artwork_loaded:
-                    Clock.schedule_once(lambda dt, a=cached_meta["artwork"]: self.on_artwork_loaded(a), 0)
-                Clock.schedule_once(lambda dt: self._play_file(target_path, cached_meta, is_completed_local=True), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                    self._schedule_if_current(cancel_event, self.on_artwork_loaded, cached_meta["artwork"], req_gen=req_gen)
+                self._schedule_if_current(cancel_event, self._play_file, target_path, cached_meta, is_completed_local=True, req_gen=req_gen)
+                self._clear_loading_if_current(cancel_event, req_gen)
                 return
 
             thumb_url = clean_info.get("artwork")
@@ -729,12 +850,12 @@ class AudioEngine:
             if os.path.exists(thumb_path):
                 clean_info["artwork"] = thumb_path
 
-            if cancel_event.is_set():
+            if not self._is_request_current(cancel_event, req_gen):
                 return
 
-            Clock.schedule_once(lambda dt: self._set_main_thread_info(clean_info, target_path), 0)
+            self._schedule_if_current(cancel_event, self._set_main_thread_info, clean_info, target_path, req_gen=req_gen)
             if clean_info.get("artwork") and self.on_artwork_loaded:
-                Clock.schedule_once(lambda dt, a=clean_info["artwork"]: self.on_artwork_loaded(a), 0)
+                self._schedule_if_current(cancel_event, self.on_artwork_loaded, clean_info["artwork"], req_gen=req_gen)
 
             def _on_done(fpath: str, metrics: BufferMetrics):
                 self._save_cached_metadata(meta_path, clean_info)
@@ -742,8 +863,8 @@ class AudioEngine:
 
             if platform != "android" and DecoderManager.has_ffmpeg():
                 # Immediate HTTP PCM decode + clean background cache
-                Clock.schedule_once(lambda dt: self._play_file(stream_url, clean_info, is_completed_local=False), 0)
-                Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                self._schedule_if_current(cancel_event, self._play_file, stream_url, clean_info, is_completed_local=False, req_gen=req_gen)
+                self._clear_loading_if_current(cancel_event, req_gen)
                 self.buffer_manager.download_http_stream(
                     stream_url=stream_url,
                     final_path=target_path,
@@ -755,14 +876,14 @@ class AudioEngine:
             else:
                 def _on_done_and_play(fpath: str, metrics: BufferMetrics):
                     _on_done(fpath, metrics)
-                    if not cancel_event.is_set():
-                        Clock.schedule_once(lambda dt: self._play_file(fpath, clean_info, is_completed_local=True), 0)
-                        Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                    if self._is_request_current(cancel_event, req_gen):
+                        self._schedule_if_current(cancel_event, self._play_file, fpath, clean_info, is_completed_local=True, req_gen=req_gen)
+                        self._clear_loading_if_current(cancel_event, req_gen)
 
                 def _on_err(msg: str):
-                    if not cancel_event.is_set() and self.on_error:
-                        Clock.schedule_once(lambda dt: self.on_error(msg), 0)
-                    Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+                    if self._is_request_current(cancel_event, req_gen) and self.on_error:
+                        self._schedule_if_current(cancel_event, self.on_error, msg, req_gen=req_gen)
+                    self._clear_loading_if_current(cancel_event, req_gen)
 
                 self.buffer_manager.download_http_stream(
                     stream_url=stream_url,
@@ -775,11 +896,11 @@ class AudioEngine:
                 )
         except Exception as exc:
             logger.error("Direct HTTP stream error: %s", _redact_url(str(exc)))
-            if self.on_error and not cancel_event.is_set():
+            if self.on_error and self._is_request_current(cancel_event, req_gen):
                 msg = _redact_url(str(exc))
-                Clock.schedule_once(lambda dt, m=msg: self.on_error(f"Stream error: {m}"), 0)
+                self._schedule_if_current(cancel_event, self.on_error, f"Stream error: {msg}", req_gen=req_gen)
         finally:
-            Clock.schedule_once(lambda dt: self._set_loading(False), 0)
+            self._clear_loading_if_current(cancel_event, req_gen)
 
     def _notify_cache_completed(self, track_id: str, final_path: str, info: dict) -> None:
         """Persist cached path only after full download validation completes."""
@@ -797,6 +918,11 @@ class AudioEngine:
     def _set_main_thread_info(self, info: dict, path: str) -> None:
         self.current_info = info
         self.current_path = path
+        if self.on_metadata_loaded and info:
+            try:
+                self.on_metadata_loaded(dict(info))
+            except Exception:
+                pass
 
     # =========================================================================
     # Playback Start: Desktop PCM Pipeline + Android/Fallback SoundLoader
@@ -809,6 +935,7 @@ class AudioEngine:
 
         if is_local and not is_valid_audio_header(target_src):
             logger.error("File invalid or corrupted: %s", target_src)
+            self._set_loading(False)
             if self.on_error:
                 bn = os.path.basename(target_src)
                 Clock.schedule_once(lambda dt: self.on_error(f"Corrupt or empty audio file: {bn}"), 0)
@@ -856,6 +983,7 @@ class AudioEngine:
                         Clock.schedule_once(lambda dt: self.on_track_loaded(target_src, info), 0)
 
                     Clock.schedule_interval(self._update, 1.0 / 30.0)
+                    self._set_loading(False)
                     return
             except Exception as exc:
                 logger.warning("PCM pipeline init fell back to SoundLoader (%s): %s", _redact_url(target_src), exc)
@@ -907,7 +1035,9 @@ class AudioEngine:
                 Clock.schedule_once(lambda dt: self.on_track_loaded(target_src, info), 0)
 
             Clock.schedule_interval(self._update, 1.0 / 30.0)
+            self._set_loading(False)
         else:
+            self._set_loading(False)
             logger.error("Audio load failed: %s", _redact_url(target_src))
             if self.on_error:
                 bn = os.path.basename(target_src) if is_local else "remote stream"
@@ -1134,7 +1264,18 @@ class AudioEngine:
                 if dec_dur > 0 and abs(self.duration - dec_dur) > 1.0:
                     self.duration = dec_dur
                     self._pcm_deck_a.length = dec_dur
-                self.buffer_manager.update_playhead(self.elapsed)
+                # Real decoder starvation: the playhead stops advancing while
+                # playback is active and the track has not ended.
+                prev_elapsed = getattr(self, "_last_progress_elapsed", self.elapsed)
+                stalled = (
+                    not self.paused
+                    and getattr(self, "_has_started_playing", False)
+                    and self.duration > 0
+                    and self.elapsed < self.duration - 0.5
+                    and self.elapsed <= prev_elapsed + 0.001
+                )
+                self._last_progress_elapsed = self.elapsed
+                self.buffer_manager.update_playhead(self.elapsed, decoder_stalled=stalled)
             else:
                 try:
                     pos = getattr(self.player, "get_pos", lambda: None)()
@@ -1147,9 +1288,13 @@ class AudioEngine:
                     flen = 0
                 if flen > 0 and abs(self.duration - flen) > 1.0:
                     self.duration = flen
-                if pos is not None and pos > 0:
-                    if pos > self.elapsed and (pos - self.elapsed) < 2.0:
-                        self.elapsed = pos
+                # Keep non-PCM playhead (e.g. Android SoundAndroidPlayer) locked to
+                # native MediaPlayer position in both directions without a 2s lock-out
+                # cap, while ignoring pre-start / post-EOF 0.0 resets.
+                if pos is not None and pos > 0.05:
+                    capped_pos = min(float(pos), self.duration) if self.duration > 0 else float(pos)
+                    if abs(capped_pos - self.elapsed) > 0.05:
+                        self.elapsed = capped_pos
 
             # SponsorBlock non-music segment skip check
             if self.sponsorblock_enabled and self.current_info:

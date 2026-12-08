@@ -6,24 +6,67 @@ from kivy.metrics import dp
 from kivy.properties import StringProperty, NumericProperty, BooleanProperty
 from kivy.clock import Clock
 
+from services.perfetto_trace import get_trace_service
 
-def dispatch_recycled_row_tap(screen, touch, start, recycle_view_ids):
+
+def _hidden_in_tree(view, root):
+    """True when `view` (or any ancestor up to `root`) is collapsed/disabled.
+
+    Hidden library views keep their `height: 0` / `opacity: 0` / `disabled: True`
+    bindings on the *container*, but their recycled child rows still report a
+    real size and position. `Widget.on_touch_down` only checks the widget's own
+    `disabled` flag, so those invisible rows used to win the screen fallback
+    and play a track instead of opening a library sub-screen (2026-12-04).
+    """
+    node = view
+    while node is not None and node is not root:
+        if (
+            getattr(node, "disabled", False)
+            or getattr(node, "opacity", 1) <= 0
+            or node.width <= 0
+            or node.height <= 0
+        ):
+            return True
+        node = getattr(node, "parent", None)
+    return False
+
+
+def dispatch_recycled_row_tap(screen, touch, start):
     """Screen-level tap fallback for rows inside nested ScrollViews.
 
     The parent ScrollView can consume a tap before a `RecycleView` row receives
     its own `on_touch_up`, leaving `ButtonBehavior.on_release` undispatched.
-    Screens receive the touch in window coordinates, so a collision test here
-    is reliable. Only fires if the row did not already handle the release.
+    Only fires if the row did not already handle the release.
+
+    `start` is captured in screen-local coordinates, but `collide_point()`
+    expects coordinates in the candidate's *parent* local space. Testing the
+    raw screen point against deeply nested widgets is a coordinate-space
+    mismatch (AGENTS.md gotcha #3): a tap on a Library card could match an
+    unrelated row deeper in the tree and play a track. Transform the point to
+    window space first, then into each candidate's parent space.
+
+    Note: this used to take a `recycle_view_ids` argument that limited the scan
+    to specific RecycleViews. `694b91f` replaced that with `screen.walk()` and
+    left the parameter dead; the caller was never updated, which raised
+    `TypeError` inside ScreenManager's touch dispatch and killed the process on
+    every tap (device-verified 2026-12-02). Keep the signature in sync with the
+    call site and covered by `tests/test_screen_touch_fallback.py`.
     """
     if start is None:
         return False
     if abs(touch.x - start[0]) > dp(10) or abs(touch.y - start[1]) > dp(10):
         return False
-    candidates = list(screen.walk())
-    for view in candidates:
+    win_x, win_y = screen.to_window(*start)
+    for view in screen.walk():
         if not hasattr(view, "on_release") or getattr(view, "disabled", False):
             continue
-        if not view.collide_point(*start):
+        if _hidden_in_tree(view, screen):
+            continue
+        parent = getattr(view, "parent", None)
+        if parent is None:
+            continue
+        local_x, local_y = parent.to_widget(win_x, win_y)
+        if not view.collide_point(local_x, local_y):
             continue
         if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
             return False  # normal on_release already fired; avoid duplicate
@@ -52,6 +95,13 @@ class PlayerScreen(MDScreen):
 
     def toggle_description(self):
         self.is_description_expanded = not self.is_description_expanded
+        try:
+            from services.activity_telemetry import log_event
+
+            log_event("user_action", "track_description_toggled",
+                      expanded=bool(self.is_description_expanded))
+        except Exception:
+            pass
 
     def on_enter(self, *args):
         super().on_enter(*args)
@@ -74,6 +124,13 @@ class LyricsScreen(MDScreen):
 
     def toggle_offset_controls(self):
         self.show_offset_controls = not self.show_offset_controls
+        try:
+            from services.activity_telemetry import log_event
+
+            log_event("user_action", "lyrics_offset_controls_toggled",
+                      visible=bool(self.show_offset_controls))
+        except Exception:
+            pass
 
     def on_enter(self, *args):
         super().on_enter(*args)
@@ -180,6 +237,7 @@ class FavoritesScreen(MDScreen): pass
 def _screen_touch_down(self, touch):
     if self.collide_point(*touch.pos):
         self._row_tap_start = (touch.x, touch.y)
+        get_trace_service().trace_first_tap()
     return MDScreen.on_touch_down(self, touch)
 
 
@@ -188,7 +246,9 @@ def _screen_touch_up(self, touch):
     self._row_tap_start = None
     result = MDScreen.on_touch_up(self, touch)
     if dispatch_recycled_row_tap(self, touch, start):
+        get_trace_service().end()
         return True
+    get_trace_service().end()
     return result
 
 

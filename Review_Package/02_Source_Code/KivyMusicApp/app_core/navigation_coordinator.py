@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Any
+
+from kivy.clock import Clock
 
 from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
+from services.perfetto_trace import get_trace_service
 from utils.interaction_state import clear_press_feedback
 
 
@@ -21,23 +25,33 @@ class NavigationCoordinator:
         app = self.app
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
             sm = app.root.ids.screen_manager
-            if not sm.has_screen(screen_name):
+            t_nav0 = time.perf_counter()
+            was_built = sm.has_screen(screen_name)
+            if not was_built:
                 try:
-                    sm.get_screen(screen_name)
+                    with get_trace_service().section(f"screen_build:{screen_name}"):
+                        sm.get_screen(screen_name)
                 except Exception as e:
                     app_logger.error(f"Failed to instantiate screen '{screen_name}': {e}")
                     return
             if sm.has_screen(screen_name) and sm.current != screen_name:
                 old_screen = sm.current
+                nav_trace_id = get_activity_telemetry().start_trace(f"nav:{old_screen}->{screen_name}")
                 get_activity_telemetry().record(
-                    "app_action", "screen_navigate", trace_id=get_activity_telemetry().start_trace(
-                        f"nav:{old_screen}->{screen_name}"
-                    ),
+                    "app_action", "screen_navigate", trace_id=nav_trace_id,
                     attrs={"from": old_screen, "to": screen_name},
                     origin="app_core/navigation_coordinator.py:switch_screen",
                 )
                 # Never let a pressed/rippling control survive the transition.
                 clear_press_feedback(sm.get_screen(old_screen))
+                if old_screen == "search":
+                    app.search_history_visible = False
+                    try:
+                        s_scr = sm.get_screen("search")
+                        if "search_input" in s_scr.ids and s_scr.ids.search_input.focus:
+                            s_scr.ids.search_input.focus = False
+                    except Exception:
+                        pass
                 app.screen_history.append(old_screen)
                 if os.environ.get("KIVY_HEADLESS") == "1" or sm.width == 0 or sm.height == 0:
                     from kivy.uix.screenmanager import NoTransition
@@ -68,7 +82,9 @@ class NavigationCoordinator:
                     sm.current = screen_name
                 app.sync_nav_bar(screen_name)
                 if screen_name == "player":
-                    app.ensure_player_carousel()
+                    # Carousel construction is heavy on first visit; keep the tap
+                    # path optimistic and build it on the next frame.
+                    Clock.schedule_once(lambda dt: app.ensure_player_carousel(), 0)
                 elif screen_name == "lyrics":
                     app.populate_fullscreen_lyrics(force=True)
                 elif screen_name == "recently_played":
@@ -81,6 +97,30 @@ class NavigationCoordinator:
                     app.refresh_library_data()
                 elif screen_name == "settings":
                     app.refresh_cache_size()
+                nav_ms = round((time.perf_counter() - t_nav0) * 1000.0, 2)
+                get_activity_telemetry().child_event(
+                    "app_action",
+                    "screen_switch_complete",
+                    parent_id=nav_trace_id,
+                    duration_ms=nav_ms,
+                    origin="app_core/navigation_coordinator.py:switch_screen",
+                    attrs={"from": old_screen, "to": screen_name, "cold_build": not was_built},
+                )
+
+    @staticmethod
+    def _sheet_is_open(sheet) -> bool:
+        """KivyMD sheets expose both `state` and a richer `status`.
+
+        Handling every open/animating status fixes Back not dismissing a sheet
+        when `state` has not yet caught up with `status` (or vice versa).
+        """
+        if sheet is None:
+            return False
+        if getattr(sheet, "state", None) == "open":
+            return True
+        return getattr(sheet, "status", None) in (
+            "opening_with_swipe", "opening_with_animation", "opened"
+        )
 
     def _close_open_overlays(self) -> bool:
         app = self.app
@@ -92,9 +132,7 @@ class NavigationCoordinator:
             sm = app.root.ids.screen_manager
             if sm.current and sm.has_screen(sm.current):
                 clear_press_feedback(sm.get_screen(sm.current))
-        if hasattr(app, "lyrics_sheet") and app.lyrics_sheet and (
-            app.lyrics_sheet.state == "open" or getattr(app.lyrics_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "lyrics_sheet", None)):
             if hasattr(app, "_lyrics_event") and app._lyrics_event:
                 app._lyrics_event.cancel()
                 app._lyrics_event = None
@@ -106,17 +144,13 @@ class NavigationCoordinator:
                 app._lyrics_scroll_anim = None
             app.lyrics_sheet.set_state("close")
             return True
-        if hasattr(app, "queue_sheet") and app.queue_sheet and (
-            app.queue_sheet.state == "open" or getattr(app.queue_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "queue_sheet", None)):
             app.queue_sheet.set_state("close")
             return True
-        if hasattr(app, "bottom_sheet") and app.bottom_sheet and (
-            app.bottom_sheet.state == "open" or getattr(app.bottom_sheet, "status", None) == "opening_with_animation"
-        ):
+        if self._sheet_is_open(getattr(app, "bottom_sheet", None)):
             app.bottom_sheet.set_state("close")
             return True
-        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog"):
+        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog"):
             dlg = getattr(app, attr, None)
             if dlg and getattr(dlg, "_is_open", False):
                 dlg.dismiss()
@@ -165,18 +199,12 @@ class NavigationCoordinator:
             if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
                 sm = app.root.ids.screen_manager
                 has_overlay = (
-                    (hasattr(app, "lyrics_sheet") and app.lyrics_sheet and (
-                        app.lyrics_sheet.state == "open" or getattr(app.lyrics_sheet, "status", None) == "opening_with_animation"
-                    ))
-                    or (hasattr(app, "queue_sheet") and app.queue_sheet and (
-                        app.queue_sheet.state == "open" or getattr(app.queue_sheet, "status", None) == "opening_with_animation"
-                    ))
-                    or (hasattr(app, "bottom_sheet") and app.bottom_sheet and (
-                        app.bottom_sheet.state == "open" or getattr(app.bottom_sheet, "status", None) == "opening_with_animation"
-                    ))
+                    self._sheet_is_open(getattr(app, "lyrics_sheet", None))
+                    or self._sheet_is_open(getattr(app, "queue_sheet", None))
+                    or self._sheet_is_open(getattr(app, "bottom_sheet", None))
                     or any(
                         getattr(getattr(app, attr, None), "_is_open", False)
-                        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog")
+                        for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog")
                     )
                 )
                 if has_overlay or sm.current != "home":

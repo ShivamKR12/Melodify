@@ -18,9 +18,110 @@ from kivy.utils import platform
 from app_core.service_container import resolve_symbol
 from app_core.state import SEARCH_PLACEHOLDERS
 from services.logger import app_logger
+from services.perfetto_trace import get_trace_service
 from services.telemetry_service import get_telemetry
 from utils import media_utils
 from utils.theme_utils import apply_simpmusic_theme, get_active_palette, update_theme_from_image
+
+
+_REGISTERED_SCRIPT_FONTS: dict[str, str] = {}
+
+_SCRIPT_RANGES = (
+    ("bengali", 0x0980, 0x09FF),
+    ("gurmukhi", 0x0A00, 0x0A7F),
+    ("gujarati", 0x0A80, 0x0AFF),
+    ("tamil", 0x0B80, 0x0BFF),
+    ("telugu", 0x0C00, 0x0C7F),
+    ("kannada", 0x0C80, 0x0CFF),
+    ("malayalam", 0x0D00, 0x0D7F),
+    ("arabic", 0x0600, 0x06FF),
+    ("cjk", 0x3040, 0x30FF),
+    ("cjk", 0x4E00, 0x9FFF),
+    ("cjk", 0xAC00, 0xD7AF),
+)
+
+
+def _register_script_fallback_fonts(windir: str) -> None:
+    """Register script-specific system fonts so non-Devanagari titles do not render tofu."""
+    fonts_dir = os.path.join(windir, "Fonts")
+    candidates = {
+        "gurmukhi": [
+            "/system/fonts/NotoSansGurmukhi-VF.ttf",
+            "/system/fonts/NotoSansGurmukhi-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "bengali": [
+            "/system/fonts/NotoSansBengali-VF.ttf",
+            "/system/fonts/NotoSansBengali-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "gujarati": [
+            "/system/fonts/NotoSansGujarati-VF.ttf",
+            "/system/fonts/NotoSansGujarati-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "tamil": [
+            "/system/fonts/NotoSansTamil-VF.ttf",
+            "/system/fonts/NotoSansTamil-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "telugu": [
+            "/system/fonts/NotoSansTelugu-VF.ttf",
+            "/system/fonts/NotoSansTelugu-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "kannada": [
+            "/system/fonts/NotoSansKannada-VF.ttf",
+            "/system/fonts/NotoSansKannada-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "malayalam": [
+            "/system/fonts/NotoSansMalayalam-VF.ttf",
+            "/system/fonts/NotoSansMalayalam-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf"),
+        ],
+        "arabic": [
+            "/system/fonts/NotoNaskhArabic-Regular.ttf",
+            "/system/fonts/NotoSansArabic-VF.ttf",
+            "/system/fonts/NotoSansArabic-Regular.ttf",
+            os.path.join(fonts_dir, "segoeui.ttf"),
+            os.path.join(fonts_dir, "arial.ttf"),
+        ],
+        "cjk": [
+            "/system/fonts/NotoSansCJK-Regular.ttc",
+            "/system/fonts/NotoSerifCJK-Regular.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+            os.path.join(fonts_dir, "msyh.ttc"),
+            os.path.join(fonts_dir, "msgothic.ttc"),
+            os.path.join(fonts_dir, "malgun.ttf"),
+        ],
+    }
+    for script, paths in candidates.items():
+        alias = f"AppScript_{script}"
+        for fp in paths:
+            if fp and os.path.exists(fp):
+                try:
+                    LabelBase.register(alias, fn_regular=fp)
+                    _REGISTERED_SCRIPT_FONTS[script] = alias
+                    break
+                except Exception as exc:
+                    kivy_logger.debug("Font: script fallback %s (%s) skipped: %s", script, fp, exc)
+
+
+def resolve_font_for_text(text: str, default_unicode_font: str = "AppUnicodeFont") -> str:
+    """Return a registered script-specific font when text uses a non-Devanagari script."""
+    if not text or not _REGISTERED_SCRIPT_FONTS:
+        return default_unicode_font
+    for ch in str(text):
+        code = ord(ch)
+        if code < 0x0600 or (0x0900 <= code <= 0x097F):
+            continue
+        for script, lo, hi in _SCRIPT_RANGES:
+            if lo <= code <= hi:
+                alias = _REGISTERED_SCRIPT_FONTS.get(script)
+                if alias:
+                    return alias
+    return default_unicode_font
 
 
 def resolve_and_register_system_fonts():
@@ -55,14 +156,14 @@ def resolve_and_register_system_fonts():
             "/system/fonts/RobotoFlex-Regular.ttf",
             "/system/fonts/RobotoStatic-Regular.ttf",
         ] + default_candidates
-        unicode_candidates = [
+        unicode_candidates = unicode_candidates + [
             "/system/fonts/NotoSansDevanagari-VF.ttf",
             "/system/fonts/NotoSansDevanagari-Regular.ttf",
             "/system/fonts/NotoSansGurmukhi-VF.ttf",
             "/system/fonts/NotoSansGurmukhi-Regular.ttf",
             "/system/fonts/DroidSansFallback.ttf",
             "/system/fonts/Roboto-Regular.ttf",
-        ] + unicode_candidates
+        ]
     elif platform == "win":
         windir = os.environ.get("WINDIR", "C:\\Windows")
         fonts_dir = os.path.join(windir, "Fonts")
@@ -125,6 +226,8 @@ def resolve_and_register_system_fonts():
         except Exception as e:
             kivy_logger.warning("Font: Registration error for unicode font: %s", e)
 
+    _register_script_fallback_fonts(os.environ.get("WINDIR", "C:\\Windows"))
+
     # Keep Roboto as the global KivyMD font (icons/nav render reliably), and
     # expose AppUnicodeFont for mixed-script content (lyrics, song titles).
     # The bundled Noto font is verified to contain both Latin and Devanagari.
@@ -138,10 +241,31 @@ class AppBootstrap:
         self.app = app
         self._search_ph_index = -1
 
+    def _load_baked_texture(self, filename: str):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", filename)
+        if not os.path.isfile(path):
+            return None
+        try:
+            from kivy.core.image import Image as CoreImage
+
+            tex = CoreImage(path).texture
+            tex.min_filter = "linear"
+            tex.mag_filter = "linear"
+            return tex
+        except Exception:
+            return None
+
     def refresh_home_header_texture(self, *args) -> None:
-        """Rebuilds the Home header gradient texture (primaryContainer -> background)."""
+        """Load pre-baked Home header gradient texture when using default Indigo, else build dynamically."""
         app = self.app
         try:
+            if getattr(app.theme_cls, "primary_palette", "Indigo") == "Indigo":
+                baked_name = "home_header_dark.png" if app.theme_cls.theme_style == "Dark" else "home_header_light.png"
+                baked = self._load_baked_texture(baked_name)
+                if baked is not None:
+                    app.home_header_texture = baked
+                    return
+
             from kivy.graphics.texture import Texture
 
             primary = list(app.theme_cls.primaryColor)
@@ -169,12 +293,17 @@ class AppBootstrap:
             app_logger.debug(f"home header gradient error: {e}")
 
     def refresh_player_background_texture(self, *args) -> None:
-        """Rebuilds the Now Playing palette gradient texture (artwork dominant -> #121212)."""
+        """Load pre-baked Now Playing gradient on default palette, else compute from artwork colors."""
         app = self.app
         try:
-            from kivy.graphics.texture import Texture
-
             palette = get_active_palette()
+            if not (palette and getattr(app, "extract_artwork_colors", True)):
+                baked = self._load_baked_texture("player_bg_default.png")
+                if baked is not None:
+                    app.player_background_texture = baked
+                    return
+
+            from kivy.graphics.texture import Texture
             if palette and getattr(app, "extract_artwork_colors", True):
                 if "dark_primary" in palette and palette["dark_primary"]:
                     top = list(palette["dark_primary"])
@@ -230,6 +359,15 @@ class AppBootstrap:
         apply_simpmusic_theme(app)
         self.refresh_home_header_texture()
         self.refresh_player_background_texture()
+        try:
+            art_fallback = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "album_art.png")
+            if os.path.isfile(art_fallback):
+                from kivy.loader import Loader
+                from kivy.core.image import Image as CoreImage
+
+                Loader.loading_image = CoreImage(art_fallback)
+        except Exception:
+            pass
 
         # NOTE: Do NOT override font_styles with AppUnicodeFont here.
         # NotoSansDevanagari-VF.ttf lacks Latin glyphs and causes all English
@@ -238,32 +376,9 @@ class AppBootstrap:
         # correctly renders all Latin/Cyrillic text. Hindi/Devanagari text will
         # fall back gracefully once a bundled NotoSans font is added.
 
-        # Register KivyMD 2.0 internal KV rules and custom screens/components before loading main.kv
-        from kivymd.uix.bottomsheet import (  # noqa: F401
-            MDBottomSheet,
-            MDBottomSheetDragHandle,
-            MDBottomSheetDragHandleButton,
-            MDBottomSheetDragHandleTitle,
-        )
+        # Preload only KivyMD components directly referenced in main.kv / home.kv before Builder.load_file
         from kivymd.uix.button import MDButton, MDButtonText  # noqa: F401
-        from kivymd.uix.dialog import (  # noqa: F401
-            MDDialog,
-            MDDialogButtonContainer,
-            MDDialogContentContainer,
-            MDDialogHeadlineText,
-            MDDialogSupportingText,
-        )
-        from kivymd.uix.filemanager import MDFileManager  # noqa: F401
         from kivymd.uix.label import MDLabel  # noqa: F401
-        from kivymd.uix.list import (  # noqa: F401
-            MDList,
-            MDListItem,
-            MDListItemHeadlineText,
-            MDListItemLeadingAvatar,
-            MDListItemLeadingIcon,
-            MDListItemSupportingText,
-            MDListItemTrailingIcon,
-        )
         from kivymd.uix.navigationbar import (  # noqa: F401
             MDNavigationBar,
             MDNavigationItem,
@@ -296,7 +411,7 @@ class AppBootstrap:
 
         telemetry = get_activity_telemetry()
         telemetry.set_enabled(bool(getattr(app, "telemetry_enabled", True)))
-        telemetry.set_http_enabled(bool(getattr(app, "telemetry_http_enabled", True)))
+        telemetry.set_http_enabled(bool(getattr(app, "telemetry_http_enabled", False)))
         telemetry.start()
         app._activity_telemetry = telemetry
         app._telemetry_metric_event = Clock.schedule_interval(
@@ -304,12 +419,18 @@ class AppBootstrap:
         )
         if telemetry.http_enabled and os.environ.get("KIVY_HEADLESS") != "1":
             app._telemetry_http = TelemetryHTTPServer(
-                telemetry, port=int(getattr(app, "telemetry_port", 8765) or 8765)
+                telemetry,
+                host=str(getattr(app, "telemetry_host", "127.0.0.1") or "127.0.0.1"),
+                port=int(getattr(app, "telemetry_port", 8765) or 8765),
             )
             app._telemetry_http.start()
         app._telemetry_wrapped_actions = install_app_action_hook(app)
         telemetry.record("lifecycle", "app_on_start", origin="app_core/bootstrap.py:on_start",
-                         attrs={"wrapped_kv_actions": app._telemetry_wrapped_actions})
+                         attrs={
+                             "wrapped_kv_actions": app._telemetry_wrapped_actions,
+                             "touch_hook": telemetry.touch_hook_active,
+                             "touch_hook_error": telemetry.touch_hook_error,
+                         })
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
             Clock.schedule_interval(app._telemetry_sample_frame, 0)
@@ -320,164 +441,159 @@ class AppBootstrap:
         Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.02)
 
     def start_warmup_pipeline(self) -> None:
-        """Progressive cooperative pre-warm pipeline from Splash to interactive Home."""
+        """Unified single-stage startup pipeline directly into Home without a double splash screen."""
         app = self.app
         if not hasattr(app, "root") or not app.root or not hasattr(app.root, "ids") or "screen_manager" not in app.root.ids:
             Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.05)
             return
         sm = app.root.ids.screen_manager
-        if os.environ.get("KIVY_HEADLESS") == "1" or platform == "android":
+        from kivy.uix.screenmanager import NoTransition
+
+        if sm.current != "home":
+            prev_trans = sm.transition
+            sm.transition = NoTransition()
+            sm.current = "home"
+            sm.transition = prev_trans
+
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            app.home_loading = True
+            app._home_db_ready = True
+            app._home_visible = True
             app._stage_1_populate_home(0)
-            app._stage_2_populate_library_and_history(0)
+            app.load_search_history_from_db()
             app._stage_3_apply_initial_theme(0)
             app._stage_4_background_tasks(0)
-            if sm.has_screen("splash"):
-                sm.get_screen("splash").opacity = 0.0
+            app.home_loading = False
             app._splash_completed = True
-            sm.current = "home"
+            app.splash_completed = True
             app.sync_nav_bar("home")
             get_telemetry().mark_cold_startup_complete()
-            return
-
-        if not sm.has_screen("splash"):
-            app._stage_1_populate_home(0)
-            app._stage_2_populate_library_and_history(0)
-            app._stage_3_apply_initial_theme(0)
-            app._stage_4_background_tasks(0)
-            sm.current = "home"
-            return
-
-        splash = sm.get_screen("splash")
-        progress = getattr(splash.ids, "splash_progress", None)
-        status = getattr(splash.ids, "splash_status_label", None)
-        logo_card = getattr(splash.ids, "logo_card", None)
-
-        from kivy.animation import Animation
-
-        if logo_card:
-            pulse = (
-                Animation(size=(dp(116), dp(116)), radius=[dp(58)] * 4, duration=0.6, t="in_out_quad")
-                + Animation(size=(dp(108), dp(108)), radius=[dp(54)] * 4, duration=0.6, t="in_out_quad")
+            Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0)
+            # Build player, search, and library in immediate headless idle callbacks so
+            # cold-start excludes them while subsequent tab/player taps stay <25 ms.
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.0), 0
             )
-            pulse.repeat = True
-            pulse.start(logo_card)
-            app._splash_pulse_anim = pulse
-
-        def set_status(val, text):
-            if progress:
-                progress.value = val
-            if status:
-                status.text = text
-
-        def step_1(dt):
-            set_status(15, "Initializing audio engine...")
-            Clock.schedule_once(step_2, 0.08)
-
-        def step_2(dt):
-            set_status(35, "Indexing music library...")
-            app.load_search_history_from_db()
-            Clock.schedule_once(step_3, 0.06)
-
-        def step_3(dt):
-            set_status(55, "Preparing interface...")
-            # DB reads for the Home shelves run on a worker; the UI snapshot is
-            # applied back on the main thread before populate_home_screen_data().
-            # Show the shimmer skeleton until the DB snapshot is applied on the
-            # main thread (prefetch_home_db_async schedules on_ready there).
-            app.home_loading = True
-
-            def _home_ready():
-                app.home_loading = False
-                app.populate_home_screen_data()
-
-            app.catalog.prefetch_home_db_async(_home_ready)
-            if sm.has_screen("library"):
-                lib_screen = sm.get_screen("library")
-                if "library_list" in lib_screen.ids:
-                    lib_screen.ids.library_list.data = [
-                        {
-                            "title": track.title,
-                            "artist": track.artist,
-                            "artwork": track.album_art,
-                            "track_obj": track,
-                        }
-                        for track in app.playlist_model.tracks[:20]
-                    ]
-            Clock.schedule_once(step_4, 0.10)
-
-        def step_4(dt):
-            set_status(75, "Warming up music player...")
-            try:
-                sm.get_screen("player")
-                app.ensure_player_carousel()
-            except Exception as e:
-                app_logger.debug(f"Player warmup error: {e}")
-            Clock.schedule_once(step_5, 0.10)
-
-        def step_5(dt):
-            set_status(90, "Preparing screens...")
-            Clock.schedule_once(step_6, 0.05)
-
-        def step_6(dt):
-            set_status(100, "Ready!")
-            Clock.schedule_once(step_7_finish, 0.12)
-
-        def step_7_finish(dt):
-            if hasattr(app, "_splash_pulse_anim") and app._splash_pulse_anim and logo_card:
-                try:
-                    app._splash_pulse_anim.stop(logo_card)
-                    Animation.stop_all(logo_card)
-                except Exception:
-                    pass
-                app._splash_pulse_anim = None
-
-            app._stage_3_apply_initial_theme(0)
-            get_telemetry().record_startup_stage("splash_ready")
-
-            fade_anim = Animation(opacity=0.0, duration=0.3, t="out_quad")
-
-            def _on_fade_complete(*args):
-                try:
-                    Animation.stop_all(splash)
-                except Exception:
-                    pass
-                app._splash_completed = True
-                get_telemetry().mark_cold_startup_complete()
-                if sm.current == "splash":
-                    from kivy.uix.screenmanager import NoTransition
-
-                    prev_trans = sm.transition
-                    sm.transition = NoTransition()
-                    sm.current = "home"
-                    sm.transition = prev_trans
-                    app.sync_nav_bar("home")
-                    Clock.schedule_once(app._stage_4_background_tasks, 0.2)
-                    self.deferred_screen_prewarm(sm)
-
-            fade_anim.bind(on_complete=lambda *args: Clock.schedule_once(_on_fade_complete, 0))
-            fade_anim.start(splash)
-
-        Clock.schedule_once(step_1, 0.05)
-
-    def deferred_screen_prewarm(self, sm, names=None, index: int = 0) -> None:
-        """Instantiates one non-critical screen per idle tick after splash dismissal."""
-        if names is None:
-            names = [
-                "settings", "favorites", "notifications", "playlist", "artist",
-                "album", "analytics", "recently_played", "browse", "podcasts",
-                "mood", "equalizer", "listen_together",
-            ]
-        if index >= len(names):
             return
+
+        # Unified interactive startup (Desktop & Android):
+        # 1) Restore persisted home_ui_snapshot immediately when present (stale-while-revalidate),
+        #    or hold the unified Home shimmer until the off-thread DB snapshot finishes.
+        # 2) Silently refresh live DB shelves in the background afterward.
+        app._home_visible = True
+        app._home_db_ready = False
+        app._splash_completed = False
+        app.splash_completed = False
+
+        snapshot_applied = False
         try:
-            if not sm.has_screen(names[index]):
-                sm.get_screen(names[index])
+            snapshot_applied = bool(app.catalog.restore_home_ui_snapshot())
+        except Exception:
+            snapshot_applied = False
+
+        # Keep the matched Home skeleton active across frame 0 while RecycleView
+        # and ScrollView complete their first layout pass so cards never stack at (0,0).
+        app.home_loading = True
+        if snapshot_applied:
+            app._splash_completed = True
+            app.splash_completed = True
+            app.sync_nav_bar("home")
+            get_telemetry().record_startup_stage("splash_ready")
+            get_telemetry().mark_cold_startup_complete()
+            Clock.schedule_once(lambda _dt: self._reveal_snapshot_home(), 0)
+
+        Clock.schedule_once(lambda dt: app.load_search_history_from_db(), 0.02)
+        app._stage_3_apply_initial_theme(0)
+        Clock.schedule_interval(self.cycle_search_placeholder, 3.0)
+
+        def _home_ready():
+            app._home_db_ready = True
+            if app.home_loading:
+                Clock.schedule_once(lambda _dt: self._finish_home_loading(), 0)
+            else:
+                Clock.schedule_once(
+                    lambda _dt: self._trace_home_first_frame(), 0.05
+                )
+
+        app.catalog.prefetch_home_db_async(_home_ready)
+        if snapshot_applied:
+            Clock.schedule_once(app._stage_4_background_tasks, 0.25)
+            Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.35)
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.12
+            )
+
+    def _reveal_snapshot_home(self) -> None:
+        """Commit first-frame Home layout before dropping the skeleton overlay."""
+        app = self.app
+        try:
+            if hasattr(app, "catalog") and hasattr(app.catalog, "force_home_layout"):
+                app.catalog.force_home_layout()
+        finally:
+            app.home_loading = False
+            app.sync_nav_bar("home")
+
+    def _trace_home_first_frame(self) -> None:
+        """Populate Home inside a trace section (DEC-026 part 4).
+
+        The interactive device path never calls stage_1_populate_home, so this
+        helper is the real first-frame hook on Android/desktop.
+        """
+        with get_trace_service().section("home_first_frame"):
+            self.app.populate_home_screen_data()
+
+    def _finish_home_loading(self, dt=None) -> None:
+        """Clear the Home shimmer once Home is visible AND its DB snapshot is ready."""
+        app = self.app
+        if not getattr(app, "_home_visible", False) or not getattr(app, "_home_db_ready", False):
+            return
+        if not app.home_loading:
+            return
+        sm = app.root.ids.screen_manager
+        try:
+            self._trace_home_first_frame()
+            if hasattr(app, "catalog") and hasattr(app.catalog, "force_home_layout"):
+                app.catalog.force_home_layout()
+        finally:
+            app.home_loading = False
+            app._splash_completed = True
+            app.splash_completed = True
+        app.sync_nav_bar("home")
+        get_telemetry().record_startup_stage("splash_ready")
+        get_telemetry().mark_cold_startup_complete()
+        Clock.schedule_once(app._stage_4_background_tasks, 0.25)
+        Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.3)
+        Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0.1)
+        Clock.schedule_once(
+            lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.10
+        )
+
+    def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
+        """Instantiates only high-frequency screens during idle gaps after startup."""
+        if names is None:
+            names = ["library", "search", "player"]
+        if index >= len(names):
+            try:
+                if hasattr(self.app, "playback_ui") and self.app.playback_ui:
+                    self.app.playback_ui.prewarm_queue_sheet()
+            except Exception as e:
+                app_logger.debug(f"Queue sheet prewarm: {e}")
+            return
+        name = names[index]
+        try:
+            if not sm.has_screen(name):
+                sm.get_screen(name)
+            if name == "library":
+                self.app.refresh_library_data()
         except Exception as e:
-            app_logger.debug(f"Deferred screen warmup {names[index]}: {e}")
-        Clock.schedule_once(lambda dt: self.deferred_screen_prewarm(sm, names, index + 1), 1.5)
+            app_logger.debug(f"Deferred screen warmup {name}: {e}")
+        Clock.schedule_once(
+            lambda dt: self.deferred_screen_prewarm(sm, names, index + 1, interval=interval), interval
+        )
 
     def stage_1_populate_home(self, dt=None) -> None:
-        self.app.populate_home_screen_data()
+        with get_trace_service().section("home_first_frame"):
+            self.app.populate_home_screen_data()
 
     def stage_2_populate_library_and_history(self, dt=None) -> None:
         self.app.load_search_history_from_db()

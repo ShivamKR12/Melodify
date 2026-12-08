@@ -363,10 +363,12 @@
         # Material 3 Floating Action Button to Import Local Audio Files
         TouchBlockingFabButton:
             icon: "folder-music"
-            style: "standard"
+            style: "small"
             theme_bg_color: "Custom"
             md_bg_color: app.theme_cls.primaryColor if app.theme_cls.primaryColor != [1, 1, 1, 1] else get_color_from_hex("#6750A4")
             theme_icon_color: "Custom"
             icon_color: app.theme_cls.onPrimaryColor if app.theme_cls.onPrimaryColor != [1, 1, 1, 1] else get_color_from_hex("#ffffff")
-            pos_hint: {"right": 0.94, "y": 0.05}
+            # Keep the FAB in the bottom-right corner, clear of the Recently
+            # Added rows (a mid-list FAB reads as a glitch between songs).
+            pos_hint: {"right": 0.96, "y": 0.012}
             on_release: app.show_local_audio_options()

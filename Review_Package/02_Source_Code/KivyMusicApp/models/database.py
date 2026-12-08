@@ -19,6 +19,7 @@ import atexit
 import json
 import functools
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -34,6 +35,25 @@ from utils.content_filters import filter_tracks as _filter_tracks
 logger = get_logger("Database")
 
 DB_LOCK = threading.RLock()
+
+
+def _activity_event(category: str, event: str, **attrs: Any) -> None:
+    """Emit a structured activity event from DB code without a hard import cycle.
+
+    ``models.database`` is imported by nearly every layer (including
+    ``services.activity_telemetry``'s own consumers), so the telemetry import
+    stays lazy and failures are swallowed: persistence must never fail because
+    observability did. ``event`` is not named ``name`` so attrs can carry a
+    playlist name.
+    """
+    try:
+        from services.activity_telemetry import log_event
+
+        log_event(category, event, **attrs)
+    except Exception:
+        pass
+
+
 CURRENT_SCHEMA_VERSION = 2
 
 _SETTINGS_LOCK = threading.RLock()
@@ -42,6 +62,12 @@ _SETTINGS_INITIALIZED = False
 
 
 def get_db_path() -> str:
+    env_path = os.environ.get("MELODIFY_DB_PATH", "").strip()
+    if env_path:
+        parent = os.path.dirname(os.path.abspath(env_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        return os.path.abspath(env_path)
     app = App.get_running_app()
     if platform == "android" and app:
         return os.path.join(app.user_data_dir, "music_app.db")
@@ -67,6 +93,16 @@ get_db_connection = get_connection
 def flush_db_writes(timeout: float = 5.0) -> bool:
     """Block cleanly until all queued async SQLite writes have committed to disk."""
     return _WORKER.flush(timeout=timeout)
+
+
+def schedule_background_io(fn) -> None:
+    """Run a short non-SQLite I/O closure on the dedicated worker thread.
+
+    DEC-026 part 2: cache access-index writes must never block the UI thread.
+    The worker is already a daemon with a bounded queue, so reuse it instead of
+    spawning a thread per cache touch.
+    """
+    _WORKER.submit_write(lambda _conn: fn(), wait=False, transactional=False)
 
 
 def get_db_worker_status() -> Dict[str, Any]:
@@ -226,6 +262,11 @@ def init_db(db_path: Optional[str] = None):
                 )
             ''')
             conn.execute("CREATE INDEX IF NOT EXISTS idx_listening_events_vid_time ON listening_events(video_id, occurred_at)")
+            # DEC-026 part 3: stable keyset paging order for large libraries.
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tracks_added_at_vid "
+                "ON tracks(added_at DESC, video_id DESC)"
+            )
 
             conn.execute('''
                 CREATE TABLE IF NOT EXISTS trend_observations (
@@ -359,6 +400,8 @@ def init_db(db_path: Optional[str] = None):
         else:
             conn.execute("PRAGMA foreign_keys = ON;")
 
+        prune_foreign_os_local_tracks(conn)
+
         # Populate optimistic settings cache cleanly
         _refresh_settings_cache_from_db(conn)
 
@@ -402,6 +445,67 @@ def _write_add_track(conn: sqlite3.Connection, payload: tuple) -> None:
     ''', payload)
 
 
+_WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:[/\\]")
+
+
+def is_foreign_os_local_path(local_path: Optional[str], target_os: Optional[str] = None) -> bool:
+    """Return True if *local_path* belongs to a different OS family than *target_os*."""
+    lp = str(local_path or "").strip()
+    if not lp:
+        return False
+    os_name = target_os or os.name
+    if os_name == "posix":
+        return bool(_WIN_DRIVE_RE.match(lp) or lp.startswith("\\\\"))
+    if os_name == "nt":
+        return lp.startswith(
+            ("/storage/", "/sdcard/", "/mnt/", "/data/user/", "/data/data/", "content://")
+        )
+    return False
+
+
+def prune_foreign_os_local_tracks(
+    conn: Optional[sqlite3.Connection] = None,
+    target_os: Optional[str] = None,
+) -> int:
+    """Remove foreign-OS `loc_*` offline rows and clear foreign `local_path` values."""
+    def _scrub(c: sqlite3.Connection) -> int:
+        rows = c.execute(
+            "SELECT video_id, local_path FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
+        ).fetchall()
+        foreign_local = []
+        foreign_cached = []
+        for row in rows:
+            vid = row["video_id"] if isinstance(row, sqlite3.Row) else row[0]
+            lp = row["local_path"] if isinstance(row, sqlite3.Row) else row[1]
+            if is_foreign_os_local_path(lp, target_os=target_os):
+                if str(vid).startswith("loc_"):
+                    foreign_local.append(vid)
+                else:
+                    foreign_cached.append(vid)
+        if not foreign_local and not foreign_cached:
+            return 0
+        in_tx = bool(c.in_transaction)
+        if not in_tx:
+            c.execute("BEGIN IMMEDIATE")
+        try:
+            for vid in foreign_local:
+                c.execute("DELETE FROM playlist_tracks WHERE video_id = ?", (vid,))
+                c.execute("DELETE FROM tracks WHERE video_id = ?", (vid,))
+            for vid in foreign_cached:
+                c.execute("UPDATE tracks SET local_path = '' WHERE video_id = ?", (vid,))
+            if not in_tx:
+                c.execute("COMMIT")
+        except Exception:
+            if not in_tx and c.in_transaction:
+                c.execute("ROLLBACK")
+            raise
+        return len(foreign_local) + len(foreign_cached)
+
+    if conn is not None:
+        return _scrub(conn)
+    return int(_WORKER.submit_write(_scrub, wait=True, transactional=False) or 0)
+
+
 def _prepare_track_tuple(
     video_id, title, artist, url, duration=0, artwork="", local_path="",
     source="youtube", source_id="", bitrate=128, isrc="", media_type="song",
@@ -410,11 +514,12 @@ def _prepare_track_tuple(
 ) -> tuple:
     clean_title = sanitize_text(title)
     clean_artist = sanitize_text(artist)
+    safe_local_path = "" if is_foreign_os_local_path(local_path) else local_path
     from utils.media_utils import is_podcast_item
     if media_type == "song" and is_podcast_item({"title": title, "artist": artist, "duration": duration}):
         media_type = "podcast"
     return (
-        video_id, clean_title, clean_artist, url, local_path, duration, artwork,
+        video_id, clean_title, clean_artist, url, safe_local_path, duration, artwork,
         source, source_id, bitrate, isrc, media_type, album, genre,
         release_date, description, view_count, like_count, channel,
         channel_id, chapters, track_number,
@@ -473,6 +578,58 @@ def get_all_tracks(media_type="song"):
             f"SELECT {cols} FROM tracks WHERE media_type = 'song' OR media_type IS NULL OR media_type = '' ORDER BY added_at DESC"
         )
     return [dict(row) for row in cur.fetchall()]
+
+
+def get_tracks_page(
+    limit: int = 50,
+    before_added_at: Optional[str] = None,
+    before_video_id: Optional[str] = None,
+    media_type: str = "song",
+) -> Dict[str, Any]:
+    """Return one keyset-paginated page of tracks ordered by added_at DESC.
+
+    Keyset (rather than OFFSET) pagination keeps cost constant on large
+    libraries and stays stable when rows are inserted between pages. The
+    ``video_id`` tie-break prevents duplicate/dropped rows when added_at ties.
+    """
+    limit = max(1, min(int(limit or 50), 500))
+    cols = (
+        "video_id, title, artist, url, local_path, duration, artwork, source, "
+        "source_id, bitrate, isrc, media_type, album, genre, release_date, "
+        "description, view_count, like_count, channel, channel_id, chapters, "
+        "track_number, added_at"
+    )
+    where, params = "", []
+    if media_type == "podcast":
+        where = "WHERE media_type = 'podcast'"
+    elif media_type != "all":
+        where = "WHERE (media_type = 'song' OR media_type IS NULL OR media_type = '')"
+    if before_added_at is not None:
+        clause = "WHERE " if not where else " AND "
+        if before_video_id:
+            where += clause + "(added_at, video_id) < (?, ?)"
+            params.extend([str(before_added_at), str(before_video_id)])
+        else:
+            where += clause + "added_at < ?"
+            params.append(str(before_added_at))
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            f"SELECT {cols} FROM tracks {where} "
+            "ORDER BY added_at DESC, video_id DESC LIMIT ?",
+            (*params, limit),
+        ).fetchall()
+    except Exception:
+        return {"items": [], "next_cursor": None}
+    items = [dict(row) for row in rows]
+    next_cursor = None
+    if len(items) == limit:
+        last = items[-1]
+        next_cursor = {
+            "added_at": last.get("added_at"),
+            "video_id": last.get("video_id"),
+        }
+    return {"items": items, "next_cursor": next_cursor}
 
 
 def get_all_podcasts():
@@ -974,7 +1131,10 @@ def add_playlist(name):
         except sqlite3.IntegrityError:
             return None
 
-    return _WORKER.submit_write(_write, wait=True)
+    created = _WORKER.submit_write(_write, wait=True)
+    _activity_event("library", "playlist_created", name=clean_name,
+                    created=bool(created))
+    return created
 
 
 def delete_playlist(name):
@@ -987,7 +1147,9 @@ def delete_playlist(name):
         conn.execute("DELETE FROM playlists WHERE id = ?", (pid,))
         return True
 
-    return _WORKER.submit_write(_write, wait=True)
+    result = _WORKER.submit_write(_write, wait=True)
+    _activity_event("library", "playlist_deleted", name=name, deleted=bool(result))
+    return result
 
 
 def get_playlist_tracks(playlist_name, media_type=None):
@@ -1051,6 +1213,14 @@ def set_setting(key, value, flush: bool = False):
     val_str = str(value) if value is not None else ""
     with _SETTINGS_LOCK:
         _SETTINGS_CACHE[key] = val_str
+    try:
+        # One choke point covers every user-visible setting (theme, crossfade,
+        # provider, EQ, telemetry, SponsorBlock, AI filter, ...).
+        from services.activity_telemetry import log_event
+
+        log_event("settings", "setting_changed", key=str(key), value=val_str[:120])
+    except Exception:
+        pass
 
     def _write(conn: sqlite3.Connection) -> bool:
         conn.execute(
@@ -1162,7 +1332,10 @@ def add_track_to_playlist(playlist_name, video_id, track_meta=None):
         return True
 
     try:
-        return bool(_WORKER.submit_write(_write, wait=True))
+        added = bool(_WORKER.submit_write(_write, wait=True))
+        _activity_event("library", "playlist_track_added", playlist=str(playlist_name),
+                        video_id=str(video_id or ""), added=added)
+        return added
     except Exception as e:
         logger.error("add_track_to_playlist error (%s -> %s): %s", video_id, playlist_name, e)
         return False
@@ -1179,7 +1352,10 @@ def remove_track_from_playlist(playlist_name, video_id):
         )
         return True
 
-    return bool(_WORKER.submit_write(_write, wait=True))
+    removed = bool(_WORKER.submit_write(_write, wait=True))
+    _activity_event("library", "playlist_track_removed", playlist=str(playlist_name),
+                    video_id=str(video_id or ""), removed=removed)
+    return removed
 
 
 def is_favorite(video_id):
@@ -1272,7 +1448,10 @@ def clear_playlist_tracks(playlist_name):
         conn.execute("DELETE FROM playlist_tracks WHERE playlist_id = ?", (row["id"],))
         return True
 
-    return bool(_WORKER.submit_write(_write, wait=True))
+    cleared = bool(_WORKER.submit_write(_write, wait=True))
+    _activity_event("library", "playlist_cleared", playlist=str(playlist_name),
+                    cleared=cleared)
+    return cleared
 
 
 def clean_and_resync_offline_tracks(cache_dir=None):
@@ -1281,7 +1460,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     never freeze during filesystem scans, then applies atomic SQLite reconciliation via
     DatabaseWorker in one fast transaction.
     """
-    from utils.local_audio_utils import extract_local_audio_metadata, scan_device_offline_songs
+    from utils.local_audio_utils import (
+        extract_local_audio_metadata,
+        is_excluded_local_audio,
+        scan_device_offline_songs,
+    )
 
     # 1. Heavy filesystem & mutagen I/O strictly off the writer queue and UI thread
     scanned_tracks = scan_device_offline_songs(cache_dir=cache_dir)
@@ -1302,7 +1485,7 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     existing_rows = [
         dict(r)
         for r in read_conn.execute(
-            "SELECT video_id, local_path FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
+            "SELECT video_id, local_path, title, duration FROM tracks WHERE local_path IS NOT NULL AND local_path != ''"
         ).fetchall()
     ]
 
@@ -1310,6 +1493,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
     for row in existing_rows:
         vid = row["video_id"]
         lp = row["local_path"]
+        if str(vid).startswith("loc_") and is_excluded_local_audio(
+            lp, duration_sec=row.get("duration"), title=row.get("title")
+        ):
+            delete_vids.append(vid)
+            continue
         norm_lp = os.path.normcase(os.path.realpath(os.path.abspath(lp))) if lp else ""
         if norm_lp in path_to_canonical:
             if vid != path_to_canonical[norm_lp]:
@@ -1366,7 +1554,11 @@ def clean_and_resync_offline_tracks(cache_dir=None):
             )
         return len(canonical_tracks)
 
-    return _WORKER.submit_write(_apply_offline_sync, wait=True)
+    synced = _WORKER.submit_write(_apply_offline_sync, wait=True)
+    _activity_event("library", "offline_resync", scanned=len(scanned_tracks),
+                    kept=len(canonical_tracks), removed=len(delete_vids),
+                    synced=synced)
+    return synced
 
 # ---- Content-quality gate: keep tutorials/AI songs out of every track read ----
 def _apply_content_quality_filter(fn):

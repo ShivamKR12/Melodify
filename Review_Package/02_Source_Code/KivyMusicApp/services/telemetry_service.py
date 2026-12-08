@@ -109,9 +109,19 @@ def read_process_rss_mb() -> Optional[float]:
 
             pmc = PROCESS_MEMORY_COUNTERS()
             pmc.cb = ctypes.sizeof(pmc)
-            handle = ctypes.windll.kernel32.GetCurrentProcess()
-            if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
-                return float(pmc.WorkingSetSize) / (1024.0 * 1024.0)
+            kernel32 = ctypes.windll.kernel32
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            handle = kernel32.GetCurrentProcess()
+            for fn in (
+                getattr(ctypes.windll.psapi, "GetProcessMemoryInfo", None),
+                getattr(kernel32, "K32GetProcessMemoryInfo", None),
+            ):
+                if fn is None:
+                    continue
+                fn.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), wintypes.DWORD]
+                fn.restype = wintypes.BOOL
+                if fn(handle, ctypes.byref(pmc), pmc.cb):
+                    return float(pmc.WorkingSetSize) / (1024.0 * 1024.0)
         except Exception:
             pass
     return None

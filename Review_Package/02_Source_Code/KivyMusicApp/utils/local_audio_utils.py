@@ -3,7 +3,10 @@ import re
 import glob
 import struct
 import hashlib
+from services.logger import get_logger
 from utils.media_utils import get_cache_dir
+
+logger = get_logger("LocalAudio")
 
 SINGER_KEYWORDS = [
     'singh', 'kaur', 'khan', 'ali', 'sharma', 'verma', 'gill', 'sethi', 'nautiyal',
@@ -668,6 +671,56 @@ def extract_local_audio_metadata(file_path: str, cache_dir: str = None) -> dict:
         "is_downloaded": True
     }
 
+_EXCLUDED_AUDIO_PATH_FRAGMENTS = (
+    "/android/media/",
+    "/android/data/",
+    "/android/obb/",
+    "/whatsapp/",
+    "/whatsapp audio/",
+    "/whatsapp voice notes/",
+    "/telegram/",
+    "/ringtones/",
+    "/notifications/",
+    "/alarms/",
+    "/callrecordings/",
+    "/call recordings/",
+    "/voice notes/",
+    "/voice recorder/",
+    "/sound_recorder/",
+    "/miui/sound_recorder/",
+    "/recordings/",
+)
+_MESSENGER_VOICE_NOTE_RE = re.compile(r"^(?:aud|ptt)-\d{8}-wa\d+$", re.IGNORECASE)
+_SFX_EXTENSIONS = {".wav", ".ogg", ".opus"}
+
+
+def is_excluded_local_audio(
+    local_path: str,
+    duration_sec=None,
+    title: str = None,
+) -> bool:
+    """Return True for Android app/game SFX, messenger voice notes, and system alerts."""
+    lp = str(local_path or "").strip()
+    if lp:
+        norm = lp.replace("\\", "/").lower()
+        if any(frag in norm for frag in _EXCLUDED_AUDIO_PATH_FRAGMENTS):
+            return True
+        stem = os.path.splitext(os.path.basename(lp))[0].strip()
+        if stem and _MESSENGER_VOICE_NOTE_RE.match(stem):
+            return True
+        ext = os.path.splitext(lp)[1].lower()
+        if ext in _SFX_EXTENSIONS and duration_sec is not None:
+            try:
+                dur_val = float(duration_sec)
+            except (TypeError, ValueError):
+                dur_val = 0.0
+            if 0 < dur_val < 10.0:
+                return True
+    if title and _MESSENGER_VOICE_NOTE_RE.match(str(title).strip()):
+        return True
+    return False
+
+
 def get_standard_offline_music_dirs() -> list:
     """Returns candidate music directories across Windows, Android, and Linux."""
     dirs = []
@@ -693,7 +746,7 @@ def get_standard_offline_music_dirs() -> list:
     _add(get_cache_dir())
 
     # 3. Standard Android storage directories
-    sub_media_dirs = ["Music", "Download", "Downloads", "Podcasts", "Audiobooks", "Recordings"]
+    sub_media_dirs = ["Music", "Download", "Downloads", "Podcasts", "Audiobooks"]
     android_base_candidates = [
         "/storage/emulated/0",
         "/sdcard",
@@ -721,6 +774,149 @@ def get_standard_offline_music_dirs() -> list:
             pass
 
     return dirs
+
+def _infer_audio_extension(mime_type: str = "", content_uri: str = "") -> str:
+    """Infer safe audio extension from Android ContentResolver MIME type or URI."""
+    mt = str(mime_type or "").lower()
+    if "mpeg" in mt or "mp3" in mt:
+        return ".mp3"
+    if "mp4" in mt or "m4a" in mt or "aac" in mt:
+        return ".m4a"
+    if "ogg" in mt or "opus" in mt:
+        return ".ogg"
+    if "flac" in mt:
+        return ".flac"
+    if "wav" in mt:
+        return ".wav"
+    lower_uri = str(content_uri or "").lower()
+    for ext in (".mp3", ".m4a", ".wav", ".ogg", ".flac", ".opus", ".aac"):
+        if lower_uri.endswith(ext):
+            return ext
+    return ".m4a"
+
+
+def _has_valid_audio_magic(path: str) -> bool:
+    """Lightweight container header validation (>= 1KB and not HTML/XML)."""
+    try:
+        if not path or not os.path.exists(path) or os.path.getsize(path) < 1024:
+            return False
+        with open(path, "rb") as fh:
+            head = fh.read(32)
+        stripped = head.lstrip().lower()
+        if stripped.startswith((b"<html", b"<!doc", b"<?xml", b"{")):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def resolve_android_content_uri_to_file(
+    content_uri: str,
+    cache_dir: str = None,
+    resolver=None,
+) -> str:
+    """
+    Materialize an Android Scoped Storage ``content://`` URI into a readable local
+    cached audio file using ``ContentResolver.openInputStream``.
+    Accepts optional injectable ``resolver`` for deterministic unit tests.
+    """
+    uri_str = str(content_uri or "").strip()
+    if not uri_str.startswith("content://"):
+        raise ValueError(f"Expected content:// URI, got: {uri_str!r}")
+
+    cache_root = cache_dir or get_cache_dir()
+    os.makedirs(cache_root, exist_ok=True)
+    digest = hashlib.sha1(uri_str.encode("utf-8")).hexdigest()[:16]
+    prefix = f"ms_{digest}"
+
+    for existing in glob.glob(os.path.join(cache_root, f"{prefix}.*")):
+        if existing.endswith(".part"):
+            continue
+        if _has_valid_audio_magic(existing):
+            return existing
+
+    uri_obj = uri_str
+    if resolver is None:
+        from kivy.utils import platform as _plat
+        if _plat != "android":
+            raise FileNotFoundError(f"Cannot resolve Android content URI on {_plat}: {uri_str}")
+        from jnius import autoclass
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        activity = PythonActivity.mActivity
+        if not activity:
+            raise RuntimeError("Android PythonActivity unavailable for ContentResolver")
+        resolver = activity.getContentResolver()
+        Uri = autoclass("android.net.Uri")
+        uri_obj = Uri.parse(uri_str)
+
+    mime_type = ""
+    try:
+        if hasattr(resolver, "getType"):
+            mime_type = str(resolver.getType(uri_obj) or "")
+    except Exception:
+        mime_type = ""
+
+    ext = _infer_audio_extension(mime_type, uri_str)
+    final_path = os.path.join(cache_root, f"{prefix}{ext}")
+    part_path = f"{final_path}.part"
+
+    stream = resolver.openInputStream(uri_obj)
+    if stream is None:
+        raise FileNotFoundError(f"ContentResolver returned null stream for {uri_str}")
+
+    total = 0
+    try:
+        with open(part_path, "wb") as out_fh:
+            while True:
+                # Support both Python mock streams (stream.read(n) -> bytes) and pyjnius InputStream (read(bytearray) -> int)
+                try:
+                    buf = bytearray(65536)
+                    n = stream.read(buf)
+                except TypeError:
+                    n = None
+                    data = stream.read(65536)
+                else:
+                    if isinstance(n, (bytes, bytearray)):
+                        data = bytes(n)
+                        n = len(data)
+                    elif isinstance(n, int):
+                        if n <= 0:
+                            break
+                        data = bytes(buf[:n])
+                    else:
+                        data = b""
+
+                if not data:
+                    break
+                out_fh.write(data)
+                total += len(data)
+                if n is not None and n == -1:
+                    break
+    except Exception:
+        try:
+            if os.path.exists(part_path):
+                os.remove(part_path)
+        except Exception:
+            pass
+        raise
+    finally:
+        try:
+            if hasattr(stream, "close"):
+                stream.close()
+        except Exception:
+            pass
+
+    if not _has_valid_audio_magic(part_path):
+        try:
+            if os.path.exists(part_path):
+                os.remove(part_path)
+        except Exception:
+            pass
+        raise ValueError(f"Content URI produced invalid or empty audio ({total} bytes): {uri_str}")
+
+    os.replace(part_path, final_path)
+    return final_path
+
 
 def query_android_mediastore_audio(cache_dir: str = None, limit: int = None, resolver=None) -> list:
     """
@@ -766,22 +962,31 @@ def query_android_mediastore_audio(cache_dir: str = None, limit: int = None, res
 
         while cursor.moveToNext():
             path_val = str(cursor.getString(idx_data) or "").strip() if idx_data >= 0 else ""
-            norm_p = os.path.normcase(os.path.realpath(path_val)) if path_val else ""
-            if norm_p and norm_p in seen_paths:
-                continue
-            if path_val and not os.path.exists(path_val):
-                # In strict Scoped Storage where legacy _data is unreachable, build content URI safely
-                ms_id = cursor.getLong(idx_id) if idx_id >= 0 else 0
-                path_val = path_val or f"content://media/external/audio/media/{ms_id}"
-            if norm_p:
-                seen_paths.add(norm_p)
-
             ms_id = str(cursor.getLong(idx_id) if idx_id >= 0 else len(results))
             title = str(cursor.getString(idx_title) or "").strip() if idx_title >= 0 else ""
             artist = str(cursor.getString(idx_artist) or "").strip() if idx_artist >= 0 else ""
             album = str(cursor.getString(idx_album) or "").strip() if idx_album >= 0 else ""
             dur_ms = int(cursor.getLong(idx_dur) or 0) if idx_dur >= 0 else 0
             dur_sec = max(0, dur_ms // 1000) if dur_ms > 0 else 0
+
+            if is_excluded_local_audio(path_val, duration_sec=(dur_sec if dur_sec > 0 else None), title=title):
+                continue
+
+            if path_val and not os.path.exists(path_val):
+                # In strict Scoped Storage where legacy _data is unreachable, build content URI cleanly
+                path_val = f"content://media/external/audio/media/{ms_id}"
+            elif not path_val:
+                path_val = f"content://media/external/audio/media/{ms_id}"
+
+            norm_p = (
+                os.path.normcase(os.path.realpath(path_val))
+                if (path_val and not path_val.startswith("content://"))
+                else path_val
+            )
+            if norm_p and norm_p in seen_paths:
+                continue
+            if norm_p:
+                seen_paths.add(norm_p)
 
             if path_val and os.path.exists(path_val):
                 meta = extract_local_audio_metadata(path_val, cache_dir=cache_dir)
@@ -894,9 +1099,14 @@ def scan_device_offline_songs(
                     if not sd.startswith('.') and sd.lower() not in prune_dirs
                 ]
 
-                # Skip protected Android system directories
+                # Skip protected Android system & app-media directories
                 norm_root = root.replace('\\', '/').lower()
-                if '/android/data' in norm_root or '/android/obb' in norm_root:
+                if (
+                    '/android/data' in norm_root
+                    or '/android/obb' in norm_root
+                    or '/android/media' in norm_root
+                    or '/whatsapp' in norm_root
+                ):
                     subdirs.clear()
                     continue
 
@@ -906,11 +1116,19 @@ def scan_device_offline_songs(
                     ext = os.path.splitext(f)[1].lower()
                     if ext in audio_extensions:
                         abs_p = os.path.realpath(os.path.abspath(os.path.join(root, f)))
+                        if is_excluded_local_audio(abs_p):
+                            continue
                         norm_p = os.path.normcase(abs_p)
                         if norm_p not in seen_paths:
                             seen_paths.add(norm_p)
                             try:
                                 meta = extract_local_audio_metadata(abs_p, cache_dir=cache_dir)
+                                if is_excluded_local_audio(
+                                    abs_p,
+                                    duration_sec=meta.get("duration"),
+                                    title=meta.get("title"),
+                                ):
+                                    continue
                                 tracks.append(meta)
                                 if limit and len(tracks) >= limit:
                                     return tracks

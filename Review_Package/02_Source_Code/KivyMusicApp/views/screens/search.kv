@@ -4,15 +4,11 @@
     MDBoxLayout:
         orientation: "vertical"
 
-        # Floating rounded search bar (SimpMusic SearchBar: back arrow + pill field + clear + Spotify import)
+        # Floating rounded search bar (SimpMusic SearchBar: pill field + clear + filters)
         MDBoxLayout:
             adaptive_height: True
             padding: ["12dp", "12dp", "8dp", "8dp"]
             spacing: "4dp"
-            MDIconButton:
-                icon: "arrow-left"
-                pos_hint: {"center_y": .5}
-                on_release: app.go_back()
             MDCard:
                 id: search_bar_card
                 style: "filled"
@@ -42,70 +38,29 @@
                         line_color_focus: 0, 0, 0, 0
                         on_text_validate: app.perform_search(self.text)
                         on_text: app.on_search_text_change(self.text)
+                        on_focus: app.on_search_focus_change(self.focus)
                         MDTextFieldHintText:
                             text: app.search_placeholder
                         MDTextFieldLeadingIcon:
                             icon: "magnify"
-                    MDIconButton:
+                    HiddenCollapseIconButton:
                         id: search_clear_btn
                         icon: "close"
                         size_hint: None, None
-                        size: "40dp", "40dp"
                         pos_hint: {"center_y": .5}
                         opacity: 1 if search_input.text else 0
                         disabled: not bool(search_input.text)
                         on_release: app.clear_search_input()
             MDIconButton:
-                icon: "spotify"
+                id: search_filter_btn
+                icon: "tune-variant"
+                theme_icon_color: "Custom"
+                icon_color: app.theme_cls.primaryColor if (app.active_search_provider != "all" or app.show_ai_songs) else app.theme_cls.onSurfaceVariantColor
                 pos_hint: {"center_y": .5}
-                on_release: app.show_import_spotify_dialog()
+                on_release: app.show_search_filter_dialog()
 
-        # Multi-Source Provider Filter Chips (active state rides on app.active_search_provider)
-        DirectionalHorizontalScrollView:
-            size_hint_y: None
-            height: "48dp"
-            do_scroll_y: False
-            do_scroll_x: True
-            bar_width: "2dp"
-            MDBoxLayout:
-                id: search_provider_box
-                adaptive_size: True
-                height: "48dp"
-                padding: ["8dp", "8dp", "8dp", "8dp"]
-                spacing: "8dp"
-                MDChip:
-                    id: chip_src_all
-                    type: "filter"
-                    theme_bg_color: "Custom"
-                    active: app.active_search_provider == "all"
-                    md_bg_color: app.theme_cls.primaryColor if chip_src_all.active else app.theme_cls.surfaceContainerHighestColor
-                    on_release: app.set_search_provider("all")
-                    MDChipText:
-                        theme_text_color: "Custom"
-                        text: "All Sources"
-                        text_color: app.theme_cls.onPrimaryColor if chip_src_all.active else app.theme_cls.onSurfaceColor
-                MDChip:
-                    id: chip_src_jiosaavn
-                    type: "filter"
-                    theme_bg_color: "Custom"
-                    active: app.active_search_provider == "jiosaavn"
-                    md_bg_color: app.theme_cls.primaryColor if chip_src_jiosaavn.active else app.theme_cls.surfaceContainerHighestColor
-                    on_release: app.set_search_provider("jiosaavn")
-                    MDChipText:
-                        theme_text_color: "Custom"
-                        text: "JioSaavn"
-                        text_color: app.theme_cls.onPrimaryColor if chip_src_jiosaavn.active else app.theme_cls.onSurfaceColor
-                MDChip:
-                    id: chip_src_youtube
-                    type: "filter"
-                    theme_bg_color: "Custom"
-                    active: app.active_search_provider == "youtube"
-                    md_bg_color: app.theme_cls.primaryColor if chip_src_youtube.active else app.theme_cls.surfaceContainerHighestColor
-                    on_release: app.set_search_provider("youtube")
-                    MDChipText:
-                        theme_text_color: "Custom"
-                        text: "YouTube"
-                        text_color: app.theme_cls.onPrimaryColor if chip_src_youtube.active else app.theme_cls.onSurfaceColor
+        # Source choice now lives in the Search Filter dialog (fewer frozen FBOs
+        # and one consistent entry point for source + AI-content filters).
         # Content switches in place between the browsing state, suggestions state, and results state
         MDScrollView:
             id: search_scroll
@@ -151,27 +106,30 @@
                                     halign: "left"
                                     adaptive_height: True
                                 MDLabel:
-                                    text: "Search YouTube and JioSaavn • Spotify links/import supported"
+                                    text: "Search YouTube and JioSaavn"
                                     font_style: "Body"
                                     role: "medium"
                                     text_color: app.theme_cls.onSurfaceVariantColor
                                     halign: "left"
                                     adaptive_height: True
 
-                            # Recent searches (SimpMusic search history rows)
+                            # Recent searches (shown only while the Search bar is focused)
                             MDBoxLayout:
                                 id: history_header_box
-                                adaptive_height: True
-                                opacity: 1 if search_history_list.data else 0
-                                height: self.minimum_height if search_history_list.data else 0
+                                size_hint_y: None
+                                opacity: 1 if (app.search_history_visible and search_history_list.data) else 0
+                                height: dp(40) if (app.search_history_visible and search_history_list.data) else 0
+                                disabled: not (app.search_history_visible and bool(search_history_list.data))
                                 MDLabel:
                                     text: "Recent searches"
                                     font_style: "Title"
                                     role: "medium"
                                     bold: True
                                     adaptive_height: True
+                                    pos_hint: {"center_y": .5}
                                 MDButton:
                                     style: "text"
+                                    pos_hint: {"center_y": .5}
                                     on_release: app.clear_search_history()
                                     MDButtonText:
                                         text: "Clear all"
@@ -181,7 +139,9 @@
                                 viewclass: "SearchHistoryItem"
                                 data: []
                                 size_hint_y: None
-                                height: (dp(56) + dp(8)) * len(self.data)
+                                opacity: 1 if (app.search_history_visible and self.data) else 0
+                                height: (dp(56) + dp(8)) * len(self.data) if (app.search_history_visible and self.data) else 0
+                                disabled: not (app.search_history_visible and bool(self.data))
                                 RecycleBoxLayout:
                                     default_size: None, dp(56)
                                     default_size_hint: 1, None
@@ -211,7 +171,7 @@
                                     md_bg_color: app.theme_cls.primaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Trending Hits"; app.perform_search("Trending Hits")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -237,7 +197,7 @@
                                     md_bg_color: app.theme_cls.secondaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Bollywood"; app.perform_search("Bollywood")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -263,7 +223,7 @@
                                     md_bg_color: app.theme_cls.tertiaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Punjabi"; app.perform_search("Punjabi")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -289,7 +249,7 @@
                                     md_bg_color: app.theme_cls.surfaceContainerHighestColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Pop"; app.perform_search("Pop")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -315,7 +275,7 @@
                                     md_bg_color: app.theme_cls.primaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Hip-Hop"; app.perform_search("Hip-Hop")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -341,7 +301,7 @@
                                     md_bg_color: app.theme_cls.secondaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Chill"; app.perform_search("Chill")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -367,7 +327,7 @@
                                     md_bg_color: app.theme_cls.tertiaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Workout"; app.perform_search("Workout")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -393,7 +353,7 @@
                                     md_bg_color: app.theme_cls.surfaceContainerHighestColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Focus"; app.perform_search("Focus")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -419,7 +379,7 @@
                                     md_bg_color: app.theme_cls.primaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Rock"; app.perform_search("Rock")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -445,7 +405,7 @@
                                     md_bg_color: app.theme_cls.secondaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Romance"; app.perform_search("Romance")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -471,7 +431,7 @@
                                     md_bg_color: app.theme_cls.tertiaryContainerColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Devotional"; app.perform_search("Devotional")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -497,7 +457,7 @@
                                     md_bg_color: app.theme_cls.surfaceContainerHighestColor
                                     size_hint: 1, None
                                     height: "56dp"
-                                    ripple_behavior: True
+                                    ripple_behavior: False
                                     on_release: search_input.text = "Podcasts"; app.perform_search("Podcasts")
                                     MDBoxLayout:
                                         padding: ["12dp", "0dp", "12dp", "0dp"]
@@ -596,13 +556,6 @@
                                 MDBoxLayout:
                                     orientation: "horizontal"
                                     spacing: "12dp"
-                                    YouTubeLoadingCircle:
-                                        size_hint: None, None
-                                        size: dp(26), dp(26)
-                                        pos_hint: {"center_y": .5}
-                                        active: bool(app.search_loading)
-                                        color: app.theme_cls.primaryColor
-                                        line_width: dp(2.8)
                                     MDLabel:
                                         text: "Searching YouTube & JioSaavn..."
                                         font_style: "Body"
@@ -634,10 +587,10 @@
                                 viewclass: "TrackListItem"
                                 data: []
                                 size_hint_y: None
-                                height: (dp(64) + dp(8)) * len(self.data)
+                                height: (dp(72) + dp(8)) * len(self.data)
                                 opacity: 1 if self.data else 0
                                 RecycleBoxLayout:
-                                    default_size: None, dp(64)
+                                    default_size: None, dp(72)
                                     default_size_hint: 1, None
                                     size_hint_y: None
                                     height: self.minimum_height

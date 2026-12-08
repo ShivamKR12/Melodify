@@ -60,28 +60,31 @@ def run_test(on_complete=None):
         results["controller_buffering_valid"] = True
         print("  [PASS] PlayerController buffer tracking and duration math are exact.")
 
-        # 4. Player Screen Central Buffering Badge & FAB Spinner
+        # 4. Player Screen Artwork Shimmer & Play FAB Spinner
         app.switch_screen("player")
         player_screen = sm.get_screen("player")
-        assert "player_buffering_badge" in player_screen.ids, "player_buffering_badge ID missing from PlayerScreen"
-        badge = player_screen.ids.player_buffering_badge
+        assert "artwork_loading_shimmer" in player_screen.ids, "artwork_loading_shimmer ID missing from PlayerScreen"
+        art_shimmer = player_screen.ids.artwork_loading_shimmer
         assert "player_play_fab" in player_screen.ids, "player_play_fab ID missing from PlayerScreen"
         fab = player_screen.ids.player_play_fab
 
+        # Artwork shimmer toggles strictly on artwork_loading (never is_loading spinner over artwork)
+        app.artwork_loading = False
+        assert art_shimmer.opacity == 0 and art_shimmer.disabled is True and art_shimmer.width == 0
+        app.artwork_loading = True
+        assert art_shimmer.opacity == 1 and art_shimmer.disabled is False and art_shimmer.width > 0
+        app.artwork_loading = False
+
         # When loading is False
         pc.is_loading = False
-        assert badge.opacity == 0, "Buffering badge must be hidden when not loading"
-        assert badge.disabled is True, "Buffering badge must be disabled when not loading (touch-stealing invariant)"
-        assert fab.opacity == 1, "Play FAB must be visible when not loading"
+        assert fab.opacity == 1 and fab.disabled is False, "Play FAB must be visible when not loading"
 
-        # When loading is True (buffering)
+        # When loading is True (buffering) -> only Play FAB swaps to YouTubeLoadingCircle
         pc.is_loading = True
-        assert badge.opacity == 1, "Buffering badge must be visible when is_loading is True"
-        assert badge.disabled is False, "Buffering badge must be active when is_loading is True"
-        assert fab.opacity == 0, "Play FAB must hide during buffering to reveal rotating circle"
+        assert fab.opacity == 0 and fab.disabled is True, "Play FAB must hide during buffering to reveal rotating circle"
         pc.is_loading = False
         results["player_screen_buffering_ui_valid"] = True
-        print("  [PASS] PlayerScreen central buffering badge and play FAB transition reactively.")
+        print("  [PASS] PlayerScreen play FAB morphs to rotating circle and artwork uses shimmer cleanly.")
 
         # 5. Mini Player Buffering Spinner
         assert "mini_play_btn" in app.root.ids, "mini_play_btn ID missing from app.root.ids"

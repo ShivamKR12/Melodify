@@ -55,7 +55,7 @@ class SponsorBlockService:
                 req = urllib.request.Request(
                     full_url,
                     headers={
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KivyMusicApp/2.0"
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Melodify/2.0"
                     }
                 )
                 with urllib.request.urlopen(req, timeout=4, context=ctx) as resp:
@@ -90,7 +90,7 @@ class SponsorBlockService:
         with self._lock:
             segments = self._cache.get(video_id, [])
 
-        for start, end, cat in segments:
+        for start, end, _cat in segments:
             # If current position is inside segment (with a small 0.2s tolerance)
             if start <= current_pos < (end - 0.5):
                 return end

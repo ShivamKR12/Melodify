@@ -15,28 +15,21 @@ os.environ["KIVY_LOG_MODE"] = "PYTHON"
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 os.chdir(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from models.track_model import TrackModel
-from controllers.player_controller import PlayerController
-from models.track_model import PlaylistModel
+from models.track_model import TrackModel, PlaylistModel
+from controllers.player_controller import PlayerController, format_duration
 
 def run_test(on_complete=None):
     results = {}
     print("\n[TEST] Starting Player Queue & Audio Precision Validation...")
 
-    # 1. Test Duration Formatting Precision
-    def format_time(seconds):
-        sec = max(0, int(seconds or 0))
-        m, s = divmod(sec, 60)
-        return f"{m:02d}:{s:02d}"
+    # 1. Test real production Duration Formatting Precision
+    assert format_duration(178) == "02:58", f"Duration 178s formatted incorrectly: {format_duration(178)}"
+    assert format_duration(300) == "05:00", f"Duration 300s formatted incorrectly: {format_duration(300)}"
+    assert format_duration(45) == "00:45", f"Duration 45s formatted incorrectly: {format_duration(45)}"
+    assert format_duration(3665) == "61:05", f"Duration 3665s formatted incorrectly: {format_duration(3665)}"
+    assert format_duration(-12) == "00:00", f"Negative duration formatted incorrectly: {format_duration(-12)}"
 
-    assert format_time(178) == "02:58", f"Duration 178s formatted incorrectly: {format_time(178)}"
-    assert format_time(300) == "05:00", f"Duration 300s formatted incorrectly: {format_time(300)}"
-    assert format_time(45) == "00:45", f"Duration 45s formatted incorrectly: {format_time(45)}"
-    assert format_time(3665) == "61:05", f"Duration 3665s formatted incorrectly: {format_time(3665)}"
-    results["duration_formatting_accurate"] = True
-    print("  [PASS] Duration calculations and mm:ss formatting are mathematically exact.")
-
-    # 2. Test Player Controller Queue Synchronization
+    # Verify PlayerController binds formatted_duration and formatted_current_time via production methods
     playlist_model = PlaylistModel()
     controller = PlayerController(playlist_model=playlist_model)
 
@@ -46,8 +39,12 @@ def run_test(on_complete=None):
         TrackModel(video_id="off_3", title="Offline Track 3", artist="Local Artist", url="", duration=190, local_path="dummy3.mp3"),
     ]
 
-    # Set custom offline queue
     controller.set_custom_queue(tracks, start_track=tracks[0])
+    assert controller.formatted_duration == "02:58", f"Expected 02:58 on controller, got {controller.formatted_duration}"
+    controller._on_audio_time_update(65.0, 178.0)
+    assert controller.formatted_current_time == "01:05", f"Expected 01:05 after progress update, got {controller.formatted_current_time}"
+    results["duration_formatting_accurate"] = True
+    print("  [PASS] Production format_duration and PlayerController time formatting are exact.")
 
     assert len(controller.queue) == 3, f"Expected queue length 3, got {len(controller.queue)}"
     assert controller.active_track == tracks[0], "Active track was not set to start_track"

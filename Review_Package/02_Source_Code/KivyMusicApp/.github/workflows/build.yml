@@ -1,0 +1,178 @@
+name: Build APK
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Create or update a GitHub Release with the built APK'
+        required: false
+        default: true
+        type: boolean
+      release_tag:
+        description: 'Release tag override (defaults to v<version> from buildozer.spec)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buildozer-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CCACHE_DIR: /home/runner/.cache/ccache
+
+jobs:
+  build-android:
+    name: Build for Android
+    runs-on: ubuntu-22.04
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+
+    - name: Get Date & Toolchain Hash
+      id: meta
+      run: |
+        echo "date=$(date -u '+%Y%m%d')" >> "$GITHUB_OUTPUT"
+        python - <<'PY' >> "$GITHUB_OUTPUT"
+        import glob, hashlib, os, re
+
+        version = ""
+        h = hashlib.sha256()
+        with open('buildozer.spec', 'r', encoding='utf-8') as fh:
+            for line in fh:
+                m = re.match(r'^\s*version\s*=\s*([^\s#]+)', line)
+                if m and not version:
+                    version = m.group(1).strip()
+                    continue
+                h.update(line.encode('utf-8'))
+        for path in sorted(glob.glob('recipes/**/*', recursive=True)):
+            if os.path.isfile(path):
+                h.update(path.encode('utf-8'))
+                with open(path, 'rb') as rf:
+                    h.update(rf.read())
+
+        event = os.environ.get('GITHUB_EVENT_NAME', '')
+        ref = os.environ.get('GITHUB_REF', '')
+        ref_name = os.environ.get('GITHUB_REF_NAME', '')
+        publish_input = os.environ.get('INPUT_PUBLISH_RELEASE', 'false').lower() == 'true'
+        tag_input = os.environ.get('INPUT_RELEASE_TAG', '').strip()
+
+        if ref.startswith('refs/tags/'):
+            release_tag = ref_name
+            should_release = True
+        elif event == 'workflow_dispatch' and publish_input:
+            release_tag = tag_input or (f"v{version}" if version else "")
+            if release_tag and not release_tag.startswith('v'):
+                release_tag = f"v{release_tag}"
+            should_release = bool(release_tag)
+        else:
+            release_tag = ''
+            should_release = False
+
+        print(f"hash={h.hexdigest()[:16]}")
+        print(f"app_version={version}")
+        print(f"release_tag={release_tag}")
+        print(f"should_release={'true' if should_release else 'false'}")
+        PY
+      env:
+        INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+      shell: bash
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Set up Java JDK 17
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Install System Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          git zip unzip autoconf libtool pkg-config zlib1g-dev \
+          libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev \
+          build-essential ccache automake ninja-build
+        mkdir -p "$CCACHE_DIR"
+        ccache --set-config=max_size=2G
+        ccache --zero-stats || true
+
+    - name: Install Buildozer, Cython & pin Pip
+      run: |
+        python -m pip install --upgrade "pip<25.0" setuptools wheel
+        python -m pip install "cython<3.0" buildozer==1.5.0
+
+    - name: Verify buildozer.spec, Paths and Recipes
+      run: |
+        ls -la buildozer.spec main.py service/main.py android_src android_res/drawable
+        cat buildozer.spec
+        ls -la recipes/kivymd recipes/materialshapes recipes/materialyoucolor
+
+    # Global SDK/NDK: date-busted daily + version-independent toolchain hash.
+    # Local .buildozer: per-run key with prefix restore-keys so compiled dist/recipes reuse across version bumps.
+    - name: Cache Buildozer Global (SDK / NDK / platform-tools)
+      uses: actions/cache@v4
+      with:
+        path: ~/.buildozer
+        key: buildozer-global-${{ runner.os }}-${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.hash }}
+        restore-keys: |
+          buildozer-global-${{ runner.os }}-
+
+    - name: Cache Buildozer Local (dist / build temp)
+      uses: actions/cache@v4
+      with:
+        path: .buildozer
+        key: ${{ runner.os }}-buildozer-${{ github.run_id }}-${{ steps.meta.outputs.hash }}
+        restore-keys: |
+          ${{ runner.os }}-buildozer-
+
+    - name: Cache Compiler Objects (ccache)
+      uses: actions/cache@v4
+      with:
+        path: /home/runner/.cache/ccache
+        key: ${{ runner.os }}-ccache-v1
+        restore-keys: |
+          ${{ runner.os }}-ccache-
+
+    - name: Build with Buildozer (timed)
+      env:
+        USE_CCACHE: '1'
+        CCACHE_MAXSIZE: 2G
+        MAKEFLAGS: -j4
+      run: |
+        ccache --show-stats || true
+        time yes | buildozer -v android debug
+        ccache --show-stats || true
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Melodify-APK
+        path: bin/*.apk
+
+    - name: Create GitHub Release
+      if: steps.meta.outputs.should_release == 'true'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ steps.meta.outputs.release_tag }}
+        target_commitish: ${{ github.sha }}
+        name: "Melodify ${{ steps.meta.outputs.release_tag }}"
+        files: bin/*.apk
+        generate_release_notes: true
+        overwrite_files: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -126,7 +126,7 @@ class AppState:
 
         saved_telemetry = get_setting("telemetry_enabled", "True")
         app.telemetry_enabled = str(saved_telemetry).lower() in ("true", "1")
-        saved_http = get_setting("telemetry_http_enabled", "True")
+        saved_http = get_setting("telemetry_http_enabled", "False")
         app.telemetry_http_enabled = str(saved_http).lower() in ("true", "1")
         try:
             app.telemetry_port = int(get_setting("telemetry_port", "8765"))

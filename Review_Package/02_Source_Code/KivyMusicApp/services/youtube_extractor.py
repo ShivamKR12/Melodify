@@ -25,11 +25,13 @@ import re
 import threading
 import time
 import urllib.parse
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from services.logger import get_logger
 from services.telemetry_service import get_telemetry
+from services.activity_telemetry import log_event
 
 logger = get_logger("YouTubeExtractor")
 
@@ -42,6 +44,7 @@ _SECRET_KV_RE = re.compile(
     r"(?i)(po_token|potoken|token|sig|lsig|signature|s|api_key|key|cookie|authorization)=([^&\s'\",;]+)"
 )
 _B64_POT_RE = re.compile(r"(?i)((?:web|mweb|android|ios|tv)[^\s+]*\.(?:gvs|player|subs)\+)([^\s'\",;]+)")
+_AUTH_HEADER_RE = re.compile(r"(?i)\b(bearer|basic|token)\s+[A-Za-z0-9\-._~+/]+=*")
 
 
 def redact_sensitive_text(text: Any) -> str:
@@ -52,6 +55,7 @@ def redact_sensitive_text(text: Any) -> str:
     s = _URL_QUERY_RE.sub(r"\1?<redacted>", s)
     s = _B64_POT_RE.sub(r"\1<redacted>", s)
     s = _SECRET_KV_RE.sub(r"\1=<redacted>", s)
+    s = _AUTH_HEADER_RE.sub(r"\1 <redacted>", s)
     return s
 
 
@@ -274,7 +278,9 @@ def _score_audio_format(fmt: dict, prefer_mp4a: bool = False) -> Tuple[int, floa
     return (audio_only_bonus + direct_proto_bonus, codec_rank, int(abr))
 
 
-def validate_and_select_audio_format(info: Optional[dict], prefer_mp4a: bool = False) -> Optional[dict]:
+def validate_and_select_audio_format(
+    info: Optional[dict], prefer_mp4a: bool = False, max_abr_kbps: Optional[int] = None
+) -> Optional[dict]:
     """
     Validate extracted yt-dlp info_dict and pick a playable, non-DRM audio stream URL.
     Returns normalized stream descriptor dict or None when no valid audio stream exists.
@@ -305,6 +311,16 @@ def validate_and_select_audio_format(info: Optional[dict], prefer_mp4a: bool = F
     if not candidates:
         return None
 
+    # DEC-026: adaptive bitrate. Prefer formats within the requested ceiling;
+    # if none qualify, keep the full list rather than failing extraction.
+    if max_abr_kbps and max_abr_kbps > 0:
+        capped = [
+            f for f in candidates
+            if float(f.get("abr") or f.get("tbr") or 0.0) <= float(max_abr_kbps)
+        ]
+        if capped:
+            candidates = capped
+
     best = max(candidates, key=lambda f: _score_audio_format(f, prefer_mp4a=prefer_mp4a))
     stream_url = best.get("url") or ""
     if not stream_url.startswith(("http://", "https://")):
@@ -314,12 +330,14 @@ def validate_and_select_audio_format(info: Optional[dict], prefer_mp4a: bool = F
     ext = (best.get("ext") or info.get("ext") or "m4a").lower()
     abr = int(best.get("abr") or info.get("abr") or 128)
     headers = dict(best.get("http_headers") or info.get("http_headers") or {})
+    from utils.media_utils import extract_artist_from_info
+    resolved_artist = extract_artist_from_info(info, default="")
     return {
         "url": stream_url,
         "ext": ext,
         "abr": max(32, abr),
         "title": info.get("title") or "Unknown",
-        "artist": info.get("uploader") or info.get("channel") or info.get("artist") or "",
+        "artist": resolved_artist,
         "duration": int(info.get("duration") or 0),
         "thumbnail": info.get("thumbnail") or "",
         "expires_at": expires_at,
@@ -474,7 +492,7 @@ class PoTokenProviderManager:
             @register_provider
             class KivyAppHookPTP(PoTokenProvider):  # type: ignore[misc]
                 PROVIDER_VERSION = "1.0.0"
-                BUG_REPORT_LOCATION = "KivyMusicApp local hook"
+                BUG_REPORT_LOCATION = "Melodify local hook"
                 _SUPPORTED_CLIENTS = ("web", "mweb", "android", "ios", "tv", "web_safari", "android_vr")
                 _SUPPORTED_CONTEXTS = ("gvs", "player", "subs")
 
@@ -562,6 +580,7 @@ class YouTubeExtractor:
         base_backoff_sec: float = 0.45,
         max_backoff_sec: float = 3.5,
         ydl_factory: Optional[Callable[[dict], Any]] = None,
+        stream_cache_limit: int = 64,
     ):
         self.po_token_manager = po_token_manager or PoTokenProviderManager()
         self.client_tiers = client_tiers or DEFAULT_CLIENT_TIERS
@@ -570,16 +589,38 @@ class YouTubeExtractor:
         self.max_backoff_sec = float(max_backoff_sec)
         self._ydl_factory = ydl_factory
         self._cache_lock = threading.RLock()
-        self._stream_cache: Dict[str, _CachedStreamEntry] = {}
+        # DEC-026 part 2: bounded LRU. OrderedDict head = least recently used.
+        self._stream_cache_limit = max(1, int(stream_cache_limit))
+        self._stream_cache: "OrderedDict[str, _CachedStreamEntry]" = OrderedDict()
 
     def register_po_token_provider(self, fn: Optional[PoTokenCallable]) -> None:
         self.po_token_manager.register_callback(fn)
+
+    @staticmethod
+    def _cache_key(video_id: str, max_abr_kbps: Optional[int] = None) -> str:
+        """DEC-026: quality-constrained extractions get a separate cache entry."""
+        if not max_abr_kbps or max_abr_kbps <= 0:
+            return video_id
+        return f"{video_id}:abrmax{int(max_abr_kbps)}"
 
     def invalidate_cached_stream(self, video_id: str) -> None:
         if not video_id:
             return
         with self._cache_lock:
             self._stream_cache.pop(video_id, None)
+            for key in [k for k in self._stream_cache if k.startswith(video_id + ":abrmax")]:
+                self._stream_cache.pop(key, None)
+
+    def _put_stream_cache(self, key: str, data: Dict[str, Any]) -> None:
+        """Insert a stream entry as MRU and evict the least-recently-used one."""
+        with self._cache_lock:
+            self._stream_cache[key] = _CachedStreamEntry(data=dict(data))
+            self._stream_cache.move_to_end(key)
+            while len(self._stream_cache) > self._stream_cache_limit:
+                evicted_key, _ = self._stream_cache.popitem(last=False)
+                log_event("extract", "stream_cache_evicted",
+                          video_id=evicted_key, reason="lru",
+                          limit=self._stream_cache_limit)
 
     def get_cached_stream(self, video_id: str, leeway_sec: float = 90.0) -> Optional[Dict[str, Any]]:
         if not video_id:
@@ -588,6 +629,7 @@ class YouTubeExtractor:
             entry = self._stream_cache.get(video_id)
             if not entry:
                 return None
+            self._stream_cache.move_to_end(video_id)  # LRU: a hit is a use
             url = entry.data.get("url", "")
             exp = entry.data.get("expires_at", 0.0)
             if is_stream_url_expired(url, expires_at=exp, leeway_sec=leeway_sec):
@@ -650,7 +692,8 @@ class YouTubeExtractor:
             "logger": bridge,
             "socket_timeout": 12,
             "extractor_retries": 1,
-            "nocheckcertificate": True,
+            # TLS verification stays enabled. A broken CA bundle must be fixed
+            # with a proper certifi/CA configuration, never by disabling checks.
         }
         if yt_args:
             opts["extractor_args"] = {"youtube": yt_args}
@@ -687,6 +730,7 @@ class YouTubeExtractor:
         force_refresh: bool = False,
         cancel_event: Optional[threading.Event] = None,
         excluded_tiers: Optional[Iterable[str]] = None,
+        max_abr_kbps: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Execute the full YouTube stream extraction pipeline with client tiers, PO-token
@@ -702,9 +746,12 @@ class YouTubeExtractor:
         vid = self.normalize_video_id(watch_url_or_id)
         watch_url = watch_url_or_id if is_watch_url else f"https://www.youtube.com/watch?v={vid}"
 
+        cache_key = self._cache_key(vid, max_abr_kbps)
         if not force_refresh and vid and vid != "unknown":
-            cached = self.get_cached_stream(vid, leeway_sec=90.0)
+            cached = self.get_cached_stream(cache_key, leeway_sec=90.0)
             if cached:
+                log_event("extract", "stream_cache_hit", video_id=vid,
+                          tier=str(cached.get("client_tier", "")))
                 return cached
 
         t_op = time.perf_counter()
@@ -744,25 +791,26 @@ class YouTubeExtractor:
                         get_telemetry().record_provider_outcome(
                             "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0, code,
                         )
-                        raise last_err
+                        raise last_err from None
                     if retryable and attempt < self.max_retries_per_tier:
                         if not self._wait_backoff(self._compute_backoff(attempt), cancel_event):
                             get_telemetry().record_provider_outcome(
                                 "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0,
                                 ExtractionErrorCode.CANCELLED,
                             )
-                            raise YouTubeExtractionError(ExtractionErrorCode.CANCELLED, "Extraction cancelled")
+                            raise YouTubeExtractionError(ExtractionErrorCode.CANCELLED, "Extraction cancelled") from None
                         continue
                     break  # Step to next client tier
 
-                validated = validate_and_select_audio_format(info, prefer_mp4a=prefer_mp4a)
+                validated = validate_and_select_audio_format(
+                    info, prefer_mp4a=prefer_mp4a, max_abr_kbps=max_abr_kbps
+                )
                 if validated and validated.get("url"):
                     validated["video_id"] = vid
                     validated["client_tier"] = tier.name
                     validated["extractor_warnings"] = bridge.snapshot_messages()
                     if vid and vid != "unknown":
-                        with self._cache_lock:
-                            self._stream_cache[vid] = _CachedStreamEntry(data=dict(validated))
+                        self._put_stream_cache(cache_key, validated)
                     logger.info(
                         "Extracted YouTube audio [vid=%s tier=%s ext=%s abr=%s exp=%s]",
                         vid, tier.name, validated["ext"], validated["abr"],
@@ -771,6 +819,10 @@ class YouTubeExtractor:
                     get_telemetry().record_provider_outcome(
                         "youtube", "extract_stream", True, (time.perf_counter() - t_op) * 1000.0,
                     )
+                    log_event("extract", "stream_extracted", video_id=vid,
+                              tier=tier.name, ext=validated.get("ext", ""),
+                              abr=validated.get("abr", ""),
+                              elapsed_ms=round((time.perf_counter() - t_op) * 1000.0, 1))
                     return validated
 
                 # Format validation failed or info was empty -> inspect bridge messages for real reason
@@ -802,6 +854,9 @@ class YouTubeExtractor:
         get_telemetry().record_provider_outcome(
             "youtube", "extract_stream", False, (time.perf_counter() - t_op) * 1000.0, last_err.code,
         )
+        log_event("extract", "stream_extraction_failed", video_id=vid,
+                  code=str(getattr(last_err, "code", "")),
+                  elapsed_ms=round((time.perf_counter() - t_op) * 1000.0, 1))
         raise last_err
 
     def extract_metadata(
@@ -860,7 +915,7 @@ class YouTubeExtractor:
                         get_telemetry().record_provider_outcome(
                             "youtube", "extract_metadata", False, (time.perf_counter() - t_op) * 1000.0, code,
                         )
-                        raise YouTubeExtractionError(code, classify_extraction_error(err_text)[1], raw_message=err_text, retryable=False)
+                        raise YouTubeExtractionError(code, classify_extraction_error(err_text)[1], raw_message=err_text, retryable=False) from exc
                     if retryable and attempt < self.max_retries_per_tier:
                         if not self._wait_backoff(self._compute_backoff(attempt), cancel_event):
                             get_telemetry().record_provider_outcome(

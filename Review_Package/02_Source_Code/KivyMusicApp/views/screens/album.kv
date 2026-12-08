@@ -107,17 +107,11 @@
 
                 MDBoxLayout:
                     orientation: "horizontal"
-                    adaptive_height: True
+                    size_hint_y: None
                     spacing: "8dp"
                     opacity: 1 if app.album_loading else 0
                     height: "24dp" if app.album_loading else 0
-                    YouTubeLoadingCircle:
-                        size_hint: None, None
-                        size: dp(18), dp(18)
-                        pos_hint: {"center_y": .5}
-                        active: bool(app.album_loading)
-                        color: app.theme_cls.primaryColor
-                        line_width: dp(2)
+                    disabled: not app.album_loading
                     MDLabel:
                         text: "Loading tracks from YouTube..." if app.album_loading else ""
                         font_style: "Body"

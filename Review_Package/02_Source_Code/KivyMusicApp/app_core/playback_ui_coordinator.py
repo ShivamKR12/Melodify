@@ -17,15 +17,6 @@ from kivymd.uix.dialog import (
     MDDialogSupportingText,
 )
 from kivymd.uix.filemanager import MDFileManager
-from kivymd.uix.list import (
-    MDList,
-    MDListItem,
-    MDListItemHeadlineText,
-    MDListItemLeadingAvatar,
-    MDListItemSupportingText,
-    MDListItemTrailingIcon,
-)
-from kivymd.uix.scrollview import MDScrollView
 
 from app_core.service_container import resolve_symbol
 from models.track_model import TrackModel
@@ -40,9 +31,17 @@ class PlaybackUICoordinator:
     def __init__(self, app: Any):
         self.app = app
 
+    def _get_initialized_listen_together(self) -> Any:
+        app = self.app
+        if isinstance(getattr(type(app), "listen_together_service", None), property):
+            svc_box = getattr(app, "services", None)
+            return getattr(svc_box, "_listen_together_service", None) if svc_box is not None else None
+        return getattr(app, "listen_together_service", None)
+
     def on_player_playing_change(self, instance, is_playing: bool) -> None:
         app = self.app
-        if hasattr(app, "listen_together_service") and app.listen_together_service.is_host and app.listen_together_service.is_connected:
+        lts = self._get_initialized_listen_together()
+        if lts and lts.is_host and lts.is_connected:
             app.broadcast_listen_together_state()
 
     def on_active_track_change(self, instance, track) -> None:
@@ -67,7 +66,8 @@ class PlaybackUICoordinator:
             )
         ):
             app.reload_lyrics_for_active_track()
-        if hasattr(app, "listen_together_service") and app.listen_together_service.is_host and app.listen_together_service.is_connected:
+        lts = self._get_initialized_listen_together()
+        if lts and lts.is_host and lts.is_connected:
             app.broadcast_listen_together_state()
 
     def ensure_player_carousel(self, force_refresh: bool = False) -> None:
@@ -130,7 +130,11 @@ class PlaybackUICoordinator:
             return
 
         active_art = track.album_art if (track and getattr(track, "album_art", None)) else "album_art.png"
-        app._carousel_active_card._fit_img.source = active_art
+        # Show rounded shimmer on the Now Playing artwork until local image resolves (remote URL or pending download)
+        app.artwork_loading = bool(
+            track and (not active_art or str(active_art).startswith(("http://", "https://")))
+        )
+        app._carousel_active_card._fit_img.source = active_art or "album_art.png"
 
         queue = (
             app.player_controller.queue
@@ -166,7 +170,7 @@ class PlaybackUICoordinator:
         if index is None or getattr(app, "_updating_carousel", False):
             return
         if index == 0:
-            app.player_controller.previous_track()
+            app.player_controller.prev_track()
         elif index == 2:
             app.player_controller.next_track()
 
@@ -179,25 +183,39 @@ class PlaybackUICoordinator:
         app_logger.info("Mini player dismissed via swipe down gesture.")
 
     def play_selected_track(self, track) -> None:
+        """Optimistic path (T9): make the player visible in the same frame as the tap.
+        Model/queue/engine work is deferred to the next Kivy frame so it cannot block
+        touch-to-paint feedback."""
         app = self.app
         app.mini_player_dismissed = False
         app.mini_player_visible = True
-        app.ensure_player_carousel()
-        if track not in app.playlist_model.tracks:
-            app.playlist_model.add_track(track)
-        matched_queue_track = None
-        if hasattr(app, "active_playlist_tracks") and app.active_playlist_tracks:
-            for pt in app.active_playlist_tracks:
-                if pt == track or (getattr(pt, "video_id", None) and pt.video_id == getattr(track, "video_id", None)):
-                    matched_queue_track = pt
-                    break
-        if matched_queue_track:
-            app.player_controller.set_custom_queue(app.active_playlist_tracks, start_track=matched_queue_track)
-            track = matched_queue_track
-        app.player_controller.set_track(track)
         app.switch_screen("player")
-        app.player_controller.play()
-        app.sync_player_carousel_track(track)
+        Clock.schedule_once(lambda dt: self._complete_play_selected_track(track), 0)
+
+    def _complete_play_selected_track(self, track) -> None:
+        """Main-thread continuation: real model/queue/engine work after the UI painted."""
+        app = self.app
+        try:
+            app.ensure_player_carousel()
+            if track not in app.playlist_model.tracks:
+                app.playlist_model.add_track(track)
+            matched_queue_track = None
+            if hasattr(app, "active_playlist_tracks") and app.active_playlist_tracks:
+                for pt in app.active_playlist_tracks:
+                    if pt == track or (getattr(pt, "video_id", None) and pt.video_id == getattr(track, "video_id", None)):
+                        matched_queue_track = pt
+                        break
+            if matched_queue_track:
+                app.player_controller.set_custom_queue(app.active_playlist_tracks, start_track=matched_queue_track)
+                track = matched_queue_track
+            app.player_controller.set_track(track)
+            app.player_controller.play()
+            app.sync_player_carousel_track(track)
+            # The active track changed the queue key; refresh cached Up Next rows
+            # in an idle slot so the next sheet tap stays inside the animation budget.
+            Clock.schedule_once(lambda dt: self.prewarm_queue_sheet(), 0.1)
+        except Exception as exc:
+            app_logger.error(f"play_selected_track continuation failed: {exc}")
 
     def file_manager_open(self) -> None:
         app = self.app
@@ -247,8 +265,11 @@ class PlaybackUICoordinator:
         if self.app.file_manager:
             self.app.file_manager.close()
 
-    def show_queue_sheet(self) -> None:
+    def _ensure_queue_sheet(self):
+        """Create the cached Up Next sheet without opening it."""
         app = self.app
+        from kivy.uix.recycleboxlayout import RecycleBoxLayout
+        from kivy.uix.recycleview import RecycleView
         from kivymd.uix.bottomsheet import (
             MDBottomSheet,
             MDBottomSheetDragHandle,
@@ -256,11 +277,19 @@ class PlaybackUICoordinator:
             MDBottomSheetDragHandleTitle,
         )
 
+        from views.components import QueueListItem
+
         if not hasattr(app, "queue_sheet") or not app.queue_sheet:
             app.queue_sheet = MDBottomSheet(
                 MDBottomSheetDragHandle(
                     MDBottomSheetDragHandleTitle(text="Up Next"),
-                    MDBottomSheetDragHandleButton(icon="close", on_release=lambda x: app.queue_sheet.set_state("close")),
+                    MDBottomSheetDragHandleButton(
+                        icon="close",
+                        on_release=lambda x: app.queue_sheet.set_state("close"),
+                        # Some touch paths do not dispatch on_release for the
+                        # drag-handle button; close directly on touch-up too.
+                        on_touch_up=lambda w, t: app.queue_sheet.set_state("close"),
+                    ),
                     drag_handle_color=app.theme_cls.onSurfaceVariantColor,
                 ),
                 size_hint_y=None,
@@ -268,14 +297,35 @@ class PlaybackUICoordinator:
                 opening_time=0.2,
                 closing_time=0.15,
             )
-            app.queue_scroll = MDScrollView(size_hint=(1, 1), do_scroll_x=False)
-            app.queue_box = MDList()
-            app.queue_scroll.add_widget(app.queue_box)
-            app.queue_sheet.add_widget(app.queue_scroll)
+            # Virtualized queue: only the visible rows are instantiated. The old
+            # MDList built one MDListItem per track (~70 ms each, ~25 s for a
+            # 350-track library) and blocked the UI thread.
+            app.queue_box = RecycleView(size_hint=(1, 1), do_scroll_x=False)
+            layout = RecycleBoxLayout(
+                default_size=(None, dp(72)),
+                default_size_hint=(1, None),
+                size_hint_y=None,
+                # RecycleBoxLayout defaults to horizontal; without this the
+                # minimum_height is one row tall and every row is instantiated.
+                orientation="vertical",
+            )
+            # KV idiom `height: self.minimum_height` on the *layout*: it is the
+            # virtual content area the RecycleView scrolls. Binding the RV's own
+            # height would make the viewport as tall as every row and defeat
+            # virtualization (all 353 rows get instantiated at once).
+            layout.bind(minimum_height=layout.setter("height"))
+            app.queue_box.add_widget(layout)
+            app.queue_box.viewclass = QueueListItem
+            app.queue_sheet.add_widget(app.queue_box)
             Window.add_widget(app.queue_sheet)
 
         app.queue_sheet.width = Window.width
         app.queue_sheet.x = 0
+        return app.queue_sheet
+
+    def show_queue_sheet(self) -> None:
+        app = self.app
+        self._ensure_queue_sheet()
 
         if hasattr(app, "player_controller") and app.player_controller and app.player_controller.queue:
             tracks = list(app.player_controller.queue)
@@ -285,60 +335,57 @@ class PlaybackUICoordinator:
             tracks = []
 
         active = app.player_controller.active_track if hasattr(app, "player_controller") else None
-        app.queue_box.clear_widgets()
-
-        def build_queue_item(tr):
-            is_active = (tr == active)
-            art = tr.album_art if (tr.album_art and os.path.exists(tr.album_art)) else "album_art.png"
-            row_children = [
-                MDListItemLeadingAvatar(source=art, radius=[dp(8)] * 4, disabled=True),
-                MDListItemHeadlineText(
-                    text=tr.title,
-                    bold=is_active,
-                    max_lines=1,
-                    shorten=True,
-                    font_name=app.resolved_unicode_font_name,
-                    theme_text_color="Custom" if is_active else "Primary",
-                    text_color=app.theme_cls.primaryColor if is_active else app.theme_cls.onSurfaceColor,
-                ),
-                MDListItemSupportingText(
-                    text=f"{tr.artist} • {tr.formatted_duration}",
-                    max_lines=1,
-                    shorten=True,
-                    font_name=app.resolved_unicode_font_name,
-                ),
-            ]
-            if is_active:
-                row_children.append(
-                    MDListItemTrailingIcon(
-                        icon="volume-high",
-                        theme_icon_color="Custom",
-                        icon_color=app.theme_cls.primaryColor,
-                    )
-                )
-            return MDListItem(
-                *row_children,
-                on_release=lambda x, t=tr: (app.queue_sheet.set_state("close"), app.play_selected_track(t)),
-                radius=[dp(12)] * 4,
-                md_bg_color=app.theme_cls.surfaceContainerHighestColor if is_active else app.theme_cls.surfaceContainerColor,
-            )
-
-        batch_size = 20
-        for tr in tracks[:batch_size]:
-            app.queue_box.add_widget(build_queue_item(tr))
-
-        def add_queue_chunks(start_idx):
-            if start_idx >= len(tracks):
-                return
-            end_idx = min(start_idx + batch_size, len(tracks))
-            for tr in tracks[start_idx:end_idx]:
-                app.queue_box.add_widget(build_queue_item(tr))
-            if end_idx < len(tracks):
-                Clock.schedule_once(lambda dt: add_queue_chunks(end_idx), 0.03)
-
-        if len(tracks) > batch_size:
-            Clock.schedule_once(lambda dt: add_queue_chunks(batch_size), 0.03)
+        render_key = (tuple(getattr(t, "video_id", "") for t in tracks),
+                      getattr(active, "video_id", None))
+        if getattr(app, "_queue_render_key", None) != render_key:
+            self._build_queue_rows(tracks, active)
+            app._queue_render_key = render_key
         app.queue_sheet.set_state("open")
+
+    def prewarm_queue_sheet(self, tracks=None, active=None) -> None:
+        """Build Up Next rows during idle time so the first tap is not blocked."""
+        app = self.app
+        try:
+            if not hasattr(app, "queue_sheet") or not app.queue_sheet:
+                self._ensure_queue_sheet()
+            if tracks is None:
+                if hasattr(app, "player_controller") and app.player_controller.queue:
+                    tracks = list(app.player_controller.queue)
+                elif getattr(app, "playlist_model", None) and app.playlist_model.tracks:
+                    tracks = list(app.playlist_model.tracks)
+                else:
+                    tracks = []
+            if active is None:
+                active = app.player_controller.active_track if hasattr(app, "player_controller") else None
+            render_key = (tuple(getattr(t, "video_id", "") for t in tracks),
+                          getattr(active, "video_id", None))
+            if getattr(app, "_queue_render_key", None) != render_key:
+                self._build_queue_rows(tracks, active)
+                app._queue_render_key = render_key
+        except Exception as exc:
+            app_logger.debug(f"queue prewarm: {exc}")
+
+    def _build_queue_rows(self, tracks, active) -> None:
+        """Rebuild the cached queue rows (main thread only).
+
+        Assigning ``RecycleView.data`` only builds plain dicts; KivyMD row
+        widgets are created lazily for the visible viewport. The previous
+        eager builder instantiated one MDListItem per track (~70 ms each,
+        ~25 s for a 350-track library) and froze the UI thread.
+        """
+        app = self.app
+        rows = []
+        for tr in tracks:
+            art = tr.album_art if (tr.album_art and os.path.exists(tr.album_art)) else "album_art.png"
+            rows.append({
+                "title": tr.title,
+                "artist": tr.artist,
+                "duration": tr.formatted_duration,
+                "artwork": art,
+                "is_active": bool(active is not None and tr == active),
+                "track_obj": tr,
+            })
+        app.queue_box.data = rows
 
     def set_volume(self, val: float) -> None:
         app = self.app
@@ -397,7 +444,8 @@ class PlaybackUICoordinator:
 
     def broadcast_listen_together_state(self) -> None:
         app = self.app
-        if not hasattr(app, "listen_together_service") or not app.listen_together_service.is_host:
+        lts = self._get_initialized_listen_together()
+        if not lts or not lts.is_host:
             return
         active_t = app.player_controller.active_track
         if not active_t:

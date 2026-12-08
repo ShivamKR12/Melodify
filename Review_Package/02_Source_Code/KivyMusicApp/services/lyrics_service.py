@@ -10,6 +10,19 @@ from services.logger import get_logger
 
 logger = get_logger("LyricsService")
 
+
+def _lyrics_event(found: bool, source: str, synced: bool = False,
+                  video_id: str = "", title: str = "") -> None:
+    """Record a lyrics lookup without letting telemetry break playback."""
+    try:
+        from services.activity_telemetry import log_event
+
+        log_event("lyrics", "lyrics_fetch", found=bool(found), source=source,
+                  synced=bool(synced), video_id=str(video_id or ""),
+                  title=str(title or "")[:80])
+    except Exception:
+        pass
+
 def _get_ssl_context():
     """Returns a permissive SSL context for Android/cross-platform HTTPS requests."""
     try:
@@ -26,7 +39,7 @@ def _http_get_json(url: str, params: dict = None, headers: dict = None, timeout:
     Prefers requests (with bundled CA certs / fallback verify=False) and falls back
     to urllib.request with a permissive SSL context so Android builds never fail on SSL verification.
     """
-    headers = headers or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KivyMusicApp/2.0"}
+    headers = headers or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Melodify/2.0"}
     try:
         import requests
         import urllib3
@@ -61,6 +74,35 @@ class LyricsResult(str):
         obj.plain = plain or ""
         obj.synced = synced or ""
         return obj
+
+_INSTRUMENTAL_LINE_RE = re.compile(
+    r"^(?:[\s♪♫♩♬♭♮♯*~_•.\-—–]+|[\[(]?\s*(?:instrumental|music|interlude|intro|outro)\s*[\])]?)$",
+    re.IGNORECASE,
+)
+
+
+def is_instrumental_lyric_line(text: str) -> bool:
+    """Return True when a synced LRC line represents an instrumental/music-note break."""
+    stripped = str(text or "").strip()
+    if not stripped:
+        return True
+    return bool(_INSTRUMENTAL_LINE_RE.match(stripped))
+
+
+def prepare_synced_lyric_rows(parsed_lines, interlude_gap_sec: float = 16.0):
+    """Normalize instrumental cue lines and insert music-note breaks on long interludes."""
+    if not parsed_lines:
+        return []
+    prepared = []
+    for idx, (sec, raw_text) in enumerate(parsed_lines):
+        is_inst = is_instrumental_lyric_line(raw_text)
+        prepared.append((float(sec), "" if is_inst else str(raw_text).strip(), is_inst))
+        if idx + 1 < len(parsed_lines) and not is_inst:
+            next_sec, next_raw = parsed_lines[idx + 1]
+            if not is_instrumental_lyric_line(next_raw) and (float(next_sec) - float(sec)) >= interlude_gap_sec:
+                prepared.append((float(sec) + 6.0, "", True))
+    return prepared
+
 
 def strip_lrc_tags(lrc_text: str) -> str:
     """Strips [mm:ss.xx] timestamp tags from LRC lyrics to produce clean plain text."""
@@ -259,15 +301,27 @@ def save_cached_lyrics(video_id: str, lyrics_text: str, synced_text: str = None,
         except Exception as e:
             logger.warning("Failed to cache synced lyrics: %s", e)
 
-def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_dir: str = None, local_path: str = None):
+def fetch_lyrics_sync(
+    title: str,
+    artist: str = "",
+    video_id: str = None,
+    cache_dir: str = None,
+    local_path: str = None,
+    duration: float = 0.0,
+):
     """
     Synchronously fetches multi-language lyrics:
     1. Checks local sidecar .lrc file alongside offline track if local_path exists.
-    2. Checks persistent cache on disk.
-    3. Queries LRCLIB public API (supports multilingual plain & synced lyrics).
+    2. Checks persistent cache on disk (invalidating duration-mismatched .lrc caches).
+    3. Queries LRCLIB public API (supports multilingual plain & synced lyrics + duration matching).
     4. Fallback queries Lyrics.ovh for romanized/international tracks.
     5. Caches retrieved lyrics and returns LyricsResult.
     """
+    try:
+        target_dur = float(duration or 0.0)
+    except (TypeError, ValueError):
+        target_dur = 0.0
+
     # 1. Check local sidecar .lrc file for offline audio
     if local_path and os.path.exists(local_path):
         base, _ = os.path.splitext(local_path)
@@ -277,6 +331,8 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                 with open(lrc_path, 'r', encoding='utf-8', errors='ignore') as f:
                     content = f.read().strip()
                     if len(content) > 10:
+                        _lyrics_event(True, "sidecar", synced=True,
+                                      video_id=video_id, title=title)
                         return LyricsResult(plain=strip_lrc_tags(content), synced=content)
             except Exception:
                 pass
@@ -285,13 +341,27 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
     if video_id:
         cached = get_cached_lyrics(video_id, cache_dir)
         if cached:
-            return cached
+            stale_duration_mismatch = False
+            if target_dur > 30.0 and getattr(cached, "synced", ""):
+                parsed_cached = parse_lrc(cached.synced)
+                if parsed_cached and parsed_cached[-1][0] > (target_dur + 20.0):
+                    stale_duration_mismatch = True
+                    logger.info(
+                        "Bypassing duration-mismatched cached lyrics for %s (max_ts=%.1fs > track=%.1fs)",
+                        video_id, parsed_cached[-1][0], target_dur,
+                    )
+            if not stale_duration_mismatch:
+                _lyrics_event(True, "cache", synced=bool(getattr(cached, "synced", "")),
+                              video_id=video_id, title=title)
+                return cached
 
     clean_t = clean_song_title(title)
     clean_a = re.sub(r'(?i)\b(feat\.?|ft\.?)\b.*', '', artist).strip() if artist else ""
+    if clean_a.lower() in ("unknown", "unknown artist"):
+        clean_a = ""
 
     def _candidate_score(item):
-        """Prefer exact track-name matches and matching artists over fuzzy hits."""
+        """Prefer exact title, artist, and track-duration matches over wrong edits."""
         name = (item.get("trackName") or "").strip().lower()
         artist_val = (item.get("artistName") or "").strip().lower()
         score = 0
@@ -306,6 +376,25 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                 score += 3
             elif set(a_target.split()) & set(artist_val.split()):
                 score += 1
+        try:
+            cand_dur = float(item.get("duration") or 0.0)
+        except (TypeError, ValueError):
+            cand_dur = 0.0
+        if target_dur > 15.0 and cand_dur > 15.0:
+            diff = abs(cand_dur - target_dur)
+            if diff <= 3.0:
+                score += 6
+            elif diff <= 7.0:
+                score += 3
+            elif diff <= 12.0:
+                score += 1
+            elif diff > 25.0:
+                score -= 10
+            elif diff > 15.0:
+                score -= 5
+        synced_preview = ((item.get("syncedLyrics") or "")[:240] + (item.get("plainLyrics") or "")[:240]).lower()
+        if any(spam in synced_preview for spam in ("pagalworld", "mr-jatt", "djpunjab", "wapking")):
+            score -= 3
         if item.get("syncedLyrics"):
             score += 1
         return score
@@ -342,6 +431,8 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                         item.get("trackName"), item.get("artistName"), params,
                         _candidate_score(item), bool(synced),
                     )
+                    _lyrics_event(True, "lrclib", synced=bool(synced),
+                                  video_id=video_id, title=title)
                     return LyricsResult(plain=plain, synced=synced)
         except Exception as exc:
             logger.debug("LRCLIB query %s failed: %s", params, exc)
@@ -358,20 +449,38 @@ def fetch_lyrics_sync(title: str, artist: str = "", video_id: str = None, cache_
                     if video_id:
                         save_cached_lyrics(video_id, lyrics_ovh, None, cache_dir)
                     logger.info("Lyrics found via Lyrics.ovh for %s - %s", clean_t, clean_a)
+                    _lyrics_event(True, "lyrics.ovh", synced=False,
+                                  video_id=video_id, title=title)
                     return LyricsResult(plain=lyrics_ovh, synced="")
         except Exception as ovh_exc:
             logger.debug("Lyrics.ovh query failed: %s", ovh_exc)
 
     logger.debug("No lyrics found for title=%r artist=%r", title, artist)
+    _lyrics_event(False, "none", video_id=video_id, title=title)
     return LyricsResult(plain="No lyrics found for this track.", synced="")
 
-def fetch_lyrics_async(title: str, artist: str = "", video_id: str = None, cache_dir: str = None, on_success=None, local_path: str = None):
+def fetch_lyrics_async(
+    title: str,
+    artist: str = "",
+    video_id: str = None,
+    cache_dir: str = None,
+    on_success=None,
+    local_path: str = None,
+    duration: float = 0.0,
+):
     """
     Asynchronously fetches multi-language lyrics in a background thread and dispatches
     the result safely onto the Kivy main thread.
     """
     def _worker():
-        lyrics = fetch_lyrics_sync(title, artist, video_id, cache_dir, local_path)
+        lyrics = fetch_lyrics_sync(
+            title,
+            artist,
+            video_id,
+            cache_dir,
+            local_path,
+            duration=duration,
+        )
         if on_success:
             Clock.schedule_once(lambda dt: on_success(lyrics), 0)
 

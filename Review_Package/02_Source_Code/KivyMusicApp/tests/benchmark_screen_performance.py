@@ -1,10 +1,10 @@
 """
-KivyMusicApp — screen performance benchmark (standalone, not part of the test battery).
+Melodify — screen performance benchmark (standalone, not part of the test battery).
 
 Measures from the FIRST line of code (imports included) through cold start and
 every screen-to-screen transition in the SimpMusic UI. No audio is played.
 
-Usage (from KivyMusicApp/):
+Usage (from Melodify/):
     python tests/benchmark_screen_performance.py new
 
 Raw JSON + a Markdown report are written to docs/performance/.
@@ -24,7 +24,7 @@ if MODE != "new":
     raise SystemExit("usage: benchmark_screen_performance.py new [output-tag]")
 TAG = sys.argv[2] if len(sys.argv) > 2 else ""
 
-APP_DIR = r"C:\Users\Shivam\Desktop\Music\KivyMusicApp"
+APP_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT_DIR = os.path.join(APP_DIR, "docs", "performance")
 os.makedirs(OUT_DIR, exist_ok=True)
 os.chdir(APP_DIR)

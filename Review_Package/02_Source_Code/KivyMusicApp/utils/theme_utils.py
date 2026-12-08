@@ -1,5 +1,5 @@
 """
-SimpMusic Dynamic Palette & Material 3 Theming Engine for KivyMusicApp.
+SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify.
 Directly implements the color extraction and theming architecture from D:\\SimpMusic:
 1. SimpMusicPalette Extractor:
    - Fast background-thread palette generation using Pillow (< 15ms).
@@ -134,7 +134,7 @@ def extract_palette_from_image(image_path: str, max_dim: int = 64) -> Optional[D
     for name, (ts, mins, maxs, tl, minl, maxl) in targets.items():
         best_rgb = None
         best_sc = -1.0
-        for count, rgb, (h, s, l) in valid:
+        for count, rgb, (_h, s, l) in valid:
             sc = score_target(ts, mins, maxs, tl, minl, maxl, s, l, count)
             if sc > best_sc:
                 best_sc = sc

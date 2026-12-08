@@ -251,3 +251,16 @@
 - **Verification Criteria & Rollback:**
   - All new & existing suites pass locally + in GitHub Actions Linux CI (`test.yml`), keeping `Android` real-device `content://` playback explicitly labeled **Headless/Mock-Verified (Android physical device pass pending)** unless tested on hardware. Cleanly revertible per-commit.
 
+### DEC-030 — Enterprise QA Layer 2: `ruff` Static Gate, `hypothesis` Shrinking Fuzzers, Real `mutmut` AST Mutation + Expanded Regression Mutants, Offline/Live Provider Split & `SM_A176B` Pass (`OI-024`)
+- **Status:** CI-Verified ✅ (`2026-12-08`, CI `47993548833` on `285266d` `1m55s`; physical `SM_A176B` pass pending reconnection)
+- **Why:**
+  1. Initial `ruff check` (`--select E9,F63,F7,F82,B`) immediately caught **8 real production `F821` undefined-name crashes** (`except Exception as e:` variables captured lazily inside `Clock.schedule_once(lambda dt: ...)` across `playlist_options_coordinator.py` and `search_coordinator.py`, and missing `logger` definition across 4 exception handlers in `utils/local_audio_utils.py`) plus `B023`/`B007`/`B011`/`B904`/`B905` defects.
+  2. Custom seeded PRNG fuzzing (`test_fuzz_property_based.py`) lacks Hypothesis input shrinking and stateful queue/repeat exploration; `run_mutation_tests.py` lacked mutants for newly fixed `OI-023` invariants while real AST mutation (`mutmut`) provides non-circular fault injection across covered lines.
+  3. Live YouTube network calls mixed inside `test_multi_source_providers.py` caused deterministic local failures under Windows MITM proxy (`OI-005`) instead of separating fast deterministic provider contract tests from explicit live smoke checks.
+  4. Connected hardware (`SM_A176B` / `RZCY91AQGKW`) had not yet run an `OI-023` APK (`v0.1.24`) to verify `telemetry_http_enabled=False`, Repeat Off/All/One, and local offline playback on physical Android.
+- **Decision / Scope:**
+  - Add `pyproject.toml` with `[tool.ruff]`, `[tool.pytest.ini_options]`, and `[tool.mutmut]`; fix all critical `ruff` findings and enforce `ruff check`, `run_all_tests.py --all`, and `pytest tests/` in `.github/workflows/test.yml`.
+  - Remove artificial file/test/example hard limits: configure `[tool.mutmut]` across all 6 packages (`app_core`, `controllers`, `models`, `services`, `utils`, `views`, 53 modules / `18,800+` AST mutants, full `pytest` coverage discovery via `.github/workflows/mutation.yml`), remove Hypothesis `max_examples=25`/`60` and small strategy bounds in `tests/test_hypothesis_properties.py` (testing models, DB keyset pagination, text/local/theme utils, lyrics LRC parser, BufferManager ABR, redaction, scoring, telemetry privacy, view touch geometry, and `PlayerControllerStateMachine`), add `tests/test_provider_contracts.py` (offline) vs opt-in `MELODIFY_LIVE_PROVIDER_TESTS=1`, expand `tests/run_mutation_tests.py` (`18 -> 24` mutants), bump `v0.1.24`, and verify APK on `SM_A176B`.
+- **Verification Criteria & Rollback:**
+  - `ruff check` zero errors, all `run_all_tests.py` suites green both locally and on Linux CI (`ubuntu-22.04`), real `mutmut` kills covered mutants cleanly in CI, and `SM_A176B` (`v0.1.24`) physical pass confirms `telemetry_http` opt-in off, Repeat Off/All/One, and local offline playback with `FINAL_LOGCAT_ERRORS=0`. Cleanly revertible per commit.
+

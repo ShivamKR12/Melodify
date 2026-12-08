@@ -1,0 +1,200 @@
+Command exited with code 1.
+
+Command output:
+All checks passed!
+{"ok": true, "changed": ["docs/kb/ARCHITECTURE.md", "docs/kb/INDEX.md"], "parity": {"ok": true, "warnings": [], "shared_skills_count": 9, "shared_skills": ["android-emulator-skill", "find-skills", "kivy-music-player-engineering", "kivy-ui-visual-audit", "kivymd-mobile-design", "marketing-ideas", "melodify-engineering-playbook", "mobile-accessibility", "ui-ux-pro-max"]}, "git": {"branch": "shivam/consolidated-device-pass", "head": "c80810e", "dirty_count": 116, "hooks_path": ".githooks"}}
+{
+  "ok": true,
+  "warnings": [],
+  "shared_skills_count": 9,
+  "shared_skills": [
+    "android-emulator-skill",
+    "find-skills",
+    "kivy-music-player-engineering",
+    "kivy-ui-visual-audit",
+    "kivymd-mobile-design",
+    "marketing-ideas",
+    "melodify-engineering-playbook",
+    "mobile-accessibility",
+    "ui-ux-pro-max"
+  ]
+}
+....................................................................ss.s [ 48%]
+ssssss.................................................................. [ 96%]
+.....                                                                    [100%]
+============================== warnings summary ===============================
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:233
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:233
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:233
+  C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:233: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    if isinstance(n, ast.Str):
+
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:235
+  C:\Users\Shivam\AppData\Local\Programs\Python\Python313\Lib\site-packages\kivy\lang\parser.py:235: DeprecationWarning: Attribute s is deprecated and will be removed in Python 3.14; use value instead
+    yield from cls.get_names_from_expression(n.s)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+PYTEST_FINAL_EXIT=0
+======================================================================
+MELODIFY MASTER HEADLESS TEST SUITE (50 suites, workers=4)
+Python: 3.13.3 | Repo Root: C:\Users\Shivam\Desktop\Melodify
+======================================================================
+  [PASS] (01/50) Lyrics Engine & Centering Math (2.20s)
+  [PASS] (02/50) Interactive Widgets Action Binding (3.65s)
+  [PASS] (03/50) SQLite Database Worker, WAL, FK & Unicode (1.85s)
+  [PASS] (04/50) Player Queue & Audio Precision (4.51s)
+  [PASS] (05/50) 5-Level Logging System & Kivy Wiring (0.54s)
+  [PASS] (06/50) Android Media Lifecycle & MediaStore Bridges (4.41s)
+  [PASS] (07/50) Settings & SQLite Persistence (21.96s)
+  [PASS] (08/50) Artist & Album Dynamic Invariants (21.68s)
+  [PASS] (09/50) Artwork Cleanliness & Geometry (24.04s)
+  [PASS] (10/50) SimpMusic Features & Dynamic Playlists (1.46s)
+  [PASS] (11/50) Multi-Source Providers (YouTube, Spotify, JioSaavn) (2.35s)
+  [PASS] (12/50) Podcasts & Trending Invariants (30.17s)
+  [PASS] (13/50) SimpMusic Dynamic Palette & Theming (1.97s)
+  [PASS] (14/50) SimpMusic UI/UX Parity & Fluid Transitions (19.04s)
+  [PASS] (15/50) Screen Touch Fallback (P0 crash guard) (3.27s)
+  [PASS] (16/50) Backend & SQLite Integration (35.06s)
+  [PASS] (17/50) Mini Player Startup & Swipe Dismiss (18.37s)
+  [PASS] (18/50) Historical Verification Battery (43.89s)
+  [PASS] (19/50) Performance Principles & Frame Budget (5.10s)
+  [PASS] (20/50) YouTube Buffering & Progressive Streaming (20.70s)
+  [PASS] (21/50) Spinner & Shimmer Loading Effects (23.12s)
+  [PASS] (22/50) YouTube Extraction Resilience & PO-Token Hooks (6.35s)
+  [PASS] (23/50) Performance Telemetry & Runtime Counters (2.12s)
+  [PASS] (24/50) Modular App Coordinators & Delegation (5.45s)
+  [PASS] (25/50) Dynamic Multi-Provider Recommendation Engine (12.00s)
+  [PASS] (26/50) Hidden Touch Blockers (all screens) (35.08s)
+  [PASS] (27/50) OI-020 Search Filters & DB Path Guard (6.31s)
+  [PASS] (28/50) OI-023 Repeat Mode Transitions (8.47s)
+  [PASS] (29/50) UI Interaction Regressions (2026-11-27) (15.80s)
+  [PASS] (30/50) OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions (9.63s)
+  [PASS] (31/50) OI-023 MediaStore Content URI Playback (1.77s)
+  [PASS] (32/50) OI-023 Unicode Multilingual Matching (1.56s)
+  [PASS] (33/50) OI-023 Playback Worker Cancellation Race (4.58s)
+  [PASS] (34/50) OI-024 Offline Provider Contracts (2.64s)
+  [PASS] (35/50) OI-023 Telemetry Privacy & Toggle (7.09s)
+  [PASS] (36/50) DEC-026 Keyset Pagination (1.52s)
+  [PASS] (37/50) DEC-026 Adaptive Bitrate Decision (2.35s)
+  [PASS] (38/50) DEC-026 Perfetto Trace Service (0.65s)
+  [PASS] (39/50) Unified Activity/Trace/Metric Telemetry (3.74s)
+  [PASS] (40/50) Engineering Review Phase 1 Fixes (2.19s)
+  [PASS] (41/50) Melodify Unified Naming (0.18s)
+  [PASS] (42/50) Telemetry Coverage Contract (taps + domain events) (6.10s)
+  [FAIL] (43/50) KB Auto-Sync & Rules Parity (3.41s)
+  [PASS] (44/50) Property-Based Boundary Fuzzing (6.90s)
+  [PASS] (45/50) OpenCode Session Pinning (1.90s)
+  [PASS] (46/50) Comprehensive 13-Suite UI/UX Audit (54.81s)
+  [PASS] (47/50) Peer Bridge Core (32.98s)
+  [PASS] (48/50) Unified 5-Agent Bridge (35.23s)
+  [PASS] (49/50) OI-024 Hypothesis Property & Stateful Fuzzing (138.35s)
+  [PASS] (50/50) Audio PCM DSP & Buffer State Machine (11.92s)
+======================================================================
+MELODIFY MUTATION TEST SUITE (24 mutants, workers=4)
+======================================================================
+  [KILLED        ] MUT-DB-01   (2.95s) - Drop combining mark category 'M' from sanitize_text
+  [KILLED        ] MUT-DB-03   (3.21s) - Disable SQLite foreign_keys enforcement
+  [KILLED        ] MUT-DB-02   (7.34s) - Disable emoji/variation-selector stripping in sanitize_text
+  [KILLED        ] MUT-CF-01   (7.89s) - Relax >15 min compilation gate
+  [KILLED        ] MUT-CF-02   (7.89s) - Break podcast exemption in content_filters
+  [KILLED        ] MUT-CF-03   (7.86s) - Invert AI song filter toggle
+  [KILLED        ] MUT-BUF-01  (5.64s) - Disable 1KB minimum file size validation in is_valid_audio_header
+  [KILLED        ] MUT-BUF-02  (8.07s) - Allow negative buffer_safety_seconds
+  [KILLED        ] MUT-REC-01  (18.31s) - Invert novelty exponential sign (historical bug regression)
+  [KILLED        ] MUT-REC-02  (19.26s) - Bypass min observation span guard in compute_trending_velocity
+  [KILLED        ] MUT-REC-03  (17.99s) - Zero out Bayesian skip penalty
+  [KILLED        ] MUT-YT-01   (5.47s) - Disable secret key/token redaction in redact_sensitive_text
+  [KILLED        ] MUT-BUF-03  (8.06s) - Disable 403/410 stream URL refresh retry hook
+  [KILLED        ] MUT-YT-02   (6.72s) - Drop STREAM_EXPIRED classification for 403/410 errors
+  [KILLED        ] MUT-YT-03   (7.80s) - Flag non-expiring URLs as expired
+  [KILLED        ] MUT-UI-02   (5.51s) - Break drag-vs-tap slop threshold in dispatch_recycled_row_tap
+  [KILLED        ] MUT-UI-03   (5.12s) - Remove double-tap guard in dispatch_recycled_row_tap
+  [KILLED        ] MUT-UI-01   (8.35s) - Drop opacity <= 0 check in _hidden_in_tree
+  [KILLED        ] MUT-REP-01  (6.47s) - Re-introduce Repeat Off wrap-around bug at queue end
+  [KILLED        ] MUT-MS-01   (4.58s) - Break unreachable MediaStore _data content:// fallback replacement
+  [KILLED        ] MUT-REP-02  (7.77s) - Re-introduce Repeat All track replay bug on natural track end
+  [KILLED        ] MUT-GEN-01  (7.26s) - Disable monotonic _request_generation staleness guard in AudioEngine
+  [KILLED        ] MUT-TEL-01  (7.20s) - Revert TelemetryHTTPServer default bind host back to 0.0.0.0
+  [KILLED        ] MUT-TEL-02  (7.01s) - Revert telemetry_http_enabled default back to True
+----------------------------------------------------------------------
+Mutation Score: 24/24 killed (100.0%), survived=0, invalid=0 in 51.22s
+OVERALL RESULT: 100% MUTANTS KILLED!
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+FAILURE OUTPUT: KB Auto-Sync & Rules Parity (tests/test_kb_sync.py)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+--- STDERR ---
+F....
+======================================================================
+FAIL: test_archive_sha256_integrity_matches_index (__main__.LivingKnowledgeBaseTests.test_archive_sha256_integrity_matches_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Shivam\Desktop\Melodify\tests\test_kb_sync.py", line 40, in test_archive_sha256_integrity_matches_index
+    self.assertTrue(res["ok"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'ok': False, 'verified': 18, 'mismatches': ['checksum:docs/archive/planning/CI_PATH_AND_SKIP_UPDATE_FIX_2026-12-01.md', 'checksum:docs/archive/planning/LOADING_EFFECTS_2026-12-01.md', 'checksum:docs/archive/planning/LOCAL_AGENT_SYNC_2026-12-02.md', 'checksum:docs/archive/planning/OPEN_ITEMS_COMPLETION_2026-12-01.md', 'checksum:docs/archive/performance/RESPONSIVENESS_AND_FRAME_PACING_2026-12-01.md']}
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.118s
+
+FAILED (failures=1)
+
+>>> Running Parallel Mutation Test Suite...
+
+======================================================================
+MASTER TEST SUITE SUMMARY
+======================================================================
+  Lyrics Engine & Centering Math                   : PASSED           (2.20s)
+  Player Queue & Audio Precision                   : PASSED           (4.51s)
+  Audio PCM DSP & Buffer State Machine             : PASSED           (11.92s)
+  Interactive Widgets Action Binding               : PASSED           (3.65s)
+  Settings & SQLite Persistence                    : PASSED           (21.96s)
+  SQLite Database Worker, WAL, FK & Unicode        : PASSED           (1.85s)
+  Android Media Lifecycle & MediaStore Bridges     : PASSED           (4.41s)
+  5-Level Logging System & Kivy Wiring             : PASSED           (0.54s)
+  Artwork Cleanliness & Geometry                   : PASSED           (24.04s)
+  Artist & Album Dynamic Invariants                : PASSED           (21.68s)
+  Podcasts & Trending Invariants                   : PASSED           (30.17s)
+  Backend & SQLite Integration                     : PASSED           (35.06s)
+  Historical Verification Battery                  : PASSED           (43.89s)
+  SimpMusic Features & Dynamic Playlists           : PASSED           (1.46s)
+  Multi-Source Providers (YouTube, Spotify, JioSaavn) : PASSED           (2.35s)
+  SimpMusic UI/UX Parity & Fluid Transitions       : PASSED           (19.04s)
+  SimpMusic Dynamic Palette & Theming              : PASSED           (1.97s)
+  Mini Player Startup & Swipe Dismiss              : PASSED           (18.37s)
+  Screen Touch Fallback (P0 crash guard)           : PASSED           (3.27s)
+  YouTube Buffering & Progressive Streaming        : PASSED           (20.70s)
+  Spinner & Shimmer Loading Effects                : PASSED           (23.12s)
+  Hidden Touch Blockers (all screens)              : PASSED           (35.08s)
+  Performance Principles & Frame Budget            : PASSED           (5.10s)
+  YouTube Extraction Resilience & PO-Token Hooks   : PASSED           (6.35s)
+  Dynamic Multi-Provider Recommendation Engine     : PASSED           (12.00s)
+  Performance Telemetry & Runtime Counters         : PASSED           (2.12s)
+  Modular App Coordinators & Delegation            : PASSED           (5.45s)
+  Comprehensive 13-Suite UI/UX Audit               : PASSED           (54.81s)
+  UI Interaction Regressions (2026-11-27)          : PASSED           (15.80s)
+  OI-020 Search Filters & DB Path Guard            : PASSED           (6.31s)
+  OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions : PASSED           (9.63s)
+  OI-023 Repeat Mode Transitions                   : PASSED           (8.47s)
+  OI-023 MediaStore Content URI Playback           : PASSED           (1.77s)
+  OI-023 Unicode Multilingual Matching             : PASSED           (1.56s)
+  OI-023 Playback Worker Cancellation Race         : PASSED           (4.58s)
+  OI-023 Telemetry Privacy & Toggle                : PASSED           (7.09s)
+  OI-024 Hypothesis Property & Stateful Fuzzing    : PASSED           (138.35s)
+  OI-024 Offline Provider Contracts                : PASSED           (2.64s)
+  DEC-026 Adaptive Bitrate Decision                : PASSED           (2.35s)
+  DEC-026 Keyset Pagination                        : PASSED           (1.52s)
+  DEC-026 Perfetto Trace Service                   : PASSED           (0.65s)
+  Unified Activity/Trace/Metric Telemetry          : PASSED           (3.74s)
+  Telemetry Coverage Contract (taps + domain events) : PASSED           (6.10s)
+  Engineering Review Phase 1 Fixes                 : PASSED           (2.19s)
+  Melodify Unified Naming                          : PASSED           (0.18s)
+  Property-Based Boundary Fuzzing                  : PASSED           (6.90s)
+  KB Auto-Sync & Rules Parity                      : FAILED (code 1)  (3.41s)
+  Peer Bridge Core                                 : PASSED           (32.98s)
+  OpenCode Session Pinning                         : PASSED           (1.90s)
+  Unified 5-Agent Bridge                           : PASSED           (35.23s)
+----------------------------------------------------------------------
+Passed: 49/50 | Wall Time: 307.40s | Workers: 4
+OVERALL RESULT: ONE OR MORE SUITES FAILED. CHECK LOGS ABOVE.
+======================================================================

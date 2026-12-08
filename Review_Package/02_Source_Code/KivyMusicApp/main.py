@@ -66,6 +66,7 @@ from app_core import (
     SettingsCoordinator,
     resolve_and_register_system_fonts,
 )
+from app_core.bootstrap import resolve_font_for_text
 from app_core.state import EQ_PRESETS, HEADPHONE_PROFILES, PROVIDER_LABELS, SEARCH_PLACEHOLDERS
 
 # Re-exported database & utility symbols for test/benchmark compatibility
@@ -153,7 +154,7 @@ class MusicApp(MDApp):
             self.selected_audio_quality = value
     show_ai_songs = BooleanProperty(False)
     telemetry_enabled = BooleanProperty(True)
-    telemetry_http_enabled = BooleanProperty(True)
+    telemetry_http_enabled = BooleanProperty(False)
     telemetry_port = NumericProperty(8765)
     selected_eq_profile = StringProperty("Flat")
     active_playlist_name = StringProperty("Favorites")
@@ -164,13 +165,16 @@ class MusicApp(MDApp):
     library_filter = StringProperty("Library")
 
     search_state = StringProperty("empty")
+    search_history_visible = BooleanProperty(False)
     search_loading = BooleanProperty(False)
     home_loading = BooleanProperty(False)
+    splash_completed = BooleanProperty(False)
     active_search_provider = StringProperty("all")
     search_placeholder = StringProperty("Search for songs...")
 
     album_loading = BooleanProperty(False)
     podcasts_loading = BooleanProperty(False)
+    artwork_loading = BooleanProperty(False)
 
     home_mood = StringProperty("All")
     home_greeting = StringProperty("Welcome back")
@@ -239,6 +243,17 @@ class MusicApp(MDApp):
     def cache_dir(self):
         return get_cache_dir()
 
+    def _get_listen_together_service(self):
+        svc_box = getattr(self, "services", None)
+        return svc_box.listen_together_service if svc_box is not None else None
+
+    def _set_listen_together_service(self, value):
+        svc_box = getattr(self, "services", None)
+        if svc_box is not None:
+            svc_box.listen_together_service = value
+
+    listen_together_service = property(_get_listen_together_service, _set_listen_together_service)
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         # Construct single-responsibility coordinators cleanly (GEMINI.md Section 3)
@@ -258,7 +273,6 @@ class MusicApp(MDApp):
         self.app_state.init_ui_handles()
         self.services.initialize_core_services()
         self.app_state.hydrate_settings_from_db()
-        self.refresh_cache_size()
         self.services.wire_player_stack()
 
     # =========================================================================
@@ -409,6 +423,7 @@ class MusicApp(MDApp):
     # Catalog, Home Shelves, Library, Artist, Album, Podcasts & Local Scan
     # =========================================================================
     def get_greeting(self): return self.catalog.get_greeting()
+    def font_for_text(self, text: str) -> str: return resolve_font_for_text(text, self.resolved_unicode_font_name)
     def on_artwork_downloaded(self, track, art_path): return self.catalog.on_artwork_downloaded(track, art_path)
     def _debounced_refresh_views(self, dt=None): return self.catalog.debounced_refresh_views(dt)
     def get_track_object_from_row(self, r): return self.catalog.get_track_object_from_row(r)
@@ -455,6 +470,8 @@ class MusicApp(MDApp):
     # Search Entrypoints
     # =========================================================================
     def clear_search_input(self): return self.search_coord.clear_search_input()
+    def on_search_focus_change(self, focused: bool): return self.search_coord.on_search_focus_change(focused)
+    def show_search_filter_dialog(self): return self.search_coord.show_search_filter_dialog()
     def set_search_provider(self, provider: str): return self.search_coord.set_search_provider(provider)
     def load_search_history_from_db(self): return self.search_coord.load_search_history_from_db()
     def clear_search_history(self): return self.search_coord.clear_search_history()

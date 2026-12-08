@@ -61,10 +61,36 @@ def test_lyrics_title_cleaning():
 
 def test_bundled_unicode_font():
     import os
+    from kivy.clock import Clock
+    from kivymd.uix.label import MDLabel
+    from views.components import TrackListItem
 
     font = os.path.join(ROOT, "fonts", "NotoSansDevanagari.ttf")
     assert os.path.exists(font) and os.path.getsize(font) > 100_000
-    assert MDApp.get_running_app().resolved_unicode_font_name == "AppUnicodeFont"
+    app = MDApp.get_running_app()
+    assert app.resolved_unicode_font_name == "AppUnicodeFont"
+
+    # Verify KivyMD 2.0 theme_font_name="Custom" prevents font_style="Title"
+    # from resetting font_name back to Roboto (which turned Hindi lyrics into tofu).
+    lbl = MDLabel(
+        text="केसरिया तेरा इश्क़ है पिया",
+        font_style="Title",
+        role="medium",
+        theme_font_name="Custom",
+        font_name=app.resolved_unicode_font_name,
+    )
+    row = TrackListItem(title="केसरिया", artist="अरिजीत सिंह")
+    Clock.tick()
+    assert lbl.font_name == "AppUnicodeFont", f"MDLabel reset font_name to {lbl.font_name!r}"
+    from kivymd.uix.list import MDListItemHeadlineText, MDListItemSupportingText
+
+    md_texts = [
+        w for w in row.walk()
+        if isinstance(w, (MDListItemHeadlineText, MDListItemSupportingText))
+    ]
+    assert len(md_texts) == 2 and all(w.font_name == "AppUnicodeFont" for w in md_texts), [
+        (type(w).__name__, w.font_name) for w in md_texts
+    ]
 
 
 def test_precise_scroll_effect():
@@ -78,14 +104,25 @@ def test_precise_scroll_effect():
 
 
 def test_search_provider_and_badges():
+    """OI-020/DEC-025: source choice moved from KV chips to the Filter dialog."""
     kv = open(os.path.join(ROOT, "views", "screens", "search.kv"),
               encoding="utf-8").read()
     assert "chip_src_spotify" not in kv
-    assert "text: \"JioSaavn\"" in kv
+    assert "search_provider_box" not in kv  # frozen FBO chips removed
+    assert "id: search_filter_btn" in kv
+    assert "app.show_search_filter_dialog()" in kv
+    assert "on_focus: app.on_search_focus_change(self.focus)" in kv
+    assert "app.search_history_visible" in kv
+    assert "id: history_header_box\n                                size_hint_y: None" in kv
     src = open(os.path.join(ROOT, "app_core", "search_coordinator.py"),
                encoding="utf-8").read()
     assert "320kbps HD" not in src
     assert 'badge_str = f"JioSaavn •' in src
+    assert "def show_search_filter_dialog" in src
+    assert '("jiosaavn", "JioSaavn"' in src
+    po_src = open(os.path.join(ROOT, "app_core", "playlist_options_coordinator.py"),
+                  encoding="utf-8").read()
+    assert "Import from Spotify" in po_src
 
 
 def test_lyrics_tracker_honors_timing_offset():
@@ -147,6 +184,18 @@ def test_fab_consumes_touch():
     assert fab.on_touch_down(t) is True
 
 
+def test_sheet_back_dismissal_states():
+    from app_core.navigation_coordinator import NavigationCoordinator
+
+    is_open = NavigationCoordinator._sheet_is_open
+    assert is_open(None) is False
+    assert is_open(type("S", (), {"state": "open", "status": "opened"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "opened"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "opening_with_animation"})()) is True
+    assert is_open(type("S", (), {"state": "close", "status": "closed"})()) is False
+    print("[PASS] Back dismisses sheets for all open/animating KivyMD states")
+
+
 def main():
     app = MusicApp()
     app.player_controller.audio_engine.muted = True
@@ -166,6 +215,7 @@ def main():
         check("stale ripple/press state reset", test_clear_press_feedback)
         check("search suggestions debounced", test_search_debounce)
         check("library FAB consumes its own touch", test_fab_consumes_touch)
+        check("sheet Back dismissal state coverage", test_sheet_back_dismissal_states)
         print("ALL UI INTERACTION REGRESSION TESTS PASSED")
     finally:
         app.stop()

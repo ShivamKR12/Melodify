@@ -1,5 +1,5 @@
 """
-Discord Rich Presence (RPC) Service for KivyMusicApp.
+Discord Rich Presence (RPC) Service for Melodify.
 Broadcasts active track metadata, playback status, and elapsed duration to Discord.
 Cross-platform guarded:
 - Fully supported on Windows, macOS, and Linux when Discord is active.
@@ -78,7 +78,7 @@ class DiscordRPCService:
                         start=start_time,
                         end=end_time,
                         large_image="music_logo",
-                        large_text="KivyMusicApp",
+                        large_text="Melodify",
                         small_image="play" if is_playing else "pause",
                         small_text="Playing" if is_playing else "Paused"
                     )
