@@ -23,7 +23,7 @@ class MutmutShardTests(unittest.TestCase):
     def test_fine_shards_cover_all_53_modules_without_gaps_or_overlaps(self) -> None:
         res = validate_shards(REPO_ROOT)
         self.assertTrue(res["ok"], res)
-        self.assertEqual(len(SHARDS), 19)
+        self.assertEqual(len(SHARDS), 26)
         self.assertEqual(res["total_expected"], res["total_covered"])
         self.assertGreaterEqual(res["total_covered"], 53)
         self.assertEqual(res["duplicates"], [])

@@ -26,7 +26,8 @@ jobs:
         shard:
           - controllers_player
           - models_database
-          - models_core
+          - models_db_worker
+          - models_track_model
 
     steps:
       - name: Checkout repository

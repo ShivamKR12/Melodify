@@ -30,7 +30,15 @@ _SESSION_TMP = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 if not os.environ.get("MELODIFY_DB_PATH"):
     os.environ["MELODIFY_DB_PATH"] = os.path.join(_SESSION_TMP.name, "pytest_session.db")
 
-from models.database import flush_db_writes, init_db  # noqa: E402
+import pytest  # noqa: E402
 
-init_db()
-flush_db_writes()
+
+@pytest.fixture(scope="session", autouse=True)
+def _melodify_session_db():
+    """Initialize the isolated session SQLite DB inside pytest fixture execution, not conftest import."""
+    from models.database import flush_db_writes, init_db
+
+    init_db()
+    flush_db_writes()
+    yield
+    flush_db_writes()

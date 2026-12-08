@@ -1,14 +1,17 @@
 """Run an isolated per-subsystem mutmut shard without altering git-tracked pyproject.toml.
 
-Splits full-app AST mutation testing across 19 small GitHub Actions matrix runners
+Splits full-app AST mutation testing across 26 small GitHub Actions matrix runners
 with zero reduction in total modules or mutations (all 53 modules across 6 packages):
   - app_core (2): appcore_catalog (3), appcore_core (9)
-  - controllers & models (3): controllers_player (1), models_database (1), models_core (2)
-  - services Audio & Media (4): services_audio_engine (1), services_audio_pipeline (4),
-    services_audio_android (3), services_audio_lyrics_sync (3)
-  - services Providers & Telemetry (5): services_youtube (2), services_providers (6),
-    services_recs (2), services_telemetry (2), services_observability (3)
-  - utils (4): utils_des (1), utils_local_audio (1), utils_media (3), utils_ui (4)
+  - controllers & models (4): controllers_player (1), models_database (1),
+    models_db_worker (1), models_track_model (1)
+  - services Audio & Media (5): services_audio_engine (1), services_audio_dsp (3),
+    services_buffer (1), services_audio_android (3), services_audio_lyrics_sync (3)
+  - services Providers & Telemetry (8): services_youtube (2), services_providers (6),
+    services_recs (2), services_activity_telemetry (1), services_perf_telemetry (1),
+    services_telemetry_http (1), services_perfetto_trace (1), services_logger (1)
+  - utils (6): utils_des (1), utils_local_audio (1), utils_media_utils (1),
+    utils_content_filters (1), utils_text_normalization (1), utils_ui (4)
   - views (1): views (2)
 """
 
@@ -24,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 from typing import Dict, Iterator, List, Tuple
 
@@ -56,8 +60,11 @@ MODELS_DATABASE_FILES: Tuple[str, ...] = (
     "models/database.py",
 )
 
-MODELS_CORE_FILES: Tuple[str, ...] = (
+MODELS_DB_WORKER_FILES: Tuple[str, ...] = (
     "models/db_worker.py",
+)
+
+MODELS_TRACK_MODEL_FILES: Tuple[str, ...] = (
     "models/track_model.py",
 )
 
@@ -65,10 +72,13 @@ SERVICES_AUDIO_ENGINE_FILES: Tuple[str, ...] = (
     "services/audio_engine.py",
 )
 
-SERVICES_AUDIO_PIPELINE_FILES: Tuple[str, ...] = (
+SERVICES_AUDIO_DSP_FILES: Tuple[str, ...] = (
     "services/decoder_manager.py",
     "services/dsp_pipeline.py",
     "services/audio_output.py",
+)
+
+SERVICES_BUFFER_FILES: Tuple[str, ...] = (
     "services/buffer_manager.py",
 )
 
@@ -103,14 +113,23 @@ SERVICES_RECS_FILES: Tuple[str, ...] = (
     "services/recommendation_scoring.py",
 )
 
-SERVICES_TELEMETRY_FILES: Tuple[str, ...] = (
+SERVICES_ACTIVITY_TELEMETRY_FILES: Tuple[str, ...] = (
     "services/activity_telemetry.py",
+)
+
+SERVICES_PERF_TELEMETRY_FILES: Tuple[str, ...] = (
     "services/telemetry_service.py",
 )
 
-SERVICES_OBSERVABILITY_FILES: Tuple[str, ...] = (
+SERVICES_TELEMETRY_HTTP_FILES: Tuple[str, ...] = (
     "services/telemetry_http.py",
+)
+
+SERVICES_PERFETTO_TRACE_FILES: Tuple[str, ...] = (
     "services/perfetto_trace.py",
+)
+
+SERVICES_LOGGER_FILES: Tuple[str, ...] = (
     "services/logger.py",
 )
 
@@ -122,9 +141,15 @@ UTILS_LOCAL_AUDIO_FILES: Tuple[str, ...] = (
     "utils/local_audio_utils.py",
 )
 
-UTILS_MEDIA_FILES: Tuple[str, ...] = (
+UTILS_MEDIA_UTILS_FILES: Tuple[str, ...] = (
     "utils/media_utils.py",
+)
+
+UTILS_CONTENT_FILTERS_FILES: Tuple[str, ...] = (
     "utils/content_filters.py",
+)
+
+UTILS_TEXT_NORMALIZATION_FILES: Tuple[str, ...] = (
     "utils/text_normalization.py",
 )
 
@@ -169,11 +194,17 @@ SHARDS: Dict[str, ShardSpec] = {
         source_paths=("models",),
         only_mutate=MODELS_DATABASE_FILES,
     ),
-    "models_core": ShardSpec(
-        name="models_core",
-        title="models/db_worker.py & track_model.py (2 modules)",
+    "models_db_worker": ShardSpec(
+        name="models_db_worker",
+        title="models/db_worker.py (1 module)",
         source_paths=("models",),
-        only_mutate=MODELS_CORE_FILES,
+        only_mutate=MODELS_DB_WORKER_FILES,
+    ),
+    "models_track_model": ShardSpec(
+        name="models_track_model",
+        title="models/track_model.py (1 module)",
+        source_paths=("models",),
+        only_mutate=MODELS_TRACK_MODEL_FILES,
     ),
     "services_audio_engine": ShardSpec(
         name="services_audio_engine",
@@ -181,11 +212,17 @@ SHARDS: Dict[str, ShardSpec] = {
         source_paths=("services",),
         only_mutate=SERVICES_AUDIO_ENGINE_FILES,
     ),
-    "services_audio_pipeline": ShardSpec(
-        name="services_audio_pipeline",
-        title="services decoder, DSP, audio output & buffer manager (4 modules)",
+    "services_audio_dsp": ShardSpec(
+        name="services_audio_dsp",
+        title="services decoder, DSP & audio output (3 modules)",
         source_paths=("services",),
-        only_mutate=SERVICES_AUDIO_PIPELINE_FILES,
+        only_mutate=SERVICES_AUDIO_DSP_FILES,
+    ),
+    "services_buffer": ShardSpec(
+        name="services_buffer",
+        title="services/buffer_manager.py (1 module)",
+        source_paths=("services",),
+        only_mutate=SERVICES_BUFFER_FILES,
     ),
     "services_audio_android": ShardSpec(
         name="services_audio_android",
@@ -217,17 +254,35 @@ SHARDS: Dict[str, ShardSpec] = {
         source_paths=("services",),
         only_mutate=SERVICES_RECS_FILES,
     ),
-    "services_telemetry": ShardSpec(
-        name="services_telemetry",
-        title="services activity & performance telemetry (2 modules)",
+    "services_activity_telemetry": ShardSpec(
+        name="services_activity_telemetry",
+        title="services/activity_telemetry.py (1 module)",
         source_paths=("services",),
-        only_mutate=SERVICES_TELEMETRY_FILES,
+        only_mutate=SERVICES_ACTIVITY_TELEMETRY_FILES,
     ),
-    "services_observability": ShardSpec(
-        name="services_observability",
-        title="services telemetry HTTP, Perfetto & logger (3 modules)",
+    "services_perf_telemetry": ShardSpec(
+        name="services_perf_telemetry",
+        title="services/telemetry_service.py (1 module)",
         source_paths=("services",),
-        only_mutate=SERVICES_OBSERVABILITY_FILES,
+        only_mutate=SERVICES_PERF_TELEMETRY_FILES,
+    ),
+    "services_telemetry_http": ShardSpec(
+        name="services_telemetry_http",
+        title="services/telemetry_http.py (1 module)",
+        source_paths=("services",),
+        only_mutate=SERVICES_TELEMETRY_HTTP_FILES,
+    ),
+    "services_perfetto_trace": ShardSpec(
+        name="services_perfetto_trace",
+        title="services/perfetto_trace.py (1 module)",
+        source_paths=("services",),
+        only_mutate=SERVICES_PERFETTO_TRACE_FILES,
+    ),
+    "services_logger": ShardSpec(
+        name="services_logger",
+        title="services/logger.py (1 module)",
+        source_paths=("services",),
+        only_mutate=SERVICES_LOGGER_FILES,
     ),
     "utils_des": ShardSpec(
         name="utils_des",
@@ -241,11 +296,23 @@ SHARDS: Dict[str, ShardSpec] = {
         source_paths=("utils",),
         only_mutate=UTILS_LOCAL_AUDIO_FILES,
     ),
-    "utils_media": ShardSpec(
-        name="utils_media",
-        title="utils media, content filters & text normalization (3 modules)",
+    "utils_media_utils": ShardSpec(
+        name="utils_media_utils",
+        title="utils/media_utils.py (1 module)",
         source_paths=("utils",),
-        only_mutate=UTILS_MEDIA_FILES,
+        only_mutate=UTILS_MEDIA_UTILS_FILES,
+    ),
+    "utils_content_filters": ShardSpec(
+        name="utils_content_filters",
+        title="utils/content_filters.py (1 module)",
+        source_paths=("utils",),
+        only_mutate=UTILS_CONTENT_FILTERS_FILES,
+    ),
+    "utils_text_normalization": ShardSpec(
+        name="utils_text_normalization",
+        title="utils/text_normalization.py (1 module)",
+        source_paths=("utils",),
+        only_mutate=UTILS_TEXT_NORMALIZATION_FILES,
     ),
     "utils_ui": ShardSpec(
         name="utils_ui",
@@ -454,13 +521,39 @@ def run_shard(shard_name: str, max_children: int | None = None, skip_clean_pytes
         mut_rc = 1
         stats: Dict[str, int] = {}
         try:
-            run_proc = subprocess.run(
+            # Throttle noisy mutmut spinner frames (2Hz) so CI logs stay compact and never
+            # truncate the final mutmut-cicd-stats.json and diagnostic sample lines.
+            proc = subprocess.Popen(
                 ["mutmut", "run", "--max-children", str(workers)],
                 cwd=REPO_ROOT,
                 env=env,
-                check=False,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
             )
-            mut_rc = run_proc.returncode
+            last_spinner_at = 0.0
+            last_spinner_line = ""
+            spinner_re = re.compile(r"^[^\w\n]*\s*(?:\d+/\d+|Generating mutants|Running stats|Running clean tests|Running forced fail test)")
+            assert proc.stdout is not None
+            for raw_line in proc.stdout:
+                line = raw_line.rstrip("\r\n")
+                if not line.strip():
+                    continue
+                if "done" in line or not spinner_re.search(line.strip()):
+                    print(line, flush=True)
+                    last_spinner_line = ""
+                else:
+                    last_spinner_line = line
+                    now = time.monotonic()
+                    if now - last_spinner_at >= 15.0:
+                        print(line, flush=True)
+                        last_spinner_at = now
+            if last_spinner_line:
+                print(last_spinner_line, flush=True)
+            mut_rc = proc.wait()
         finally:
             stats = _export_results(shard_name, repo_root=REPO_ROOT)
 

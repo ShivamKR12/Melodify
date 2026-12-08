@@ -25,9 +25,10 @@ jobs:
       matrix:
         shard:
           - services_audio_engine
-          - services_audio_pipeline
-          - services_audio_android
+          - services_audio_dsp
+          - services_buffer
           - services_audio_lyrics_sync
+          - services_audio_android
 
     steps:
       - name: Checkout repository
