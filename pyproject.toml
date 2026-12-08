@@ -40,7 +40,8 @@ also_copy = [
     "recipes",
     "album_art.png",
     "album_art2.png",
-    "views",
+    "views/main.kv",
+    "views/screens",
     "docs",
     "tools",
     "service",
@@ -54,4 +55,20 @@ also_copy = [
 pytest_add_cli_args = ["-q", "-o", "addopts="]
 mutate_only_covered_lines = true
 process_isolation = "forkserver"
-forkserver_warmup = "none"
+forkserver_warmup = "import"
+preload_modules = [
+    "pytest",
+    "unittest",
+    "sqlite3",
+    "json",
+    "re",
+    "tempfile",
+    "urllib3",
+    "requests",
+    "mutagen",
+    "PIL",
+    "numpy",
+    "scipy.signal",
+    "hypothesis",
+    "libcst",
+]

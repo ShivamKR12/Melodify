@@ -264,3 +264,16 @@
 - **Verification Criteria & Rollback:**
   - `ruff check` zero errors, all `run_all_tests.py` suites green both locally and on Linux CI (`ubuntu-22.04`), real `mutmut` kills covered mutants cleanly in CI, and `SM_A176B` (`v0.1.24`) physical pass confirms `telemetry_http` opt-in off, Repeat Off/All/One, and local offline playback with `FINAL_LOGCAT_ERRORS=0`. Cleanly revertible per commit.
 
+### DEC-031 — Parallel 6-Box `mutmut` Sharding, Forkserver Preloading & CI Integrity Fixes (`OI-024`)
+- **Status:** Implemented (2026-12-08; awaiting Linux CI run verification on `main`)
+- **Why:**
+  1. Monolithic `.github/workflows/mutation.yml` (`48004255554` on `fd34ad3`) ran `18,741` AST mutants on 1 box (`--max-children 2`, `forkserver_warmup = "none"`) and hit the `60m` GitHub Actions timeout at `6906/18741` (`58m 57s`, `2417` killed, `1081` suspicious) with no exported `mutmut-cicd-stats.json` because `export-cicd-stats` did not run on cancellation.
+  2. `run_48004255547` (`test.yml`) also exposed silent failures masked by `| tee test-summary.log` without `set -o pipefail`: `_prepare_template_db` copied `template.db` without `PRAGMA wal_checkpoint(TRUNCATE)` (4 `no such table` failures), `test_hypothesis_properties.py` mutated `MELODIFY_DB_PATH` inside a per-example `TemporaryDirectory` (100 DB/init loops per test call + cross-test race), and `kb_sync`/`test_kb_sync.py` failed on Linux LF checkouts and gitignored `.agents/`.
+- **Decision / Scope:**
+  - Replace `.github/workflows/mutation.yml` with **6 independent parallel workflows** (`mutation-appcore.yml`, `mutation-services-audio.yml`, `mutation-services-platform.yml`, `mutation-utils.yml`, `mutation-controllers-models.yml`, `mutation-views.yml`) orchestrated by `tools/run_mutmut_shard.py` (`validate_shards` enforces 100% partition coverage across all 53 modules in `tests/test_mutmut_shards.py`).
+  - Speedups: scope `source_paths`/`only_mutate` per box (cutting `Generating mutants` from `108.8s` to seconds), enable `forkserver_warmup = "import"` with fork-safe non-SDL2 `preload_modules`, scale workers to `min(max(2, os.cpu_count()), 4)` (`--max-children 4` on CI), fix `views` `also_copy` overwrite in `pyproject.toml`, reuse temp DB/blob & skip `Phase.shrink`/disk DB inside `MUTANT_UNDER_TEST` in `tests/test_hypothesis_properties.py`, and always export stats + diagnostic samples in both Python `finally` and workflow `if: always()`.
+  - Fix `set -o pipefail` in `.github/workflows/test.yml`, `PRAGMA wal_checkpoint(TRUNCATE)` in `tests/run_all_tests.py`, and LF-normalized SHA-256 + `.agents/` CI guard in `tools/kb_sync.py` & `tests/test_kb_sync.py`.
+- **Verification Criteria & Rollback:**
+  - `ruff check`, `test_mutmut_shards.py`, `test_kb_sync.py`, and `test_hypothesis_properties.py` pass locally; `test.yml` (`50/50` + `pytest`) and all 6 `mutation-*.yml` boxes complete with `mutmut-cicd-stats.json` artifacts on `main`. Cleanly revertible per commit.
+
+

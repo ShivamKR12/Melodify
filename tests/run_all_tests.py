@@ -66,6 +66,7 @@ CORE_MODULES = [
     ("OI-023 Telemetry Privacy & Toggle", "tests/test_telemetry_privacy.py"),
     ("OI-024 Hypothesis Property & Stateful Fuzzing", "tests/test_hypothesis_properties.py"),
     ("OI-024 Offline Provider Contracts", "tests/test_provider_contracts.py"),
+    ("OI-024 Mutmut 6-Shard Partition & Config Guard", "tests/test_mutmut_shards.py"),
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),
@@ -104,7 +105,15 @@ def _prepare_template_db(db_root: str) -> str:
     init_env["KIVY_LOG_MODE"] = "PYTHON"
     init_env["MELODIFY_DB_PATH"] = template_db
     subprocess.run(
-        [sys.executable, "-c", "from models.database import init_db, flush_db_writes; init_db(); flush_db_writes()"],
+        [
+            sys.executable,
+            "-c",
+            (
+                "from models.database import init_db, flush_db_writes, get_connection; "
+                "init_db(); flush_db_writes(); "
+                "c = get_connection(); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.commit(); c.close()"
+            ),
+        ],
         cwd=REPO_ROOT,
         env=init_env,
         capture_output=True,

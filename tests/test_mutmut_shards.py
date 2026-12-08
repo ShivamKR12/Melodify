@@ -1,0 +1,49 @@
+"""Unit tests verifying Melodify mutmut shard partitioning and config scoping."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import sys
+import tomllib
+import unittest
+
+os.environ.setdefault("KIVY_HEADLESS", "1")
+os.environ.setdefault("KIVY_LOG_MODE", "PYTHON")
+os.environ.setdefault("KIVY_NO_ARGS", "1")
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tools.run_mutmut_shard import SHARDS, build_scoped_pyproject, validate_shards  # noqa: E402
+
+
+class MutmutShardTests(unittest.TestCase):
+    def test_six_shards_cover_all_53_modules_without_gaps_or_overlaps(self) -> None:
+        res = validate_shards(REPO_ROOT)
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(len(SHARDS), 6)
+        self.assertEqual(res["total_expected"], res["total_covered"])
+        self.assertGreaterEqual(res["total_covered"], 53)
+        self.assertEqual(res["duplicates"], [])
+        self.assertEqual(res["uncovered"], [])
+
+    def test_scoped_pyproject_builds_valid_toml_and_avoids_overwrite(self) -> None:
+        raw = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        for shard_name, spec in SHARDS.items():
+            scoped = build_scoped_pyproject(raw, shard_name, repo_root=REPO_ROOT)
+            parsed = tomllib.loads(scoped)
+            mut_cfg = parsed["tool"]["mutmut"]
+            self.assertEqual(tuple(mut_cfg["source_paths"]), spec.source_paths)
+            if spec.only_mutate:
+                self.assertEqual(tuple(mut_cfg["only_mutate"]), spec.only_mutate)
+            else:
+                self.assertNotIn("only_mutate", mut_cfg)
+            also_copy = set(mut_cfg["also_copy"])
+            for sp in spec.source_paths:
+                self.assertNotIn(sp, also_copy, f"{sp} must not collide in also_copy for {shard_name}")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

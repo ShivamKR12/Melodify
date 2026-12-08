@@ -1,0 +1,75 @@
+name: "Mutation: app_core"
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - "Review_Package/**"
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 * * 0"
+
+concurrency:
+  group: mutation-appcore-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutmut-appcore:
+    name: AST Mutation — app_core (12 modules)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install SDL2, GL & ffmpeg runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            ffmpeg libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-mixer-2.0-0 \
+            libsdl2-ttf-2.0-0 libgl1 libgles2 mtdev-tools xvfb xclip
+
+      - name: Install runtime & mutation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "kivy==2.3.1" "kivymd==2.0.0" "materialyoucolor==3.0.4" \
+            "asynckivy==0.6.4" "pillow==11.2.1" "requests==2.32.5" \
+            "urllib3==2.5.0" "yt-dlp==2026.11.23" "mutagen" "numpy" "scipy" "psutil" \
+            "pytest" "ruff" "hypothesis" "mutmut"
+
+      - name: Run mutmut shard (appcore)
+        env:
+          KIVY_HEADLESS: "1"
+          KIVY_LOG_MODE: "PYTHON"
+          KIVY_NO_ARGS: "1"
+          NO_PROXY: "127.0.0.1,localhost"
+          SDL_AUDIODRIVER: "dummy"
+        run: xvfb-run -a python -u tools/run_mutmut_shard.py --shard appcore
+
+      - name: Export fallback stats on cancellation
+        if: always()
+        run: |
+          if [ ! -f mutants/mutmut-cicd-stats.json ] && [ -d mutants ]; then
+            mutmut export-cicd-stats || true
+            mutmut results --all false > mutmut-results.txt || true
+          fi
+
+      - name: Upload app_core mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutmut-appcore-report-${{ github.run_number }}
+          path: |
+            mutants/mutmut-cicd-stats.json
+            mutmut-results.txt
+          retention-days: 30

@@ -534,12 +534,16 @@ def record_pending_commit(
     return {"ok": True, "recorded": subject, "subsystems": entry["subsystems"]}
 
 
+def _archive_file_bytes(path: Path) -> bytes:
+    """Return archive file bytes with text line endings normalized for cross-OS SHA-256 parity."""
+    raw = path.read_bytes()
+    if path.suffix.lower() in {".md", ".txt", ".json", ".jsonl"}:
+        raw = raw.replace(b"\r\n", b"\n")
+    return raw
+
+
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return hashlib.sha256(_archive_file_bytes(path)).hexdigest()
 
 
 ARCHIVE_DISTILL_MAP: Dict[str, str] = {
@@ -585,7 +589,7 @@ def build_archive_index(repo_root: Optional[Path] = None) -> Path:
             rel = p.relative_to(root).as_posix()
             orig = f"docs/{sub}/{p.name}"
             dec = ARCHIVE_DISTILL_MAP.get(p.name, "DEC-001")
-            lines.append(f"| `{rel}` | `{orig}` | {p.stat().st_size} | `{sha256_file(p)}` | `{dec}` |")
+            lines.append(f"| `{rel}` | `{orig}` | {len(_archive_file_bytes(p))} | `{sha256_file(p)}` | `{dec}` |")
 
     lines.extend([
         "",
@@ -628,7 +632,7 @@ def verify_archive(repo_root: Optional[Path] = None) -> Dict[str, Any]:
         fpath = root / rel
         if not fpath.is_file():
             mismatches.append(f"missing:{rel}")
-        elif fpath.stat().st_size != expected_size or sha256_file(fpath) != expected_sha:
+        elif len(_archive_file_bytes(fpath)) != expected_size or sha256_file(fpath) != expected_sha:
             mismatches.append(f"checksum:{rel}")
     return {"ok": checked > 0 and not mismatches, "verified": checked, "mismatches": mismatches}
 

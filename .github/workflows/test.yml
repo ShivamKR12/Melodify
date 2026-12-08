@@ -55,6 +55,7 @@ jobs:
           KIVY_NO_ARGS: "1"
           NO_PROXY: "127.0.0.1,localhost"
         run: |
+          set -o pipefail
           xvfb-run -a python -X utf8 tests/run_all_tests.py --workers 4 --all | tee test-summary.log
 
       - name: Run in-process pytest verification across core suites

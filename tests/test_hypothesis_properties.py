@@ -60,7 +60,12 @@ _SETTINGS_KWARGS: dict = {
         HealthCheck.filter_too_much,
     ],
 }
-if _FUZZ_ENV in ("unlimited", "inf", "none", "0"):
+if os.environ.get("MUTANT_UNDER_TEST"):
+    # Inside mutmut workers, any failing example already kills the mutant cleanly:
+    # skip redundant shrinking loops and disk .hypothesis writes across fork workers.
+    _SETTINGS_KWARGS["phases"] = [Phase.generate, Phase.target]
+    _SETTINGS_KWARGS["database"] = None
+elif _FUZZ_ENV in ("unlimited", "inf", "none", "0"):
     _SETTINGS_KWARGS["max_examples"] = sys.maxsize
     _SETTINGS_KWARGS["phases"] = [Phase.generate, Phase.target, Phase.shrink]
 elif _FUZZ_ENV.isdigit():
@@ -84,6 +89,27 @@ _FUZZ_SETTINGS = settings()
 
 
 class HypothesisPropertyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._tmp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        cls._tmp_blob = os.path.join(cls._tmp_dir.name, "blob.bin")
+        cls._orig_db = os.environ.get("MELODIFY_DB_PATH")
+        cls._set_db = not cls._orig_db
+        if cls._set_db:
+            os.environ["MELODIFY_DB_PATH"] = os.path.join(cls._tmp_dir.name, "hypothesis_suite.db")
+        init_db()
+        flush_db_writes()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        flush_db_writes()
+        if cls._set_db:
+            if cls._orig_db is None:
+                os.environ.pop("MELODIFY_DB_PATH", None)
+            else:
+                os.environ["MELODIFY_DB_PATH"] = cls._orig_db
+        cls._tmp_dir.cleanup()
+
     # ------------------------------------------------------------------
     # 1. Models & SQLite persistence / keyset pagination
     # ------------------------------------------------------------------
@@ -140,55 +166,50 @@ class HypothesisPropertyTests(unittest.TestCase):
         same_timestamp=st.booleans(),
     )
     def test_sqlite_keyset_pagination_completeness(self, batch_size: int, page_limit: int, same_timestamp: bool):
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            orig_db = os.environ.get("MELODIFY_DB_PATH")
-            db_path = os.path.join(tmp, "fuzz_keyset.db")
-            os.environ["MELODIFY_DB_PATH"] = db_path
-            try:
-                init_db()
-                expected_ids = []
-                for idx in range(batch_size):
-                    vid = f"hyp_ks_{idx:03d}"
-                    expected_ids.append(vid)
-                    add_track(
-                        video_id=vid,
-                        title=f"Keyset Track {idx}",
-                        artist="Keyset Artist",
-                        url="",
-                        duration=100 + idx,
-                    )
-                flush_db_writes()
-                if same_timestamp:
-                    conn = get_connection()
-                    conn.execute("UPDATE tracks SET added_at = '2026-12-08 00:00:00'")
-                    conn.commit()
-                    conn.close()
+        flush_db_writes()
+        conn = get_connection()
+        conn.execute("DELETE FROM tracks")
+        conn.commit()
+        conn.close()
 
-                seen = []
-                b_ts = None
-                b_id = None
-                while True:
-                    page = get_tracks_page(limit=page_limit, before_added_at=b_ts, before_video_id=b_id)
-                    items = page.get("items") or []
-                    if not items:
-                        break
-                    for item in items:
-                        seen.append(item["video_id"])
-                    nxt = page.get("next_cursor")
-                    if not nxt:
-                        break
-                    b_ts = nxt.get("added_at")
-                    b_id = nxt.get("video_id")
+        expected_ids = []
+        for idx in range(batch_size):
+            vid = f"hyp_ks_{idx:03d}"
+            expected_ids.append(vid)
+            add_track(
+                video_id=vid,
+                title=f"Keyset Track {idx}",
+                artist="Keyset Artist",
+                url="",
+                duration=100 + idx,
+            )
+        flush_db_writes()
+        if same_timestamp:
+            conn = get_connection()
+            conn.execute("UPDATE tracks SET added_at = '2026-12-08 00:00:00'")
+            conn.commit()
+            conn.close()
 
-                # Every inserted track visited exactly once with zero duplicates
-                self.assertEqual(len(seen), len(set(seen)))
-                for vid in expected_ids:
-                    self.assertIn(vid, seen)
-            finally:
-                if orig_db is None:
-                    os.environ.pop("MELODIFY_DB_PATH", None)
-                else:
-                    os.environ["MELODIFY_DB_PATH"] = orig_db
+        seen = []
+        b_ts = None
+        b_id = None
+        while True:
+            page = get_tracks_page(limit=page_limit, before_added_at=b_ts, before_video_id=b_id)
+            items = page.get("items") or []
+            if not items:
+                break
+            for item in items:
+                seen.append(item["video_id"])
+            nxt = page.get("next_cursor")
+            if not nxt:
+                break
+            b_ts = nxt.get("added_at")
+            b_id = nxt.get("video_id")
+
+        # Every inserted track visited exactly once with zero duplicates
+        self.assertEqual(len(seen), len(set(seen)))
+        for vid in expected_ids:
+            self.assertIn(vid, seen)
 
     # ------------------------------------------------------------------
     # 2. Text normalization, filtering, local audio & theme utilities
@@ -307,13 +328,11 @@ class HypothesisPropertyTests(unittest.TestCase):
             self.assertGreaterEqual(rec, 32000)
             self.assertLessEqual(rec, max(32000, ceiling))
 
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            p = os.path.join(tmp, "blob.bin")
-            with open(p, "wb") as fh:
-                fh.write(payload)
-            valid = is_valid_audio_header(p)
-            if len(payload) < 1024 or payload.lstrip()[:1] in (b"<", b"{"):
-                self.assertFalse(valid)
+        with open(self._tmp_blob, "wb") as fh:
+            fh.write(payload)
+        valid = is_valid_audio_header(self._tmp_blob)
+        if len(payload) < 1024 or payload.lstrip()[:1] in (b"<", b"{"):
+            self.assertFalse(valid)
 
     @settings(_FUZZ_SETTINGS)
     @given(
