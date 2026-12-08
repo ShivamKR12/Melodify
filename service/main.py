@@ -192,12 +192,15 @@ def run_foreground_loop() -> None:
             break
 
         state_ts = float(state.get("updated_at") or 0.0)
-        if state.get("is_playing") or state_ts > last_seen_state_ts:
+        is_playing = state.get("is_playing")
+        # Only reset the idle timer when actively playing. Periodic state writes
+        # (e.g., position updates while paused) must not keep the service alive.
+        if is_playing:
             last_progress_at = time.monotonic()
             last_seen_state_ts = state_ts
         # If the app died without writing stop_service, leave a short startup
         # grace then self-stop once there has been no active playback for 10 min.
-        if not state.get("is_playing"):
+        if not is_playing:
             idle_for = time.monotonic() - last_progress_at
             if idle_for > IDLE_STOP_S or (not state_ts and idle_for > STARTUP_GRACE_S):
                 try:

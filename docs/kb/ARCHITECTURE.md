@@ -34,7 +34,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 80 Python 
 ### App Coordinators (`app_core/`)
 - `app_core/bootstrap.py` (681L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(_load_baked_texture, refresh_home_header_texture, refresh_player_background_texture, build_root, on_start...), `resolve_font_for_text()`, `resolve_and_register_system_fonts()`
 - `app_core/catalog_coordinator.py` (1710L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
-- `app_core/lifecycle.py` (121L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
+- `app_core/lifecycle.py` (131L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
 - `app_core/lyrics_coordinator.py` (570L) — Synchronized Lyrics Coordinator (Full-Screen SimpMusic View & Inline Player Card). — Symbols: `LyricsCoordinator`(_cleanup_sheet_timers, _style_lyric_widget, _build_lyric_content_widget, on_player_time_change, _close_legacy_sheet_if_open...)
 - `app_core/navigation_coordinator.py` (238L) — Navigation Coordinator (ScreenManager stack, transitions, hardware back & nav bar). — Symbols: `NavigationCoordinator`(switch_screen, _sheet_is_open, _close_open_overlays, go_back, on_keyboard...)
 - `app_core/playback_ui_coordinator.py` (518L) — Playback UI, Carousel, File Picker, Queue Sheet, Volume & Listen Together Coordinator. — Symbols: `PlaybackUICoordinator`(_get_initialized_listen_together, on_player_playing_change, on_active_track_change, ensure_player_carousel, sync_player_carousel_track...)
@@ -91,11 +91,11 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 80 Python 
 - `utils/theme_utils.py` (311L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`
 
 ### Views Python (`views/`)
-- `views/components.py` (2343L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
+- `views/components.py` (2347L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_on_prop_change, _on_text_color, _schedule_marquee, _update_marquee, on_touch_down...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
 - `views/screens.py` (261L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
 
 ### Android Native Service & Java
-- `service/main.py` (242L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
+- `service/main.py` (245L) — Python-for-Android Background Media Playback Foreground Service (`MusicPlayback`). — Symbols: `run_foreground_loop()`
 
 ### Tooling (`tools/`)
 - `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`
