@@ -77,6 +77,7 @@ class TestFiveLevelLogSystem(unittest.TestCase):
             scoped = get_logger(name)
             self.assertIsInstance(scoped, ScopedLogger)
             self.assertEqual(scoped.name, name)
+            self.assertIs(get_logger(name), scoped)
             fmt = scoped._fmt("Testing message", ())
             self.assertEqual(fmt, f"{name}: Testing message")
         print(f"  [PASS] Scoped loggers validated across {len(subsystems)} systems & sub-systems.")

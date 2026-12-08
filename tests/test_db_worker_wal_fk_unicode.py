@@ -143,6 +143,8 @@ def test_3_integration_concurrent_stress_and_nonblocking_settings():
     with tempfile.TemporaryDirectory() as tmpdir:
         db_file = os.path.join(tmpdir, "concurrency.db")
         orig_path = db._WORKER.get_active_path()
+        stop_event = threading.Event()
+        threads = []
         try:
             db.init_db(db_file)
             errors = []
@@ -152,6 +154,8 @@ def test_3_integration_concurrent_stress_and_nonblocking_settings():
             def _writer_worker(wid: int):
                 try:
                     for i in range(60):
+                        if stop_event.is_set():
+                            break
                         vid = f"cw_{wid}_{i}"
                         db.add_track_async(vid, f"Track {wid}-{i}", f"Artist {wid}", "", duration=180 + i)
                         db.mark_track_played_async(vid, listened_seconds=45.0, track_duration=180.0)
@@ -161,6 +165,8 @@ def test_3_integration_concurrent_stress_and_nonblocking_settings():
             def _reader_worker():
                 try:
                     for _ in range(80):
+                        if stop_event.is_set():
+                            break
                         _ = db.get_all_tracks()
                         _ = db.get_all_playlists()
                         read_counts[0] += 1
@@ -211,6 +217,9 @@ def test_3_integration_concurrent_stress_and_nonblocking_settings():
                 f"120 concurrent writes + {read_counts[0]} WAL reads finished with 0 errors."
             )
         finally:
+            stop_event.set()
+            for t in threads:
+                t.join(timeout=5.0)
             db.flush_db_writes()
             db._WORKER.set_db_path(orig_path)
             db.init_db(orig_path)

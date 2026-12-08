@@ -244,9 +244,11 @@ _loggers = {}
 def get_logger(name: str = "App") -> ScopedLogger:
     """Returns or registers a ScopedLogger for a specific system or sub-system."""
     clean_name = str(name).strip() if name else "App"
-    if clean_name not in _loggers:
-        _loggers[clean_name] = ScopedLogger(clean_name)
-    return _loggers[clean_name]
+    existing = _loggers.get(clean_name)
+    if existing is None:
+        existing = ScopedLogger(clean_name)
+        _loggers[clean_name] = existing
+    return existing
 
 # Primary default application logger
 app_logger = get_logger("MusicApp")

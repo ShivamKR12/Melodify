@@ -475,6 +475,47 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
         print(f"\n[{shard_name}] Sample suspicious/timeout/segfault mutants ({len(interesting)} total):", flush=True)
         for ln in interesting[:20]:
             print(f"  {ln}", flush=True)
+        bad_candidates = [
+            ln.split(":", 1)[0].strip()
+            for ln in interesting
+            if ln.endswith(": suspicious") or ln.endswith(": segfault")
+        ]
+        if bad_candidates:
+            first_bad = bad_candidates[0]
+            print(f"\n[{shard_name}] Diagnostic for {first_bad}:", flush=True)
+            show_proc = subprocess.run(
+                ["mutmut", "show", first_bad],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            if show_proc.stdout:
+                print(show_proc.stdout[:2000], flush=True)
+            diag_env = os.environ.copy()
+            diag_env["MUTANT_UNDER_TEST"] = first_bad
+            diag_env.setdefault("KIVY_HEADLESS", "1")
+            diag_env.setdefault("KIVY_LOG_MODE", "PYTHON")
+            diag_env.setdefault("KIVY_NO_ARGS", "1")
+            diag_env.setdefault("NO_PROXY", "127.0.0.1,localhost")
+            diag_env.setdefault("SDL_AUDIODRIVER", "dummy")
+            diag_proc = subprocess.run(
+                [sys.executable, "-m", "pytest", "tests/", "-q", "--tb=short", "-x"],
+                cwd=repo_root / "mutants",
+                env=diag_env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+                check=False,
+            )
+            print(f"[{shard_name}] Replay exit={diag_proc.returncode}", flush=True)
+            tail_out = "\n".join((diag_proc.stdout + "\n" + diag_proc.stderr).splitlines()[-35:])
+            if tail_out.strip():
+                print(tail_out, flush=True)
     return stats
 
 

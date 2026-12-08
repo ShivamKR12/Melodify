@@ -283,6 +283,8 @@ def test_3_integration_process_recreation_restore():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         db_file = os.path.join(tmpdir, "lifecycle_restore.db")
         orig_path = db._WORKER.get_active_path()
+        pc1 = None
+        pc2 = None
         try:
             db.init_db(db_file)
             pc1 = PlayerController()
@@ -314,6 +316,12 @@ def test_3_integration_process_recreation_restore():
             pc2.stop()
             print("  [PASS] Process-recreation snapshot restored track, queue, flags, and 01:33 timeline cleanly.")
         finally:
+            for pc in (pc1, pc2):
+                if pc is not None:
+                    try:
+                        pc.stop()
+                    except Exception:
+                        pass
             time.sleep(0.08)  # Allow daemon set_track() DB init checks to exit cleanly before releasing temp DB
             db.flush_db_writes()
             db._WORKER.set_db_path(orig_path)
