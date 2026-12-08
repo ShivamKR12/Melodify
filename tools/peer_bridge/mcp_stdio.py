@@ -527,7 +527,7 @@ TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "serial": {"type": "string", "description": "Optional adb device serial."},
-                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music.melodify)."},
                 "sections": {
                     "type": "array",
                     "items": {"type": "string"},
@@ -549,7 +549,7 @@ TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "serial": {"type": "string", "description": "Optional adb device serial."},
-                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music.melodify)."},
                 "include_native": {
                     "type": "boolean",
                     "description": "Also capture debuggerd -b native backtrace (default: false).",
@@ -570,7 +570,7 @@ TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "serial": {"type": "string", "description": "Optional adb device serial."},
-                "package": {"type": "string", "description": "App package (default: org.shivam.music)."},
+                "package": {"type": "string", "description": "App package (default: org.shivam.music.melodify)."},
                 "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
             },
             "additionalProperties": False,

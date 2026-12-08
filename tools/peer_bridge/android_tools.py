@@ -5,8 +5,13 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
+
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 from tools.peer_bridge.antigravity_runner import _run_short_cmd
 from tools.peer_bridge.security import redact_sensitive_text, resolve_safe_read_path
@@ -272,7 +277,7 @@ def android_apk_summary(
 
 
 _APP_PACKAGE_RE = re.compile(r"^[A-Za-z0-9_.]{1,120}$")
-_DEFAULT_PACKAGE = "org.shivam.music"
+_DEFAULT_PACKAGE = "org.shivam.music.melodify"
 _PROFILE_SECTIONS = ("cpu", "memory", "gpu", "battery", "network")
 
 
@@ -460,3 +465,31 @@ def android_debug_attach_info(
             + ("" if debuggable else " App is not marked DEBUGGABLE — install a debug build before attaching Studio.")
         ),
     }
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """CLI helper for Android Studio Run Configurations and quick local Android diagnostics."""
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description="Melodify Android runtime profiling & debug attach helper.")
+    parser.add_argument("--package", default=_DEFAULT_PACKAGE, help=f"Android package ID (default: {_DEFAULT_PACKAGE})")
+    parser.add_argument("--serial", default="", help="Optional adb device serial")
+    parser.add_argument("--profile", action="store_true", help="Print CPU/memory/GPU/battery/network profile")
+    parser.add_argument("--threads", action="store_true", help="Print app threads (and native backtrace with --native)")
+    parser.add_argument("--native", action="store_true", help="Include debuggerd native backtrace when using --threads")
+    parser.add_argument("--debug-attach", action="store_true", help="Print JDWP/am start -D/Studio attach instructions")
+    args = parser.parse_args(argv)
+
+    if args.threads:
+        res = android_java_threads(serial=args.serial, package=args.package, include_native=args.native)
+    elif args.debug_attach:
+        res = android_debug_attach_info(serial=args.serial, package=args.package)
+    else:
+        res = android_app_profile(serial=args.serial, package=args.package)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    return 0 if res.get("ok") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
