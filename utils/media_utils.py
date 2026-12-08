@@ -81,8 +81,13 @@ def format_time(seconds):
     m, s = divmod(int(seconds), 60)
     return f"{m}:{s:02d}"
 
-def get_cache_dir():
-    """Returns absolute path to local cache folder (per-platform)."""
+def get_cache_dir():  # pragma: no mutate block
+    """Returns absolute path to local cache folder (per-platform).
+
+    Environment-coupled (Kivy App singleton + filesystem); mutating it yields
+    invalid paths that break unrelated tests at collection rather than testing
+    meaningful behaviour, so this helper is excluded from mutation.
+    """
     from kivy.app import App
     from kivy.utils import platform
     app = App.get_running_app()
