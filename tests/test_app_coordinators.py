@@ -21,6 +21,9 @@ os.environ["KIVY_HEADLESS"] = "1"
 os.environ["KIVY_NO_ARGS"] = "1"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Under mutmut, tests live in <repo>/mutants/tests and main.py is not copied
+# there; read authoritative source files from the original checkout.
+_REPO_DIR = ROOT if os.path.isfile(os.path.join(ROOT, "main.py")) else os.path.dirname(ROOT)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
@@ -42,7 +45,7 @@ from main import MusicApp
 
 
 def test_main_monolith_reduction_and_no_duplicates():
-    main_path = os.path.join(ROOT, "main.py")
+    main_path = os.path.join(_REPO_DIR, "main.py")
     src = open(main_path, "r", encoding="utf-8").read()
     lines = src.splitlines()
     assert len(lines) < 600, f"Expected slim main.py < 600 lines, got {len(lines)}"
@@ -56,7 +59,7 @@ def test_main_monolith_reduction_and_no_duplicates():
 
 
 def test_kv_bindings_and_coordinator_wiring():
-    kv_dir = os.path.join(ROOT, "views")
+    kv_dir = os.path.join(_REPO_DIR, "views")
     missing = []
     checked = 0
     app_dir_set = set(dir(MusicApp))

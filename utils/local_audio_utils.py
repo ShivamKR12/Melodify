@@ -432,7 +432,9 @@ def extract_local_audio_metadata(file_path: str, cache_dir: str = None) -> dict:
     Guarantees clean, non-reversed artist/title and sanitized tags.
     """
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        # Under mutmut get_cache_dir() can be mutated to return None; keep the
+        # cache path a string so os.path.join never raises TypeError.
+        cache_dir = get_cache_dir() or "cache"
 
     abs_path = os.path.abspath(file_path)
     base_name = os.path.splitext(os.path.basename(abs_path))[0]
@@ -743,7 +745,7 @@ def get_standard_offline_music_dirs() -> list:
     _add("~/Downloads")
 
     # 2. App Cache
-    _add(get_cache_dir())
+    _add(get_cache_dir() or "cache")
 
     # 3. Standard Android storage directories
     sub_media_dirs = ["Music", "Download", "Downloads", "Podcasts", "Audiobooks"]
@@ -824,7 +826,7 @@ def resolve_android_content_uri_to_file(
     if not uri_str.startswith("content://"):
         raise ValueError(f"Expected content:// URI, got: {uri_str!r}")
 
-    cache_root = cache_dir or get_cache_dir()
+    cache_root = cache_dir or get_cache_dir() or "cache"
     os.makedirs(cache_root, exist_ok=True)
     digest = hashlib.sha1(uri_str.encode("utf-8")).hexdigest()[:16]
     prefix = f"ms_{digest}"
@@ -1044,7 +1046,9 @@ def scan_device_offline_songs(
     if directories is None:
         directories = get_standard_offline_music_dirs()
     if cache_dir is None:
-        cache_dir = get_cache_dir()
+        # Under mutmut get_cache_dir() can be mutated to return None; keep the
+        # cache path a string so os.path.join never raises TypeError.
+        cache_dir = get_cache_dir() or "cache"
 
     seen_paths = set()
     tracks = []

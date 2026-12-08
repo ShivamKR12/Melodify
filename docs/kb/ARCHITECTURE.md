@@ -84,7 +84,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 80 Python 
 - `utils/des.py` (852L) — A pure python implementation of the DES and TRIPLE DES encryption algorithms. — Symbols: `_baseDes`(getKey, setKey, getMode, setMode, getPadding...), `des`(setKey, crypt, encrypt, decrypt), `triple_des`(setKey, setMode, setPadding, setPadMode, setIV...)
 - `utils/haptics.py` (86L) — Lightweight cross-platform haptic feedback. — Symbols: `vibrate()`, `tick()`, `confirm()`, `swipe()`
 - `utils/interaction_state.py` (93L) — Reset transient button/ripple feedback when a screen or overlay is dismissed. — Symbols: `reset_transient_feedback()`, `clear_press_feedback()`
-- `utils/local_audio_utils.py` (1141L) — Symbols: `is_channel_or_junk()`, `clean_tags()`, `parse_audio_name()`, `extract_embedded_artwork()`, `find_folder_artwork()`
+- `utils/local_audio_utils.py` (1145L) — Symbols: `is_channel_or_junk()`, `clean_tags()`, `parse_audio_name()`, `extract_embedded_artwork()`, `find_folder_artwork()`
 - `utils/media_utils.py` (535L) — Symbols: `get_cache_access_index()`, `touch_cache_access()`, `format_time()`, `get_cache_dir()`, `extract_video_id()`
 - `utils/motion.py` (53L) — Cheap render-only micro-interactions (icon pop, snap-back helpers). — Symbols: `_PopTransform`(_origin, _sync_origin), `pop_widget()`
 - `utils/text_normalization.py` (30L) — Unicode-safe text normalization for cross-provider matching. — Symbols: `normalize_text()`, `titles_match()`
