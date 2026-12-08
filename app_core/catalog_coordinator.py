@@ -1238,6 +1238,24 @@ class CatalogCoordinator:
                     seen_ids.add(t.video_id)
                     all_tracks.append(t)
 
+        # Also check persisted SQLite library tracks so DB-backed or newly added tracks resolve immediately.
+        try:
+            get_all = resolve_symbol("get_all_tracks", db_mod.get_all_tracks)
+            for row in get_all(media_type="song") or []:
+                vid = row.get("video_id") if isinstance(row, dict) else getattr(row, "video_id", "")
+                if not vid or vid in seen_ids:
+                    continue
+                if isinstance(row, TrackModel):
+                    track_obj = row
+                elif isinstance(row, dict):
+                    track_obj = TrackModel.from_dict(row)
+                else:
+                    continue
+                seen_ids.add(vid)
+                all_tracks.append(track_obj)
+        except Exception as exc:
+            app_logger.debug(f"[open_artist sqlite lookup skipped]: {exc}")
+
         matching = [t for t in all_tracks if primary_artist.lower() in (t.artist or "").lower()]
         app.active_artist_name = primary_artist
         app.active_artist_art = matching[0].album_art if (matching and matching[0].album_art) else "album_art.png"

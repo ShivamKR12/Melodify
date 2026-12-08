@@ -122,6 +122,26 @@ def test_unit_coordinators_standalone():
     assert CatalogCoordinator.is_user_library_playlist("Favorites") is False
     assert CatalogCoordinator.is_user_library_playlist("Top Charts") is False
 
+    # CatalogCoordinator.open_artist SQLite track inclusion + video_id deduplication
+    from unittest.mock import patch as _patch
+    from models.track_model import TrackModel as _TM
+
+    mem_track = _TM(video_id="art_dup_1", title="In Memory", artist="MC Square", url="", duration=180)
+    artist_app = MagicMock()
+    artist_app.offline_tracks = [mem_track]
+    artist_app.playlist_model = MagicMock()
+    artist_app.playlist_model.tracks = []
+    artist_app.root = None
+    coord = CatalogCoordinator(artist_app)
+    db_rows = [
+        {"video_id": "art_dup_1", "title": "Stale DB Copy", "artist": "MC Square", "duration": 180},
+        {"video_id": "art_sql_2", "title": "SQLite Only", "artist": "MC Square", "duration": 200},
+    ]
+    with _patch("app_core.catalog_coordinator.resolve_symbol", return_value=lambda **_kw: db_rows):
+        coord.open_artist("MC Square")
+    assert [t.video_id for t in artist_app.active_artist_tracks] == ["art_dup_1", "art_sql_2"]
+    assert artist_app.active_artist_tracks[0].title == "In Memory"
+
     # ApplicationLifecycle pause/resume/close safety with stub controller
     stub_pc = SimpleNamespace(
         active_track=None,

@@ -17,12 +17,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 
-# Dedicated DB so parallel suites never see these synthetic tracks.
-_TMP_DB = tempfile.NamedTemporaryFile(prefix="melodify_keyset_", suffix=".db", delete=False)
-_TMP_DB.close()
-_TMP_DB_PATH = _TMP_DB.name
-os.environ["MELODIFY_DB_PATH"] = _TMP_DB_PATH
-
 from models import database as db
 
 TAG = "keyset_test_"
@@ -32,33 +26,58 @@ ADDED = "2026-01-01 00:00:0%d"
 class TestKeysetPagination(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        db.init_db()
-        conn = db.get_connection()
+        cls._orig_env_db = os.environ.get("MELODIFY_DB_PATH")
+        cls._orig_worker_path = db._WORKER.get_active_path()
+        cls._tmp_db_path = None
+        if not cls._orig_env_db:
+            # Standalone execution: isolate synthetic rows from repo music_app.db.
+            tmp = tempfile.NamedTemporaryFile(prefix="melodify_keyset_", suffix=".db", delete=False)
+            tmp.close()
+            cls._tmp_db_path = tmp.name
+            os.environ["MELODIFY_DB_PATH"] = cls._tmp_db_path
+            db.init_db(cls._tmp_db_path)
+        else:
+            db.init_db()
+
         # Two pairs share added_at to exercise the video_id tie-break.
         rows = [
             (TAG + "a", ADDED % 1), (TAG + "b", ADDED % 1),
             (TAG + "c", ADDED % 2), (TAG + "d", ADDED % 2),
             (TAG + "e", ADDED % 3),
         ]
-        for vid, added in rows:
-            conn.execute(
-                "INSERT OR REPLACE INTO tracks "
-                "(video_id, title, artist, url, duration, artwork, added_at, media_type) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (vid, "Keyset " + vid[-1], "Test", "https://example.invalid/" + vid,
-                 60, "", added, "song"),
-            )
-        conn.commit()
+
+        def _seed(conn):
+            for vid, added in rows:
+                conn.execute(
+                    "INSERT OR REPLACE INTO tracks "
+                    "(video_id, title, artist, url, duration, artwork, added_at, media_type) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (vid, "Keyset " + vid[-1], "Test", "https://example.invalid/" + vid,
+                     60, "", added, "song"),
+                )
+
+        db._WORKER.submit_write(_seed, wait=True)
+        db.flush_db_writes()
 
     @classmethod
     def tearDownClass(cls):
-        conn = db.get_connection()
-        conn.execute("DELETE FROM tracks WHERE video_id LIKE ?", (TAG + "%",))
-        conn.commit()
-        try:
-            os.remove(_TMP_DB_PATH)
-        except OSError:
-            pass
+        db._WORKER.submit_write(
+            lambda conn: conn.execute("DELETE FROM tracks WHERE video_id LIKE ?", (TAG + "%",)),
+            wait=True,
+        )
+        db.flush_db_writes()
+        if cls._tmp_db_path:
+            db._WORKER.set_db_path(cls._orig_worker_path)
+            db._WORKER.reset_connections()
+            if cls._orig_env_db is None:
+                os.environ.pop("MELODIFY_DB_PATH", None)
+            else:
+                os.environ["MELODIFY_DB_PATH"] = cls._orig_env_db
+            for suffix in ("", "-wal", "-shm"):
+                try:
+                    os.remove(cls._tmp_db_path + suffix)
+                except OSError:
+                    pass
 
     def test_index_exists(self):
         conn = db.get_connection()
