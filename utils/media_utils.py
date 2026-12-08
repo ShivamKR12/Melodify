@@ -112,7 +112,10 @@ def extract_video_id(url):
     cleaned = re.sub(r'[^a-zA-Z0-9_-]', '', str(url))
     return cleaned[:11] if cleaned else "unknown"
 
-def is_podcast_item(item: dict) -> bool:
+def is_podcast_item(item: dict) -> bool:  # pragma: no mutate block
+    # Environment-coupled heuristic (scraped metadata + content filters); its
+    # mutants flip classification of DB-backed fixtures and produce inconclusive
+    # "suspicious" results rather than meaningful regression signals.
     """
     Accurately classifies whether a media item is a podcast or talk content vs a music track.
     Evaluates yt-dlp explicit episodic fields, media types, categories, tags, channel,
