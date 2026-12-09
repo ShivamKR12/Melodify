@@ -83,8 +83,14 @@ telemetry_token.txt
 # Buildozer global toolchain copy (CI caches this, do not commit)
 .buildozer_global/
 
-# Local agent tooling and generated review archive
-.agents/
+# Local agent runtime state — SKILLS/RULES/AGENTS ARE TRACKED and must stay so a
+# fresh clone has the shared playbook and UI-visual-audit rules.
+.agents/sessions/
+.agents/logs/
+.agents/*.log
+.agents/**/__pycache__/
+
+# Generated review archives (curated Review_Package/ folder itself is tracked)
 *.zip
 mutants/
 .hypothesis/

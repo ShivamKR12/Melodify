@@ -51,6 +51,17 @@ python tests/test_<affected>.py
 
 Then push with `git -c http.sslBackend=openssl push origin main`.
 
+After cloning on a new machine, enable the local hooks once:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The shared agent skills and rules in `.agents/skills/`, `.agents/rules/` and
+`.agents/agents/` are tracked — a fresh clone gets them automatically. Raw
+`docs/device_pass/` captures and Perfetto binaries are local-only; curated
+copies live in the tracked `Review_Package/` folder.
+
 ## Android build
 
 Buildozer requires Linux/WSL:
