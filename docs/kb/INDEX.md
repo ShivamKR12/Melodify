@@ -4,11 +4,11 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `main` @ `8d82512` · dirty entries: `6` · hooks: `.githooks`
+- **Git state:** branch `main` @ `5973685` · dirty entries: `8` · hooks: `.githooks`
 - **Codebase footprint:** `81` Python modules · `21` KV screens · `9` shared skills · `55` test files
 - **Rule/skill parity:** `OK`
-- **Active peer claims:** opencode:c5000d681a (6 scope(s))
-- **Latest peer handoff:** `9af5f27d9c13` from `opencode` (main @ edb2a9a)
+- **Active peer claims:** opencode:c2841fcaed (3 scope(s))
+- **Latest peer handoff:** `3972dee7bf85` from `opencode` (main @ 5973685)
 <!-- kb:auto:end -->
 
 ## 1. Where Everything Lives (Fast Agent Routing)

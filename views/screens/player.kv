@@ -14,7 +14,8 @@
         # Subtle particle overlay (kept for settings toggle compatibility; disabled by default)
         AnimatedBackground:
             id: player_animated_bg
-            size_hint: 1, 1
+            size_hint: None, None
+            size: (root.width, root.height) if app.animated_bg_enabled else (0, 0)
             pos_hint: {"x": 0, "y": 0}
             opacity: 0.12 if app.animated_bg_enabled else 0
             disabled: not app.animated_bg_enabled

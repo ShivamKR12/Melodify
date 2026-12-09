@@ -17,7 +17,8 @@
     MDFloatLayout:
         AnimatedBackground:
             id: lyrics_animated_bg
-            size_hint: 1, 1
+            size_hint: None, None
+            size: (root.width, root.height) if app.animated_bg_enabled else (0, 0)
             pos_hint: {"x": 0, "y": 0}
             opacity: 0.14 if app.animated_bg_enabled else 0
             disabled: not app.animated_bg_enabled
