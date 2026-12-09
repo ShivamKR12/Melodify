@@ -3,12 +3,12 @@
 > **Single canonical entrypoint for all AI agents (Antigravity & OpenCode).** Read this file + root `AGENTS.md` first. Do **not** create new ad-hoc `docs/planning/*_DATE.md` or standalone report files — update this Knowledge Base instead.
 
 <!-- kb:auto:start -->
-- **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `main` @ `d32c1c1` · dirty entries: `52` · hooks: `.githooks`
+- **Canonical repo root:** `C:\Users\dhruv\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
+- **Git state:** branch `main` @ `5c88e37` · dirty entries: `4` · hooks: `.githooks`
 - **Codebase footprint:** `80` Python modules · `21` KV screens · `9` shared skills · `52` test files
 - **Rule/skill parity:** `OK`
 - **Active peer claims:** none
-- **Latest peer handoff:** `386a0bf6e4d1` from `opencode` (main @ d32c1c1)
+- **Latest peer handoff:** `0425f30e6d1f` from `opencode` (main @ ed8163b)
 <!-- kb:auto:end -->
 
 ## 1. Where Everything Lives (Fast Agent Routing)

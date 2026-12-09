@@ -305,10 +305,14 @@ class AppBootstrap:
 
             from kivy.graphics.texture import Texture
             if palette and getattr(app, "extract_artwork_colors", True):
-                if "dark_primary" in palette and palette["dark_primary"]:
-                    top = list(palette["dark_primary"])
-                elif "dominant" in palette and palette["dominant"]:
+                # Use the dominant (average) artwork color, not a vibrant swatch,
+                # so the Now Playing background stays a clean vertical gradient
+                # from the artwork's average color to dark gray instead of a
+                # muddy yellow/green/pink mixture.
+                if "dominant" in palette and palette["dominant"]:
                     top = list(palette["dominant"])
+                elif "dark_primary" in palette and palette["dark_primary"]:
+                    top = list(palette["dark_primary"])
                 else:
                     top = [0.18, 0.20, 0.35]
             else:

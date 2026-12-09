@@ -200,7 +200,7 @@ class MusicApp(MDApp):
     resolved_unicode_font_name = StringProperty(RESOLVED_FONT_NAME)
     resolved_unicode_font_path = StringProperty(RESOLVED_FONT_PATH or "")
     extract_artwork_colors = BooleanProperty(True)
-    animated_bg_enabled = BooleanProperty(True)
+    animated_bg_enabled = BooleanProperty(False)
     animated_bg_variation = StringProperty("gradient")
     animated_bg_variation_label = StringProperty("Animated Gradient")
     animated_bg_speed = NumericProperty(1.0)
