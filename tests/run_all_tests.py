@@ -71,6 +71,7 @@ CORE_MODULES = [
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),
     ("OI-026 Dynamic Text Font Coverage", "tests/test_font_coverage.py"),
+    ("OI-028 Clean Player Gradient Default", "tests/test_animated_bg_default.py"),
     ("Unified Activity/Trace/Metric Telemetry", "tests/test_activity_telemetry.py"),
     ("Telemetry Coverage Contract (taps + domain events)", "tests/test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "tests/test_engineering_review_fixes.py"),

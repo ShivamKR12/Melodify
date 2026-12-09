@@ -236,7 +236,7 @@ def init_db(db_path: Optional[str] = None):
                 ("theme_style", "Light"),
                 ("wifi_only", "False"),
                 ("extract_artwork_colors", "True"),
-                ("animated_bg_enabled", "True"),
+                ("animated_bg_enabled", "False"),
                 ("sponsorblock_enabled", "True"),
                 ("crossfade_duration", "3"),
                 ("autoeq_profile", "None"),

@@ -1850,19 +1850,20 @@ void main(void) {
         if palette and getattr(app, "extract_artwork_colors", True):
             imm = get_active_immersive_bg()
             self._bg_col.rgba = imm
-            sw = palette.get("swatches", {})
-            is_dark = (app.theme_cls.theme_style == "Dark")
-            p_rgb = palette.get("dark_primary") if is_dark else palette.get("light_primary")
-            if not p_rgb:
-                p_rgb = palette.get("dominant", [0.48, 0.30, 1.0])
-            s_rgb = sw.get("vibrant") if is_dark else sw.get("dark_vibrant")
-            if not s_rgb:
-                s_rgb = sw.get("muted") or [0.15, 0.60, 0.90]
-            t_rgb = sw.get("light_vibrant") or sw.get("dominant") or [0.90, 0.25, 0.55]
-
-            self.color_primary = [p_rgb[0], p_rgb[1], p_rgb[2], 0.45 * self.intensity]
-            self.color_secondary = [s_rgb[0], s_rgb[1], s_rgb[2], 0.40 * self.intensity]
-            self.color_tertiary = [t_rgb[0], t_rgb[1], t_rgb[2], 0.35 * self.intensity]
+            # Use ONE artwork-derived hue for every shader colour. The old
+            # vibrant/muted/light_vibrant triple produced the muddy
+            # green/yellow/pink overlay on Now Playing; a single dominant hue
+            # keeps the backdrop a clean vertical gradient even if the user
+            # re-enables the animation.
+            base_rgb = (
+                palette.get("dominant")
+                or palette.get("dark_primary")
+                or palette.get("light_primary")
+                or [0.48, 0.30, 1.0]
+            )
+            self.color_primary = [base_rgb[0], base_rgb[1], base_rgb[2], 0.30 * self.intensity]
+            self.color_secondary = [base_rgb[0], base_rgb[1], base_rgb[2], 0.22 * self.intensity]
+            self.color_tertiary = [base_rgb[0], base_rgb[1], base_rgb[2], 0.14 * self.intensity]
             return
 
         bg = getattr(app.theme_cls, "backgroundColor", [0.08, 0.08, 0.12, 1.0])

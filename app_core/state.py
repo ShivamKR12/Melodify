@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from models.database import get_setting
+from models.database import get_setting, set_setting
 from services.autoeq_service import get_autoeq_curve
 
 
@@ -98,7 +98,14 @@ class AppState:
         saved_extract = get_setting("extract_artwork_colors", "True")
         app.extract_artwork_colors = str(saved_extract).lower() in ("true", "1")
 
-        saved_anim_bg = get_setting("animated_bg_enabled", "True")
+        # One-time migration: ce32c96 flipped the property default to False but
+        # existing installs still carried animated_bg_enabled='True', so the
+        # multi-swatch shader overlay kept tinting the Now Playing backdrop
+        # green/yellow/pink instead of the clean artwork-to-dark gradient.
+        if str(get_setting("animated_bg_clean_gradient_v2", "False")).lower() not in ("true", "1"):
+            set_setting("animated_bg_enabled", "False")
+            set_setting("animated_bg_clean_gradient_v2", "True")
+        saved_anim_bg = get_setting("animated_bg_enabled", "False")
         app.animated_bg_enabled = str(saved_anim_bg).lower() in ("true", "1")
 
         saved_variation = get_setting("animated_bg_variation", "gradient")
