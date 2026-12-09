@@ -60,6 +60,8 @@
                                 on_release: app.go_back()
                         MDTopAppBarTitle:
                             text: app.active_playlist_name.upper() if app.active_playlist_name else "NOW PLAYING"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Title"
                             role: "large"
                             bold: True
@@ -550,6 +552,8 @@
                     MDLabel:
                         id: player_description_label
                         text: (app.player_controller.active_track.description[:180] + "..." if (len(app.player_controller.active_track.description) > 180 and not root.is_description_expanded) else app.player_controller.active_track.description) if (app.player_controller and app.player_controller.active_track and app.player_controller.active_track.description) else "No description provided for this track."
+                        theme_font_name: "Custom"
+                        font_name: app.font_for_text(self.text)
                         font_style: "Body"
                         role: "small"
                         adaptive_height: True

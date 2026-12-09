@@ -49,6 +49,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: root.total_tracks_text
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -68,6 +70,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: root.total_artists_text
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -87,6 +91,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: root.total_playtime_text
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -106,6 +112,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: root.most_played_text
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Title"
                             role: "medium"
                             bold: True
@@ -271,18 +279,24 @@
                         spacing: "8dp"
                         MDLabel:
                             text: root.segment_1_name + " (" + root.segment_1_pct + ")"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             text_color: app.theme_cls.primaryColor
                             halign: "center"
                             shorten: True
                             shorten_from: "right"
                         MDLabel:
                             text: root.segment_2_name + " (" + root.segment_2_pct + ")"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             text_color: app.theme_cls.secondaryColor
                             halign: "center"
                             shorten: True
                             shorten_from: "right"
                         MDLabel:
                             text: root.segment_3_name + " (" + root.segment_3_pct + ")"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             text_color: app.theme_cls.tertiaryColor
                             halign: "center"
                             shorten: True

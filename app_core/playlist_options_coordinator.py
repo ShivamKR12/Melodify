@@ -797,7 +797,11 @@ class PlaylistOptionsCoordinator:
             dlist.add_widget(
                 MDListItem(
                     MDListItemLeadingIcon(icon="account-music-outline"),
-                    MDListItemHeadlineText(text=f"View Artist ({active_t.artist})"),
+                    MDListItemHeadlineText(
+                    text=f"View Artist ({active_t.artist})",
+                    theme_font_name="Custom",
+                    font_name=app.font_for_text(active_t.artist),
+                ),
                     on_release=_close_and(lambda: app.open_artist(active_t.artist)),
                 )
             )
@@ -805,7 +809,11 @@ class PlaylistOptionsCoordinator:
         dlist.add_widget(
             MDListItem(
                 MDListItemLeadingIcon(icon="album"),
-                MDListItemHeadlineText(text=f"View Album ({album_title})"),
+                MDListItemHeadlineText(
+                    text=f"View Album ({album_title})",
+                    theme_font_name="Custom",
+                    font_name=app.font_for_text(album_title),
+                ),
                 on_release=_close_and(lambda: app.open_album(album_title, active_t.artist, active_t.album_art)),
             )
         )

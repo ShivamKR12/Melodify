@@ -52,6 +52,8 @@
                         spacing: "4dp"
                         MDLabel:
                             text: app.active_album_name or "Album"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -59,6 +61,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: app.active_album_artist or "Artist"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Title"
                             role: "medium"
                             halign: "center"
@@ -67,6 +71,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: app.active_album_info or "Album Collection"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Body"
                             role: "small"
                             halign: "center"

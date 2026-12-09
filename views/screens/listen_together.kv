@@ -176,6 +176,8 @@
                             Widget:
                             MDLabel:
                                 text: app.listen_together_status
+                                theme_font_name: "Custom"
+                                font_name: app.font_for_text(self.text)
                                 font_style: "Label"
                                 role: "small"
                                 bold: True
@@ -237,8 +239,13 @@
                                 icon: "music-note"
                             MDListItemHeadlineText:
                                 text: app.player_controller.active_track.title if app.player_controller.active_track else "No Track Loaded"
+                                theme_font_name: "Custom"
+                                font_name: app.font_for_text(self.text)
                             MDListItemSupportingText:
                                 text: f"{app.player_controller.active_track.artist} • {'Playing' if app.player_controller.is_playing else 'Paused'}" if app.player_controller.active_track else "Idle"
+
+                                theme_font_name: "Custom"
+                                font_name: app.font_for_text(self.text)
 
                     # Members Card
                     MDCard:
@@ -261,6 +268,8 @@
                             Widget:
                             MDLabel:
                                 text: f"{len(app.listen_together_members)} connected"
+                                theme_font_name: "Custom"
+                                font_name: app.font_for_text(self.text)
                                 font_style: "Label"
                                 role: "small"
                                 text_color: app.theme_cls.onSurfaceVariantColor
@@ -287,8 +296,13 @@
                                     icon: "account-circle"
                                 MDListItemHeadlineText:
                                     text: app.listen_together_members[1]["name"] if len(app.listen_together_members) > 1 else ""
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
                                 MDListItemSupportingText:
                                     text: app.listen_together_members[1]["role"] if len(app.listen_together_members) > 1 else ""
+
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
 
                             MDListItem:
                                 size_hint_y: None
@@ -299,8 +313,13 @@
                                     icon: "account-circle"
                                 MDListItemHeadlineText:
                                     text: app.listen_together_members[2]["name"] if len(app.listen_together_members) > 2 else ""
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
                                 MDListItemSupportingText:
                                     text: app.listen_together_members[2]["role"] if len(app.listen_together_members) > 2 else ""
+
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
 
                     # Shared Session Queue Card
                     MDCard:
@@ -327,8 +346,13 @@
                                     icon: "music"
                                 MDListItemHeadlineText:
                                     text: app.playlist_model.tracks[0].title if app.playlist_model.tracks else "Track 1"
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
                                 MDListItemSupportingText:
                                     text: app.playlist_model.tracks[0].artist if app.playlist_model.tracks else "Artist A"
+
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
 
                             MDListItem:
                                 on_release: if len(app.playlist_model.tracks) > 1: app.play_selected_track(app.playlist_model.tracks[1])
@@ -336,8 +360,13 @@
                                     icon: "music"
                                 MDListItemHeadlineText:
                                     text: app.playlist_model.tracks[1].title if len(app.playlist_model.tracks) > 1 else "Track 2"
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
                                 MDListItemSupportingText:
                                     text: app.playlist_model.tracks[1].artist if len(app.playlist_model.tracks) > 1 else "Artist B"
+
+                                    theme_font_name: "Custom"
+                                    font_name: app.font_for_text(self.text)
 
                     # Leave Session Button
                     MDButton:

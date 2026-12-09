@@ -49,6 +49,8 @@
                         spacing: "4dp"
                         MDLabel:
                             text: app.active_artist_name or "Artist"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -75,6 +77,8 @@
 
                         MDLabel:
                             text: app.active_artist_info or "Popular Tracks"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Body"
                             role: "small"
                             halign: "center"

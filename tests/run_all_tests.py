@@ -70,6 +70,7 @@ CORE_MODULES = [
     ("DEC-026 Adaptive Bitrate Decision", "tests/test_adaptive_bitrate.py"),
     ("DEC-026 Keyset Pagination", "tests/test_keyset_pagination.py"),
     ("DEC-026 Perfetto Trace Service", "tests/test_perfetto_trace.py"),
+    ("OI-026 Dynamic Text Font Coverage", "tests/test_font_coverage.py"),
     ("Unified Activity/Trace/Metric Telemetry", "tests/test_activity_telemetry.py"),
     ("Telemetry Coverage Contract (taps + domain events)", "tests/test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "tests/test_engineering_review_fixes.py"),

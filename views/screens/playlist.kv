@@ -13,6 +13,8 @@
                     on_release: app.go_back()
             MDTopAppBarTitle:
                 text: app.active_playlist_name or "Playlist"
+                theme_font_name: "Custom"
+                font_name: app.font_for_text(self.text)
             MDTopAppBarTrailingButtonContainer:
                 MDActionTopAppBarButton:
                     icon: "plus"
@@ -53,6 +55,8 @@
                         spacing: "4dp"
                         MDLabel:
                             text: app.active_playlist_name or "Playlist"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Headline"
                             role: "small"
                             bold: True
@@ -68,6 +72,8 @@
                             adaptive_height: True
                         MDLabel:
                             text: app.active_playlist_info or "0 tracks"
+                            theme_font_name: "Custom"
+                            font_name: app.font_for_text(self.text)
                             font_style: "Body"
                             role: "small"
                             halign: "center"

@@ -51,6 +51,8 @@
 
                     MDLabel:
                         text: app.podcast_featured_title or "Trending Podcast"
+                        theme_font_name: "Custom"
+                        font_name: app.font_for_text(self.text)
                         font_style: "Headline"
                         role: "small"
                         bold: True
@@ -58,6 +60,8 @@
 
                     MDLabel:
                         text: app.podcast_featured_desc or "Discover popular podcast episodes, shows, and conversations."
+                        theme_font_name: "Custom"
+                        font_name: app.font_for_text(self.text)
                         font_style: "Body"
                         role: "medium"
                         text_color: app.theme_cls.onSurfaceVariantColor
