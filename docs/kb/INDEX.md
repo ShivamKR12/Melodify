@@ -4,10 +4,10 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `main` @ `5973685` · dirty entries: `8` · hooks: `.githooks`
+- **Git state:** branch `main` @ `b1d5f01` · dirty entries: `7` · hooks: `.githooks`
 - **Codebase footprint:** `81` Python modules · `21` KV screens · `9` shared skills · `55` test files
 - **Rule/skill parity:** `OK`
-- **Active peer claims:** opencode:c2841fcaed (3 scope(s))
+- **Active peer claims:** opencode:c2841fcaed (3 scope(s)); opencode:4b98403eec (2 scope(s))
 - **Latest peer handoff:** `3972dee7bf85` from `opencode` (main @ 5973685)
 <!-- kb:auto:end -->
 
