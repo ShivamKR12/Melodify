@@ -23,6 +23,8 @@ from tools.peer_bridge import __version__  # noqa: E402
 from tools.peer_bridge.android_tools import (  # noqa: E402
     android_apk_summary,
     android_app_profile,
+    android_capture_perfetto,
+    android_crash_reports,
     android_debug_attach_info,
     android_devices,
     android_java_threads,
@@ -331,6 +333,34 @@ class PeerBridgeHandler(BaseHTTPRequestHandler):
                     package=str(body.get("package") or ""),
                     sections=body.get("sections") if isinstance(body.get("sections"), list) else [],
                     max_lines=int(body.get("max_lines") or 40),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/capture_perfetto":
+            try:
+                res = android_capture_perfetto(
+                    seconds=int(body.get("seconds") or 10),
+                    categories=body.get("categories") if isinstance(body.get("categories"), list) else None,
+                    serial=str(body.get("serial") or ""),
+                    output_path=str(body.get("output_path") or ""),
+                    sdk_root=cfg.android_sdk_root,
+                )
+                res["node"] = cfg.node_name
+                self._send_json(200, res)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/v1/android/crash_reports":
+            try:
+                res = android_crash_reports(
+                    serial=str(body.get("serial") or ""),
+                    max_lines=int(body.get("max_lines") or 80),
                     sdk_root=cfg.android_sdk_root,
                 )
                 res["node"] = cfg.node_name

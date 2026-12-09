@@ -24,6 +24,8 @@ from tools.peer_bridge.config import (  # noqa: E402
 from tools.peer_bridge.android_tools import (  # noqa: E402
     android_apk_summary,
     android_app_profile,
+    android_capture_perfetto,
+    android_crash_reports,
     android_debug_attach_info,
     android_devices,
     android_java_threads,
@@ -577,6 +579,40 @@ TOOLS: List[Dict[str, Any]] = [
         },
     },
     {
+        "name": "android_capture_perfetto",
+        "description": (
+            "Capture and save a real Android system trace (Perfetto) on a connected device, "
+            "locally or on a peer PC. Use for frame pacing, jank and animation cost analysis."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "seconds": {"type": "integer", "description": "Trace duration 2-60 seconds (default 10)."},
+                "categories": {"type": "array", "items": {"type": "string"}, "description": "Perfetto categories (default sched, freq, gfx, am, wm, dalvik)."},
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "output_path": {"type": "string", "description": "Repo-relative destination for the trace binary."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "android_crash_reports",
+        "description": (
+            "Collect bounded, redacted Android crash/ANR reports (DropBox + crash logcat) "
+            "from a connected device, locally or on a peer PC."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "serial": {"type": "string", "description": "Optional adb device serial."},
+                "max_lines": {"type": "integer", "description": "Max lines per source (default 80)."},
+                "peer": {"type": "string", "description": "Optional peer name; omit to run locally."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "ide_status",
         "description": "Check Android Studio / JetBrains MCP Server reachability locally or on a peer PC.",
         "inputSchema": {
@@ -963,6 +999,8 @@ def handle_tool_call(
         "android_app_profile",
         "android_java_threads",
         "android_debug_attach_info",
+        "android_capture_perfetto",
+        "android_crash_reports",
         "ide_status",
         "ide_tools",
         "ide_call",
@@ -1036,6 +1074,28 @@ def handle_tool_call(
                     },
                     timeout_s=35.0,
                 )
+            elif name == "android_capture_perfetto":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/capture_perfetto",
+                    payload={
+                        "seconds": int(args.get("seconds") or 10),
+                        "categories": args.get("categories") if isinstance(args.get("categories"), list) else [],
+                        "serial": str(args.get("serial") or ""),
+                        "output_path": str(args.get("output_path") or ""),
+                    },
+                    timeout_s=120.0,
+                )
+            elif name == "android_crash_reports":
+                res = client.request_json(
+                    "POST",
+                    "/v1/android/crash_reports",
+                    payload={
+                        "serial": str(args.get("serial") or ""),
+                        "max_lines": int(args.get("max_lines") or 80),
+                    },
+                    timeout_s=45.0,
+                )
             elif name == "ide_status":
                 res = client.request_json("GET", "/v1/ide/status", timeout_s=10.0)
             elif name == "ide_tools":
@@ -1094,6 +1154,20 @@ def handle_tool_call(
                 package=str(args.get("package") or ""),
                 sections=args.get("sections") if isinstance(args.get("sections"), list) else [],
                 max_lines=int(args.get("max_lines") or 40),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_capture_perfetto":
+            return android_capture_perfetto(
+                seconds=int(args.get("seconds") or 10),
+                categories=args.get("categories") if isinstance(args.get("categories"), list) else None,
+                serial=str(args.get("serial") or ""),
+                output_path=str(args.get("output_path") or ""),
+                sdk_root=cfg.android_sdk_root,
+            )
+        if name == "android_crash_reports":
+            return android_crash_reports(
+                serial=str(args.get("serial") or ""),
+                max_lines=int(args.get("max_lines") or 80),
                 sdk_root=cfg.android_sdk_root,
             )
         if name == "android_java_threads":

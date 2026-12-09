@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -354,6 +356,95 @@ def android_app_profile(
             result["notes"].append(f"{name}: command unavailable on this device")
     result["notes"].append("For live flame charts/allocations, attach Android Studio Profiler to this PID.")
     return result
+
+
+def android_capture_perfetto(
+    *,
+    seconds: int = 10,
+    categories: Optional[List[str]] = None,
+    serial: str = "",
+    output_path: str = "",
+    sdk_root: str = "",
+) -> Dict[str, Any]:
+    """Capture a real Perfetto system trace on-device and pull it into the repo.
+
+    Unlike ``android_app_profile`` (bounded dumpsys snapshot), this produces a
+    full trace that can be analysed with trace_processor_shell / ui.perfetto.dev.
+    Output is capped and the path must stay inside this repository.
+    """
+    secs = max(2, min(int(seconds or 10), 60))
+    cats = [str(c).strip() for c in (categories or ["sched", "freq", "gfx", "am", "wm", "dalvik"]) if str(c).strip()]
+    result: Dict[str, Any] = {
+        "ok": False, "serial": serial or "<default>", "categories": cats, "seconds": secs
+    }
+    bad = [c for c in cats if not _SAFE_TOKEN_RE.match(c)]
+    if bad:
+        raise ValueError(f"Invalid Perfetto categories: {', '.join(bad)}")
+    adb_exe = find_adb_executable(sdk_root)
+    if not adb_exe:
+        result["error"] = "adb not found."
+        return result
+    base = _adb_base(adb_exe, serial)
+    remote = f"/data/misc/perfetto-traces/melodify_agent_{int(time.time())}.perfetto-trace"
+    cmd = base + ["shell", "perfetto", "-o", remote, "-t", f"{secs}s", "-b", "16mb"] + cats
+    try:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        _, err = proc.communicate(timeout=secs + 30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        result["error"] = "perfetto timed out on device"
+        return result
+    if proc.returncode != 0:
+        result["error"] = redact_sensitive_text(err.decode("utf-8", "replace")[:400])
+        return result
+    pulled = subprocess.run(base + ["exec-out", "cat", remote], capture_output=True, timeout=90)
+    data = pulled.stdout
+    if not data.startswith(b"\nU2N") and not data.startswith(b"\x0aU2N"):
+        # Perfetto's protobuf stream starts with a TracePacket field tag; accept
+        # any non-empty payload that isn't an adb error string.
+        if data.startswith(b"cat:") or not data:
+            result["error"] = "trace pull failed or empty"
+            result["detail"] = redact_sensitive_text(data[:120].decode("utf-8", "replace"))
+            return result
+    if len(data) > 64 * 1024 * 1024:
+        result["error"] = "trace exceeds 64MB cap"
+        return result
+    root = Path(_REPO_ROOT).resolve()
+    dest = Path(output_path or f"docs/performance/melodify_agent_{int(time.time())}.perfetto-trace").resolve()
+    if root not in dest.parents and dest != root:
+        raise ValueError("Trace output_path must be inside the repository")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    subprocess.run(base + ["shell", "rm", "-f", remote], capture_output=True, timeout=15)
+    result.update({"ok": True, "bytes": len(data), "path": str(dest.relative_to(root)).replace(os.sep, "/")})
+    return result
+
+
+def android_crash_reports(
+    *,
+    serial: str = "",
+    max_lines: int = 80,
+    sdk_root: str = "",
+) -> Dict[str, Any]:
+    """Collect bounded, redacted Android crash/ANR reports via DropBox + logcat."""
+    adb_exe = find_adb_executable(sdk_root)
+    if not adb_exe:
+        return {"ok": False, "error": "adb not found.", "sources": {}}
+    base = _adb_base(adb_exe, serial) + ["shell"]
+    commands = {
+        "dropbox": ["dumpsys", "dropbox", "--print", "data_app_crash", "data_app_anr",
+                    "system_app_crash", "system_app_anr"],
+        "logcat_crash": ["logcat", "-d", "-b", "crash", "-v", "brief"],
+    }
+    out: Dict[str, Any] = {"ok": True, "serial": serial or "<default>", "sources": {}}
+    for name, cmd in commands.items():
+        rc, text = _run_short_cmd(base + cmd, cwd=".", timeout_s=12.0)
+        lines = [redact_sensitive_text(l) for l in text.splitlines() if l.strip()][: max(1, int(max_lines))]
+        out["sources"][name] = {"ok": rc == 0, "lines": lines}
+    out["notes"] = [
+        "DropBox/logcat entries are bounded and redacted; for full Studio reports attach the IDE profiler."
+    ]
+    return out
 
 
 def android_java_threads(
