@@ -97,3 +97,60 @@ telemetry/
 # Large local agent session exports (handoff metadata stays in docs/handoff/*.md)
 docs/handoff/SESSION_EXPORT_*.json
 
+# ---- Additional generated / local-only artifacts (never push) ----
+# Tool / linter / coverage caches
+.mypy_cache/
+.pyre/
+.pytype/
+.nox/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.cache/
+node_modules/
+.pnpm-store/
+
+# Editor / IDE local files (IntelliJ module files)
+*.iml
+*.ipr
+*.iws
+local.properties
+.gradle/
+
+# Temporary / backup / merge scratch files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.rej
+*~
+*.swp
+*.swo
+
+# Raw Android tracing binaries (analysis reports in docs/performance/ are tracked)
+*.perfetto-trace
+*.pftrace
+perfetto-trace-*.json
+docs/performance/perfetto_*.png
+docs/performance/perf2_*.png
+
+# Raw device-pass evidence — curated copies live in the tracked Review_Package/
+docs/device_pass/
+
+# Secrets / credentials of any shape (peer tokens live outside the repo in
+# ~/.gemini/melodify_peer_bridge/config.json)
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*
+token*.txt
+*.token
+.auth/
+
