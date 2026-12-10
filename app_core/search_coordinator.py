@@ -210,15 +210,25 @@ class SearchCoordinator:
 
     def load_search_history_from_db(self) -> None:
         app = self.app
+        def _bg():
+            try:
+                get_hist = resolve_symbol("get_search_history", db_mod.get_search_history)
+                history = get_hist()
+                if history:
+                    self._history_cache = list(history)
+                    data = [{"text": q} for q in history]
+                    Clock.schedule_once(lambda dt: self._apply_search_history(data), 0)
+            except Exception:
+                pass
+        threading.Thread(target=_bg, daemon=True).start()
+
+    def _apply_search_history(self, data: list) -> None:
         try:
+            app = self.app
             if hasattr(app, "root") and app.root:
                 search_screen = app.root.ids.screen_manager.get_screen("search")
                 if "search_history_list" in search_screen.ids:
-                    get_hist = resolve_symbol("get_search_history", db_mod.get_search_history)
-                    history = get_hist()
-                    if history:
-                        self._history_cache = list(history)
-                        search_screen.ids.search_history_list.data = [{"text": q} for q in history]
+                    search_screen.ids.search_history_list.data = data
         except Exception:
             pass
 
