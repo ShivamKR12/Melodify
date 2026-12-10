@@ -1586,8 +1586,155 @@ for _filtered_read in (
     "get_forgotten_favorites", "get_daily_mix", "get_top_artists",
     "get_local_library_tracks", "get_dynamic_playlist_tracks",
     "get_recently_played", "get_continue_listening", "get_recently_added",
-    "get_playlist_tracks",
+    "get_playlist_tracks", "get_recently_played_async", "get_recently_added_async",
+    "get_playlist_tracks_async", "get_heavy_rotation_async",
 ):
     _original = globals().get(_filtered_read)
     if _original is not None:
         globals()[_filtered_read] = _apply_content_quality_filter(_original)
+
+
+# ===== Async Read Helpers (run on DatabaseWorker thread, callback on main thread) =====
+# These return a Future that resolves on the worker thread.
+# Provide a callback to have the result delivered to the main thread via Clock.schedule_once.
+
+def get_recently_played_async(limit=10, media_type="song", callback=None):
+    """Async version of get_recently_played - runs on worker thread."""
+    def _query(conn):
+        m_filter = (
+            "AND (media_type = 'song' OR media_type IS NULL OR media_type = '')"
+            if media_type == "song"
+            else ("AND media_type = 'podcast'" if media_type == "podcast" else "")
+        )
+        rows = conn.execute(
+            f'''
+            SELECT video_id, title, artist, url, local_path, duration, artwork,
+                   COALESCE(play_count, 0) as play_count, last_played, genre, view_count, media_type
+            FROM tracks
+            WHERE last_played IS NOT NULL {m_filter}
+            ORDER BY last_played DESC
+            LIMIT ?
+            ''',
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    return _WORKER.submit_read(_query, callback=callback)
+
+
+def get_recently_added_async(limit=10, media_type="song", callback=None):
+    """Async version of get_recently_added - runs on worker thread."""
+    def _query(conn):
+        m_filter = (
+            "WHERE (media_type = 'song' OR media_type IS NULL OR media_type = '')"
+            if media_type == "song"
+            else ("WHERE media_type = 'podcast'" if media_type == "podcast" else "")
+        )
+        rows = conn.execute(
+            f'''
+            SELECT video_id, title, artist, url, local_path, duration, artwork, media_type
+            FROM tracks
+            {m_filter}
+            ORDER BY added_at DESC
+            LIMIT ?
+            ''',
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    return _WORKER.submit_read(_query, callback=callback)
+
+
+def get_playlist_tracks_async(playlist_name, media_type=None, callback=None):
+    """Async version of get_playlist_tracks - runs on worker thread."""
+    def _query(conn):
+        clean_name = playlist_name.strip() if playlist_name else ""
+        if clean_name == "Podcasts" or media_type == "podcast":
+            type_filter = "AND t.media_type = 'podcast'"
+        elif media_type == "all":
+            type_filter = ""
+        else:
+            type_filter = "AND (t.media_type = 'song' OR t.media_type IS NULL OR t.media_type = '')"
+
+        rows = conn.execute(
+            f'''
+            SELECT t.video_id, t.title, t.artist, t.url, t.local_path, t.duration, t.artwork,
+                   t.source, t.source_id, t.bitrate, t.isrc, t.media_type, t.album, t.genre,
+                   t.release_date, t.description, t.view_count, t.like_count, t.channel,
+                   t.channel_id, t.chapters, t.track_number,
+                   CASE WHEN fav.video_id IS NOT NULL THEN 1 ELSE 0 END AS is_favorite
+            FROM playlist_tracks pt
+            JOIN playlists p ON pt.playlist_id = p.id
+            JOIN tracks t ON pt.video_id = t.video_id
+            LEFT JOIN (
+                SELECT pt_fav.video_id
+                FROM playlist_tracks pt_fav
+                JOIN playlists p_fav ON pt_fav.playlist_id = p_fav.id
+                WHERE p_fav.name = 'Favorites'
+            ) fav ON t.video_id = fav.video_id
+            WHERE p.name = ? {type_filter}
+            ORDER BY pt.rowid ASC
+            ''',
+            (clean_name,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    return _WORKER.submit_read(_query, callback=callback)
+
+
+def get_heavy_rotation_async(limit=25, media_type="song", callback=None):
+    """Async version of get_heavy_rotation - runs on worker thread."""
+    def _query(conn):
+        m_filter = (
+            "WHERE (media_type = 'song' OR media_type IS NULL OR media_type = '')"
+            if media_type == "song"
+            else ("WHERE media_type = 'podcast'" if media_type == "podcast" else "")
+        )
+        rows = conn.execute(
+            f'''
+            SELECT video_id, title, artist, url, local_path, duration, artwork,
+                   COALESCE(play_count, 0) as play_count, last_played, genre, view_count, media_type
+            FROM tracks
+            {m_filter}
+            ORDER BY play_count DESC, added_at DESC
+            LIMIT ?
+            ''',
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    return _WORKER.submit_read(_query, callback=callback)
+
+
+def get_library_analytics_summary_async(callback=None):
+    """Async version of get_library_analytics_summary - runs on worker thread."""
+    def _query(conn):
+        total_tracks = (conn.execute("SELECT COUNT(*) FROM tracks").fetchone() or [0])[0] or 0
+        total_artists = (
+            conn.execute("SELECT COUNT(DISTINCT artist) FROM tracks WHERE artist IS NOT NULL AND artist != ''").fetchone()
+            or [0]
+        )[0] or 0
+        total_sec = (
+            conn.execute("SELECT SUM(duration) FROM tracks WHERE duration IS NOT NULL").fetchone() or [0]
+        )[0] or 0
+        row = conn.execute(
+            "SELECT title, artist FROM tracks WHERE last_played IS NOT NULL ORDER BY last_played DESC LIMIT 1"
+        ).fetchone()
+        if not row:
+            row = conn.execute("SELECT title, artist FROM tracks LIMIT 1").fetchone()
+        top_artists_rows = conn.execute('''
+            SELECT artist, COUNT(*) as c
+            FROM tracks
+            WHERE artist IS NOT NULL AND artist != '' AND artist != 'Unknown Artist'
+            GROUP BY artist
+            ORDER BY c DESC
+            LIMIT 3
+        ''').fetchall()
+        dow_rows = conn.execute(
+            "SELECT strftime('%w', last_played) as dow, COUNT(*) as c FROM tracks WHERE last_played IS NOT NULL GROUP BY dow"
+        ).fetchall()
+        return {
+            "total_tracks": int(total_tracks),
+            "total_artists": int(total_artists),
+            "total_seconds": int(total_sec),
+            "top_track": dict(row) if row else None,
+            "top_artists": [dict(r) for r in top_artists_rows],
+            "dow_counts": {str(r[0]): r[1] for r in dow_rows},
+        }
+    return _WORKER.submit_read(_query, callback=callback)

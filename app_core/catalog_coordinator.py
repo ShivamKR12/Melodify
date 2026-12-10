@@ -161,6 +161,7 @@ class CatalogCoordinator:
         )
 
     def load_recently_played_data(self) -> None:
+        """Load recently played data asynchronously to avoid blocking UI thread."""
         app = self.app
         if not hasattr(app, "root") or not app.root or not hasattr(app.root, "ids") or "screen_manager" not in app.root.ids:
             Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.05)
@@ -168,35 +169,97 @@ class CatalogCoordinator:
         sm = app.root.ids.screen_manager
         if not sm.has_screen("recently_played"):
             return
+        
+        def _on_recent_data(rows):
+            try:
+                if not hasattr(app, "root") or not app.root:
+                    return
+                sm = app.root.ids.screen_manager
+                if not sm.has_screen("recently_played"):
+                    return
+                recent_screen = sm.get_screen("recently_played")
+                if "recent_list" not in recent_screen.ids:
+                    return
+                
+                data = []
+                if rows:
+                    for r in rows:
+                        data.append({
+                            "title": r.get("title") or "Unknown Title",
+                            "artist": r.get("artist") or "Unknown Artist",
+                            "artwork": r.get("artwork") or "album_art.png",
+                            "track_obj": app.get_track_object_from_row(r),
+                        })
+                else:
+                    # Fallback to recently added when recently played is empty
+                    def _on_recent_add(add_rows):
+                        try:
+                            add_data = []
+                            if add_rows:
+                                for r in add_rows:
+                                    add_data.append({
+                                        "title": r.get("title") or "Unknown Title",
+                                        "artist": r.get("artist") or "Unknown Artist",
+                                        "artwork": r.get("artwork") or "album_art.png",
+                                        "track_obj": app.get_track_object_from_row(r),
+                                    })
+                            elif hasattr(app, "playlist_model") and app.playlist_model.tracks:
+                                for t in app.playlist_model.tracks:
+                                    add_data.append({
+                                        "title": t.title,
+                                        "artist": t.artist,
+                                        "artwork": t.album_art if t.album_art else "album_art.png",
+                                        "track_obj": t,
+                                    })
+                            recent_screen.ids.recent_list.data = add_data
+                        except Exception as e:
+                            app_logger.error(f"Error loading recently added fallback: {e}")
+                    
+                    try:
+                        db_mod.get_recently_added_async(limit=30, callback=_on_recent_add)
+                    except Exception as e2:
+                        app_logger.error(f"Error starting async recently added fallback: {e2}")
+                        if hasattr(app, "playlist_model") and app.playlist_model.tracks:
+                            for t in app.playlist_model.tracks:
+                                data.append({
+                                    "title": t.title,
+                                    "artist": t.artist,
+                                    "artwork": t.album_art if t.album_art else "album_art.png",
+                                    "track_obj": t,
+                                })
+                            recent_screen.ids.recent_list.data = data
+                
+                if rows:  # Only set here if we had rows from recently_played
+                    recent_screen.ids.recent_list.data = data
+            except Exception as e:
+                app_logger.error(f"Error loading recently played data: {e}")
+        
+        # Use async version with callback to main thread
         try:
-            recent_screen = sm.get_screen("recently_played")
-            if "recent_list" not in recent_screen.ids:
-                return
-            get_recent_pl = resolve_symbol("get_recently_played", db_mod.get_recently_played)
-            get_recent_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
-            rows = get_recent_pl(limit=50)
-            if not rows:
-                rows = get_recent_add(limit=30)
-            data = []
-            if rows:
-                for r in rows:
-                    data.append({
-                        "title": r.get("title") or "Unknown Title",
-                        "artist": r.get("artist") or "Unknown Artist",
-                        "artwork": r.get("artwork") or "album_art.png",
-                        "track_obj": app.get_track_object_from_row(r),
-                    })
-            elif hasattr(app, "playlist_model") and app.playlist_model.tracks:
-                for t in app.playlist_model.tracks:
-                    data.append({
-                        "title": t.title,
-                        "artist": t.artist,
-                        "artwork": t.album_art if t.album_art else "album_art.png",
-                        "track_obj": t,
-                    })
-            recent_screen.ids.recent_list.data = data
+            db_mod.get_recently_played_async(limit=50, callback=_on_recent_data)
         except Exception as e:
-            app_logger.error(f"Error loading recently played data: {e}")
+            app_logger.error(f"Error starting async recently played query: {e}")
+            # Fallback to sync if async fails
+            try:
+                recent_screen = sm.get_screen("recently_played")
+                if "recent_list" in recent_screen.ids:
+                    get_recent_pl = resolve_symbol("get_recently_played", db_mod.get_recently_played)
+                    get_recent_add = resolve_symbol("get_recently_added", db_mod.get_recently_added)
+                    rows = get_recent_pl(limit=50)
+                    if not rows:
+                        rows = get_recent_add(limit=30)
+                    data = []
+                    if rows:
+                        for r in rows:
+                            data.append({
+                                "title": r.get("title") or "Unknown Title",
+                                "artist": r.get("artist") or "Unknown Artist",
+                                "artwork": r.get("artwork") or "album_art.png",
+                                "track_obj": app.get_track_object_from_row(r),
+                            })
+                    recent_screen.ids.recent_list.data = data
+            except Exception as e2:
+                app_logger.error(f"Error in fallback sync recently played: {e2}")
 
     def load_analytics_data(self) -> None:
         app = self.app
@@ -206,73 +269,152 @@ class CatalogCoordinator:
         sm = app.root.ids.screen_manager
         if not sm.has_screen("analytics"):
             return
+
+        def _on_analytics(summary):
+            try:
+                if not hasattr(app, "root") or not app.root:
+                    return
+                sm = app.root.ids.screen_manager
+                if not sm.has_screen("analytics"):
+                    return
+                screen = sm.get_screen("analytics")
+
+                screen.total_tracks_text = f"{summary['total_tracks']} Tracks"
+                screen.total_artists_text = f"{summary['total_artists']} Artists"
+
+                total_sec = summary["total_seconds"]
+                screen.total_playtime_text = f"{int(total_sec // 3600)}h {int((total_sec % 3600) // 60)}m"
+
+                top_row = summary.get("top_track")
+                screen.most_played_text = (
+                    f"{top_row.get('title', 'None')} • {top_row.get('artist', '')}" if top_row else "No Tracks Yet"
+                )
+
+                top_artists = summary.get("top_artists") or []
+                if top_artists:
+                    total_top = sum(a["c"] for a in top_artists) or 1
+                    pcts = [a["c"] / total_top for a in top_artists]
+                    screen.segment_1_name = top_artists[0]["artist"]
+                    screen.segment_1_pct = f"{int(pcts[0] * 100)}%"
+                    end_1 = int(pcts[0] * 360)
+                    screen.segment_1_end = max(10, end_1)
+
+                    if len(top_artists) > 1:
+                        screen.segment_2_name = top_artists[1]["artist"]
+                        screen.segment_2_pct = f"{int(pcts[1] * 100)}%"
+                        screen.segment_2_end = max(end_1 + 10, end_1 + int(pcts[1] * 360))
+                    else:
+                        screen.segment_2_name = ""
+                        screen.segment_2_pct = ""
+                        screen.segment_2_end = 360
+
+                    if len(top_artists) > 2:
+                        screen.segment_3_name = top_artists[2]["artist"]
+                        screen.segment_3_pct = f"{int(pcts[2] * 100)}%"
+                        screen.segment_3_end = 360
+                    else:
+                        screen.segment_3_name = ""
+                        screen.segment_3_pct = ""
+                        screen.segment_3_end = 360
+
+                dow_counts = summary.get("dow_counts") or {}
+                days = ["1", "2", "3", "4", "5", "6", "0"]
+                counts = [dow_counts.get(d, 0) for d in days]
+                max_c = max(counts) if max(counts) > 0 else 0
+                if max_c == 0:
+                    screen.bar_mon_h = 0.4
+                    screen.bar_tue_h = 0.75
+                    screen.bar_wed_h = 0.5
+                    screen.bar_thu_h = 0.85
+                    screen.bar_fri_h = 0.95
+                    screen.bar_sat_h = 1.0
+                    screen.bar_sun_h = 0.65
+                else:
+                    heights = [max(0.1, c / max_c) for c in counts]
+                    (
+                        screen.bar_mon_h,
+                        screen.bar_tue_h,
+                        screen.bar_wed_h,
+                        screen.bar_thu_h,
+                        screen.bar_fri_h,
+                        screen.bar_sat_h,
+                        screen.bar_sun_h,
+                    ) = heights
+            except Exception as e:
+                app_logger.error(f"Error loading analytics data: {e}")
+
         try:
-            screen = sm.get_screen("analytics")
-            summary = db_mod.get_library_analytics_summary()
-
-            screen.total_tracks_text = f"{summary['total_tracks']} Tracks"
-            screen.total_artists_text = f"{summary['total_artists']} Artists"
-
-            total_sec = summary["total_seconds"]
-            screen.total_playtime_text = f"{int(total_sec // 3600)}h {int((total_sec % 3600) // 60)}m"
-
-            top_row = summary.get("top_track")
-            screen.most_played_text = (
-                f"{top_row.get('title', 'None')} • {top_row.get('artist', '')}" if top_row else "No Tracks Yet"
-            )
-
-            top_artists = summary.get("top_artists") or []
-            if top_artists:
-                total_top = sum(a["c"] for a in top_artists) or 1
-                pcts = [a["c"] / total_top for a in top_artists]
-                screen.segment_1_name = top_artists[0]["artist"]
-                screen.segment_1_pct = f"{int(pcts[0] * 100)}%"
-                end_1 = int(pcts[0] * 360)
-                screen.segment_1_end = max(10, end_1)
-
-                if len(top_artists) > 1:
-                    screen.segment_2_name = top_artists[1]["artist"]
-                    screen.segment_2_pct = f"{int(pcts[1] * 100)}%"
-                    screen.segment_2_end = max(end_1 + 10, end_1 + int(pcts[1] * 360))
-                else:
-                    screen.segment_2_name = ""
-                    screen.segment_2_pct = ""
-                    screen.segment_2_end = 360
-
-                if len(top_artists) > 2:
-                    screen.segment_3_name = top_artists[2]["artist"]
-                    screen.segment_3_pct = f"{int(pcts[2] * 100)}%"
-                    screen.segment_3_end = 360
-                else:
-                    screen.segment_3_name = ""
-                    screen.segment_3_pct = ""
-                    screen.segment_3_end = 360
-
-            dow_counts = summary.get("dow_counts") or {}
-            days = ["1", "2", "3", "4", "5", "6", "0"]
-            counts = [dow_counts.get(d, 0) for d in days]
-            max_c = max(counts) if max(counts) > 0 else 0
-            if max_c == 0:
-                screen.bar_mon_h = 0.4
-                screen.bar_tue_h = 0.75
-                screen.bar_wed_h = 0.5
-                screen.bar_thu_h = 0.85
-                screen.bar_fri_h = 0.95
-                screen.bar_sat_h = 1.0
-                screen.bar_sun_h = 0.65
-            else:
-                heights = [max(0.1, c / max_c) for c in counts]
-                (
-                    screen.bar_mon_h,
-                    screen.bar_tue_h,
-                    screen.bar_wed_h,
-                    screen.bar_thu_h,
-                    screen.bar_fri_h,
-                    screen.bar_sat_h,
-                    screen.bar_sun_h,
-                ) = heights
+            db_mod.get_library_analytics_summary_async(callback=_on_analytics)
         except Exception as e:
-            app_logger.error(f"Error loading analytics data: {e}")
+            app_logger.error(f"Error starting async analytics query: {e}")
+            # Fallback to sync if async fails
+            try:
+                screen = sm.get_screen("analytics")
+                summary = db_mod.get_library_analytics_summary()
+
+                screen.total_tracks_text = f"{summary['total_tracks']} Tracks"
+                screen.total_artists_text = f"{summary['total_artists']} Artists"
+
+                total_sec = summary["total_seconds"]
+                screen.total_playtime_text = f"{int(total_sec // 3600)}h {int((total_sec % 3600) // 60)}m"
+
+                top_row = summary.get("top_track")
+                screen.most_played_text = (
+                    f"{top_row.get('title', 'None')} • {top_row.get('artist', '')}" if top_row else "No Tracks Yet"
+                )
+
+                top_artists = summary.get("top_artists") or []
+                if top_artists:
+                    total_top = sum(a["c"] for a in top_artists) or 1
+                    pcts = [a["c"] / total_top for a in top_artists]
+                    screen.segment_1_name = top_artists[0]["artist"]
+                    screen.segment_1_pct = f"{int(pcts[0] * 100)}%"
+                    end_1 = int(pcts[0] * 360)
+                    screen.segment_1_end = max(10, end_1)
+
+                    if len(top_artists) > 1:
+                        screen.segment_2_name = top_artists[1]["artist"]
+                        screen.segment_2_pct = f"{int(pcts[1] * 100)}%"
+                        screen.segment_2_end = max(end_1 + 10, end_1 + int(pcts[1] * 360))
+                    else:
+                        screen.segment_2_name = ""
+                        screen.segment_2_pct = ""
+                        screen.segment_2_end = 360
+
+                    if len(top_artists) > 2:
+                        screen.segment_3_name = top_artists[2]["artist"]
+                        screen.segment_3_pct = f"{int(pcts[2] * 100)}%"
+                        screen.segment_3_end = 360
+                    else:
+                        screen.segment_3_name = ""
+                        screen.segment_3_pct = ""
+                        screen.segment_3_end = 360
+
+                dow_counts = summary.get("dow_counts") or {}
+                days = ["1", "2", "3", "4", "5", "6", "0"]
+                counts = [dow_counts.get(d, 0) for d in days]
+                max_c = max(counts) if max(counts) > 0 else 0
+                if max_c == 0:
+                    screen.bar_mon_h = 0.4
+                    screen.bar_tue_h = 0.75
+                    screen.bar_wed_h = 0.5
+                    screen.bar_thu_h = 0.85
+                    screen.bar_fri_h = 0.95
+                    screen.bar_sat_h = 1.0
+                    screen.bar_sun_h = 0.65
+                else:
+                    heights = [max(0.1, c / max_c) for c in counts]
+                    (
+                        screen.bar_mon_h,
+                        screen.bar_tue_h,
+                        screen.bar_wed_h,
+                        screen.bar_thu_h,
+                        screen.bar_fri_h,
+                        screen.bar_sat_h,
+                        screen.bar_sun_h,
+                    ) = heights
+            except Exception as e2:
+                app_logger.error(f"Error in fallback sync analytics: {e2}")
 
     @staticmethod
     def _serialize_shelf_items(items: list) -> list:

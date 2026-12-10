@@ -231,6 +231,44 @@ class DatabaseWorker:
             return fut.result()
         return fut
 
+    def submit_read(
+        self,
+        fn: Callable[[sqlite3.Connection], Any],
+        callback: Optional[Callable[[Any], None]] = None,
+    ) -> Future:
+        """
+        Enqueue a read closure to run on the writer thread (serialized with writes)
+        and return a Future. If callback is provided, it will be called on the
+        MAIN thread via Clock.schedule_once when the read completes.
+
+        Use this for heavy read queries that would block the UI thread.
+        """
+        fut: Future = Future()
+        
+        def _wrapped_read(conn):
+            try:
+                result = fn(conn)
+                fut.set_result(result)
+                if callback:
+                    from kivy.clock import Clock
+                    Clock.schedule_once(lambda dt: callback(result), 0)
+            except Exception as exc:
+                fut.set_exception(exc)
+                if callback:
+                    from kivy.clock import Clock
+                    Clock.schedule_once(lambda dt: callback(None), 0)
+        
+        # Run on worker thread
+        if threading.current_thread() is self._thread:
+            _wrapped_read(self._get_writer_conn())
+        else:
+            if not (self._thread and self._thread.is_alive()):
+                with self._control_lock:
+                    self._ensure_started_locked()
+            self._queue.put((_wrapped_read, fut, False))  # queue with original future
+        
+        return fut
+
     def flush(self, timeout: float = 5.0) -> bool:
         """Wait until all previously queued writes have committed on the worker thread."""
         with self._control_lock:

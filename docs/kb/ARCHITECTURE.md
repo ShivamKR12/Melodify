@@ -33,7 +33,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 82 Python 
 
 ### App Coordinators (`app_core/`)
 - `app_core/bootstrap.py` (685L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(_load_baked_texture, refresh_home_header_texture, refresh_player_background_texture, build_root, on_start...), `resolve_font_for_text()`, `resolve_and_register_system_fonts()`
-- `app_core/catalog_coordinator.py` (1710L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
+- `app_core/catalog_coordinator.py` (1852L) — Catalog, Home Shelves, Recommendations, Library, Artist/Album/Podcasts & Offline Coordinator. — Symbols: `CatalogCoordinator`(prefetch_home_db, prefetch_home_db_async, get_greeting, _track_card_data, on_artwork_downloaded...)
 - `app_core/lifecycle.py` (131L) — Application Lifecycle Coordinator (Pause, Resume, Restore, Smooth Exit & Stop). — Symbols: `ApplicationLifecycle`(on_request_close, smooth_exit, on_pause, on_resume, restore_last_session...)
 - `app_core/lyrics_coordinator.py` (570L) — Synchronized Lyrics Coordinator (Full-Screen SimpMusic View & Inline Player Card). — Symbols: `LyricsCoordinator`(_cleanup_sheet_timers, _style_lyric_widget, _build_lyric_content_widget, on_player_time_change, _close_legacy_sheet_if_open...)
 - `app_core/navigation_coordinator.py` (298L) — Navigation Coordinator (ScreenManager stack, transitions, hardware back & nav bar). — Symbols: `NavigationCoordinator`(switch_screen, _prewarm_lyrics, _prepare_after_transition, _prepare_screen, _sheet_is_open...)
@@ -48,8 +48,8 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 82 Python 
 - `controllers/player_controller.py` (772L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...), `format_duration()`
 
 ### Data Models & DB Worker (`models/`)
-- `models/database.py` (1593L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `schedule_background_io()`, `get_db_worker_status()`
-- `models/db_worker.py` (331L) — Dedicated Single-Writer SQLite Database Worker & Unicode-Safe Text Sanitizer (Priority 5). — Symbols: `DatabaseWorker`(get_active_path, set_db_path, _ensure_started_locked, _get_writer_conn, _run_loop...), `sanitize_text()`, `configure_connection()`
+- `models/database.py` (1740L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `schedule_background_io()`, `get_db_worker_status()`
+- `models/db_worker.py` (369L) — Dedicated Single-Writer SQLite Database Worker & Unicode-Safe Text Sanitizer (Priority 5). — Symbols: `DatabaseWorker`(get_active_path, set_db_path, _ensure_started_locked, _get_writer_conn, _run_loop...), `sanitize_text()`, `configure_connection()`
 - `models/track_model.py` (269L) — Symbols: `TrackModel`(on_current_time, on_duration, _update_formatted_current_time, _update_formatted_duration, from_dict...), `PlaylistModel`(load_from_db, add_track, find_track, get_track_by_video_id)
 
 ### Services & Audio/Providers (`services/`)
