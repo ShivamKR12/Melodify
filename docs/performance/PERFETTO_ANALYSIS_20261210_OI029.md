@@ -53,8 +53,20 @@ warmed `library/search/player` but not `lyrics`, and the nested 0.6 s callback
 added by the first implementation did not fire reliably. Fixed by adding
 `lyrics` to the startup prewarm list and calling prewarm directly at +0.2 s in
 `_prepare_screen("player")`, with a `lyrics_prewarm` telemetry event for
-observability. **This fix is implemented but not yet device-verified** — see
-`docs/kb/OPEN_ITEMS.md` OI-029.
+observability.
+
+**Re-verified** with build from commit `68601bb` (`melodify_oi029_lyrics_final.perfetto-trace`,
+`oi029_final_events.jsonl`): `lyrics_prewarm` emitted `built=True, duration_ms=3.69`;
+both `player→lyrics` switches were `cold_build=False, build_ms=0.0`, totals
+**15.75 ms and 12.14 ms** (vs 805 ms cold). Screenshot `oi029_final_lyrics_0.png`
+shows the populated fullscreen lyrics screen.
+
+A control trace with the app idle on the lyrics screen and DND enabled
+(`melodify_oi029_idle.perfetto-trace`, 14 s) recorded only 7 janky-frame
+increments with `NextFrameInterval 60_Hz` max **14.47 ms** (<16.67 ms). A
+separate navigation trace showed 41 jank increments in two bursts that
+coincided with a WhatsApp heads-up notification and a `PowerManagerService`
+binder contention slice — system noise, not a transition regression.
 
 ## Verification tier
 
@@ -62,12 +74,14 @@ observability. **This fix is implemented but not yet device-verified** — see
   `test_transition_jank.py` + affected suites pass.
 - **Device (tab transitions):** PASS — zero janky frames per transition,
   switch mean 19.3 ms, max frame interval 13.6 ms.
-- **Device (player→lyrics prewarm fix):** pending re-capture.
+- **Device (player→lyrics prewarm fix):** PASS — cold build eliminated, 12–16 ms per switch.
 - **Performance telemetry:** frame pacing p95 remains bounded by the 60 Hz
   cadence; no interval above 16.67 ms in the post-change trace.
 
 ## Retained artifacts
 
 `melodify_oi029_base.perfetto-trace`, `melodify_oi029_v2.perfetto-trace`,
-`melodify_oi029_lyrics.perfetto-trace`, `oi029_*_events.jsonl`,
-`oi029_base_*.png`, `oi029_v2_*.png`, `oi029_lyrics_*.png`. Do not delete.
+`melodify_oi029_lyrics.perfetto-trace`, `melodify_oi029_lyrics_final.perfetto-trace`,
+`melodify_oi029_idle.perfetto-trace`, `oi029_*_events.jsonl`,
+`oi029_base_*.png`, `oi029_v2_*.png`, `oi029_lyrics_*.png`,
+`oi029_final_*.png`, `oi029_idle_lyrics.png`. Do not delete.
