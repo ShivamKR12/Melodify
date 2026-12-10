@@ -478,6 +478,9 @@ class AppBootstrap:
             Clock.schedule_once(
                 lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.0), 0
             )
+            # Start idle prewarming for all remaining screens (artist, playlist,
+            # recently_played, analytics, etc.) to eliminate cold builds on tap.
+            Clock.schedule_once(self.start_idle_prewarming, 0.1)
             return
 
         # Unified interactive startup (Desktop & Android):
@@ -571,6 +574,9 @@ class AppBootstrap:
         Clock.schedule_once(
             lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player", "lyrics"], interval=0.14), 0.10
         )
+        # Start idle prewarming for all remaining screens (artist, playlist,
+        # recently_played, analytics, etc.) to eliminate cold builds on tap.
+        Clock.schedule_once(self.start_idle_prewarming, 0.25)
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
         """Instantiates only high-frequency screens during idle gaps after startup."""
