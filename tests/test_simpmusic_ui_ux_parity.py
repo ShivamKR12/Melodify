@@ -55,7 +55,7 @@ class TestSimpMusicUIUXParity(unittest.TestCase):
         print("[PASS] Test 1: Global mipmapping enabled on FitImage, Image, and AsyncImage")
 
     def test_02_directional_screen_transitions(self):
-        """Verify tab crossfades and directional slides (up for player, down on exit, left/right for drill-down)."""
+        """DEC-031: instant single-tree swaps with a cheap opacity fade (no dual-tree Fade/Slide)."""
         sm = self.root.ids.screen_manager
 
         # Temporarily unset KIVY_HEADLESS to test transition direction assignment
@@ -65,47 +65,27 @@ class TestSimpMusicUIUXParity(unittest.TestCase):
             sm.width = 400
             sm.height = 800
 
-            # 1. Switch home -> search: bottom-nav tab -> crossfade (no horizontal slide)
+            # Every swap is instantaneous with a single visible tree; the fade
+            # is a 0.10s opacity animation on the ScreenManager itself.
             sm.current = "home"
-            self.app.switch_screen("search")
-            self.assertEqual(sm.current, "search")
-            self.assertIsInstance(sm.transition, FadeTransition)
-            self.assertAlmostEqual(sm.transition.duration, 0.18, places=3)
+            for target in ("search", "home", "player", "settings", "home"):
+                self.app.switch_screen(target)
+                self.assertEqual(sm.current, target)
+                self.assertIsInstance(sm.transition, NoTransition)
+                self.assertLess(sm.opacity, 1.0, "single-tree opacity fade must start")
+                sm.opacity = 1.0
 
-            # 2. Switch search -> home: bottom-nav tab -> crossfade
-            self.app.switch_screen("home")
-            self.assertEqual(sm.current, "home")
-            self.assertIsInstance(sm.transition, FadeTransition)
-            self.assertAlmostEqual(sm.transition.duration, 0.18, places=3)
-
-            # 3. Switch home -> player: opening player expands upward -> direction 'up'
-            self.app.switch_screen("player")
-            self.assertEqual(sm.current, "player")
-            self.assertIsInstance(sm.transition, SlideTransition)
-            self.assertEqual(sm.transition.direction, "up")
-
-            # 4. Exit player via go_back -> direction 'down'
-            self.app.go_back()
-            self.assertEqual(sm.current, "home")
-            self.assertEqual(sm.transition.direction, "down")
-
-            # 5. Open sub-screen (album/settings) -> direction 'left'
             self.app.switch_screen("settings")
-            self.assertEqual(sm.current, "settings")
-            self.assertIsInstance(sm.transition, SlideTransition)
-            self.assertEqual(sm.transition.direction, "left")
-
-            # 6. Exit sub-screen via go_back -> direction 'right'
             self.app.go_back()
             self.assertEqual(sm.current, "home")
-            self.assertEqual(sm.transition.direction, "right")
+            self.assertIsInstance(sm.transition, NoTransition)
         finally:
             if prev_headless is not None:
                 os.environ["KIVY_HEADLESS"] = prev_headless
             sm.width = 0
             sm.height = 0
 
-        print("[PASS] Test 2: Tab FadeTransitions and directional drill-down Slides verified")
+        print("[PASS] Test 2: Single-tree NoTransition swaps with opacity fade verified")
 
     def test_03_mini_player_simpmusic_floating_capsule_geometry(self):
         """Verify MiniPlayer floating capsule pill geometry, radius, and components."""

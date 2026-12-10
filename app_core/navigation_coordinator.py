@@ -77,11 +77,9 @@ class NavigationCoordinator:
                     # cheap opacity fade on the single visible ScreenManager tree.
                     from kivy.uix.screenmanager import NoTransition
 
-                    prev_trans = sm.transition
                     sm.transition = NoTransition()
                     with get_trace_service().section(f"transition:{old_screen}->{screen_name}"):
                         sm.current = screen_name
-                    sm.transition = prev_trans
                     Animation.stop_all(sm, "opacity")
                     sm.opacity = 0.55
                     Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
@@ -234,11 +232,9 @@ class NavigationCoordinator:
                 # Same single-tree strategy as switch_screen (DEC-031 step 3).
                 from kivy.uix.screenmanager import NoTransition
 
-                prev_trans = sm.transition
                 sm.transition = NoTransition()
                 with get_trace_service().section(f"transition:{old_screen}->{dest}"):
                     sm.current = dest
-                sm.transition = prev_trans
                 Animation.stop_all(sm, "opacity")
                 sm.opacity = 0.55
                 Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
