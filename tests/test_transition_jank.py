@@ -3,7 +3,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 os.environ.setdefault("KIVY_HEADLESS", "1")
 os.environ.setdefault("KIVY_NO_ARGS", "1")
@@ -50,13 +50,14 @@ class TestTransitionInstrumentation(unittest.TestCase):
         stub.refresh_cache_size = MagicMock()
         stub.populate_fullscreen_lyrics = MagicMock()
 
-        get_activity_telemetry().clear() if hasattr(get_activity_telemetry(), "clear") else None
-        before = len(get_activity_telemetry().snapshot(limit=800)["events"])
-        NavigationCoordinator(stub).switch_screen("analytics")
-        events = get_activity_telemetry().snapshot(limit=800)["events"][before:]
-        switches = [e for e in events if e.get("name") == "screen_switch_complete"]
-        self.assertTrue(switches, "screen_switch_complete must be emitted")
-        attrs = switches[-1]["attrs"]
+        tel = MagicMock()
+        tel.start_trace.return_value = "trace-1"
+        with patch("app_core.navigation_coordinator.get_activity_telemetry", return_value=tel):
+            NavigationCoordinator(stub).switch_screen("analytics")
+        self.assertTrue(tel.child_event.called, "screen_switch_complete must be emitted")
+        args, kwargs = tel.child_event.call_args
+        self.assertEqual(args[1], "screen_switch_complete")
+        attrs = kwargs.get("attrs", {})
         for key in ("build_ms", "transition_ms", "prepare_ms", "cold_build"):
             self.assertIn(key, attrs)
         stub.load_analytics_data.assert_called_once()
