@@ -1,0 +1,1146 @@
+{
+  "mode": "new",
+  "generated_at": "2026-12-10T13:26:04",
+  "python": "3.13.3",
+  "screen_count": 21,
+  "screens": [
+    "album",
+    "analytics",
+    "artist",
+    "auth",
+    "browse",
+    "equalizer",
+    "favorites",
+    "home",
+    "library",
+    "listen_together",
+    "lyrics",
+    "mood",
+    "notifications",
+    "player",
+    "playlist",
+    "podcasts",
+    "recently_played",
+    "search",
+    "settings",
+    "splash",
+    "wrapped"
+  ],
+  "checkpoints": [
+    {
+      "label": "process_start",
+      "t_ms": 23.68,
+      "delta_ms": 23.68,
+      "rss_mb": 19.4
+    },
+    {
+      "label": "import_kivy",
+      "t_ms": 108.25,
+      "delta_ms": 84.57
+    },
+    {
+      "label": "import_kivy_core",
+      "t_ms": 684.69,
+      "delta_ms": 576.44
+    },
+    {
+      "label": "import_kivymd",
+      "t_ms": 714.05,
+      "delta_ms": 29.36
+    },
+    {
+      "label": "import_main",
+      "t_ms": 1581.53,
+      "delta_ms": 867.48
+    },
+    {
+      "label": "app_construct",
+      "t_ms": 1953.2,
+      "delta_ms": 371.67
+    },
+    {
+      "label": "kv_build",
+      "t_ms": 2530.65,
+      "delta_ms": 577.45
+    },
+    {
+      "label": "app_ready",
+      "t_ms": 3225.42,
+      "delta_ms": 694.77,
+      "frames": 1
+    }
+  ],
+  "startup_frames_to_ready": 1,
+  "screen_creation_ms": {
+    "search": 440.56,
+    "library": 215.71,
+    "player": 510.44,
+    "album": 127.15,
+    "analytics": 133.74,
+    "artist": 102.49,
+    "auth": 101.86,
+    "browse": 332.46,
+    "equalizer": 355.46,
+    "favorites": 160.87,
+    "listen_together": 249.64,
+    "lyrics": 445.69,
+    "mood": 161.76,
+    "notifications": 65.02,
+    "playlist": 115.59,
+    "podcasts": 90.92,
+    "recently_played": 19.62,
+    "settings": 1098.73,
+    "splash": 30.91,
+    "wrapped": 29.27
+  },
+  "instrumented_calls": {
+    "get_continue_listening": {
+      "count": 7,
+      "total_ms": 18.62710010027513,
+      "max_ms": 3.60330002149567
+    },
+    "get_recently_played": {
+      "count": 30,
+      "total_ms": 1625.3537997836247,
+      "max_ms": 148.8954999949783
+    },
+    "get_playlist_tracks": {
+      "count": 23,
+      "total_ms": 513.5803999728523,
+      "max_ms": 187.02569999732077
+    },
+    "get_on_repeat": {
+      "count": 7,
+      "total_ms": 109.00430002948269,
+      "max_ms": 25.425500003620982
+    },
+    "populate_home_screen_data": {
+      "count": 7,
+      "total_ms": 934.9469000007957,
+      "max_ms": 182.11360002169386
+    },
+    "_stage_1_populate_home": {
+      "count": 1,
+      "total_ms": 135.12500002980232,
+      "max_ms": 135.12500002980232
+    },
+    "get_search_history": {
+      "count": 1,
+      "total_ms": 0.674600014463067,
+      "max_ms": 0.674600014463067
+    },
+    "load_search_history_from_db": {
+      "count": 1,
+      "total_ms": 441.4532000082545,
+      "max_ms": 441.4532000082545
+    },
+    "_stage_3_apply_initial_theme": {
+      "count": 1,
+      "total_ms": 0.3124999930150807,
+      "max_ms": 0.3124999930150807
+    },
+    "refresh_library_data": {
+      "count": 24,
+      "total_ms": 46.595599909778684,
+      "max_ms": 31.499400036409497
+    },
+    "get_heavy_rotation": {
+      "count": 8,
+      "total_ms": 167.0159999630414,
+      "max_ms": 77.50959997065365
+    },
+    "get_recently_added": {
+      "count": 8,
+      "total_ms": 14.926800096873194,
+      "max_ms": 10.334600054193288
+    },
+    "_update_library_tile": {
+      "count": 28,
+      "total_ms": 0.848699826747179,
+      "max_ms": 0.18350000027567148
+    },
+    "load_analytics_data": {
+      "count": 23,
+      "total_ms": 880.4060999536887,
+      "max_ms": 202.2624000092037
+    },
+    "ensure_player_carousel": {
+      "count": 23,
+      "total_ms": 34.9035999388434,
+      "max_ms": 34.75789999356493
+    },
+    "_render_podcasts_list": {
+      "count": 43,
+      "total_ms": 0.6811999483034015,
+      "max_ms": 0.05590001819655299
+    },
+    "load_podcasts_data": {
+      "count": 23,
+      "total_ms": 228.24029996991158,
+      "max_ms": 38.240799971390516
+    },
+    "load_recently_played_data": {
+      "count": 23,
+      "total_ms": 1611.0683999140747,
+      "max_ms": 152.20030001364648
+    },
+    "fetch_youtube_metadata": {
+      "count": 20,
+      "total_ms": 40399.70480004558,
+      "max_ms": 3326.5122000011615
+    },
+    "ensure_artworks_downloaded": {
+      "count": 20,
+      "total_ms": 129.69189992872998,
+      "max_ms": 44.72939996048808
+    }
+  },
+  "nav_from_home": {
+    "album": {
+      "call_ms": 137.52,
+      "total_ms": 263.26,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "analytics": {
+      "call_ms": 155.38,
+      "total_ms": 230.57,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "artist": {
+      "call_ms": 105.97,
+      "total_ms": 142.09,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "auth": {
+      "call_ms": 106.12,
+      "total_ms": 141.02,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "browse": {
+      "call_ms": 335.99,
+      "total_ms": 363.24,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "equalizer": {
+      "call_ms": 360.3,
+      "total_ms": 409.84,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "favorites": {
+      "call_ms": 164.7,
+      "total_ms": 206.74,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "library": {
+      "call_ms": 6.7,
+      "total_ms": 48.69,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "listen_together": {
+      "call_ms": 253.3,
+      "total_ms": 309.49,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "lyrics": {
+      "call_ms": 454.49,
+      "total_ms": 488.64,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "mood": {
+      "call_ms": 167.42,
+      "total_ms": 208.03,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "notifications": {
+      "call_ms": 68.38,
+      "total_ms": 97.88,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "player": {
+      "call_ms": 5.85,
+      "total_ms": 65.25,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "playlist": {
+      "call_ms": 119.27,
+      "total_ms": 159.8,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "podcasts": {
+      "call_ms": 97.21,
+      "total_ms": 378.37,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "recently_played": {
+      "call_ms": 49.34,
+      "total_ms": 87.63,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "search": {
+      "call_ms": 4.19,
+      "total_ms": 49.16,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "settings": {
+      "call_ms": 1105.81,
+      "total_ms": 1186.2,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "splash": {
+      "call_ms": 36.43,
+      "total_ms": 85.53,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "wrapped": {
+      "call_ms": 34.71,
+      "total_ms": 74.24,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    }
+  },
+  "nav_warm_revisit": {
+    "album": {
+      "call_ms": 5.25,
+      "total_ms": 31.48,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "analytics": {
+      "call_ms": 22.57,
+      "total_ms": 62.47,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "artist": {
+      "call_ms": 5.83,
+      "total_ms": 46.37,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "auth": {
+      "call_ms": 5.68,
+      "total_ms": 47.77,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "browse": {
+      "call_ms": 6.17,
+      "total_ms": 47.45,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "equalizer": {
+      "call_ms": 3.44,
+      "total_ms": 47.13,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "favorites": {
+      "call_ms": 4.38,
+      "total_ms": 47.37,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "library": {
+      "call_ms": 5.57,
+      "total_ms": 47.11,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "listen_together": {
+      "call_ms": 4.91,
+      "total_ms": 43.87,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "lyrics": {
+      "call_ms": 8.24,
+      "total_ms": 30.91,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "mood": {
+      "call_ms": 4.97,
+      "total_ms": 47.88,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "notifications": {
+      "call_ms": 4.32,
+      "total_ms": 47.56,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "player": {
+      "call_ms": 4.83,
+      "total_ms": 48.61,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "playlist": {
+      "call_ms": 4.69,
+      "total_ms": 47.21,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "podcasts": {
+      "call_ms": 8.2,
+      "total_ms": 101.48,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "recently_played": {
+      "call_ms": 25.62,
+      "total_ms": 66.97,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "search": {
+      "call_ms": 6.32,
+      "total_ms": 104.39,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "settings": {
+      "call_ms": 5.62,
+      "total_ms": 52.79,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "splash": {
+      "call_ms": 5.87,
+      "total_ms": 47.98,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    },
+    "wrapped": {
+      "call_ms": 5.31,
+      "total_ms": 47.21,
+      "settled": true,
+      "data": {
+        "quick_picks_list": 15,
+        "listen_again_list": 15,
+        "trending_list": 6,
+        "featured_list": 13,
+        "search_results": 0
+      }
+    }
+  },
+  "transition_matrix": {
+    "album": {
+      "analytics": 19.83,
+      "artist": 10.6,
+      "auth": 16.0,
+      "browse": 15.39,
+      "equalizer": 16.56,
+      "favorites": 5.55,
+      "home": 25.83,
+      "library": 6.44,
+      "listen_together": 27.78,
+      "lyrics": 10.88,
+      "mood": 4.38,
+      "notifications": 14.01,
+      "player": 19.68,
+      "playlist": 5.13,
+      "podcasts": 6.64,
+      "recently_played": 79.78,
+      "search": 11.65,
+      "settings": 26.33,
+      "splash": 5.44,
+      "wrapped": 19.97
+    },
+    "analytics": {
+      "album": 15.94,
+      "artist": 16.97,
+      "auth": 13.54,
+      "browse": 16.33,
+      "equalizer": 15.84,
+      "favorites": 15.66,
+      "home": 16.55,
+      "library": 15.69,
+      "listen_together": 16.81,
+      "lyrics": 11.57,
+      "mood": 113.23,
+      "notifications": 1065.35,
+      "player": 141.56,
+      "playlist": 15.89,
+      "podcasts": 135.92,
+      "recently_played": 76.5,
+      "search": 19.72,
+      "settings": 17.73,
+      "splash": 10.61,
+      "wrapped": 2.8
+    },
+    "artist": {
+      "album": 17.09,
+      "analytics": 19.46,
+      "auth": 25.52,
+      "browse": 15.41,
+      "equalizer": 16.53,
+      "favorites": 15.71,
+      "home": 16.53,
+      "library": 7.75,
+      "listen_together": 13.6,
+      "lyrics": 11.22,
+      "mood": 4.37,
+      "notifications": 25.71,
+      "player": 17.96,
+      "playlist": 16.38,
+      "podcasts": 77.41,
+      "recently_played": 68.51,
+      "search": 15.47,
+      "settings": 7.19,
+      "splash": 7.73,
+      "wrapped": 17.33
+    },
+    "auth": {
+      "album": 10.06,
+      "analytics": 19.29,
+      "artist": 12.88,
+      "browse": 14.92,
+      "equalizer": 128.11,
+      "favorites": 5.68,
+      "home": 25.95,
+      "library": 6.55,
+      "listen_together": 9.7,
+      "lyrics": 10.68,
+      "mood": 5.18,
+      "notifications": 32.55,
+      "player": 18.48,
+      "playlist": 3.76,
+      "podcasts": 53.43,
+      "recently_played": 69.61,
+      "search": 11.3,
+      "settings": 7.68,
+      "splash": 7.87,
+      "wrapped": 13.01
+    },
+    "browse": {
+      "album": 16.2,
+      "analytics": 19.98,
+      "artist": 24.53,
+      "auth": 15.36,
+      "equalizer": 15.53,
+      "favorites": 16.77,
+      "home": 35.97,
+      "library": 23.12,
+      "listen_together": 14.26,
+      "lyrics": 10.57,
+      "mood": 11.05,
+      "notifications": 16.35,
+      "player": 19.76,
+      "playlist": 7.38,
+      "podcasts": 9.4,
+      "recently_played": 73.58,
+      "search": 10.39,
+      "settings": 9.45,
+      "splash": 9.72,
+      "wrapped": 19.23
+    },
+    "equalizer": {
+      "album": 15.7,
+      "analytics": 16.18,
+      "artist": 29.79,
+      "auth": 34.02,
+      "browse": 17.94,
+      "favorites": 15.89,
+      "home": 19.17,
+      "library": 12.52,
+      "listen_together": 13.4,
+      "lyrics": 9.42,
+      "mood": 8.89,
+      "notifications": 16.29,
+      "player": 17.1,
+      "playlist": 14.5,
+      "podcasts": 12.98,
+      "recently_played": 83.47,
+      "search": 38.98,
+      "settings": 7.04,
+      "splash": 8.97,
+      "wrapped": 21.69
+    },
+    "favorites": {
+      "album": 23.91,
+      "analytics": 59.16,
+      "artist": 41.07,
+      "auth": 22.83,
+      "browse": 10.24,
+      "equalizer": 3.46,
+      "home": 18.07,
+      "library": 8.52,
+      "listen_together": 12.39,
+      "lyrics": 15.86,
+      "mood": 4.43,
+      "notifications": 15.86,
+      "player": 41.35,
+      "playlist": 5.42,
+      "podcasts": 6.61,
+      "recently_played": 91.88,
+      "search": 15.83,
+      "settings": 8.01,
+      "splash": 8.67,
+      "wrapped": 11.95
+    },
+    "home": {
+      "album": 8.93,
+      "analytics": 20.42,
+      "artist": 17.45,
+      "auth": 15.35,
+      "browse": 16.31,
+      "equalizer": 14.51,
+      "favorites": 15.88,
+      "library": 8.02,
+      "listen_together": 10.48,
+      "lyrics": 12.6,
+      "mood": 6.98,
+      "notifications": 86.04,
+      "player": 8.16,
+      "playlist": 6.91,
+      "podcasts": 12.41,
+      "recently_played": 84.18,
+      "search": 135.08,
+      "settings": 12.65,
+      "splash": 10.96,
+      "wrapped": 21.14
+    },
+    "library": {
+      "album": 26.77,
+      "analytics": 20.81,
+      "artist": 15.23,
+      "auth": 68.97,
+      "browse": 19.74,
+      "equalizer": 5.05,
+      "favorites": 12.68,
+      "home": 15.95,
+      "listen_together": 8.37,
+      "lyrics": 10.27,
+      "mood": 7.12,
+      "notifications": 5.76,
+      "player": 19.02,
+      "playlist": 5.58,
+      "podcasts": 11.44,
+      "recently_played": 114.28,
+      "search": 14.89,
+      "settings": 14.12,
+      "splash": 11.71,
+      "wrapped": 40.38
+    },
+    "listen_together": {
+      "album": 16.54,
+      "analytics": 31.0,
+      "artist": 14.69,
+      "auth": 20.9,
+      "browse": 12.29,
+      "equalizer": 135.79,
+      "favorites": 8.7,
+      "home": 9.7,
+      "library": 7.77,
+      "lyrics": 25.49,
+      "mood": 5.95,
+      "notifications": 69.82,
+      "player": 20.41,
+      "playlist": 6.14,
+      "podcasts": 16.28,
+      "recently_played": 190.16,
+      "search": 73.28,
+      "settings": 16.29,
+      "splash": 19.47,
+      "wrapped": 8.98
+    },
+    "lyrics": {
+      "album": 7.82,
+      "analytics": 31.54,
+      "artist": 27.1,
+      "auth": 20.07,
+      "browse": 16.38,
+      "equalizer": 4.99,
+      "favorites": 7.9,
+      "home": 11.12,
+      "library": 13.39,
+      "listen_together": 17.13,
+      "mood": 6.36,
+      "notifications": 45.52,
+      "player": 31.9,
+      "playlist": 8.28,
+      "podcasts": 10.64,
+      "recently_played": 165.8,
+      "search": 16.43,
+      "settings": 12.52,
+      "splash": 10.09,
+      "wrapped": 21.23
+    },
+    "mood": {
+      "album": 17.03,
+      "analytics": 21.48,
+      "artist": 23.27,
+      "auth": 15.68,
+      "browse": 15.31,
+      "equalizer": 15.13,
+      "favorites": 16.08,
+      "home": 16.27,
+      "library": 8.59,
+      "listen_together": 15.17,
+      "lyrics": 22.89,
+      "notifications": 6.42,
+      "player": 29.39,
+      "playlist": 11.18,
+      "podcasts": 9.68,
+      "recently_played": 93.92,
+      "search": 78.14,
+      "settings": 49.73,
+      "splash": 7.48,
+      "wrapped": 46.33
+    },
+    "notifications": {
+      "album": 32.71,
+      "analytics": 60.84,
+      "artist": 32.32,
+      "auth": 21.46,
+      "browse": 10.02,
+      "equalizer": 8.37,
+      "favorites": 8.78,
+      "home": 10.72,
+      "library": 12.36,
+      "listen_together": 20.29,
+      "lyrics": 9.92,
+      "mood": 6.27,
+      "player": 21.47,
+      "playlist": 7.6,
+      "podcasts": 10.15,
+      "recently_played": 112.79,
+      "search": 11.67,
+      "settings": 11.32,
+      "splash": 10.28,
+      "wrapped": 21.24
+    },
+    "player": {
+      "album": 13.58,
+      "analytics": 28.79,
+      "artist": 3.38,
+      "auth": 16.11,
+      "browse": 14.79,
+      "equalizer": 19.45,
+      "favorites": 5.92,
+      "home": 8.4,
+      "library": 7.66,
+      "listen_together": 13.39,
+      "lyrics": 13.7,
+      "mood": 4.94,
+      "notifications": 25.94,
+      "playlist": 30.05,
+      "podcasts": 34.86,
+      "recently_played": 178.04,
+      "search": 48.34,
+      "settings": 212.14,
+      "splash": 17.64,
+      "wrapped": 7.81
+    },
+    "playlist": {
+      "album": 17.19,
+      "analytics": 50.3,
+      "artist": 25.28,
+      "auth": 44.91,
+      "browse": 18.53,
+      "equalizer": 16.96,
+      "favorites": 14.63,
+      "home": 43.87,
+      "library": 8.11,
+      "listen_together": 11.6,
+      "lyrics": 9.88,
+      "mood": 5.89,
+      "notifications": 14.41,
+      "player": 30.33,
+      "podcasts": 42.59,
+      "recently_played": 128.19,
+      "search": 45.77,
+      "settings": 12.04,
+      "splash": 22.48,
+      "wrapped": 13.93
+    },
+    "podcasts": {
+      "album": 174.35,
+      "analytics": 134.32,
+      "artist": 7.08,
+      "auth": 4.98,
+      "browse": 15.47,
+      "equalizer": 22.18,
+      "favorites": 8.98,
+      "home": 10.35,
+      "library": 13.59,
+      "listen_together": 18.52,
+      "lyrics": 15.36,
+      "mood": 6.86,
+      "notifications": 13.2,
+      "player": 13.82,
+      "playlist": 4.35,
+      "recently_played": 30.37,
+      "search": 15.6,
+      "settings": 10.06,
+      "splash": 7.55,
+      "wrapped": 12.71
+    },
+    "recently_played": {
+      "album": 15.48,
+      "analytics": 19.34,
+      "artist": 10.99,
+      "auth": 16.02,
+      "browse": 16.51,
+      "equalizer": 15.36,
+      "favorites": 16.28,
+      "home": 17.21,
+      "library": 11.67,
+      "listen_together": 11.15,
+      "lyrics": 19.57,
+      "mood": 6.64,
+      "notifications": 18.61,
+      "player": 28.94,
+      "playlist": 15.11,
+      "podcasts": 14.05,
+      "search": 83.31,
+      "settings": 19.66,
+      "splash": 11.94,
+      "wrapped": 5.02
+    },
+    "search": {
+      "album": 16.63,
+      "analytics": 16.88,
+      "artist": 132.73,
+      "auth": 3.09,
+      "browse": 33.61,
+      "equalizer": 16.68,
+      "favorites": 15.68,
+      "home": 16.24,
+      "library": 6.67,
+      "listen_together": 8.42,
+      "lyrics": 8.55,
+      "mood": 26.31,
+      "notifications": 6.05,
+      "player": 41.36,
+      "playlist": 14.85,
+      "podcasts": 12.09,
+      "recently_played": 127.17,
+      "settings": 21.48,
+      "splash": 13.47,
+      "wrapped": 13.76
+    },
+    "settings": {
+      "album": 9.11,
+      "analytics": 20.76,
+      "artist": 21.86,
+      "auth": 4.75,
+      "browse": 18.63,
+      "equalizer": 13.94,
+      "favorites": 15.6,
+      "home": 17.57,
+      "library": 12.61,
+      "listen_together": 8.41,
+      "lyrics": 12.59,
+      "mood": 5.27,
+      "notifications": 23.55,
+      "player": 17.64,
+      "playlist": 3.73,
+      "podcasts": 26.34,
+      "recently_played": 82.26,
+      "search": 21.82,
+      "splash": 6.07,
+      "wrapped": 14.84
+    },
+    "splash": {
+      "album": 19.15,
+      "analytics": 123.25,
+      "artist": 47.07,
+      "auth": 3.31,
+      "browse": 31.11,
+      "equalizer": 29.71,
+      "favorites": 5.94,
+      "home": 55.94,
+      "library": 10.8,
+      "listen_together": 9.6,
+      "lyrics": 15.4,
+      "mood": 6.04,
+      "notifications": 52.88,
+      "player": 15.59,
+      "playlist": 11.15,
+      "podcasts": 52.38,
+      "recently_played": 104.28,
+      "search": 69.01,
+      "settings": 35.64,
+      "wrapped": 41.97
+    },
+    "wrapped": {
+      "album": 32.9,
+      "analytics": 228.03,
+      "artist": 234.78,
+      "auth": 9.54,
+      "browse": 9.56,
+      "equalizer": 10.87,
+      "favorites": 63.14,
+      "home": 7.78,
+      "library": 18.61,
+      "listen_together": 11.54,
+      "lyrics": 20.56,
+      "mood": 6.11,
+      "notifications": 18.28,
+      "player": 18.4,
+      "playlist": 11.53,
+      "podcasts": 166.45,
+      "recently_played": 62.16,
+      "search": 27.61,
+      "settings": 33.33,
+      "splash": 13.88
+    }
+  }
+}
