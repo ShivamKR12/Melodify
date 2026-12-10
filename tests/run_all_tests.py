@@ -73,6 +73,7 @@ CORE_MODULES = [
     ("OI-026 Dynamic Text Font Coverage", "tests/test_font_coverage.py"),
     ("OI-028 Clean Player Gradient Default", "tests/test_animated_bg_default.py"),
     ("OI-029 Zero-Jank Transition Contracts", "tests/test_transition_jank.py"),
+    ("OI-030 Icon-Font Presplash Asset", "tests/test_presplash_asset.py"),
     ("Unified Activity/Trace/Metric Telemetry", "tests/test_activity_telemetry.py"),
     ("Telemetry Coverage Contract (taps + domain events)", "tests/test_telemetry_coverage.py"),
     ("Engineering Review Phase 1 Fixes", "tests/test_engineering_review_fixes.py"),

@@ -320,4 +320,14 @@
 - **Rejected alternatives:** killing the service from `on_pause` (would stop legitimate background audio) and relying only on Android's task-removal callback (not guaranteed when a foreground service keeps the process alive).
 - **Verification contract:** targeted lifecycle test locally; real-device confirmation required via `adb shell dumpsys activity services org.shivam.music.melodify` after install/close — headless tests cannot prove Android service teardown.
 
+### DEC-032 — Icon-font derived Android presplash (`OI-030`)
+- **Status:** Implemented + Headless-Verified locally (`tools/generate_presplash.py`, 1024×1024 asset, 3 tests); device presplash capture pending.
+- **Why:** `assets/presplash.png` was a 512×512 procedurally drawn circle + note (`ImageDraw`), so its edges alias visibly when p4a scales it on high-density devices. KivyMD already ships `materialdesignicons-webfont.ttf`, and `views/screens/splash.kv` already uses `MDIcon(icon="music-note")` (U+F0387), so the same glyph can be rasterised from real font outlines.
+- **Decision:**
+  1. Add `tools/generate_presplash.py`: locate the KivyMD icon font (override with `--font`), calibrate the glyph bbox so it occupies the same relative area as before, render at 4× supersample with FreeType antialiasing, downsample with LANCZOS to 1024×1024 PNG.
+  2. Keep the exact existing colours — background `#FAFAFC` (matches `android.presplash_color`), circle `#EAEAFE`, glyph `#5E5CE6` — so the Android presplash still blends into Light Home (`DEC-021`).
+  3. Leave `buildozer.spec` untouched: changing it rotates the debug signing key and forces a full `pm uninstall` on device.
+  4. Add `tests/test_presplash_asset.py` (dimensions ≥1024, RGB/RGBA, corner == `#FAFAFC`, circle + glyph pixels present, generator references the icon font) and register it in `tests/run_all_tests.py`.
+- **Risks:** glyph metrics differ slightly from the hand-drawn note; verify by visual inspection of both the PNG and an on-device presplash capture. Font path is resolved from the installed `kivymd` package, so regeneration requires the project dependency (CI has it).
+
 
