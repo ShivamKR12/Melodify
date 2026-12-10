@@ -1883,6 +1883,14 @@ void main(void) {
 
     def _tick_render(self, dt):
         """Run GPU fragment shader uniform updates when available, else fallback CPU mesh."""
+        try:
+            from kivymd.app import MDApp
+
+            app = MDApp.get_running_app()
+            if app is not None and getattr(app, "transition_in_progress", False):
+                return  # DEC-031 step 5: never add GPU work during a transition
+        except Exception:
+            pass
         if not self.is_active or self.variation == "off":
             self.stop_animation()
             if self.mesh.vertices:

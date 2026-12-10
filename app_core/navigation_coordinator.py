@@ -6,6 +6,7 @@ import os
 import time
 from typing import Any
 
+from kivy.animation import Animation
 from kivy.clock import Clock
 
 from services.activity_telemetry import get_activity_telemetry
@@ -27,6 +28,7 @@ class NavigationCoordinator:
             sm = app.root.ids.screen_manager
             t_nav0 = time.perf_counter()
             was_built = sm.has_screen(screen_name)
+            t_build0 = time.perf_counter()
             if not was_built:
                 try:
                     with get_trace_service().section(f"screen_build:{screen_name}"):
@@ -34,6 +36,7 @@ class NavigationCoordinator:
                 except Exception as e:
                     app_logger.error(f"Failed to instantiate screen '{screen_name}': {e}")
                     return
+            build_ms = round((time.perf_counter() - t_build0) * 1000.0, 2)
             if sm.has_screen(screen_name) and sm.current != screen_name:
                 old_screen = sm.current
                 nav_trace_id = get_activity_telemetry().start_trace(f"nav:{old_screen}->{screen_name}")
@@ -53,50 +56,49 @@ class NavigationCoordinator:
                     except Exception:
                         pass
                 app.screen_history.append(old_screen)
-                if os.environ.get("KIVY_HEADLESS") == "1" or sm.width == 0 or sm.height == 0:
+                t_trans0 = time.perf_counter()
+                headless = os.environ.get("KIVY_HEADLESS") == "1" or sm.width == 0 or sm.height == 0
+                if not headless:
+                    # Pause expensive effects for the whole transition window so
+                    # they cannot add janky frames (DEC-031 step 5 hook).
+                    app.transition_in_progress = True
+                    Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
+                if headless:
                     from kivy.uix.screenmanager import NoTransition
 
                     prev_trans = sm.transition
                     sm.transition = NoTransition()
-                    sm.current = screen_name
+                    with get_trace_service().section(f"transition:{old_screen}->{screen_name}"):
+                        sm.current = screen_name
                     sm.transition = prev_trans
                 else:
-                    from kivy.uix.screenmanager import FadeTransition, SlideTransition
+                    # DEC-031 step 3: FadeTransition/SlideTransition render TWO full
+                    # widget trees for 180 ms. Use an instant screen swap plus a
+                    # cheap opacity fade on the single visible ScreenManager tree.
+                    from kivy.uix.screenmanager import NoTransition
 
-                    tab_indices = {"home": 0, "search": 1, "library": 2, "browse": 3}
-                    if old_screen in tab_indices and screen_name in tab_indices:
-                        # Bottom-nav tabs crossfade (150-200 ms); horizontal slides are
-                        # reserved for drill-down navigation and read as "back/forward".
-                        if not isinstance(sm.transition, FadeTransition):
-                            sm.transition = FadeTransition(duration=0.18)
-                    else:
-                        if not isinstance(sm.transition, SlideTransition):
-                            sm.transition = SlideTransition(duration=0.18)
-                        if screen_name in ("player", "lyrics"):
-                            sm.transition.direction = "up"
-                        elif old_screen in ("player", "lyrics"):
-                            sm.transition.direction = "down"
-                        else:
-                            sm.transition.direction = "left"
-
-                    sm.current = screen_name
+                    prev_trans = sm.transition
+                    sm.transition = NoTransition()
+                    with get_trace_service().section(f"transition:{old_screen}->{screen_name}"):
+                        sm.current = screen_name
+                    sm.transition = prev_trans
+                    Animation.stop_all(sm, "opacity")
+                    sm.opacity = 0.55
+                    Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                transition_ms = round((time.perf_counter() - t_trans0) * 1000.0, 2)
                 app.sync_nav_bar(screen_name)
-                if screen_name == "player":
-                    # Carousel construction is heavy on first visit; keep the tap
-                    # path optimistic and build it on the next frame.
-                    Clock.schedule_once(lambda dt: app.ensure_player_carousel(), 0)
-                elif screen_name == "lyrics":
-                    app.populate_fullscreen_lyrics(force=True)
-                elif screen_name == "recently_played":
-                    app.load_recently_played_data()
-                elif screen_name == "analytics":
-                    app.load_analytics_data()
-                elif screen_name == "podcasts":
-                    app.load_podcasts_data()
-                elif screen_name == "library":
-                    app.refresh_library_data()
-                elif screen_name == "settings":
-                    app.refresh_cache_size()
+                prepare_ms = None
+                if headless:
+                    t_prep0 = time.perf_counter()
+                    with get_trace_service().section(f"screen_prepare:{screen_name}"):
+                        self._prepare_screen(screen_name)
+                    prepare_ms = round((time.perf_counter() - t_prep0) * 1000.0, 2)
+                else:
+                    # DEC-031 step 2: never build widgets/query DB while the
+                    # ScreenManager transition is animating.
+                    Clock.schedule_once(
+                        lambda dt: self._prepare_after_transition(screen_name), 0.2
+                    )
                 nav_ms = round((time.perf_counter() - t_nav0) * 1000.0, 2)
                 get_activity_telemetry().child_event(
                     "app_action",
@@ -104,8 +106,53 @@ class NavigationCoordinator:
                     parent_id=nav_trace_id,
                     duration_ms=nav_ms,
                     origin="app_core/navigation_coordinator.py:switch_screen",
-                    attrs={"from": old_screen, "to": screen_name, "cold_build": not was_built},
+                    attrs={
+                        "from": old_screen, "to": screen_name, "cold_build": not was_built,
+                        "build_ms": build_ms, "transition_ms": transition_ms,
+                        "prepare_ms": prepare_ms,
+                    },
                 )
+
+    def _prewarm_lyrics(self) -> None:
+        """Build/cache the full-screen lyrics widgets off the transition path."""
+        app = self.app
+        try:
+            sm = app.root.ids.screen_manager
+            if not sm.has_screen("lyrics"):
+                sm.get_screen("lyrics")
+            if hasattr(app, "populate_fullscreen_lyrics"):
+                app.populate_fullscreen_lyrics(force=False)
+        except Exception as exc:
+            app_logger.debug(f"Lyrics prewarm skipped: {exc}")
+
+    def _prepare_after_transition(self, screen_name: str) -> None:
+        """Run deferred per-screen work with its own trace section."""
+        with get_trace_service().section(f"screen_prepare:{screen_name}"):
+            self._prepare_screen(screen_name)
+
+    def _prepare_screen(self, screen_name: str) -> None:
+        """Per-screen work after navigation (deferred off the transition on device)."""
+        app = self.app
+        if screen_name == "player":
+            # Carousel construction is heavy on first visit; keep the tap
+            # path optimistic and build it on the next frame.
+            Clock.schedule_once(lambda dt: app.ensure_player_carousel(), 0)
+            if os.environ.get("KIVY_HEADLESS") != "1":
+                # DEC-031 step 4: warm the lyrics screen/widgets during idle so
+                # a later player->lyrics tap has no rebuild work to do.
+                Clock.schedule_once(lambda dt: self._prewarm_lyrics(), 0.6)
+        elif screen_name == "lyrics":
+            app.populate_fullscreen_lyrics(force=False)
+        elif screen_name == "recently_played":
+            app.load_recently_played_data()
+        elif screen_name == "analytics":
+            app.load_analytics_data()
+        elif screen_name == "podcasts":
+            app.load_podcasts_data()
+        elif screen_name == "library":
+            app.refresh_library_data()
+        elif screen_name == "settings":
+            app.refresh_cache_size()
 
     @staticmethod
     def _sheet_is_open(sheet) -> bool:
@@ -184,12 +231,19 @@ class NavigationCoordinator:
                 sm.current = dest
                 sm.transition = prev_trans
             else:
-                from kivy.uix.screenmanager import SlideTransition
+                # Same single-tree strategy as switch_screen (DEC-031 step 3).
+                from kivy.uix.screenmanager import NoTransition
 
-                if not isinstance(sm.transition, SlideTransition):
-                    sm.transition = SlideTransition(duration=0.18)
-                sm.transition.direction = "down" if old_screen in ("player", "lyrics") else "right"
-                sm.current = dest
+                prev_trans = sm.transition
+                sm.transition = NoTransition()
+                with get_trace_service().section(f"transition:{old_screen}->{dest}"):
+                    sm.current = dest
+                sm.transition = prev_trans
+                Animation.stop_all(sm, "opacity")
+                sm.opacity = 0.55
+                Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                app.transition_in_progress = True
+                Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
             app.sync_nav_bar(dest)
 
     def on_keyboard(self, window, key, scancode=None, codepoint=None, modifier=None, *args, **kwargs) -> bool:

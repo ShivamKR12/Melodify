@@ -169,6 +169,9 @@ class MusicApp(MDApp):
     search_loading = BooleanProperty(False)
     home_loading = BooleanProperty(False)
     splash_completed = BooleanProperty(False)
+    # True only while a ScreenManager transition is in flight; expensive effects
+    # pause during this window so they cannot add janky frames (DEC-031).
+    transition_in_progress = BooleanProperty(False)
     active_search_provider = StringProperty("all")
     search_placeholder = StringProperty("Search for songs...")
 
