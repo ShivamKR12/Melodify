@@ -321,7 +321,7 @@
 - **Verification contract:** targeted lifecycle test locally; real-device confirmation required via `adb shell dumpsys activity services org.shivam.music.melodify` after install/close — headless tests cannot prove Android service teardown.
 
 ### DEC-032 — Icon-font derived Android presplash (`OI-030`)
-- **Status:** Implemented + Headless-Verified locally (`tools/generate_presplash.py`, 1024×1024 asset, 3 tests); device presplash capture pending.
+- **Status:** Complete and Device-Verified (`1d891ea`). 1024×1024 asset generated from U+F0387; 3 tests + ruff pass locally; CI `48495752266` green; on-device before/after captures in `docs/device_pass/oi030_presplash/` show the alias-free glyph at full-screen scale.
 - **Why:** `assets/presplash.png` was a 512×512 procedurally drawn circle + note (`ImageDraw`), so its edges alias visibly when p4a scales it on high-density devices. KivyMD already ships `materialdesignicons-webfont.ttf`, and `views/screens/splash.kv` already uses `MDIcon(icon="music-note")` (U+F0387), so the same glyph can be rasterised from real font outlines.
 - **Decision:**
   1. Add `tools/generate_presplash.py`: locate the KivyMD icon font (override with `--font`), calibrate the glyph bbox so it occupies the same relative area as before, render at 4× supersample with FreeType antialiasing, downsample with LANCZOS to 1024×1024 PNG.
