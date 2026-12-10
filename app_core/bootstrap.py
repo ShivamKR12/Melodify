@@ -569,7 +569,7 @@ class AppBootstrap:
         Clock.schedule_once(lambda dt: app.refresh_cache_size(), 0.3)
         Clock.schedule_once(lambda dt: app.playback_ui.prewarm_queue_sheet(), 0.1)
         Clock.schedule_once(
-            lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.14), 0.10
+            lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player", "lyrics"], interval=0.14), 0.10
         )
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:

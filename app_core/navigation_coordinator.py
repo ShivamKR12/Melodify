@@ -136,9 +136,19 @@ class NavigationCoordinator:
             # path optimistic and build it on the next frame.
             Clock.schedule_once(lambda dt: app.ensure_player_carousel(), 0)
             if os.environ.get("KIVY_HEADLESS") != "1":
-                # DEC-031 step 4: warm the lyrics screen/widgets during idle so
-                # a later player->lyrics tap has no rebuild work to do.
-                Clock.schedule_once(lambda dt: self._prewarm_lyrics(), 0.6)
+                # DEC-031 step 4: this runs at +0.2 s (off the transition), so
+                # build the lyrics widgets here rather than nesting another
+                # delayed callback that can be skipped under load.
+                t_prewarm = time.perf_counter()
+                self._prewarm_lyrics()
+                get_activity_telemetry().record(
+                    "app_action", "lyrics_prewarm",
+                    attrs={
+                        "duration_ms": round((time.perf_counter() - t_prewarm) * 1000.0, 2),
+                        "built": app.root.ids.screen_manager.has_screen("lyrics"),
+                    },
+                    origin="app_core/navigation_coordinator.py:_prepare_screen",
+                )
         elif screen_name == "lyrics":
             app.populate_fullscreen_lyrics(force=False)
         elif screen_name == "recently_played":

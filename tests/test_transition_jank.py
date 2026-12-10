@@ -72,6 +72,9 @@ class TestTransitionInstrumentation(unittest.TestCase):
         self.assertIn("_prepare_after_transition", nav)
         self.assertIn("_prewarm_lyrics", nav)
         self.assertIn("force=False", nav)
+        self.assertIn("lyrics_prewarm", nav)
+        bootstrap = _src(os.path.join("app_core", "bootstrap.py"))
+        self.assertIn('names=["library", "search", "player", "lyrics"]', bootstrap)
 
     def test_effects_pause_during_transition(self):
         comp = _src(os.path.join("views", "components.py"))
