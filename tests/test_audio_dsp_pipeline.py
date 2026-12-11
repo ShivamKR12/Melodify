@@ -347,22 +347,61 @@ def test_7_dual_deck_equal_power_crossfade_promotion():
                 time.sleep(0.02)
 
             engine.seek(3.8)
-            deadline = time.perf_counter() + 4.5
-            while time.perf_counter() < deadline and not promoted:
+            # The 30 Hz main-thread tick drives on_crossfade_trigger; give the
+            # staging worker an explicit readiness window before asserting.
+            deadline = time.perf_counter() + 3.0
+            while time.perf_counter() < deadline and not triggered:
                 Clock.tick()
                 time.sleep(0.03)
 
             assert triggered, "AudioEngine did not fire on_crossfade_trigger near track end"
+
+            stage_deadline = time.perf_counter() + 3.0
+            while (
+                time.perf_counter() < stage_deadline
+                and engine._pcm_deck_b is None
+                and not promoted
+            ):
+                Clock.tick()
+                time.sleep(0.03)
+            assert engine._pcm_deck_b is not None or promoted, (
+                "Crossfade trigger fired but Deck B was never staged"
+            )
+
+            deadline = time.perf_counter() + 5.0
+            while time.perf_counter() < deadline and not promoted:
+                Clock.tick()
+                time.sleep(0.03)
+
             assert promoted, "AudioEngine did not promote Deck B via on_crossfade_track_advanced"
             assert promoted[0].get("title") == "Deck B", f"Unexpected promoted track: {promoted[0]}"
             print("  [PASS] Dual-deck crossfade triggered Deck B staging and promoted cleanly.")
         finally:
-            engine.cleanup_player()
+            engine.cleanup_player(cancel_workers=True)
 
         # Verify zero leaked file handles on Windows after cleanup_player()
         os.remove(wav_a)
         os.remove(wav_b)
         print("  [PASS] Zero leaked open file handles after cleanup_player().")
+
+
+def test_8_cleanup_default_does_not_cancel_inflight_requests():
+    print("\n--- [Unit] 8. cleanup_player() Default Contract & Staging Invalidation ---")
+    engine = AudioEngine()
+    try:
+        token = engine.cancel_event
+        engine._request_generation = 5
+        engine.cleanup_player()
+        assert engine.cancel_event is token, "Default cleanup must not replace the request token"
+        assert not token.is_set(), "Default cleanup must not cancel an in-flight request"
+        assert engine._request_generation == 5, "Default cleanup must not bump the request generation"
+
+        engine.cleanup_player(cancel_workers=True)
+        assert token.is_set(), "Explicit cancel_workers=True must cancel the in-flight request"
+        assert engine._request_generation == 6, "Explicit cancel_workers=True must bump the request generation"
+        print("  [PASS] Default cleanup preserves requests; explicit teardown cancels and bumps generation.")
+    finally:
+        engine.cleanup_player(cancel_workers=True)
 
 
 if __name__ == "__main__":
@@ -376,4 +415,5 @@ if __name__ == "__main__":
     test_5_nonblocking_controller_and_dsp_cpu_telemetry()
     test_6_hardware_sdl2_device_smoke()
     test_7_dual_deck_equal_power_crossfade_promotion()
+    test_8_cleanup_default_does_not_cancel_inflight_requests()
     print("\nALL AUDIO & PCM DSP PIPELINE CHECKS PASSED (Desktop Verified; Android Device Unverified).")

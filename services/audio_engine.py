@@ -210,6 +210,10 @@ class AudioEngine:
         self._request_generation: int = 0
         self._render_stop_event = threading.Event()
         self._render_thread: Optional[threading.Thread] = None
+        # Crossfade Deck B staging is tracked so cleanup/teardown can abort it
+        # and a late worker can never install a stale decoder (OI-033).
+        self._stage_generation: int = 0
+        self._stage_thread: Optional[threading.Thread] = None
 
         self.buffer_manager.on_metrics_update = self._handle_buffer_metrics
         self.buffer_manager.on_quality_change = self._handle_adaptive_quality_change
@@ -488,11 +492,23 @@ class AudioEngine:
         if not track_dict or platform == "android" or self.crossfade_duration <= 0:
             return
         with self.lock:
+            # Invalidate any older staging worker and pin this attempt to the
+            # current request token + generation.
+            self._stage_generation += 1
+            stage_generation = self._stage_generation
             cancel_token = self.cancel_event
+
+        def _stage_is_current() -> bool:
+            with self.lock:
+                return (
+                    not cancel_token.is_set()
+                    and self._using_pcm_pipeline
+                    and stage_generation == self._stage_generation
+                )
 
         def _stage():
             try:
-                if cancel_token.is_set() or not self._using_pcm_pipeline:
+                if not _stage_is_current():
                     return
                 src = track_dict.get("local_path") or ""
                 vid = track_dict.get("video_id") or track_dict.get("id") or ""
@@ -504,7 +520,7 @@ class AudioEngine:
                     from services.music_provider_router import MusicProviderRouter
                     resolved = MusicProviderRouter().resolve_stream(track_dict)
                     src = (resolved or {}).get("url") or track_dict.get("url", "")
-                if not src or cancel_token.is_set():
+                if not src or not _stage_is_current():
                     return
 
                 # Re-resolve expired or watch URLs for FFmpegPCMDecoder
@@ -515,13 +531,13 @@ class AudioEngine:
                     if direct and direct.get("url"):
                         src = direct["url"]
 
-                if cancel_token.is_set():
+                if not _stage_is_current():
                     return
                 dec = DecoderManager.open_stream(src, start_seconds=0.0, duration=float(track_dict.get("duration") or 0))
                 if not dec:
                     return
                 with self.lock:
-                    if cancel_token.is_set() or not self._using_pcm_pipeline:
+                    if not _stage_is_current():
                         dec.close()
                         return
                     if self._pcm_deck_b:
@@ -531,7 +547,10 @@ class AudioEngine:
             except Exception as exc:
                 logger.debug("Crossfade Deck B staging skipped: %s", redact_sensitive_text(exc))
 
-        threading.Thread(target=_stage, daemon=True, name="CrossfadeStageWorker").start()
+        stage_thread = threading.Thread(target=_stage, daemon=True, name="CrossfadeStageWorker")
+        with self.lock:
+            self._stage_thread = stage_thread
+        stage_thread.start()
 
     def cleanup_player(self, cancel_workers: bool = False) -> None:
         """Cleanly halt UI timers, render worker threads, decoders, SDL2 hardware, and SoundLoader."""
@@ -545,9 +564,20 @@ class AudioEngine:
             self._render_stop_event.set()
             r_thread = self._render_thread
             self._render_thread = None
+            # Any in-flight Deck B staging must never install after teardown.
+            self._stage_generation += 1
+            s_thread = self._stage_thread if cancel_workers else None
+            if cancel_workers:
+                self._stage_thread = None
 
         if r_thread and r_thread.is_alive() and threading.current_thread() is not r_thread:
             r_thread.join(timeout=0.5)
+
+        # Explicit teardown waits for the staging worker so native decoders are
+        # closed before the interpreter exits; normal playback cleanup only
+        # invalidates it via `_stage_generation` and never blocks the UI thread.
+        if s_thread and s_thread.is_alive() and threading.current_thread() is not s_thread:
+            s_thread.join(timeout=0.5)
 
         with self.lock:
             self._android_fx.release()
@@ -1153,6 +1183,9 @@ class AudioEngine:
             deck_a.unload()
             self._pcm_deck_a = deck_b
             self._pcm_deck_b = None
+            # A stage worker from an older attempt must not repopulate Deck B
+            # after promotion.
+            self._stage_generation += 1
             self.player = deck_b
             self.current_info = dict(deck_b.info)
             self.current_path = deck_b.source

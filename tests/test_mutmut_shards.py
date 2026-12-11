@@ -19,7 +19,13 @@ _REPO_ROOT = REPO_ROOT if (REPO_ROOT / "pyproject.toml").is_file() else REPO_ROO
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.run_mutmut_shard import SHARDS, build_scoped_pyproject, validate_shards  # noqa: E402
+from tools.run_mutmut_shard import (  # noqa: E402
+    SHARDS,
+    build_scoped_pyproject,
+    classify_replay,
+    gate_counts,
+    validate_shards,
+)
 
 
 class MutmutShardTests(unittest.TestCase):
@@ -69,6 +75,27 @@ class MutmutShardTests(unittest.TestCase):
             also_copy = set(mut_cfg["also_copy"])
             for sp in spec.source_paths:
                 self.assertNotIn(sp, also_copy, f"{sp} must not collide in also_copy for {shard_name}")
+
+    def test_replay_classification_maps_clean_runs_to_flakes_and_failures_to_kills(self) -> None:
+        self.assertEqual(classify_replay(0), "flake")
+        self.assertEqual(classify_replay(1), "confirmed_killed")
+        self.assertEqual(classify_replay(-11), "confirmed_killed")
+
+    def test_gate_counts_subtracts_flakes_and_confirmed_kills_but_never_drops_unreplayed(self) -> None:
+        stats = {
+            "suspicious": 2,
+            "segfault": 3,
+            "_flaked_segfault": 1,
+            "_confirmed_killed_segfault": 2,
+            "_confirmed_killed_suspicious": 1,
+        }
+        counts = gate_counts(stats)
+        self.assertEqual(counts["suspicious"], 1)
+        self.assertEqual(counts["segfault"], 0)
+        # Unreplayed raw counts must still fail the gate.
+        self.assertEqual(gate_counts({"segfault": 1})["segfault"], 1)
+        # Never produce negative gate counts from over-subtraction.
+        self.assertEqual(gate_counts({"segfault": 1, "_flaked_segfault": 2})["segfault"], 0)
 
 
 if __name__ == "__main__":

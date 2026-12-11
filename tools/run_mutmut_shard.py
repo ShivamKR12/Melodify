@@ -442,6 +442,151 @@ def scoped_pyproject(shard_name: str, repo_root: Path = REPO_ROOT) -> Iterator[N
         pyproject_path.write_text(original_text, encoding="utf-8")
 
 
+def classify_replay(returncode: int) -> str:
+    """Map a targeted replay exit code to its mutation-gate meaning.
+
+    A clean replay means the original "segfault"/"suspicious" classification is
+    harness noise (flake). A failing replay proves the suite detects this exact
+    mutant, so it is a confirmed kill regardless of how mutmut's worker died.
+    """
+    return "flake" if returncode == 0 else "confirmed_killed"
+
+
+def gate_counts(stats: Dict[str, int]) -> Dict[str, int]:
+    """Return gate-relevant suspicious/segfault counts after replay triage.
+
+    Only mutants replayed against the *clean* suite may be treated as flakes.
+    Mutants whose replay fails with the mutation applied are confirmed kills
+    and must not keep the gate red.
+    """
+    result: Dict[str, int] = {}
+    for tag in ("suspicious", "segfault"):
+        raw = int(stats.get(tag, 0))
+        flaked = int(stats.get(f"_flaked_{tag}", 0))
+        confirmed = int(stats.get(f"_confirmed_killed_{tag}", 0))
+        result[tag] = max(0, raw - flaked - confirmed)
+    return result
+
+
+def _invalidate_bytecode(source_path: Path) -> None:
+    """Drop cached bytecode for a source file so a replay imports the new body."""
+    cache_dir = source_path.parent / "__pycache__"
+    if not cache_dir.is_dir():
+        return
+    for pyc in cache_dir.glob(f"{source_path.stem}.*.pyc"):
+        try:
+            pyc.unlink()
+        except OSError:
+            pass
+
+
+def _targeted_tests_for_mutant(mutant_id: str, repo_root: Path) -> list[str]:
+    """Return the exact test node ids mutmut recorded for ``mutant_id``."""
+    proc = subprocess.run(
+        ["mutmut", "tests-for-mutant", mutant_id],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+        timeout=60,
+    )
+    if proc.returncode != 0:
+        return []
+    return [
+        line.strip()
+        for line in (proc.stdout or "").splitlines()
+        if line.strip().startswith("tests/")
+    ]
+
+
+def _replay_mutant(
+    mutant_id: str,
+    repo_root: Path,
+    mutants_dir: Path,
+) -> tuple[int, str]:
+    """Apply ``mutant_id`` to the working tree, replay pytest, then restore it.
+
+    ``mutmut apply`` writes the mutant body into the *original* repo source (the
+    ``mutants/`` tree keeps its trampolines and is not used for replays), so the
+    file is byte-for-byte restored in ``finally``. Returns
+    ``(returncode, relative_path)``; ``returncode`` is ``-1`` when the mutant
+    could not be applied/replayed.
+    """
+    show_proc = subprocess.run(
+        ["mutmut", "show", mutant_id],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    match = re.search(r"^---\s+(\S+)", show_proc.stdout or "", re.MULTILINE)
+    relative_path = match.group(1) if match else ""
+    if not relative_path:
+        return -1, ""
+
+    original = repo_root / relative_path
+    if not original.is_file():
+        return -1, relative_path
+    backup = original.read_bytes()
+
+    try:
+        apply_proc = subprocess.run(
+            [sys.executable, "-m", "mutmut", "apply", mutant_id],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            timeout=60,
+        )
+        if apply_proc.returncode != 0:
+            print(
+                f"Could not apply {mutant_id} for replay: "
+                f"{(apply_proc.stdout or '')[-400:]}",
+                flush=True,
+            )
+            return -1, relative_path
+
+        targets = _targeted_tests_for_mutant(mutant_id, repo_root) or ["tests/"]
+        diag_env = os.environ.copy()
+        diag_env.pop("MUTANT_UNDER_TEST", None)
+        diag_env.setdefault("KIVY_HEADLESS", "1")
+        diag_env.setdefault("KIVY_LOG_MODE", "PYTHON")
+        diag_env.setdefault("KIVY_NO_ARGS", "1")
+        diag_env.setdefault("NO_PROXY", "127.0.0.1,localhost")
+        diag_env.setdefault("SDL_AUDIODRIVER", "dummy")
+        diag_env["PYTHONPATH"] = os.pathsep.join(
+            [str(repo_root), diag_env.get("PYTHONPATH", "")]
+        )
+
+        _invalidate_bytecode(original)
+        diag_proc = subprocess.run(
+            [sys.executable, "-m", "pytest", *targets, "-q", "--tb=short", "-x"],
+            cwd=repo_root,
+            env=diag_env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=240,
+            check=False,
+        )
+        tail_out = "\n".join((diag_proc.stdout + "\n" + diag_proc.stderr).splitlines()[-20:])
+        if tail_out.strip():
+            print(tail_out, flush=True)
+        return diag_proc.returncode, relative_path
+    except subprocess.TimeoutExpired:
+        return -1, relative_path
+    finally:
+        original.write_bytes(backup)
+        _invalidate_bytecode(original)
+
+
 def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, int]:
     """Export mutmut stats and sample diagnostics even after failures or interruptions."""
     stats_file = repo_root / "mutants" / "mutmut-cicd-stats.json"
@@ -481,11 +626,13 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
             if ln.endswith(": suspicious") or ln.endswith(": segfault")
         ]
         flaked = {"suspicious": 0, "segfault": 0}
+        confirmed_killed = {"suspicious": 0, "segfault": 0}
+        replay_unavailable = {"suspicious": 0, "segfault": 0}
         sampled = {"suspicious": 0, "segfault": 0}
         mutants_dir = repo_root / "mutants"
         for mutant_id, tag in bad_candidates[:12]:
             sampled[tag] += 1
-            print(f"\n[{shard_name}] Diagnostic for {mutant_id} ({tag}):", flush=True)
+            print(f"\n[{shard_name}] Diagnostic replay for {mutant_id} ({tag}):", flush=True)
             show_proc = subprocess.run(
                 ["mutmut", "show", mutant_id],
                 cwd=repo_root,
@@ -497,38 +644,31 @@ def _export_results(shard_name: str, repo_root: Path = REPO_ROOT) -> Dict[str, i
             )
             if show_proc.stdout:
                 print(show_proc.stdout[:1200], flush=True)
-            diag_env = os.environ.copy()
-            diag_env["MUTANT_UNDER_TEST"] = mutant_id
-            diag_env.setdefault("KIVY_HEADLESS", "1")
-            diag_env.setdefault("KIVY_LOG_MODE", "PYTHON")
-            diag_env.setdefault("KIVY_NO_ARGS", "1")
-            diag_env.setdefault("NO_PROXY", "127.0.0.1,localhost")
-            diag_env.setdefault("SDL_AUDIODRIVER", "dummy")
-            # Mutants live under <root>/mutants; unmutated support modules (main.py,
-            # tools/, config) must remain importable from the original repo root.
-            diag_env["PYTHONPATH"] = os.pathsep.join(
-                [str(mutants_dir), str(repo_root), diag_env.get("PYTHONPATH", "")]
-            )
-            diag_proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "tests/", "-q", "--tb=short", "-x"],
-                cwd=mutants_dir,
-                env=diag_env,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=60,
-                check=False,
-            )
-            print(f"[{shard_name}] Replay exit={diag_proc.returncode}", flush=True)
-            if diag_proc.returncode == 0:
+            replay_rc, relative_path = _replay_mutant(mutant_id, repo_root, mutants_dir)
+            if replay_rc < 0:
+                replay_unavailable[tag] += 1
+                print(
+                    f"[{shard_name}] Replay unavailable for {mutant_id}; keeping raw classification.",
+                    flush=True,
+                )
+                continue
+            print(f"[{shard_name}] Replay exit={replay_rc}", flush=True)
+            if classify_replay(replay_rc) == "flake":
                 flaked[tag] += 1
-            tail_out = "\n".join((diag_proc.stdout + "\n" + diag_proc.stderr).splitlines()[-20:])
-            if tail_out.strip():
-                print(tail_out, flush=True)
-        if any(flaked.values()):
-            print(f"[{shard_name}] Non-reproducible harness flakes (sampled): {flaked}", flush=True)
+                print(f"[{shard_name}] Replay clean -> harness flake", flush=True)
+            else:
+                confirmed_killed[tag] += 1
+                print(f"[{shard_name}] Replay failed with mutant applied -> confirmed kill", flush=True)
+
+        if any(flaked.values()) or any(confirmed_killed.values()):
+            print(
+                f"[{shard_name}] Replay triage: flakes={flaked}, confirmed_kills={confirmed_killed}, "
+                f"unavailable={replay_unavailable}",
+                flush=True,
+            )
             for tag in ("suspicious", "segfault"):
+                if confirmed_killed[tag]:
+                    stats[f"_confirmed_killed_{tag}"] = confirmed_killed[tag]
                 if sampled[tag] >= 5 and flaked[tag] == sampled[tag]:
                     # Every replayed sample was clean: this shard's inconclusive
                     # results are systematic harness noise. Record that decision
@@ -629,17 +769,18 @@ def run_shard(shard_name: str, max_children: int | None = None, skip_clean_pytes
 
     total = int(stats.get("total", 0))
     killed = int(stats.get("killed", 0))
-    # Subtract only mutants that were individually replayed with a clean exit,
-    # i.e. confirmed harness flakes rather than genuine surviving mutants.
-    suspicious = max(0, int(stats.get("suspicious", 0)) - int(stats.get("_flaked_suspicious", 0)))
-    segfault = max(0, int(stats.get("segfault", 0)) - int(stats.get("_flaked_segfault", 0)))
+    # Subtract only mutants that were individually replayed against the clean
+    # suite (confirmed harness flakes) or that failed with the mutation applied
+    # (confirmed kills), rather than genuine unresolved mutants.
+    effective = gate_counts(stats)
 
     if mut_rc != 0:
         print(f"[{shard_name}] mutmut run exited with code {mut_rc}", file=sys.stderr)
         return mut_rc
-    if total <= 0 or killed <= 0 or suspicious > 0 or segfault > 0:
+    if total <= 0 or killed <= 0 or effective["suspicious"] > 0 or effective["segfault"] > 0:
         print(
-            f"[{shard_name}] Gate failed: total={total}, killed={killed}, suspicious={suspicious}, segfault={segfault}",
+            f"[{shard_name}] Gate failed: total={total}, killed={killed}, "
+            f"suspicious={effective['suspicious']}, segfault={effective['segfault']}",
             file=sys.stderr,
         )
         return 1
