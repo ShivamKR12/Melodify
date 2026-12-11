@@ -124,9 +124,9 @@
 
                 MDLabel:
                     text: "No tracks in this playlist yet.\nTap 'Add Songs' to add music!"
-                    opacity: 1 if len(playlist_tracks_list.data) == 0 else 0
+                    opacity: 1 if len(playlist_tracks_list.data) == 0 and app.active_playlist_info != "Loading..." else 0
                     size_hint_y: None
-                    height: self.texture_size[1] if len(playlist_tracks_list.data) == 0 else 0
+                    height: self.texture_size[1] if len(playlist_tracks_list.data) == 0 and app.active_playlist_info != "Loading..." else 0
                     halign: "center"
                     font_style: "Body"
                     role: "medium"

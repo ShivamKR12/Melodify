@@ -257,6 +257,16 @@ class PlaylistModel(EventDispatcher):
                 local_path=track.local_path
             )
 
+    def cache_track(self, track: TrackModel) -> None:
+        """Cache a track in memory when its DB row is already persisted.
+
+        Playlist screens populate rows through a JOIN on ``tracks``, so the
+        record exists on disk already and a second synchronous write-through
+        would only add UI-thread latency (OI-032).
+        """
+        if all(t.video_id != track.video_id for t in self.tracks):
+            self.tracks.append(track)
+
     def find_track(self, video_id: str):
         """Find a track in playlist by video_id."""
         for t in self.tracks:

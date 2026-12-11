@@ -47,9 +47,8 @@ from models.database import (
     add_track,
     add_track_to_playlist,
     delete_playlist,
+    get_active_playlist_tracks_async,
     get_all_playlists,
-    get_all_tracks,
-    get_dynamic_playlist_tracks,
     get_playlist_tracks,
     update_local_track_path,
 )
@@ -57,12 +56,21 @@ from models.track_model import TrackModel
 from services.logger import app_logger
 from utils import media_utils
 
+# Categories whose rows are normally filled from a background provider scrape.
+# Their first paint must never block on, or trigger, that scrape (OI-032).
+_CURATED_DYNAMIC_CATEGORIES = (
+    "Top Charts", "Community Picks", "Radio Stations", "Trending Hits",
+    "Global Top 50", "YouTube Global Top 50", "Viral Hits Today",
+    "Chillwave", "Workout", "Late Night",
+)
+
 
 class PlaylistOptionsCoordinator:
     """Coordinates playlist screens, track context bottom sheets, offline download & Spotify import."""
 
     def __init__(self, app: Any):
         self.app = app
+        self._playlist_sync_generation = 0
 
     def show_add_playlist_dialog(self, track_to_add=None) -> None:
         app = self.app
@@ -182,14 +190,9 @@ class PlaylistOptionsCoordinator:
         app = self.app
         app.active_playlist_name = playlist_name
         app.switch_screen("playlist")
-        app.sync_active_playlist_screen()
-        curated_dynamic_categories = [
-            "Top Charts", "Community Picks", "Radio Stations", "Trending Hits",
-            "Global Top 50", "YouTube Global Top 50", "Viral Hits Today",
-            "Chillwave", "Workout", "Late Night",
-        ]
-        if (not getattr(app, "active_playlist_tracks", []) or len(app.active_playlist_tracks) < 5) and playlist_name in curated_dynamic_categories:
-            app._fetch_playlist_tracks_async(playlist_name)
+        self.sync_active_playlist_screen(
+            supplement_sparse=playlist_name in _CURATED_DYNAMIC_CATEGORIES
+        )
 
     def fetch_playlist_tracks_async(self, playlist_name: str) -> None:
         app = self.app
@@ -263,67 +266,127 @@ class PlaylistOptionsCoordinator:
 
         threading.Thread(target=_bg, daemon=True).start()
 
-    def sync_active_playlist_screen(self) -> None:
+    def sync_active_playlist_screen(self, supplement_sparse: bool = False) -> None:
+        """Populate the playlist screen without blocking the UI thread (OI-032).
+
+        The first paint happens immediately with a loading placeholder; rows are
+        fetched on the DatabaseWorker and applied back on the main thread. A
+        generation token drops results from a superseded playlist selection.
+        """
         app = self.app
         if not hasattr(app, "root") or not app.root:
             return
+        self._playlist_sync_generation += 1
+        generation = self._playlist_sync_generation
+        playlist_name = app.active_playlist_name
+
         try:
             pl_screen = app.root.ids.screen_manager.get_screen("playlist")
-            get_pl = resolve_symbol("get_playlist_tracks", get_playlist_tracks)
-            get_all = resolve_symbol("get_all_tracks", get_all_tracks)
-            ensure_dl = resolve_symbol("ensure_artworks_downloaded", media_utils.ensure_artworks_downloaded)
+        except Exception as e:
+            app_logger.error("open_playlist error: %s", e)
+            return
 
-            raw_tracks = get_dynamic_playlist_tracks(app.active_playlist_name)
-            if not raw_tracks:
-                raw_tracks = get_pl(app.active_playlist_name)
-            if not raw_tracks and app.active_playlist_name in ("Your Daily Mix", "On Repeat", "Heavy Rotation", "Forgotten Favorites"):
-                raw_tracks = get_all()[:20]
+        # Immediate frame: never leave stale rows from the previous playlist.
+        ids = getattr(pl_screen, "ids", {})
+        track_list = ids.get("playlist_tracks_list") if hasattr(ids, "get") else None
+        if track_list is not None:
+            track_list.data = []
+        app.active_playlist_tracks = []
+        app.active_playlist_info = "Loading..."
 
-            is_podcast_playlist = (app.active_playlist_name.lower() == "podcasts")
-            track_objs = []
-            for r in raw_tracks:
-                is_pod = (r.get("media_type") == "podcast" or media_utils.is_podcast_item(r))
-                if is_podcast_playlist and not is_pod:
-                    continue
-                if not is_podcast_playlist and is_pod:
-                    continue
-                existing = app.playlist_model.get_track_by_video_id(r["video_id"])
-                if existing:
-                    if is_podcast_playlist or (existing.media_type != "podcast" and not media_utils.is_podcast_item(existing.to_dict())):
-                        track_objs.append(existing)
-                else:
-                    new_t = TrackModel.from_dict(r)
-                    if not is_podcast_playlist:
-                        app.playlist_model.add_track(new_t)
-                    track_objs.append(new_t)
+        get_async = resolve_symbol(
+            "get_active_playlist_tracks_async", get_active_playlist_tracks_async
+        )
+
+        def _apply(raw_tracks) -> None:
+            # Runs on the main thread via DatabaseWorker.submit_read.
+            if generation != self._playlist_sync_generation or not getattr(app, "root", None):
+                return
+            try:
+                screen = app.root.ids.screen_manager.get_screen("playlist")
+            except Exception:
+                return
+            try:
+                track_objs = self._playlist_track_objects(playlist_name, raw_tracks or [])
+            except Exception as e:
+                app_logger.error("open_playlist error: %s", e)
+                return
 
             app.active_playlist_tracks = track_objs
             app.active_playlist_info = f"{len(track_objs)} tracks"
-            app.active_playlist_artwork = track_objs[0].album_art if (track_objs and track_objs[0].album_art) else "album_art2.png"
+            app.active_playlist_artwork = (
+                track_objs[0].album_art if (track_objs and track_objs[0].album_art) else "album_art2.png"
+            )
 
-            if "playlist_tracks_list" in pl_screen.ids:
+            ids = getattr(screen, "ids", {})
+            track_list = ids.get("playlist_tracks_list") if hasattr(ids, "get") else None
+            if track_list is not None:
                 all_data = [
                     {"title": t.title, "artist": t.artist, "artwork": t.album_art, "track_obj": t}
                     for t in track_objs
                 ]
-                pl_screen.ids.playlist_tracks_list.data = all_data[:25]
+                track_list.data = all_data[:25]
                 if len(all_data) > 25:
                     def _load_more_chunks(dt, current_count=25):
-                        if not hasattr(app, "root") or not app.root:
-                            return
-                        if not pl_screen or "playlist_tracks_list" not in pl_screen.ids:
+                        if generation != self._playlist_sync_generation or not getattr(app, "root", None):
                             return
                         nxt = min(len(all_data), current_count + 30)
-                        pl_screen.ids.playlist_tracks_list.data = all_data[:nxt]
+                        track_list.data = all_data[:nxt]
                         if nxt < len(all_data):
                             Clock.schedule_once(lambda _dt: _load_more_chunks(_dt, nxt), 0.016)
 
                     Clock.schedule_once(lambda _dt: _load_more_chunks(_dt, 25), 0.016)
 
             if track_objs:
-                ensure_dl(track_objs[:30], on_track_updated=app.on_artwork_downloaded, cache_dir=app.cache_dir)
+                ensure_dl = resolve_symbol(
+                    "ensure_artworks_downloaded", media_utils.ensure_artworks_downloaded
+                )
+                ensure_dl(
+                    track_objs[:30],
+                    on_track_updated=app.on_artwork_downloaded,
+                    cache_dir=app.cache_dir,
+                )
+
+            if (
+                supplement_sparse
+                and playlist_name in _CURATED_DYNAMIC_CATEGORIES
+                and len(track_objs) < 5
+            ):
+                app._fetch_playlist_tracks_async(playlist_name)
+
+        try:
+            get_async(playlist_name, callback=_apply)
         except Exception as e:
             app_logger.error("open_playlist error: %s", e)
+
+    def _playlist_track_objects(self, playlist_name: str, raw_tracks: list) -> list:
+        """Convert raw playlist rows to TrackModels, filtering media types."""
+        app = self.app
+        is_podcast_playlist = playlist_name.lower() == "podcasts"
+        track_objs = []
+        for r in raw_tracks:
+            is_pod = (
+                r.get("media_type") == "podcast" or media_utils.is_podcast_item(r)
+            )
+            if is_podcast_playlist and not is_pod:
+                continue
+            if not is_podcast_playlist and is_pod:
+                continue
+            existing = app.playlist_model.get_track_by_video_id(r.get("video_id"))
+            if existing:
+                if is_podcast_playlist or (
+                    existing.media_type != "podcast"
+                    and not media_utils.is_podcast_item(existing.to_dict())
+                ):
+                    track_objs.append(existing)
+            else:
+                new_t = TrackModel.from_dict(r)
+                if not is_podcast_playlist:
+                    # The tracks row already exists (the query JOINs it), so
+                    # cache in memory without a synchronous write-through.
+                    app.playlist_model.cache_track(new_t)
+                track_objs.append(new_t)
+        return track_objs
 
     def play_active_playlist(self, shuffle: bool = False) -> None:
         app = self.app

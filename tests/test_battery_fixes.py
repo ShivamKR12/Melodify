@@ -101,13 +101,35 @@ print(" PASS: All miniplayer text labels yield touch events to the card, enablin
 
 # 7. Test Playlist Screen Empty Row Collapse & Touch Leak Prevention
 print("\n--- Test 7: Playlist Screen Empty Gap Collapse & Touch Leak Prevention ---")
+# OI-032: playlist population is async and never network-scrapes arbitrary
+# names. Seed one deterministic row so the empty-gap assertion stays meaningful.
+from models.database import add_playlist, add_track, add_track_to_playlist, get_all_tracks
+_seed_tracks = get_all_tracks()
+if not _seed_tracks:
+    add_track(
+        video_id="oi032_seed",
+        title="OI-032 Seed",
+        artist="Test",
+        url="https://example.invalid/oi032",
+        duration=1,
+    )
+    _seed_tracks = get_all_tracks()
+if _seed_tracks:
+    add_playlist("Offline Songs")
+    add_track_to_playlist("Offline Songs", _seed_tracks[0]["video_id"])
 app.open_playlist("Offline Songs")
+# Wait for the DatabaseWorker read to land before measuring the empty label.
+_settle_deadline = time.time() + 5.0
+while time.time() < _settle_deadline and app.active_playlist_info == "Loading...":
+    Clock.tick()
+    time.sleep(0.01)
 for _i in range(10):
     Clock.tick()
 
 pl_screen = sm.get_screen("playlist")
 rv = pl_screen.ids.playlist_tracks_list
 print(f"Playlist tracks count: {len(rv.data)}")
+assert len(rv.data) >= 1, "Async playlist population never applied seeded tracks"
 
 # Verify empty label collapsed
 empty_label = None

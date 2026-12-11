@@ -39,6 +39,7 @@ CORE_MODULES = [
     ("Artwork Cleanliness & Geometry", "tests/test_artwork_and_ui_geometry.py"),
     ("Artist & Album Dynamic Invariants", "tests/test_artist_and_album_dynamic.py"),
     ("Podcasts & Trending Invariants", "tests/test_podcasts_and_trending.py"),
+    ("Playlist Async Population (OI-032)", "tests/test_playlist_async_population.py"),
     ("Backend & SQLite Integration", "tests/test_backend_integration.py"),
     ("Historical Verification Battery", "tests/test_battery_fixes.py"),
     ("SimpMusic Features & Dynamic Playlists", "tests/test_simpmusic_features_and_dynamic_playlists.py"),

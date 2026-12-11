@@ -1679,6 +1679,50 @@ def get_playlist_tracks_async(playlist_name, media_type=None, callback=None):
     return _WORKER.submit_read(_query, callback=callback)
 
 
+_DYNAMIC_LOCAL_PLAYLISTS = ("On Repeat", "Heavy Rotation", "Forgotten Favorites", "Your Daily Mix")
+
+
+def get_active_playlist_tracks_async(playlist_name, callback=None):
+    """Resolve raw rows for the playlist screen on the DatabaseWorker.
+
+    Only locally-computed dynamic names are routed through
+    ``get_dynamic_playlist_tracks``; arbitrary playlist names (e.g. "Offline
+    Songs") must never reach that helper's network recommendation fallback
+    (OI-032). Curated categories are populated separately by the existing
+    background ``fetch_playlist_tracks_async`` path.
+    """
+    def _query(conn):
+        clean_name = (playlist_name or "").strip()
+        rows = []
+        if clean_name in _DYNAMIC_LOCAL_PLAYLISTS:
+            try:
+                rows = get_dynamic_playlist_tracks(clean_name) or []
+            except Exception:
+                rows = []
+        if not rows:
+            rows = get_playlist_tracks(clean_name)
+        if not rows and clean_name in _DYNAMIC_LOCAL_PLAYLISTS:
+            rows = get_all_tracks()[:20]
+
+        # Resolve favorites in one batch so TrackModel.from_dict() never issues
+        # a per-row SQLite read on the main thread.
+        fav_ids = {
+            r["video_id"]
+            for r in conn.execute(
+                "SELECT pt.video_id FROM playlist_tracks pt "
+                "JOIN playlists p ON pt.playlist_id = p.id WHERE p.name = 'Favorites'"
+            ).fetchall()
+        }
+        result = []
+        for r in rows:
+            row = dict(r)
+            if row.get("is_favorite") is None:
+                row["is_favorite"] = 1 if row.get("video_id") in fav_ids else 0
+            result.append(row)
+        return result
+    return _WORKER.submit_read(_query, callback=callback)
+
+
 def get_heavy_rotation_async(limit=25, media_type="song", callback=None):
     """Async version of get_heavy_rotation - runs on worker thread."""
     def _query(conn):
