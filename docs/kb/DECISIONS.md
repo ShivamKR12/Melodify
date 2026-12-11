@@ -346,7 +346,7 @@
 
 
 ### DEC-036 — Async Playlist Population, Crossfade Staging Lifecycle & Mutation-Replay Triage (`OI-032`, `OI-033`)
-- **Status:** Implemented + local headless verification (`2026-12-11`); CI + device pending
+- **Status:** Implemented; local headless + CI verified (`2026-12-11`, commits `f85f732` + `d802694`, test CI `48732422917`, mutation `48732423009`/`48732422986` green); device pending
 - **Why:** (1) The playlist screen's first frame was blocked ~2.4s after the switch because `sync_active_playlist_screen()` called `get_dynamic_playlist_tracks(<any name>)`, whose unknown-name fallback runs `fetch_youtube_tracks(...)` — a synchronous yt-dlp scrape on the UI thread. Arbitrary playlist names (including `Offline Songs`) therefore never read their real playlist rows until the scrape failed or returned. (2) The `services_audio_engine` mutation shard failed on `cleanup_player__mutmut_1/2`: the diagnostic replay never actually applied the mutant (it only printed `mutmut show` and reran the trampoline tree), and the untracked `CrossfadeStageWorker` could install Deck B after `cleanup_player()`.
 - **Decision:**
   1. `models/database.get_active_playlist_tracks_async()` resolves rows on the `DatabaseWorker`: local dynamic names (`On Repeat`, `Heavy Rotation`, `Forgotten Favorites`, `Your Daily Mix`) use `get_dynamic_playlist_tracks`; every other name uses `get_playlist_tracks` only. Favorites are batch-resolved inside the worker so `TrackModel.from_dict()` does not issue per-row SQLite reads on the UI thread.
