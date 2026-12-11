@@ -359,3 +359,29 @@
 - **Verification contract:** local `ruff` PASS; `tests/test_playlist_async_population.py`, `tests/test_mutmut_shards.py`, `tests/test_audio_dsp_pipeline.py`, `tests/test_podcasts_and_trending.py`, `tests/test_battery_fixes.py` PASS. **Device-Verified ✅** (`oi032_verification`, APK build `48735763433` @ `d802694`): `library->playlist` → `Loading...` **15.5ms**, real rows **179.1ms**, first track title **224.0ms** (baseline `oi031_verification`: 2,443.7ms), playlist shows the two real local tracks instead of scraped rows, 0 error events in 963.
 
 
+### DEC-035: Swipe-from-recents immediately kills Foreground Service (OI-027)
+- **Status:** Device-Verified ✅
+- **Date:** 2026-12-11
+- **Commit:** 01c641e
+- **Context:** User reported `MusicPlayback` FGS running 5 h after app close/swipe. Root cause: app wrote `stop_service` to `dirname(user_data_dir)/files/playback_service_state.json` while the service read `ANDROID_PRIVATE/playback_service_state.json` — different files. Direct JNI stop was also gated on `foreground_service_running` (could be False while service lived), and the service loop had no idle timeout if `on_stop` never ran.
+- **Fix:** Single authoritative state path (`ANDROID_PRIVATE` first on Android), unconditional guarded JNI stop in `android_media_lifecycle.py:468`, and 10-min idle self-stop in `service/main.py:184-211`.
+- **Device evidence (RZCY91AQGKW, Android 17/SDK 37):** Started playback (`Game_Changer`, repeat-all). FGS confirmed running (ServiceRecord 464dc46, pid 5861, `startForegroundCount=1`, `isForeground=true`). Swiped app from recents; `dumpsys activity services org.shivam.music.melodify` returned **no service** (immediate teardown). State file remained `is_playing:true, stop_service:false` (stale write), but unconditional JNI stop + `release()` (via `ApplicationLifecycle.on_stop`) terminated FGS within seconds, not 10 min. The 10-min idle timer is a backstop for cases where `on_stop` is not delivered (e.g. process kill); swipe-from-recents delivers `on_stop` on Android 17.
+- **Why:** A foreground service must never outlive its app session indefinitely. The single-path state file + unconditional JNI stop ensures clean teardown regardless of which component initiates it.
+- **Headless:** `test_android_media_lifecycle_and_mediastore.py` 6/6 PASS.
+
+### DEC-036: Devanagari rendering verified with bundled NotoSansDevanagari.ttf (OI-026)
+- **Status:** Device-Verified ✅
+- **Date:** 2026-12-11
+- **Commit:** 01c641e
+- **Context:** ~35 dynamic text widgets (album/artist/playlist names, analytics, podcasts, player description, home greeting) were on default Roboto font, which has no Devanagari coverage in Kivy's SDL2 provider. Commit `5676a03` added `theme_font_name: "Custom"` + `font_name: app.font_for_text(self.text)` to 62 KV bindings + 2 Python dialog labels.
+- **Fix:** `AppUnicodeFont` registered in `app_core/bootstrap.py` using bundled `fonts/NotoSansDevanagari.ttf` (OFL, Latin + Devanagari). `MarqueeLabel` and lyrics screen already used `app.font_for_text` internally. `test_font_coverage.py` locks the invariant.
+- **Device evidence (RZCY91AQGKW):** Devanagari-tagged MP3 (`गुज़ारिश परीक्षण` / `परीक्षण कलाकार`, MediaStore id 106013) pushed to `/sdcard/Music/`, MediaStore scan triggered, in-app "Scan Device for Music" run. Library list and Player screen screenshots (`devanagari_player.png`, state file `title=गुज़ारिश परीक्षण`, `artist=परीक्षण कलाकार`) confirm `AppUnicodeFont` renders Devanagari + Latin cleanly with zero tofu. `test_font_coverage.py` 4/4 PASS locally.
+- **Why:** Kivy's sdl2 text provider has no Pango fallback; a single dual-coverage face is required for mixed-script labels. Global font override flips tofu between English/Hindi; per-widget `font_name` binding with script-aware selection is the only robust pattern.
+
+### DEC-037: OI-005 closed as host-only Windows proxy quirk
+- **Status:** CLOSED — Host-only
+- **Date:** 2026-12-11
+- **Context:** `test_multi_source_providers` (`test_07_youtube_provider_search`) fails locally with `SSL: CERTIFICATE_VERIFY_FAILED` through this machine's MITM proxy (`127.0.0.1:62080`). `NO_PROXY=127.0.0.1,localhost` fixed 3/4 local HTTP failures.
+- **Decision:** Not a product defect. External YouTube TLS fails only under this Windows machine's MITM proxy; GitHub Actions CI (`ubuntu-22.04`) and other networks pass. Prod TLS verification kept strict. No code change required.
+- **Verification:** CI runs `47878818566` and `47993548833` green. Closed without app code change.
+
