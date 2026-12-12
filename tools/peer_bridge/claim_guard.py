@@ -23,13 +23,16 @@ import fnmatch
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tools.peer_bridge.process_utils import run_hidden_process  # noqa: E402
 
 # Shared files whose edits change every agent's behaviour.  A commit touching one
 # of these must hold an active claim (any client) so the other side can see it.
@@ -231,15 +234,16 @@ def check_paths(
 
 
 def _run_git(args: Sequence[str], cwd: Path) -> str:
-    result = subprocess.run(
-        ["git", *args],
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
+    """Run a git probe without flashing a console window.
+
+    The audit runs inside the console-less ``pythonw`` watchdog; a bare
+    ``subprocess.run`` made Windows hand every ``git status`` to the default
+    terminal, which appeared as a 0.3 s "Terminal" pop-up on each tick.
+    """
+    _rc, out, _err = run_hidden_process(
+        ["git", *args], str(cwd), timeout_s=30.0, strip=False
     )
-    return result.stdout or ""
+    return out
 
 
 def staged_paths(cwd: Path = REPO_ROOT) -> List[str]:

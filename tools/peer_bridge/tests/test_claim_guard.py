@@ -175,6 +175,27 @@ class CliTests(unittest.TestCase):
                 allowed = main(["--bridge-dir", tmp, "check", "--paths", "AGENTS.md"])
                 self.assertEqual(allowed, 0)
 
+    def test_cli_runs_as_a_standalone_script(self):
+        """The pre-commit hook executes the file directly, not as a package module."""
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(_REPO_ROOT / "tools" / "peer_bridge" / "claim_guard.py"),
+                    "--bridge-dir",
+                    tmp,
+                    "check",
+                    "--paths",
+                    "app_core/state.py",
+                ],
+                cwd=str(_REPO_ROOT),
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("claim gate skipped", proc.stdout + proc.stderr)
+
     def test_cli_bypass_env(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -192,6 +213,22 @@ class CliTests(unittest.TestCase):
             (directory / "sync_state.json").write_text("{not json", encoding="utf-8")
             with mock.patch.dict(os.environ, {"MELODIFY_PEER_BRIDGE_CLIENT": "opencode"}):
                 self.assertEqual(main(["--bridge-dir", tmp, "check", "--paths", "AGENTS.md"]), 1)
+
+
+class HiddenSpawnTests(unittest.TestCase):
+    def test_git_probes_use_hidden_console_helper(self):
+        """The watchdog is pythonw: a bare git spawn flashes a Terminal window."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(
+                claim_guard, "run_hidden_process", return_value=(0, "a\0b\0", "")
+            ) as runner:
+                self.assertEqual(claim_guard.staged_paths(Path(tmp)), ["a", "b"])
+        runner.assert_called_once()
+        self.assertEqual(
+            runner.call_args.args[0],
+            ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRD"],
+        )
+        self.assertFalse(runner.call_args.kwargs.get("strip", True))
 
 
 class GitDiscoveryTests(unittest.TestCase):

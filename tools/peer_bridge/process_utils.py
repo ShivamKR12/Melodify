@@ -11,8 +11,14 @@ def run_hidden_process(
     args: List[str],
     cwd: str,
     timeout_s: float = 30.0,
+    *,
+    strip: bool = True,
 ) -> tuple[int, str, str]:
-    """Run a subprocess without flashing a console window on Windows."""
+    """Run a subprocess without flashing a console window on Windows.
+
+    ``strip=False`` preserves leading whitespace, which porcelain/NUL-delimited
+    git output needs (`` M AGENTS.md`` starts with a space).
+    """
     kwargs: Dict[str, Any] = {
         "cwd": cwd or None,
         "capture_output": True,
@@ -29,7 +35,11 @@ def run_hidden_process(
         kwargs["startupinfo"] = startupinfo
     try:
         proc = subprocess.run(args, **kwargs)
-        return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
+        stdout = proc.stdout or ""
+        stderr = proc.stderr or ""
+        if strip:
+            stdout, stderr = stdout.strip(), stderr.strip()
+        return proc.returncode, stdout, stderr
     except subprocess.TimeoutExpired:
         return 124, "", f"Command timed out after {timeout_s:.1f}s"
     except (OSError, subprocess.SubprocessError) as exc:
