@@ -119,6 +119,7 @@ class ListenTogetherService:
         self.port = port or self.DEFAULT_PORT
         self._stop_event.clear()
 
+        client_sock = None
         try:
             client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             client_sock.settimeout(3.0)
@@ -148,6 +149,13 @@ class ListenTogetherService:
             self._dispatch_members(self.members)
             return True
         except Exception as e:
+            # The socket exists before it is published as self._client_socket;
+            # a failed connect must close it or every retry leaks a handle.
+            if client_sock is not None and client_sock is not self._client_socket:
+                try:
+                    client_sock.close()
+                except Exception:
+                    pass
             self._dispatch_toast(f"Could not connect to {self.host_ip}:{self.port} ({e})")
             self.leave_room()
             return False

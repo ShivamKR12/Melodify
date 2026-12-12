@@ -4,10 +4,10 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `test/oi-034-audio-effect-bridge` @ `434550f` · dirty entries: `9` · hooks: `.githooks`
-- **Codebase footprint:** `86` Python modules · `21` KV screens · `11` shared skills · `60` test files
+- **Git state:** branch `test/oi-035-listen-together-protocol` @ `123879e` · dirty entries: `9` · hooks: `.githooks`
+- **Codebase footprint:** `86` Python modules · `21` KV screens · `11` shared skills · `61` test files
 - **Rule/skill parity:** `OK`
-- **Active peer claims:** opencode:12105135fa (5 scope(s))
+- **Active peer claims:** opencode:12105135fa (5 scope(s)); opencode:11e427b6e8 (6 scope(s))
 - **Latest peer handoff:** `7161229e35a1` from `opencode` (main @ 434550f)
 <!-- kb:auto:end -->
 

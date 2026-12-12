@@ -409,3 +409,11 @@
 - **Trade-off:** no user-visible behaviour change; failure return values are unchanged.
 - **Verification:** `tests/test_android_audio_effects.py` 16/16 PASS; both leak assertions failed before the fix and pass after; `ruff` clean; suite registered in `tests/run_all_tests.py`.
 
+### DEC-041: Failed Listen Together joins must close the attempted socket
+- **Date:** 2026-12-12
+- **Context:** The OI-035 loopback suite emitted `ResourceWarning: unclosed <socket.socket ...>` when joining a closed port. `join_room()` created the TCP socket and published it to `self._client_socket` only after `connect()` succeeded; the exception path called `leave_room()`, which can only close the published socket, so every failed attempt leaked a handle.
+- **Decision:** Hold the attempted socket in a local variable, close it in the exception path when it was never published (`client_sock is not self._client_socket`), and let `leave_room()` close the published one. The ownership guard prevents a double close.
+- **Alternatives rejected:** closing unconditionally (double-close after `leave_room`) and relying on garbage collection (Windows keeps the handle until collection; repeated retries accumulate sockets).
+- **Trade-off:** none; `join_room()` still returns `False` and resets session state exactly as before.
+- **Verification:** `tests/test_listen_together_protocol.py` 13/13 PASS under `-W error::ResourceWarning`, including `test_join_failure_closes_the_attempted_socket`; `ruff` clean; suite registered in `tests/run_all_tests.py`.
+
