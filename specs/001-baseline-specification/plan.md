@@ -24,7 +24,7 @@ code/tests, and record any gaps as new open items rather than building duplicate
 - **Platform**: Android API 21–33 (target SDK 33, min SDK 21) + desktop preview (Windows/Linux/macOS, 360×640 reference viewport)
 - **Database**: SQLite WAL mode, single-writer `DatabaseWorker` daemon thread (`models/db_worker.py`)
 - **Architecture**: MVC + coordinators in `app_core/`; `main.py` is a thin delegating shell
-- **Entry Point**: `main.py` (444 lines; 512-line constitution ceiling — must not grow)
+- **Entry Point**: `main.py` (494 lines / 444 non-blank; 512-line constitution ceiling — must not grow)
 - **Audio**: `audio_engine.py` → `decoder_manager.py` → `dsp_pipeline.py` → `audio_output.py` (desktop); `AndroidAudioEffectBridge` + foreground `MusicPlayback` service (Android)
 - **Streaming providers**: JioSaavn (320 kbps), YouTube (yt-dlp extraction), Spotify (metadata only)
 - **Tests**: standalone headless scripts under `tests/` (`KIVY_HEADLESS=1`); heavy suites run in GitHub Actions CI only
@@ -38,7 +38,7 @@ code/tests, and record any gaps as new open items rather than building duplicate
 
 | Principle | Gate | Status |
 |---|---|---|
-| §1 Architecture Invariants | `main.py` shell only; coordinators in `app_core/`; 21 screens via `LazyScreenManager` | PASS — 444-line shell, 11 `app_core` modules, 21 screens |
+| §1 Architecture Invariants | `main.py` shell only; coordinators in `app_core/`; 21 screens via `LazyScreenManager` | PASS — 494-line shell (444 non-blank), 11 `app_core` modules + `__init__`, 21 screens |
 | §2 Threading & UI Invariants | No UI-thread I/O; `Clock.schedule_once`; hidden overlays `disabled`; explicit `dp(80)`/`dp(72)` | PASS — FR-021..FR-023 mapped to existing suites |
 | §3 Data & Persistence | WAL + FK/NORMAL/busy_timeout; single-writer worker; `from_dict`/`to_dict`; `_safe_int` | PASS — FR-004/FR-005/FR-024 |
 | §4 Audio Pipeline | Lazy SciPy; progressive buffer; hardened extraction; desktop chain; Android bridge | PASS — FR-006/FR-007/FR-008/FR-025 |

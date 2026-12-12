@@ -26,7 +26,7 @@
 **Purpose**: Confirm the baseline artifacts and repository invariants exist before verification begins.
 
 - [x] T001 Confirm branch `001-baseline-specification` is checked out and `specs/001-baseline-specification/` contains spec.md, plan.md, research.md, data-model.md, quickstart.md, contracts/, checklists/ — **PASS** (10 artifacts present; branch confirmed at `364c735`)
-- [x] T002 [P] Record inventory snapshot: `main.py` line count (≤512 per constitution), module counts in `app_core/` (10 coordinators + `__init__`), `services/` (38 modules + `__init__`), `views/screens/*.kv` (21 screens), and `tests/` suite count (58 `.py` files) — **PASS with drift**: `main.py` 444; `app_core/` 11 modules + `__init__`; `services/` 26 modules + `__init__`; 21 screens; 53 `test_*.py` (+7 support `.py` = 60). See Inventory Snapshot below.
+- [x] T002 [P] Record inventory snapshot: `main.py` line count (≤512 per constitution), module counts in `app_core/` (10 coordinators + `__init__`), `services/` (38 modules + `__init__`), `views/screens/*.kv` (21 screens), and `tests/` suite count (58 `.py` files) — **PASS with drift**: `main.py` 494 lines (444 non-blank); `app_core/` 11 modules + `__init__`; `services/` 26 modules + `__init__`; 21 screens; 53 `test_*.py` (+7 support `.py` = 60). See Inventory Snapshot below.
 - [x] T003 [P] Confirm `docs/kb/INDEX.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `OPEN_ITEMS.md`, `CHANGELOG.md` exist and are auto-syncable via `tools/kb_sync.py` — **PASS** (all six docs present; `tools/kb_sync.py` present)
 
 ---
@@ -38,7 +38,7 @@
 **⚠️ CRITICAL**: No story verification can be marked complete until this matrix exists.
 
 - [x] T004 Build the FR-001..FR-025 traceability matrix in `specs/001-baseline-specification/tasks.md` (append as "Traceability Matrix" section below): for each FR, list implementation module(s), covering test suite(s), and highest achieved tier (Unit / Headless / Device / Performance) — **DONE** (25/25 rows; 3 gaps recorded as OI-034 Android AudioEffect, OI-035 Listen Together, OI-036 lock-screen/hardware media buttons)
-- [x] T005 [P] Constitution audit — confirm `main.py` is a thin delegating shell (no business logic; ≤512 lines) and every business operation forwards to `app_core/` (DEC-002) — **PASS** (`main.py` 444 lines; `test_app_coordinators.py` PASS: 0 duplicate methods, 237 KV `app.<method>()` calls resolve)
+- [x] T005 [P] Constitution audit — confirm `main.py` is a thin delegating shell (no business logic; ≤512 lines) and every business operation forwards to `app_core/` (DEC-002) — **PASS** (`main.py` 494 lines / 444 non-blank, under the 512 ceiling; `test_app_coordinators.py` PASS: 0 duplicate methods, 237 KV `app.<method>()` calls resolve)
 - [x] T006 [P] Constitution audit — confirm no `ui_mode` / desktop-mode / classic-theme branching remains anywhere in `views/` or `app_core/` — **PASS** (only `"Classical"` EQ preset hits; no UI-mode branching)
 - [x] T007 [P] Constitution audit — confirm lazy heavy imports: `services/dsp_pipeline.py` imports `scipy.signal` only inside `ensure_scipy_loaded_async()` (line ~39), and `services/youtube_extractor.py` lazily imports yt-dlp — **PASS** (`import scipy.signal` line 39 inside `_load_scipy_signal`; `from yt_dlp import YoutubeDL` line 661 inside function)
 - [x] T008 [P] Constitution audit — confirm UI-thread invariants: no synchronous SQLite reads on the UI thread in changed-hot paths (`get_*_async` helpers used by catalog/playlist coordinators, OI-031/OI-032) — **PASS** (`get_recently_played_async`, `get_recently_added_async`, `get_library_analytics_summary_async`, `get_active_playlist_tracks_async` used in `catalog_coordinator.py`/`playlist_options_coordinator.py`; `test_playlist_async_population.py` PASS)
@@ -53,7 +53,7 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 
 | Item | Task assumption | Actual | Status |
 |---|---|---|---|
-| `main.py` lines | ≤ 512 | **444** | PASS |
+| `main.py` lines | ≤ 512 | **494** (444 non-blank) | PASS |
 | `app_core/` modules | 10 coordinators + `__init__` | **11 modules + `__init__`** (adds `service_container.py`) | Drift (assumption stale) |
 | `services/` modules | 38 + `__init__` | **26 modules + `__init__`** | Drift (assumption stale) |
 | `views/screens/*.kv` | 21 screens | **21** | PASS |
@@ -71,7 +71,7 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 |---|---|---|---|---|---|
 | FR-001 | Mobile-first 360x640 UI, constraint layouts | `main.py` (Config), `views/main.kv`, `views/screens/*.kv` (21), `views/components.py` | `test_artwork_and_ui_geometry.py`, `test_hidden_touch_blockers_audit.py`, `test_simpmusic_ui_ux_parity.py`, `test_interactive_widgets_audit.py` | **Device** | `docs/device_pass/v0.1.18_final/`, `20261207_oi022_final/` on SM-A176B |
 | FR-002 | Multi-source streaming (JioSaavn / YouTube / Spotify metadata) | `music_provider_router.py`, `music_provider_base.py`, `jiosaavn_provider.py`, `youtube_provider.py`, `spotify_provider.py` | `test_provider_contracts.py` (local PASS 5/5), `test_multi_source_providers.py` (CI), `test_unicode_provider_matching.py` | **Device** | OI-003/OI-022 stream+buffer UX; Spotify stays metadata-only |
-| FR-003 | Coordinator architecture (`app_core/`) | `app_core/` 11 modules, `main.py` delegating shell | `test_app_coordinators.py` (local PASS: 444 lines, 0 duplicate methods, 237 KV handlers) | **Headless** | DEC-002 boundary intact |
+| FR-003 | Coordinator architecture (`app_core/`) | `app_core/` 11 modules + `__init__`, `main.py` delegating shell (494 lines) | `test_app_coordinators.py` (local PASS: 494 lines, 0 duplicate methods, 237 KV handlers) | **Headless** | DEC-002 boundary intact |
 | FR-004 | SQLite WAL + FK + NORMAL + busy_timeout | `models/database.py` | `test_db_worker_wal_fk_unicode.py` (local PASS) | **Headless** | Pragmas asserted verbatim |
 | FR-005 | Single-writer `DatabaseWorker` | `models/db_worker.py`, `models/database.py` | `test_db_worker_wal_fk_unicode.py`, `test_playlist_async_population.py` (local PASS), `test_keyset_pagination.py` (CI) | **Device** | OI-031/032 async-read timings on device |
 | FR-006 | Progressive streaming (Range, buffer metrics, atomic download) | `buffer_manager.py`, `youtube_extractor.py`, `audio_engine.py` | `test_youtube_buffering_and_progressive_streaming.py`, `test_adaptive_bitrate.py`, `test_fuzz_property_based.py` (CI) | **Device** | OI-003/022 buffering UX; OI-004 ABR/LRU |
@@ -222,7 +222,7 @@ Product-level outcomes are not re-measured by a docs-only baseline; this table r
 
 **Purpose**: Close the traceability loop, record gaps, and sync the Living Knowledge Base.
 
-- [x] T034 FR-003: verify coordinator boundaries via `tests/test_app_coordinators.py` (targeted local run) and confirm `main.py` forwards only — **PASS** (444 lines, 0 duplicate methods, 237 KV handlers resolve)
+- [x] T034 FR-003: verify coordinator boundaries via `tests/test_app_coordinators.py` (targeted local run) and confirm `main.py` forwards only — **PASS** (494 lines / 444 non-blank, 0 duplicate methods, 237 KV handlers resolve)
 - [x] T035 FR-014: verify global content filters in `utils/content_filters.py` via `tests/test_oi020_search_filters.py` (targeted local run) — **PASS** (AI/tutorial/>15-min filters green locally; filter dialog device-verified under OI-020)
 - [x] T036 FR-015: verify debounced dynamic theming in `utils/theme_utils.py` via `tests/test_simpmusic_color_palette.py` static assertions — **PASS** (`test_simpmusic_color_palette.py` 7/7 local; 250 ms debounce at `theme_utils.py:284`, palette applied via `Clock.schedule_once`)
 - [x] T037 FR-016: verify `AppUnicodeFont` registration (NotoSansDevanagari) via `tests/test_font_coverage.py` — **PASS** (4/4 local; OI-012/022/026 device screenshots)
