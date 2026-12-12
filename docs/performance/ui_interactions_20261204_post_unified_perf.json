@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-04T19:52:04",
+  "tag": "post_unified_perf",
+  "python": "3.13.3",
+  "checkpoints": [
+    {
+      "label": "process_start",
+      "ms": 566.4
+    },
+    {
+      "label": "import_main",
+      "ms": 3893.18
+    },
+    {
+      "label": "kv_build",
+      "ms": 6306.0
+    },
+    {
+      "label": "app_ready",
+      "ms": 7832.84
+    }
+  ],
+  "startup_frames": 1,
+  "interactions": [
+    {
+      "name": "play_pause_toggle",
+      "ok": true,
+      "call_ms": 21.19,
+      "frames": 0
+    },
+    {
+      "name": "favorite_toggle",
+      "ok": true,
+      "call_ms": 24.1,
+      "frames": 0
+    },
+    {
+      "name": "shuffle_toggle",
+      "ok": true,
+      "call_ms": 165.55,
+      "frames": 0
+    },
+    {
+      "name": "repeat_toggle",
+      "ok": true,
+      "call_ms": 34.33,
+      "frames": 0
+    },
+    {
+      "name": "play_selected_track_optimistic",
+      "ok": true,
+      "call_ms": 269.96,
+      "frames": 0
+    },
+    {
+      "name": "play_selected_track_continuation",
+      "ok": true,
+      "call_ms": 0.02,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_search",
+      "ok": true,
+      "call_ms": 17.08,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_library",
+      "ok": true,
+      "call_ms": 714.79,
+      "frames": 0
+    },
+    {
+      "name": "tab_switch_home",
+      "ok": true,
+      "call_ms": 13.53,
+      "frames": 0
+    },
+    {
+      "name": "search_clear",
+      "ok": true,
+      "call_ms": 13.15,
+      "frames": 0
+    },
+    {
+      "name": "queue_sheet_open",
+      "ok": true,
+      "call_ms": 1.07,
+      "frames": 0
+    },
+    {
+      "name": "queue_sheet_dismiss",
+      "ok": true,
+      "call_ms": 16.3,
+      "frames": 0
+    }
+  ],
+  "encoded": {
+    "tab_transition": {
+      "class": "MDSharedAxisTransition",
+      "duration": 0.2,
+      "is_fade": false
+    },
+    "queue_sheet": {
+      "opening_time": 0.2,
+      "closing_time": 0.15
+    }
+  }
+}
