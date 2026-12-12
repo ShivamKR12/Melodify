@@ -141,6 +141,21 @@ def run_once(
     except Exception:  # noqa: BLE001
         unread = 0
 
+    # Claim-protocol audit: surface dirty files no claim covers, so a parallel
+    # edit cannot stay invisible until handoff. Never fatal to the heal loop.
+    claim_state: Dict[str, Any] = {}
+    try:
+        from tools.peer_bridge.claim_guard import audit_workspace, maybe_notify_unclaimed
+
+        claim_audit = audit_workspace(cfg.workspace_root, bridge_dir)
+        maybe_notify_unclaimed(claim_audit, bridge_dir)
+        claim_state = {
+            "unclaimed_dirty": claim_audit["unclaimed"],
+            "claimed_by_other": claim_audit["blocked_by_other"],
+        }
+    except Exception as exc:  # noqa: BLE001
+        claim_state = {"claim_audit_error": str(exc)[:200]}
+
     state: Dict[str, Any] = {
         "ok": bool(daemon_running and firewall.get("ok")),
         "timestamp": time.time(),
@@ -153,6 +168,7 @@ def run_once(
         "peer_urls_healed": healed,
         "sync_ok": bool(sync.get("ok")),
         "unread_inbox": unread,
+        **claim_state,
     }
     atomic_write_json(watchdog_state_path(bridge_dir), state)
     return state
