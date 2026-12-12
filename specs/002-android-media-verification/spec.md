@@ -48,22 +48,22 @@ that logs the attached effect and band changes while audio is playing.
 
 ### User Story 2 - Prove Listen Together synchronises two clients (Priority: P2)
 
-Two clients on the same LAN join a session, see the same queue, and leave
-cleanly. A blocked port or missing peer must time out and fall back to local
-playback instead of hanging the UI.
+Two clients on the same LAN join a session, share the same room and current
+playback state, and leave cleanly. A blocked port or missing peer must time out
+and fall back to local playback instead of hanging the UI.
 
 **Why this priority**: The service is a prototype with no protocol test; a bad
 handshake could block playback or leak sockets.
 
 **Independent Test**: Run a loopback handshake with a host and client, exchange a
-queue update, drop one side, and assert the timeout/fallback path.
+playback update, drop one side, and assert the timeout/fallback path.
 
 **Acceptance Scenarios**:
 
 1. **Given** two loopback clients, **When** the client joins, **Then** both
-   report the same session id and queue revision.
-2. **Given** a queue change on the host, **When** the client polls, **Then** it
-   applies the change exactly once.
+   report the same room code and current playback payload.
+2. **Given** a playback change on the host, **When** the client applies it and
+   the update is repeated, **Then** it takes effect exactly once.
 3. **Given** an unreachable host or blocked port, **When** the client connects,
    **Then** it raises a bounded timeout and playback continues locally.
 
@@ -113,8 +113,9 @@ a paired Bluetooth device.
 - **FR-002**: One device pass MUST log `Equalizer`/`PresetReverb` attachment,
   at least two band changes, and release while audio plays, with before/after
   captures or a recorded audible check.
-- **FR-003**: A loopback suite MUST cover Listen Together handshake, join,
-  queue update, duplicate-update suppression, leave, and timeout/fallback.
+- **FR-003**: A loopback suite MUST cover the Listen Together handshake, join,
+  current-track/position/paused sync, duplicate-update suppression at the
+  applier, leave, and bounded timeout/fallback without leaking sockets.
 - **FR-004**: One batched device pass MUST capture the locked-screen
   MediaStyle/Now Bar view and inbound `MediaSession.Callback` lines for play,
   pause, and next from a paired Bluetooth device.
@@ -146,8 +147,9 @@ a paired Bluetooth device.
   spanning attach, band update, reverb, release, and no-JNI fallback.
 - **SC-002**: One device log shows both `Equalizer` and `PresetReverb` attach
   events, at least two band changes, and a clean release.
-- **SC-003**: The loopback suite passes join, queue sync, duplicate suppression,
-  leave, and timeout/fallback with zero open sockets.
+- **SC-003**: The loopback suite passes join, current-playback sync, applier
+  duplicate suppression, leave, and bounded timeout/fallback with zero open
+  sockets.
 - **SC-004**: One batched device pass captures the lock-screen/Now Bar view plus
   play, pause, and next callbacks from a paired Bluetooth device.
 - **SC-005**: Each of OI-034, OI-035, and OI-036 cites its artifact and has a
@@ -161,5 +163,10 @@ a paired Bluetooth device.
 - The existing `AndroidAudioEffectBridge`, `ListenTogetherService`, and
   `MediaSessionBridge` implementations are the surfaces under test; no redesign
   is in scope.
+- `ListenTogetherService` synchronises current track + elapsed + paused state
+  only; it has no queue data model, and the host does not validate the room code
+  on join. "Queue sync" here means that playback payload; cross-room rejection
+  is recorded as a gap in `OI-035` instead of being implemented in this
+  verification feature.
 - A paired Bluetooth device is available for the media-button portion.
 - No new third-party dependencies are required.

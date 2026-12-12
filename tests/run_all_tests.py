@@ -36,6 +36,7 @@ CORE_MODULES = [
     ("SQLite Database Worker, WAL, FK & Unicode", "tests/test_db_worker_wal_fk_unicode.py"),
     ("Android Media Lifecycle & MediaStore Bridges", "tests/test_android_media_lifecycle_and_mediastore.py"),
     ("Android AudioEffect Bridge (Mocked JNI, OI-034)", "tests/test_android_audio_effects.py"),
+    ("Listen Together Loopback Protocol (OI-035)", "tests/test_listen_together_protocol.py"),
     ("5-Level Logging System & Kivy Wiring", "tests/test_five_level_logger.py"),
     ("Artwork Cleanliness & Geometry", "tests/test_artwork_and_ui_geometry.py"),
     ("Artist & Album Dynamic Invariants", "tests/test_artist_and_album_dynamic.py"),
