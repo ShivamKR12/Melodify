@@ -9,6 +9,18 @@ if [ -n "$GIT_DIR" ] && { [ -f "$GIT_DIR/MERGE_HEAD" ] || [ -d "$GIT_DIR/rebase-
     exit 0
 fi
 
+# Claim-protocol gate (fail-closed). Rejects commits that stage a file another
+# agent holds an active exclusive claim on, and requires a claim for shared
+# rulebook paths (AGENTS.md, GEMINI.md, .agents/rules/*, .github/workflows/*,
+# .specify/*, tools/peer_bridge/*). Deliberate override: MELODIFY_CLAIM_BYPASS=1.
+if [ "${MELODIFY_CLAIM_BYPASS:-0}" != "1" ]; then
+    if command -v python >/dev/null 2>&1; then
+        python tools/peer_bridge/claim_guard.py check --staged || exit 1
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 tools/peer_bridge/claim_guard.py check --staged || exit 1
+    fi
+fi
+
 if git diff --cached --quiet -- app_core controllers models services utils views main.py service tests tools AGENTS.md GEMINI.md .agents .opencode buildozer.spec .github; then
     exit 0
 fi

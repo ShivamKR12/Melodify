@@ -385,3 +385,11 @@
 - **Decision:** Not a product defect. External YouTube TLS fails only under this Windows machine's MITM proxy; GitHub Actions CI (`ubuntu-22.04`) and other networks pass. Prod TLS verification kept strict. No code change required.
 - **Verification:** CI runs `47878818566` and `47993548833` green. Closed without app code change.
 
+### DEC-038: Peer claim protocol enforced by hook + watchdog (not advisory)
+- **Date:** 2026-12-12
+- **Context:** `AGENTS.md` §Dual-agent sync required `claim_workspace()` before editing, but nothing enforced it. During the baseline Spec Kit work a second agent edited `AGENTS.md`, `GEMINI.md`, `docs/kb/CAPABILITIES.md`, `tools/check_capabilities.py` and `.github/workflows/test.yml` with zero active claims; the other session only noticed by file mtimes, and committing would have captured half-finished work.
+- **Decision:** Enforce the protocol at the two boundaries that always run. (1) `.githooks/pre-commit` calls `tools/peer_bridge/claim_guard.py check --staged`, which blocks paths under another client's active exclusive claim and requires a claim for shared-rulebook paths (`.agents/rules/*`, `.opencode/*`, `.github/workflows/*`, `.specify/*`, `tools/*`, `docs/kb/{CAPABILITIES,DECISIONS,OPEN_ITEMS}.md`, `AGENTS.md`, `GEMINI.md`). (2) The 60 s watchdog audits the worktree and posts one `claim-guard` inbox alert per unique unclaimed-dirty set (30-minute reminder), expanding collapsed untracked dirs so new files are seen. Generated KB files are exempt so `kb_sync` cannot deadlock commits, and a corrupt state file fails closed.
+- **Alternatives rejected:** documentation-only warnings (already ignored once); editing `mcp_stdio.py` to require claims before any tool call (breaks reads/status calls and would need a daemon restart for every change); filesystem read-only locks (Antigravity and OpenCode run as the same OS user).
+- **Trade-off:** a human committing shared rulebook edits must claim first or set `MELODIFY_CLAIM_BYPASS=1`; agents get one inbox alert per new unclaimed-dirty signature rather than a per-file stream.
+- **Verification:** `tools/peer_bridge/tests/test_claim_guard.py` 22/22 PASS (local), registered in `run_all_tests.py --all`; live audit surfaced the real unclaimed incident files before any commit.
+

@@ -87,6 +87,7 @@ TEST_MODULES = [(t, os.path.basename(p)) for t, p in CORE_MODULES]
 
 EXTRA_MODULES = [
     ("KB Auto-Sync & Rules Parity", "tests/test_kb_sync.py"),
+    ("Peer Claim Protocol Enforcement (pre-commit + watchdog)", "tools/peer_bridge/tests/test_claim_guard.py"),
     ("Peer Bridge Core", "tools/peer_bridge/tests/test_peer_bridge.py"),
     ("OpenCode Session Pinning", "tools/peer_bridge/tests/test_opencode_session.py"),
     ("Unified 5-Agent Bridge", "tools/peer_bridge/tests/test_unified_bridge.py"),
