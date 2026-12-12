@@ -401,3 +401,11 @@
 - **Trade-off:** the helper adds a bounded 30 s timeout and strips output by default, so porcelain callers must opt out explicitly; this is covered by a regression test.
 - **Verification:** window capture before the fix showed the 270 ms "Terminal" flash, and no such window appeared on the post-fix watchdog tick; `test_claim_guard.py` 24/24 PASS; `ruff` clean; main CI green (`49008622427`).
 
+### DEC-040: Rejected Android AudioEffects must release the native handle
+- **Date:** 2026-12-12
+- **Context:** Writing the mocked-JNI suite for OI-034 (spec 002) surfaced two leaks in `AndroidAudioEffectBridge`. `attach()` constructed `Equalizer(0, sessionId)` and stored it in `self._eq` only after `setEnabled(True)`; if the platform rejected enabling, the exception path called `self.release()` but never released the local handle. `apply()` had the same shape for `PresetReverb`.
+- **Decision:** Keep the constructed effect in a local handle and release it in the exception path when it is not already bridge-owned (`eq is not self._eq`), then let `release()` clear bridge-owned effects. A rejected effect degrades to a no-op without leaking an `AudioEffect`.
+- **Alternatives rejected:** ignoring the leak (repeated track changes/retries accumulate native handles on a device that rejects the effect) and releasing through `self.release()` only (the local handle was never assigned, so it was invisible).
+- **Trade-off:** no user-visible behaviour change; failure return values are unchanged.
+- **Verification:** `tests/test_android_audio_effects.py` 16/16 PASS; both leak assertions failed before the fix and pass after; `ruff` clean; suite registered in `tests/run_all_tests.py`.
+

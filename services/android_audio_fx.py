@@ -31,6 +31,7 @@ class AndroidAudioEffectBridge:
         mp = getattr(sound_android_player, "_mediaplayer", None)
         if not mp:
             return False
+        eq = None
         try:
             from jnius import autoclass
             Equalizer = autoclass("android.media.audiofx.Equalizer")
@@ -42,6 +43,13 @@ class AndroidAudioEffectBridge:
             logger.info("Attached Android Equalizer to session %d (%d bands)", session_id, int(eq.getNumberOfBands()))
             return True
         except Exception as exc:
+            # The effect may already hold a native session even if enabling it
+            # failed; release the local handle so a rejected effect cannot leak.
+            if eq is not None and eq is not self._eq:
+                try:
+                    eq.release()
+                except Exception:
+                    pass
             logger.warning("AndroidAudioEffect attach failed: %s", exc)
             self.release()
             return False
@@ -68,6 +76,7 @@ class AndroidAudioEffectBridge:
                 self._eq.setBandLevel(band_idx, mb)
 
             if reverb and self._session_id is not None and not self._reverb:
+                rev = None
                 try:
                     from jnius import autoclass
                     PresetReverb = autoclass("android.media.audiofx.PresetReverb")
@@ -76,7 +85,13 @@ class AndroidAudioEffectBridge:
                     rev.setEnabled(True)
                     self._reverb = rev
                 except Exception:
-                    pass
+                    # Preset/effect rejected: free the native handle we created
+                    # instead of leaving an unreferenced AudioEffect attached.
+                    if rev is not None and rev is not self._reverb:
+                        try:
+                            rev.release()
+                        except Exception:
+                            pass
             elif self._reverb:
                 self._reverb.setEnabled(bool(reverb))
             return True
