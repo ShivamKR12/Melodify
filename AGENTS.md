@@ -10,6 +10,7 @@ Working target: **`Melodify/`** — a Kivy/KivyMD 2.0 mobile music app (YouTube/
 ## Unified rules, skills & Living Knowledge Base (Antigravity + OpenCode)
 - **Single canonical entrypoint:** **`AGENTS.md`** is the single authoritative rulebook auto-loaded by both **Antigravity** and **OpenCode** (`GEMINI.md` carries numbered §1–§26 anchors and mirrors `AGENTS.md`; `.agents/rules/ui-visual-audit.md` checks—stacked heights `dp(80)`/`dp(72)`, `disabled: True` on hidden overlays, `adaptive_size: True` centering, `DirectionalHorizontalScrollMixin`, debounced theming, 4-tier verification—are enforced through `AGENTS.md` + `kivy-ui-visual-audit` so OpenCode sees them too). Parity is checked via `python tools/kb_sync.py check-rules`.
 - **Single shared skills tree:** **`.agents/skills/`** is auto-discovered by both Antigravity and OpenCode (`kivy-music-player-engineering`, `kivy-ui-visual-audit`, `kivymd-mobile-design`, `mobile-accessibility`, `android-emulator-skill`, `melodify-engineering-playbook`, etc.). `.opencode/` (`agents/`, `commands/`) holds OpenCode-only shims. Consult `.agents/skills/melodify-engineering-playbook/SKILL.md` proactively for standing lessons, debugging patterns, performance rules, and parallel/fuzz/mutation testing workflows.
+- **Shared rule files:** **`.agents/rules/`** holds `.agents/rules/software-factory-rules.md` (the 12 Software Factory Rules + Ponytail) and `.agents/rules/ui-visual-audit.md`. They are referenced here because OpenCode does not auto-load `.agents/rules/`; `AGENTS.md` remains the single canonical entrypoint.
 - **Living Knowledge Base (`docs/kb/`):** Start at [`docs/kb/INDEX.md`](docs/kb/INDEX.md) instead of reading dozens of old report files:
   - [`docs/kb/ARCHITECTURE.md`](docs/kb/ARCHITECTURE.md) — system boundaries + auto-updated AST module/symbol/screen/test map.
   - [`docs/kb/DECISIONS.md`](docs/kb/DECISIONS.md) — consolidated decisions, root causes & rationales (`DEC-001+`).
@@ -98,3 +99,17 @@ Both **Antigravity** (`melodify-peer-bridge`) and **OpenCode** (`melodify-peer-b
 1. **Inspect before acting:** Call `sync_status()` at session start or after any tool switch to check git branch/dirty files, active file claims (`active_claims`), unread messages (`read_local_inbox`), the latest structured handoff, and live Antigravity/OpenCode context.
 2. **Claim files before editing:** Call `claim_workspace(task=..., files=[...])` before modifying files so neither agent steps on the other's edits. Never overwrite or commit files claimed by the other agent without coordinating via `send_local_note` / `ask_local_peer` (use `force=True` only to take over an abandoned/quota-interrupted session).
 3. **Hand off before switching or stopping:** Call `publish_handoff(...)` (or `release_workspace()`) with summary, in-progress state, ordered next steps, owned files, and 4-tier verification status so the incoming agent recovers seamlessly after a 5-hour quota cutoff or manual handoff. Use `/sync` in OpenCode as a shortcut.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: "Mandatory quality gates for Kivy/KivyMD UI changes: geometry and overlap, touch routing, centering/spacing, theming, and visual verification."
+---
+
 # UI Visual, Geometry & Gesture Audit Rules
 
 This rule defines mandatory quality gates for all user interface changes in Kivy and KivyMD across this workspace.

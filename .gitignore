@@ -160,3 +160,10 @@ token*.txt
 *.token
 .auth/
 
+# Local tool checkouts and generated agent artifacts (not part of the app)
+TokenEconomizer/
+.agents/skills/stale_session_injection.txt
+.agents/skills/stale_session_microskills.py
+.agents/skills/stale_session_microskills_summary.json
+.agents/skills/stale_session_microskills/
+
