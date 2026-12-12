@@ -79,7 +79,7 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 | FR-008 | 10-band RBJ EQ + AutoEq (desktop) | `dsp_pipeline.py`, `autoeq_service.py` (`AUTOEQ_PROFILES`), `audio_engine.py` | `test_audio_dsp_pipeline.py` (local PASS 8/8), `test_simpmusic_features_and_dynamic_playlists.py`, `test_comprehensive_audit.py` | **Headless** | PCM signal path verified; real audible output not measured |
 | FR-009 | Equal-power crossfade + soft limiter | `dsp_pipeline.py`, `audio_engine.py` | `test_audio_dsp_pipeline.py` test_7/test_8 (local PASS) | **Headless** | Staging generations guarded (OI-033) |
 | FR-010 | Android `AudioEffect` bridge | `android_audio_fx.py`, `audio_engine.py:182` | **none** | **Implemented only** | **Gap OI-034** (no mocked-JNI or device proof) |
-| FR-011 | Synced LRC lyrics + full-screen display | `lyrics_service.py`, `lyrics_coordinator.py`, `lyrics.kv`, `LyricsScrollView` | `test_lyrics_engine_and_math.py` (local PASS), `test_simpmusic_features_and_dynamic_playlists.py`, `test_font_coverage.py` | **Device** | OI-022 seek-resync screenshots; OI-029 lyrics switch 15.75/12.14 ms; SC-006 device-measured, cited |
+| FR-011 | Synced LRC lyrics + full-screen display | `lyrics_service.py`, `lyrics_coordinator.py`, `lyrics.kv`, `LyricsScrollView` | `test_lyrics_engine_and_math.py` (local PASS), `test_simpmusic_features_and_dynamic_playlists.py`, `test_font_coverage.py` | **Device** | OI-022 seek-resync screenshots; OI-029 lyrics switch 15.75/12.14 ms; SC-006 **not numerically measured** -> OI-037 |
 | FR-012 | MediaSession / MediaStyle notification / Now Bar | `MediaSessionBridge.java`, `android_media_lifecycle.py`, `service/main.py` | `test_android_media_lifecycle_and_mediastore.py` (local PASS 6/6) | **Device (partial)** | Notification + callback attach verified; hardware buttons/lock-screen -> **OI-036** |
 | FR-013 | Foreground `MusicPlayback` service | `service/main.py`, `buildozer.spec`, `android_media_lifecycle.py` | `test_android_media_lifecycle_and_mediastore.py` | **Device** | OI-003 notification; OI-027 teardown verified |
 | FR-014 | Global content filters (AI / tutorial / >15 min) | `utils/content_filters.py` | `test_oi020_search_filters.py` (local PASS), `test_fuzz_property_based.py` (CI) | **Device** | OI-020 filter dialog on device; logic fuzzed |
@@ -95,7 +95,36 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 | FR-024 | `_safe_int` guards on external/DB casts | `models/track_model.py`, `models/database.py`, `utils/media_utils.py` | `test_db_worker_wal_fk_unicode.py`, `test_fuzz_property_based.py`, `test_hypothesis_properties.py` (CI) | **Headless** | OI-017 safe-cast hardening |
 | FR-025 | Lazy heavy imports (SciPy, yt-dlp, Android) | `dsp_pipeline.py:39`, `youtube_extractor.py:661`, platform modules | `test_audio_dsp_pipeline.py` (warm-up), `test_performance_principles.py` | **Headless + Performance** | Cold-start benchmark `UI_INTERACTIONS_20261205_post_dec023.md`; SciPy lazy saved ~2.5 s |
 
-**Coverage summary**: 25/25 FRs mapped; 21 fully verified at Headless or Device tier; 1 partially device-verified (FR-012 -> OI-036); 1 implemented-only (FR-010 -> OI-034); 1 prototype-only (FR-020 -> OI-035).
+**Coverage summary**: 25/25 FRs mapped; **22 fully verified** at Headless or Device tier; 1 partially device-verified (FR-012 -> OI-036); 1 implemented-only (FR-010 -> OI-034); 1 prototype-only (FR-020 -> OI-035). Success-criteria timing gaps are tracked as OI-037 (SC-006), OI-038 (SC-004), and OI-039 (SC-003/SC-005).
+
+---
+
+## Success Criteria Evidence (G1)
+
+Product-level outcomes are not re-measured by a docs-only baseline; this table records the honest status of each SC and points to the evidence or gap that owns it.
+
+| SC | Criterion (abridged) | Evidence | Status |
+|---|---|---|---|
+| SC-001 | Cold start within regression baseline | Perfetto `home_first_frame` 22.758 ms (`docs/performance/PERFETTO_ANALYSIS_20261206.md`); headless cold start 2411.8 ms (`UI_INTERACTIONS_20261205_post_dec023.md`) | **Partially cited** — exact regression threshold not fixed (U1) |
+| SC-002 | First frame without sync DB/cache scans | `test_performance_principles.py`; OI-031/032 device timings | **Verified (Headless + Device-cited)** |
+| SC-003 | Playback start <2 s cached / <5 s streamed | OI-003/OI-022 device playback passes | **Not measured** — qualitative only -> OI-039 |
+| SC-004 | No >50 MB growth after 1 h playback | `telemetry_service` RSS counters exist; no 1 h soak artifact | **Not verified** -> OI-038 |
+| SC-005 | 95% of searches <3 s | OI-020 search device pass | **Not measured** — no percentile/timing capture -> OI-039 |
+| SC-006 | Lyrics highlight latency <100 ms | OI-022 seek screenshots; OI-029 lyrics switch 15.75/12.14 ms (screen switch, not line sync) | **Not measured** -> OI-037 |
+| SC-007 | APK size delta justified | `buildozer.spec` / CI APK builds | **N/A** — docs-only baseline, no APK |
+| SC-008 | 4-tier verification passes | CI `48769652576`; cited device passes; `OPEN_ITEMS.md` board | **Verified (cited)** |
+| SC-009 | Zero bare `int(...)` on external metadata | `_safe_int` audit + `test_db_worker_wal_fk_unicode.py` / fuzz suites | **Partially verified** — spot-checked, no static AST gate |
+| SC-010 | Headless tests pass in CI; device tests pass | CI `48769652576`; cited device passes | **Verified (cited)** |
+
+## Edge-Case Coverage (E1)
+
+| Edge case | Evidence | Status |
+|---|---|---|
+| Network lost during streaming | `buffer_manager.py` progressive cache; `test_youtube_buffering_and_progressive_streaming.py` | Headless-covered; device via OI-003/OI-022 |
+| Corrupted local audio | `test_audio_dsp_pipeline.py` cleanup/error paths; `utils/local_audio_utils.py` filters | Headless-covered |
+| SQLite WAL locked | `busy_timeout=5000`; `test_db_worker_wal_fk_unicode.py` concurrent writers | Headless-verified |
+| Android FGS termination | `PlaybackSessionSnapshot`; OI-027 teardown | Device-verified |
+| yt-dlp extraction failure | `test_youtube_extraction_resilience.py` + `test_fuzz_property_based.py` | Headless/CI-covered |
 
 ---
 
@@ -164,7 +193,7 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 
 - [x] T025 [P] [US3] FR-011: verify `services/lyrics_service.py` parsing (LRC lines, word timestamps, instrumental detection) against `tests/test_lyrics_engine_and_math.py`; run targeted test locally — **PASS** (suite 2.8s; timestamps, centering math, Unicode, gesture state all green)
 - [x] T026 [P] [US3] FR-011/FR-016: verify lyrics screen KV (`views/screens/lyrics.kv`) uses `AppUnicodeFont` and full-screen layout (not legacy bottom sheet) via `tests/test_font_coverage.py` static checks — **PASS** (4/4; lyrics uses full-screen `LyricsScrollView` + `AppUnicodeFont`; no legacy sheet)
-- [x] T027 [US3] FR-011: confirm empty-state handling path and SC-006 latency claim; if no automated latency test exists, mark SC-006 as "Device-measured, cited" or record gap — **PASS (cited)**: empty state handled; no automated latency assertion exists, so SC-006 is **Device-measured, cited** from OI-022 seek captures (`01:52 -> 02:36` immediate resync) and OI-029 lyrics switch timings (15.75/12.14 ms) — not a gap
+- [x] T027 [US3] FR-011: confirm empty-state handling path and SC-006 latency claim; if no automated latency test exists, mark SC-006 as "Device-measured, cited" or record gap — **PARTIAL**: empty state confirmed; no automated or captured timing of audio→highlight latency exists (seek screenshots prove resync, not <100 ms), so SC-006 is **not numerically verified -> OI-037**
 - [x] T028 [US3] Record US3 verification outcome in the Traceability Matrix (Tier: Unit + Headless) — **DONE** (FR-011 row, Device-cited)
 
 **Checkpoint**: US3 verified; empty state and Devanagari coverage confirmed.
@@ -203,7 +232,7 @@ Captured 2026-12-12 on branch `001-baseline-specification` @ `364c735`:
 - [x] T041 FR-020: **Gap record** — Listen Together has no dedicated protocol/sync suite (only lazy-instantiation check in `tests/test_performance_principles.py`); add `OI-*` row "Listen Together lacks dedicated verification suite" to `docs/kb/OPEN_ITEMS.md` — **GAP RECORDED -> OI-035**
 - [x] T042 FR-021..FR-023: verify UI invariants — no UI-thread I/O (`tests/test_performance_principles.py`), hidden overlays `disabled` (`tests/test_hidden_touch_blockers_audit.py`), explicit bar heights (`tests/test_artwork_and_ui_geometry.py`) — **PASS** (all three suites local; dp(80) nav / dp(72) mini player asserted)
 - [x] T043 FR-024: verify `_safe_int` guards and fuzz coverage via `tests/test_fuzz_property_based.py` + `tests/test_hypothesis_properties.py` (CI only) — **CI-VERIFIED** (1,230 fuzz vectors + Hypothesis properties green in CI; not re-run locally per i3 rule)
-- [x] T044 Complete the Traceability Matrix: every FR-001..FR-025 has module(s), suite(s), and a tier; every uncovered FR has an `OI-*` row — **DONE** (25/25; OI-034/035/036 cover FR-010, FR-020, FR-012 partial)
+- [x] T044 Complete the Traceability Matrix: every FR-001..FR-025 has module(s), suite(s), and a tier; every uncovered FR has an `OI-*` row — **DONE** (25/25; OI-034/035/036 cover FR-010, FR-020, FR-012 partial; SC gaps OI-037/038/039 added by the analyze pass)
 - [x] T045 Re-validate `specs/001-baseline-specification/checklists/requirements.md` against the final spec; toggle only changed checkboxes — **PASS** (all 15 boxes remain accurate; no toggles needed)
 - [x] T046 Run `python tools/kb_sync.py` (or `--check`) to confirm `docs/kb/` parity after adding gap rows — **DONE**: `sync` succeeded (`changed: ["docs/kb/INDEX.md"]`); `check-rules` still warns that `.agents/rules/software-factory-rules.md` is not referenced in `AGENTS.md` (pre-existing rules-integration warning, unrelated to the baseline and left as follow-up)
 - [x] T047 Commit verification outcome with a `Why:` trailer, e.g. `docs(spec): complete baseline FR traceability verification` + `Why: closes FR-001..FR-025 mapping; records Listen Together and Android AudioEffect coverage gaps as OI rows` — **DONE** (this commit; includes OI-036 lock-screen/media-button gap)

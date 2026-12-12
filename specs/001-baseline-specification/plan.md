@@ -24,7 +24,7 @@ code/tests, and record any gaps as new open items rather than building duplicate
 - **Platform**: Android API 21–33 (target SDK 33, min SDK 21) + desktop preview (Windows/Linux/macOS, 360×640 reference viewport)
 - **Database**: SQLite WAL mode, single-writer `DatabaseWorker` daemon thread (`models/db_worker.py`)
 - **Architecture**: MVC + coordinators in `app_core/`; `main.py` is a thin delegating shell
-- **Entry Point**: `main.py` (~512 lines, must not grow)
+- **Entry Point**: `main.py` (444 lines; 512-line constitution ceiling — must not grow)
 - **Audio**: `audio_engine.py` → `decoder_manager.py` → `dsp_pipeline.py` → `audio_output.py` (desktop); `AndroidAudioEffectBridge` + foreground `MusicPlayback` service (Android)
 - **Streaming providers**: JioSaavn (320 kbps), YouTube (yt-dlp extraction), Spotify (metadata only)
 - **Tests**: standalone headless scripts under `tests/` (`KIVY_HEADLESS=1`); heavy suites run in GitHub Actions CI only
@@ -38,16 +38,18 @@ code/tests, and record any gaps as new open items rather than building duplicate
 
 | Principle | Gate | Status |
 |---|---|---|
-| I. Mobile-First, Single UI Mode | No desktop-mode/classic-theme branches; 360×640 baseline, constraint-based layouts | PASS — no `ui_mode` branching exists |
-| II. Architecture — MVC with Coordinators | Business logic in `app_core/`; `main.py` not grown; single-responsibility services | PASS — spec adds no code |
-| III. Threading & UI Invariants | No UI-thread I/O; `Clock.schedule_once` marshaling; `disabled` hidden overlays; explicit bar heights | PASS — documented as FR-021..FR-023 |
-| IV. Test-First via Deterministic Tests | Risky logic has regression tests; 4-tier verification recorded | PASS — baseline maps requirements to existing suites |
-| V. Minimalism — The Ponytail Ladder | Reuse existing code; no duplicate systems; shortcut markers | PASS — baseline adds docs only |
-| VI. Audio & DSP Integrity | Lazy `scipy.signal`; progressive buffering; hardened extraction | PASS — documented as FR-006/FR-007/FR-025 |
-| VII. Database Discipline | WAL + FK ON; single writer; `_safe_int` casts | PASS — documented as FR-004/FR-005/FR-024 |
-| VIII. Feature Flags for Risk | Risky changes flagged, default OFF | N/A for docs-only baseline |
-| IX. Unified Context & Traceability | Plan/diff/tests/rationale linked; `Why:` trailers | PASS — this plan + spec + checklist committed together |
-| X. Verification Order | Fast checks first; heavy suites in CI only | PASS — verification section below follows it |
+| §1 Architecture Invariants | `main.py` shell only; coordinators in `app_core/`; 21 screens via `LazyScreenManager` | PASS — 444-line shell, 11 `app_core` modules, 21 screens |
+| §2 Threading & UI Invariants | No UI-thread I/O; `Clock.schedule_once`; hidden overlays `disabled`; explicit `dp(80)`/`dp(72)` | PASS — FR-021..FR-023 mapped to existing suites |
+| §3 Data & Persistence | WAL + FK/NORMAL/busy_timeout; single-writer worker; `from_dict`/`to_dict`; `_safe_int` | PASS — FR-004/FR-005/FR-024 |
+| §4 Audio Pipeline | Lazy SciPy; progressive buffer; hardened extraction; desktop chain; Android bridge | PASS — FR-006/FR-007/FR-008/FR-025 |
+| §5 Android Integration | MediaSession bridge; foreground service; permission matrix | PASS — FR-012/FR-013; notification device-verified, lock-screen/buttons OI-036 |
+| §6 Verification Standards | 4-tier discipline; heavy suites in CI only | PASS — docs-only baseline cites existing tiers |
+| §7 Change Process | Research → Plan → Code → Tests → Deploy → Physical → Repeat | PASS — this plan + tasks + commits |
+| §8 8-Priority Execution Order | Audio → buffer → extraction → recommendation → DB worker → Android lifecycle → telemetry → `main.py` | PASS — documented as shipped order |
+| §9 Recurring Failure Patterns | 17 standing guardrails | PASS — no runtime code changed |
+| §10 Dual-Agent Sync | `sync_status`, claims, handoff | PASS — handoff published |
+| §11 Living Knowledge Base | INDEX/ARCHITECTURE/DECISIONS/OPEN_ITEMS/CHANGELOG/ARCHIVE_INDEX + `kb_sync` | PASS — `kb_sync` run |
+| Additional AGENTS.md / Software Factory rules | Mobile-first single UI mode; Ponytail minimalism; feature flags | PASS/N/A — no `ui_mode` branches; docs-only; no flags introduced |
 
 **Post-Phase 1 re-check**: unchanged — all artifacts are documentation/specification; no code paths modified.
 
@@ -83,7 +85,7 @@ utils/                      # theme_utils, media_utils, content_filters, local_a
 views/                      # main.kv + screens/*.kv (21), components.py, screens.py
 android_src/org/shivam/music/MediaSessionBridge.java
 service/main.py             # Android foreground playback service
-tests/                      # 58 standalone headless suites
+tests/                      # 53 test_*.py suites + support/benchmark scripts (60 .py files)
 docs/kb/                    # Living Knowledge Base (ARCHITECTURE, DECISIONS, OPEN_ITEMS, ...)
 ```
 
