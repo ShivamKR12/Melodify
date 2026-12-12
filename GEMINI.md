@@ -177,3 +177,28 @@ All standing rules in `AGENTS.md` ("Recurring failure patterns") and `.agents/sk
    - Never capture `adb exec-out screencap -p` through PowerShell `>` redirection (UTF-16 corrupts PNGs); use raw binary Python subprocess capture, launch `org.kivy.android.PythonActivity`, inspect screenshots + `events.jsonl` visually, and run `adb uninstall org.shivam.music.melodify` after any `buildozer.spec` change.
 5. **Run All Large Tests on GitHub Actions CI Only (Standing Dev Host Rule):**
    - The local dev laptop is an i3 running Windows 11 Pro; headless `ubuntu-22.04` GitHub Actions runners are dramatically faster (and support `fork` for `mutmut`). Locally run only `ruff check` + single affected test files; execute `run_all_tests.py --all`, unbounded `hypothesis`, full `pytest`, `mutmut`, and benchmarks exclusively on GitHub Actions CI (`.github/workflows/test.yml` & `.github/workflows/mutation.yml`) unless the user explicitly overrides.
+
+---
+
+## 28. Capability Registry & Drift Enforcement
+
+Every skill, subagent, slash command, plugin, MCP/Code Mode tool and helper script is cataloged — with when/how to use it — in `docs/kb/CAPABILITIES.md`. Read the registry at session start instead of rediscovering the surface by trial and error.
+
+- **Verify the surface:** `python tools/check_capabilities.py` (exit 1 on malformed frontmatter or an entry missing from the registry). CI runs it next to `kb_sync.py check-rules`.
+- **Skills:** shared `.agents/skills/*/SKILL.md`, OpenCode-only `.opencode/skills/*/SKILL.md` (including `graphify`), built-ins `opencode` and `report`. Each `SKILL.md` needs `name` + `description` frontmatter and the `name` must match its directory id.
+- **Agents:** `.opencode/agents/*.md` (`android-build`, `researcher`, `reviewer`, `tester`) need `description` + `mode`.
+- **Commands:** `.opencode/commands/*.md` need `description`.
+- **Rules:** every `.agents/rules/*.md` (`software-factory-rules.md`, `ponytail.md`, `ui-visual-audit.md`) must be referenced from `AGENTS.md`, because OpenCode does not auto-load that directory.
+- **Surface changes** (add/rename/remove any skill, agent, command, plugin or tool) update `docs/kb/CAPABILITIES.md` and `AGENTS.md` in the same commit, or CI fails.
+
+---
+
+## 29. Peer Claim Enforcement (Antigravity <-> OpenCode)
+
+Claims are mandatory before editing shared files and are now enforced mechanically, not by convention:
+
+- **Commit gate:** `.githooks/pre-commit` runs `python tools/peer_bridge/claim_guard.py check --staged`. It rejects any commit that stages a path another agent holds an active exclusive claim on, and requires an active claim for shared-rulebook paths (`AGENTS.md`, `GEMINI.md`, `.agents/rules/*`, `.agents/skills/*/SKILL.md`, `.opencode/*`, `.github/workflows/*`, `.specify/*`, `tools/*`, `docs/kb/CAPABILITIES.md`, `docs/kb/DECISIONS.md`, `docs/kb/OPEN_ITEMS.md`).
+- **Generated KB files are exempt:** `docs/kb/INDEX.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `changelog.jsonl` are rewritten by `kb_sync` and never require a claim.
+- **Watchdog alert:** `tools/peer_bridge/watchdog.py` audits the worktree on every tick and posts one `claim-guard` inbox alert per unique unclaimed-dirty signature (30-minute reminder), so silent parallel edits surface within a minute instead of at handoff time.
+- **Fail closed, bypass deliberately:** a corrupt `sync_state.json` blocks the commit (not silently skips it). Missing coordination state (fresh clone / CI) skips the gate. The only override is `MELODIFY_CLAIM_BYPASS=1` and it must be justified in the commit body.
+- **Tests:** `tools/peer_bridge/tests/test_claim_guard.py` locks the incident paths as protected, verifies exclusive claims block while shared claims only advise, asserts audit dedupe/reminder behaviour, and proves corrupt state fails closed.

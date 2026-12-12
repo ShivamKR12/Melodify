@@ -48,6 +48,9 @@ jobs:
       - name: Verify Living Knowledge Base & rulebook parity
         run: python tools/kb_sync.py check-rules
 
+      - name: Verify agent capability surface (skills, agents, commands, plugins, rules)
+        run: python tools/check_capabilities.py
+
       - name: Run full parallel test battery (Unit + Integration + Hypothesis Fuzz + Regression Mutants + Peer Bridge)
         env:
           KIVY_HEADLESS: "1"
