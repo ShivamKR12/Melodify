@@ -18,6 +18,7 @@ from kivy.utils import platform
 
 from app_core.service_container import resolve_symbol
 from app_core.state import SEARCH_PLACEHOLDERS
+from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
 from services.telemetry_service import get_telemetry
@@ -611,6 +612,11 @@ class AppBootstrap:
             app._splash_completed = True
             app.splash_completed = True
             app.sync_nav_bar("home")
+            get_activity_telemetry().record(
+                "lifecycle", "splash_ready",
+                attrs={"snapshot_applied": True},
+                origin="app_core/bootstrap.py:start_warmup_pipeline",
+            )
             get_telemetry().record_startup_stage("splash_ready")
             get_telemetry().mark_cold_startup_complete()
             Clock.schedule_once(lambda _dt: self._reveal_snapshot_home(), 0)
@@ -672,6 +678,11 @@ class AppBootstrap:
             app._splash_completed = True
             app.splash_completed = True
         app.sync_nav_bar("home")
+        get_activity_telemetry().record(
+            "lifecycle", "splash_ready",
+            attrs={},
+            origin="app_core/bootstrap.py:_finish_home_loading",
+        )
         get_telemetry().record_startup_stage("splash_ready")
         get_telemetry().mark_cold_startup_complete()
         Clock.schedule_once(app._stage_4_background_tasks, 0.25)

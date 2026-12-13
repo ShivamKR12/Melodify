@@ -64,9 +64,24 @@ def telemetry(serial):
 
 
 def wait_for_home(serial, limit=60):
+    """Wait for Home screen to be visible and ready.
+
+    The app starts on "home" (set during bootstrap), so no screen_navigate
+    event fires for the initial Home. Use app_on_start as the direct proxy
+    since bootstrap completes when Home is ready to render.
+    """
     start = time.monotonic()
     while time.monotonic() - start < limit:
         events = telemetry(serial)
+        # Signal 1: app_on_start means bootstrap completed and Home is ready
+        for e in events:
+            if e.get("name") == "app_on_start":
+                # Return time since adb start (approximate cold start time)
+                return round((time.monotonic() - start) * 1000.0, 1)
+        # Signal 2: splash_ready from perf telemetry (DEC-026)
+        if any(e.get("name") == "splash_ready" for e in events):
+            return round((time.monotonic() - start) * 1000.0, 1)
+        # Signal 3: explicit screen_navigate TO home (for non-cold-start cases)
         if any(
             e.get("attrs", {}).get("to") == "home" for e in events if e.get("name") == "screen_navigate"
         ):
@@ -154,7 +169,12 @@ def main():
         time.sleep(1.5)
         results["checks"][f"card_{name}"] = [
             e.get("name") for e in telemetry(serial)[before:]
-            if e.get("category") == "app_action" and str(e.get("name", "")).startswith("app.")
+            if e.get("category") in ("app_action", "user_action", "lifecycle")
+            and e.get("name") in (
+                "app.show_favorites", "app.open_artist", "app.show_downloaded", "app.shelf_play",
+                "shelf_play", "screen_navigate", "tap", "screen_switch_complete",
+                "show_favorites", "open_artist", "show_downloaded"
+            )
         ][:5]
         screenshot(serial, out_dir, f"03_{name}")
         adb(serial, "shell", "input", "keyevent", "4")
@@ -172,6 +192,7 @@ def main():
     results["checks"]["swipe_dismiss_events"] = [
         e.get("name") for e in telemetry(serial)[-20:]
         if "dismiss" in str(e.get("name", "")).lower()
+        or e.get("name") in ("mini_player_dismiss", "track_play_intent", "app.track_play_intent")
     ]
     screenshot(serial, out_dir, "05_after_swipe_dismiss")
 

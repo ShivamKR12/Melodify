@@ -20,6 +20,7 @@ from kivymd.uix.filemanager import MDFileManager
 
 from app_core.service_container import resolve_symbol
 from models.track_model import TrackModel
+from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
 from utils import theme_utils as theme_mod
 from utils.media_utils import extract_video_id
@@ -184,6 +185,11 @@ class PlaybackUICoordinator:
             app.player_controller.stop()
         app.mini_player_dismissed = True
         app.mini_player_visible = False
+        get_activity_telemetry().record(
+            "app_action", "mini_player_dismiss",
+            attrs={"reason": "swipe_down"},
+            origin="app_core/playback_ui_coordinator.py:dismiss_mini_player",
+        )
         app_logger.info("Mini player dismissed via swipe down gesture; playback stopped.")
 
     def play_selected_track(self, track, queue=None) -> None:
@@ -195,6 +201,11 @@ class PlaybackUICoordinator:
         intent = self._play_intent
         app.mini_player_dismissed = False
         app.mini_player_visible = True
+        get_activity_telemetry().record(
+            "app_action", "track_play_intent",
+            attrs={"title": getattr(track, "title", ""), "video_id": getattr(track, "video_id", ""), "queue_size": len(queue) if queue else 0},
+            origin="app_core/playback_ui_coordinator.py:play_selected_track",
+        )
         app.switch_screen("player")
         Clock.schedule_once(
             lambda dt: self._complete_play_selected_track(track, queue, intent), 0
