@@ -23,12 +23,42 @@ from kivy.uix.recycleview import RecycleView
 from kivy.metrics import dp
 from kivy.factory import Factory
 
+from utils.script_text import build_script_markup
+
 # KivyMD 2.0 icon/FAB buttons use a rectangular ripple by default. Give them a
 # radius so their state layer matches the circular/pill geometry everywhere.
 if not hasattr(MDIconButton, "radius"):
     MDIconButton.radius = ListProperty([dp(24)])
 if not hasattr(MDFabButton, "radius"):
     MDFabButton.radius = ListProperty([dp(28)])
+
+
+def _drag_release(widget) -> bool:
+    """True when this widget's release came from a scroll/swipe, not a tap."""
+    from utils.interaction_state import tap_was_drag
+
+    return tap_was_drag(getattr(widget, "last_touch", None))
+
+
+def _rv_track_queue(widget) -> list:
+    """Collect playable siblings from the nearest RecycleView ancestor.
+
+    Rows only know their own ``track_obj``; without this the controller queue
+    contained exactly one track, so Up Next always looked empty. Walking up to
+    the owning RecycleView returns the whole visible shelf/list in order, which
+    is what the user expects to see (and play) next.
+    """
+    node = getattr(widget, "parent", None)
+    while node is not None:
+        if isinstance(node, RecycleView):
+            tracks = []
+            for item in list(getattr(node, "data", None) or []):
+                track = item.get("track_obj") if isinstance(item, dict) else None
+                if track is not None:
+                    tracks.append(track)
+            return tracks
+        node = getattr(node, "parent", None)
+    return []
 
 
 def _install_touch_feedback_reset(cls):
@@ -251,20 +281,20 @@ class MarqueeLabel(ScrollView):
         if not self.height or self.height == 100:
             self.height = "24dp"
         from kivy.core.text import LabelBase
-        from kivymd.app import MDApp
-        unicode_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
-        running_app = MDApp.get_running_app()
-        if running_app and hasattr(running_app, "font_for_text"):
-            unicode_font = running_app.font_for_text(self.text)
+        # The base face always covers Latin + Devanagari; non-base scripts are
+        # wrapped per run in [font=...] markup so mixed-language titles render
+        # every glyph instead of showing tofu for one half.
+        base_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
         self._anim = None
         self._label = MDLabel(
-            text=self.text,
+            text=self._display_text(),
             font_style=self.font_style,
             role=self.role,
             bold=self.bold,
             halign=self.halign,
             theme_font_name="Custom",
-            font_name=unicode_font,
+            font_name=base_font,
+            markup=True,
             adaptive_size=True,
             height=self.height
         )
@@ -279,12 +309,18 @@ class MarqueeLabel(ScrollView):
         self.add_widget(self._label)
         self._schedule_marquee()
 
-    def _on_prop_change(self, *args):
+    def _script_alias(self, script: str):
         from kivymd.app import MDApp
-        running_app = MDApp.get_running_app()
-        if running_app and hasattr(running_app, "font_for_text"):
-            self._label.font_name = running_app.font_for_text(self.text)
-        self._label.text = self.text
+
+        app = MDApp.get_running_app()
+        fn = getattr(app, "script_font_for", None)
+        return fn(script) if callable(fn) else None
+
+    def _display_text(self) -> str:
+        return build_script_markup(self.text, self._script_alias)
+
+    def _on_prop_change(self, *args):
+        self._label.text = self._display_text()
         self._label.font_style = self.font_style
         self._label.role = self.role
         self._label.bold = self.bold
@@ -581,9 +617,11 @@ class EmbeddedRecycleView(RecycleView):
                 if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
                     return handled  # already fired through normal ButtonBehavior
                 # Stamp before dispatching so the screen-level fallback in
-                # views/screens.py does not replay this release (the row never
-                # grabbed the touch, so `TrackListItem.on_release` has no
-                # `last_touch` to stamp from).
+                # views/screens.py does not replay this release. Also assign
+                # the current touch: the row never grabbed it (no
+                # ButtonBehavior.on_touch_up), so `last_touch` would still hold
+                # the previous gesture and `_drag_release` could reject a tap.
+                view.last_touch = touch
                 view._last_release_time = getattr(touch, "time_start", time.time())
                 view.dispatch("on_release")
                 return True
@@ -758,6 +796,8 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
         from kivymd.app import MDApp
         from utils import haptics
 
+        if _drag_release(self):
+            return
         # Share the clock used by `touch.time_start` (see
         # _install_touch_feedback_reset): a monotonic stamp can never satisfy
         # the fallback's duplicate guard in views/screens.py.
@@ -766,8 +806,9 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
             self._last_release_time = getattr(touch, "time_start", time.time())
         haptics.tick()
         app = MDApp.get_running_app()
+        queue = _rv_track_queue(self)
         if self.track_obj:
-            app.play_selected_track(self.track_obj)
+            app.play_selected_track(self.track_obj, queue=queue)
         elif hasattr(app, "playlist_model") and app.playlist_model.tracks:
             matched = None
             if self.title:
@@ -783,7 +824,7 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
                     artist=self.artist or "Unknown Artist",
                     album_art=self.artwork or "album_art.png",
                 )
-            app.play_selected_track(matched)
+            app.play_selected_track(matched, queue=queue)
 
 
 class QueueListItem(RecycleDataViewBehavior, MDListItem):
@@ -805,6 +846,8 @@ class QueueListItem(RecycleDataViewBehavior, MDListItem):
     def on_release(self):
         from kivymd.app import MDApp
 
+        if _drag_release(self):
+            return
         app = MDApp.get_running_app()
         try:
             if getattr(app, "queue_sheet", None):
@@ -812,7 +855,7 @@ class QueueListItem(RecycleDataViewBehavior, MDListItem):
         except Exception:
             pass
         if self.track_obj:
-            app.play_selected_track(self.track_obj)
+            app.play_selected_track(self.track_obj, queue=_rv_track_queue(self))
 
 
 Factory.register("QueueListItem", cls=QueueListItem)
@@ -824,6 +867,8 @@ class SearchHistoryItem(MDListItem):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         if hasattr(app, "perform_search"):
             app.perform_search(self.text)
         elif hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
@@ -841,6 +886,8 @@ class SearchSuggestionItem(MDListItem):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         q = self.query or self.text
         if hasattr(app, "perform_search"):
             app.perform_search(q)
@@ -862,6 +909,8 @@ class HomeMoodChip(MDChip):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         if hasattr(app, "select_mood_filter"):
             app.select_mood_filter(self, self.mood)
 
@@ -933,6 +982,8 @@ class PlaylistTileItem(MDCard):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         if self.is_create:
             app.show_add_playlist_dialog()
         else:
@@ -949,6 +1000,8 @@ class HomePlaylistItem(MDCard):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         app.open_playlist(self.name)
 
 Factory.register('HomePlaylistItem', cls=HomePlaylistItem)
@@ -963,12 +1016,15 @@ class HomeCardItem(MDCard):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
+        queue = _rv_track_queue(self)
         if hasattr(self, "track_obj") and self.track_obj:
-            app.play_selected_track(self.track_obj)
+            app.play_selected_track(self.track_obj, queue=queue)
         elif hasattr(app, "playlist_model") and app.playlist_model.tracks:
             downloaded = [t for t in app.playlist_model.tracks if t.is_downloaded]
             track = downloaded[0] if downloaded else random.choice(app.playlist_model.tracks)
-            app.play_selected_track(track)
+            app.play_selected_track(track, queue=queue)
 
 Factory.register('HomeCardItem', cls=HomeCardItem)
 
@@ -984,8 +1040,11 @@ class QuickPicksItem(MDCard):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
+        queue = _rv_track_queue(self)
         if getattr(self, "track_obj", None):
-            app.play_selected_track(self.track_obj)
+            app.play_selected_track(self.track_obj, queue=queue)
         elif hasattr(app, "playlist_model") and app.playlist_model.tracks:
             matched = None
             if self.title:
@@ -995,7 +1054,7 @@ class QuickPicksItem(MDCard):
                         matched = t
                         break
             if matched:
-                app.play_selected_track(matched)
+                app.play_selected_track(matched, queue=queue)
 
 Factory.register('QuickPicksItem', cls=QuickPicksItem)
 
@@ -1009,6 +1068,8 @@ class ArtistAlbumCard(MDCard):
     def on_release(self):
         from kivymd.app import MDApp
         app = MDApp.get_running_app()
+        if _drag_release(self):
+            return
         app.open_album(self.title, self.artist or app.active_artist_name, self.artwork, self.album_tracks)
 
 Builder.load_string('''

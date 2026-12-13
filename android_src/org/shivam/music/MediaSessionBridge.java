@@ -20,6 +20,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.KeyEvent;
 import java.io.File;
 
 /**
@@ -84,7 +85,87 @@ public final class MediaSessionBridge {
         final Context appCtx = (context != null && context.getApplicationContext() != null)
                 ? context.getApplicationContext()
                 : context;
+        final Handler mediaButtonHandler = new Handler(Looper.getMainLooper());
         return new MediaSession.Callback() {
+            // Wired/Bluetooth headsets send a single KEYCODE_HEADSETHOOK or
+            // KEYCODE_MEDIA_PLAY_PAUSE per press; two quick presses must skip
+            // to the next track instead of toggling twice (OI-043). The single
+            // tap is deferred by DOUBLE_TAP_MS so the second DOWN can cancel it.
+            private static final long DOUBLE_TAP_MS = 320L;
+            private long lastDownMs = 0L;
+            private int lastCode = -1;
+            private String pendingAction = ACTION_PLAY_PAUSE;
+            private final Runnable pendingSingleTap = new Runnable() {
+                @Override
+                public void run() {
+                    lastDownMs = 0L;
+                    lastCode = -1;
+                    sendTransportBroadcast(appCtx, pendingAction, -1L);
+                }
+            };
+
+            @Override
+            public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+                if (mediaButtonIntent == null) {
+                    return super.onMediaButtonEvent(mediaButtonIntent);
+                }
+                KeyEvent event = null;
+                try {
+                    event = (KeyEvent) mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                } catch (Throwable t) {
+                    Log.w(TAG, "onMediaButtonEvent: key event extra unreadable", t);
+                }
+                if (event == null || event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) {
+                    // Let the platform handle ACTION_UP/auto-repeat; acting on
+                    // both DOWN and UP would toggle playback twice per press.
+                    return event != null || super.onMediaButtonEvent(mediaButtonIntent);
+                }
+                int code = event.getKeyCode();
+                long now = System.currentTimeMillis();
+                switch (code) {
+                    case KeyEvent.KEYCODE_HEADSETHOOK:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY:
+                    case KeyEvent.KEYCODE_MEDIA_PAUSE: {
+                        if (lastDownMs > 0L && code == lastCode && (now - lastDownMs) <= DOUBLE_TAP_MS) {
+                            mediaButtonHandler.removeCallbacks(pendingSingleTap);
+                            lastDownMs = 0L;
+                            lastCode = -1;
+                            Log.i(TAG, "onMediaButtonEvent: double tap -> NEXT");
+                            sendTransportBroadcast(appCtx, ACTION_NEXT, -1L);
+                        } else {
+                            if (lastDownMs > 0L) {
+                                // A different media key arrived inside the
+                                // double-tap window: flush the first press now
+                                // instead of silently dropping it.
+                                mediaButtonHandler.removeCallbacks(pendingSingleTap);
+                                pendingSingleTap.run();
+                            }
+                            lastDownMs = now;
+                            lastCode = code;
+                            pendingAction = (code == KeyEvent.KEYCODE_MEDIA_PLAY)
+                                    ? ACTION_PLAY
+                                    : ((code == KeyEvent.KEYCODE_MEDIA_PAUSE)
+                                            ? ACTION_PAUSE : ACTION_PLAY_PAUSE);
+                            mediaButtonHandler.removeCallbacks(pendingSingleTap);
+                            mediaButtonHandler.postDelayed(pendingSingleTap, DOUBLE_TAP_MS);
+                        }
+                        return true;
+                    }
+                    case KeyEvent.KEYCODE_MEDIA_NEXT:
+                        sendTransportBroadcast(appCtx, ACTION_NEXT, -1L);
+                        return true;
+                    case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                        sendTransportBroadcast(appCtx, ACTION_PREV, -1L);
+                        return true;
+                    case KeyEvent.KEYCODE_MEDIA_STOP:
+                        sendTransportBroadcast(appCtx, ACTION_STOP, -1L);
+                        return true;
+                    default:
+                        return super.onMediaButtonEvent(mediaButtonIntent);
+                }
+            }
+
             @Override
             public void onPlay() {
                 Log.i(TAG, "MediaSession.Callback.onPlay()");

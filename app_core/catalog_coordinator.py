@@ -990,7 +990,7 @@ class CatalogCoordinator:
             if not tracks:
                 return
             app.active_playlist_tracks = tracks
-            app.play_selected_track(tracks[0])
+            app.play_selected_track(tracks[0], queue=tracks)
         except Exception as e:
             app_logger.debug(f"play_home_shelf({shelf_id}) error: {e}")
 
@@ -1135,25 +1135,52 @@ class CatalogCoordinator:
             app_logger.error(f"[_update_library_tile error]: {e}")
 
     @staticmethod
-    def is_user_library_playlist(name: str) -> bool:
+    def is_user_library_playlist(name: str, track_count=None) -> bool:
+        """True when a playlist belongs in the Library -> Playlists grid.
+
+        The DB also stores Home-only curated mixes, generated
+        ``Dynamic_PL_*`` rows and test leftovers. Those must stay hidden, but
+        the previous allow-list also hid the seeded collections a user actually
+        opens (Favorites, Offline Songs, mood playlists), which made the
+        Playlists tab look empty. Filter by origin instead of by a name list:
+        generated/curated names are excluded, everything else is user content.
+        """
         if not name or not isinstance(name, str):
             return False
         clean = name.strip()
-        system_names = {
-            "Podcasts", "Chillwave", "Late Night", "Workout", "Top Charts",
-            "Viral Hits Today", "YouTube Global Top 50", "Global Top 50",
-            "Your Daily Mix", "On Repeat", "Heavy Rotation", "Forgotten Favorites",
-            "Favorites", "Offline Songs", "Relax", "Sleep", "Energize", "Sad",
-            "Romance", "Feel Good", "Party", "Commute", "Focus", "Community Picks",
-            "Radio Stations", "Trending Hits", "Hot Hits Regional", "Trending Regional",
-            "Top Hits", "Todays Top Hits", "Today's Top Hits",
-        }
-        if clean in system_names:
+        if not clean:
             return False
-        if clean.lower().startswith(("dynamic_pl_", "stress playlist", "[spotify]", "test playlist")):
+        lowered = clean.lower()
+        # Automation / test / scraped-provider leftovers.
+        if lowered.startswith(("dynamic_pl_", "dynamic ", "stress playlist",
+                                "test playlist", "[spotify]")):
             return False
         if any(c in clean for c in ("'", '"', "--", ";")):
             return False
+        # Home-only curated mixes (their entry point is the Home shelves).
+        home_only = {
+            "Podcasts", "Your Daily Mix", "On Repeat", "Heavy Rotation",
+            "Forgotten Favorites", "Top Charts", "Global Top 50",
+            "YouTube Global Top 50", "Viral Hits Today", "Trending Hits",
+            "Hot Hits Regional", "Trending Regional", "Top Hits",
+            "Todays Top Hits", "Today's Top Hits", "Community Picks",
+            "Radio Stations",
+        }
+        if clean in home_only:
+            return False
+        # Empty seed playlists would otherwise fill the grid with noise; a
+        # non-empty seeded collection (Favorites, Offline Songs, moods) is real
+        # user content and must be visible.
+        if track_count is not None:
+            try:
+                if int(track_count) <= 0 and clean in {
+                    "Chillwave", "Late Night", "Workout", "Relax", "Sleep",
+                    "Energize", "Sad", "Romance", "Feel Good", "Party",
+                    "Commute", "Focus", "Favorites", "Offline Songs",
+                }:
+                    return False
+            except (TypeError, ValueError):
+                pass
         return True
 
     def populate_playlists_grid(self) -> None:
@@ -1170,16 +1197,22 @@ class CatalogCoordinator:
                 return
             covers = db_mod.get_playlist_covers()
             data = [{"is_create": True, "name": "Create", "track_count": 0, "artwork": "album_art.png"}]
+            rows = []
             for p in db_mod.get_all_playlists():
                 p_name = p["name"]
-                if not app.is_user_library_playlist(p_name):
+                count = p.get("track_count", 0) or 0
+                if not app.is_user_library_playlist(p_name, count):
                     continue
-                data.append({
+                rows.append({
                     "is_create": False,
                     "name": p_name,
-                    "track_count": p.get("track_count", 0) or 0,
+                    "track_count": count,
                     "artwork": covers.get(p_name, ""),
                 })
+            # Content-rich playlists first so the grid never opens on a wall of
+            # empty collections; "Create" stays pinned in slot 0.
+            rows.sort(key=lambda r: (-int(r.get("track_count") or 0), r["name"].lower()))
+            data.extend(rows)
             grid.data = data
         except Exception as e:
             app_logger.error(f"[_populate_playlists_grid error]: {e}")

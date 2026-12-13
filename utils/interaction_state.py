@@ -8,6 +8,8 @@ Clearing the feedback on navigation guarantees a clean slate on every return.
 
 from __future__ import annotations
 
+from kivy.metrics import dp
+
 _RIPPLE_GROUPS = (
     "circular_ripple_behavior",
     "rectangular_ripple_behavior",
@@ -15,6 +17,28 @@ _RIPPLE_GROUPS = (
     "state_layer_instruction",
     "State_layer_instruction",
 )
+
+# A release that travelled further than this is a scroll/swipe, never a tap.
+TAP_SLOP_DP = 10.0
+
+
+def tap_was_drag(touch, slop_dp: float = TAP_SLOP_DP) -> bool:
+    """Return True when a touch-up belongs to a scroll/swipe, not a tap.
+
+    Kivy's ``ButtonBehavior(always_release=True)`` dispatches ``on_release``
+    even when the finger travelled hundreds of pixels vertically (a library
+    scroll) or horizontally (a shelf swipe), so rows opened the Now Playing
+    screen while the user was only scrolling. Comparing the release position
+    with ``touch.opos`` (the touch-down position) filters those out.
+    """
+    if touch is None:
+        return False
+    try:
+        ox, oy = getattr(touch, "opos", (touch.x, touch.y))
+        limit = dp(float(slop_dp))
+        return abs(touch.x - ox) > limit or abs(touch.y - oy) > limit
+    except Exception:
+        return False
 
 
 def reset_transient_feedback(widget) -> None:

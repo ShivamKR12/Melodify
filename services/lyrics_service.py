@@ -250,6 +250,35 @@ def clean_song_title(title: str) -> str:
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" -_|")
     return cleaned or str(title).strip()
 
+def metadata_script(title: str, artist: str = "") -> str:
+    """Return the dominant non-Latin script used by a track's title/artist.
+
+    Hindi/Punjabi/Tamil metadata is written in its native script, so lyrics in
+    Latin characters for such a track are romanisations or translations (the
+    "Hindi song with English lyrics" and "Punjabi song with Spanish lyrics"
+    reports). Returning "" means the metadata is Latin and no preference is
+    applied.
+    """
+    try:
+        from utils.script_text import dominant_script
+
+        return dominant_script(f"{title or ''} {artist or ''}", exclude_latin=True) or ""
+    except Exception:
+        return ""
+
+
+def lyrics_script_ratio(text: str, script: str) -> float:
+    """Fraction of script-bearing characters in ``text`` written in ``script``."""
+    if not script:
+        return 0.0
+    try:
+        from utils.script_text import script_ratio
+
+        return script_ratio(text or "", script)
+    except Exception:
+        return 0.0
+
+
 def get_cached_lyrics(video_id: str, cache_dir: str = None):
     """Retrieves cached lyrics text from disk if available."""
     if not video_id:
@@ -322,6 +351,12 @@ def fetch_lyrics_sync(
     except (TypeError, ValueError):
         target_dur = 0.0
 
+    target_script = metadata_script(title, artist)
+    # Kept when the cached copy is in the wrong script: the network gets one
+    # chance to find native-script lyrics, then the cached copy is still better
+    # than showing nothing.
+    stale_script_cached = None
+
     # 1. Check local sidecar .lrc file for offline audio
     if local_path and os.path.exists(local_path):
         base, _ = os.path.splitext(local_path)
@@ -350,7 +385,17 @@ def fetch_lyrics_sync(
                         "Bypassing duration-mismatched cached lyrics for %s (max_ts=%.1fs > track=%.1fs)",
                         video_id, parsed_cached[-1][0], target_dur,
                     )
-            if not stale_duration_mismatch:
+            script_mismatch = False
+            if target_script:
+                cached_text = getattr(cached, "synced", "") or getattr(cached, "plain", "")
+                if cached_text and lyrics_script_ratio(cached_text, target_script) < 0.05:
+                    script_mismatch = True
+                    stale_script_cached = cached
+                    logger.info(
+                        "Bypassing script-mismatched cached lyrics for %s (want %s, cached is Latin/translated)",
+                        video_id, target_script,
+                    )
+            if not stale_duration_mismatch and not script_mismatch:
                 _lyrics_event(True, "cache", synced=bool(getattr(cached, "synced", "")),
                               video_id=video_id, title=title)
                 return cached
@@ -361,7 +406,7 @@ def fetch_lyrics_sync(
         clean_a = ""
 
     def _candidate_score(item):
-        """Prefer exact title, artist, and track-duration matches over wrong edits."""
+        """Prefer exact title, artist, duration and native-script lyrics matches."""
         name = (item.get("trackName") or "").strip().lower()
         artist_val = (item.get("artistName") or "").strip().lower()
         score = 0
@@ -392,11 +437,22 @@ def fetch_lyrics_sync(
                 score -= 10
             elif diff > 15.0:
                 score -= 5
-        synced_preview = ((item.get("syncedLyrics") or "")[:240] + (item.get("plainLyrics") or "")[:240]).lower()
+        content = (item.get("syncedLyrics") or "") or (item.get("plainLyrics") or "")
+        synced_preview = content[:240].lower()
         if any(spam in synced_preview for spam in ("pagalworld", "mr-jatt", "djpunjab", "wapking")):
             score -= 3
         if item.get("syncedLyrics"):
             score += 1
+        # Native-script metadata (hi/pa/ta/te/...) must prefer native-script
+        # lyrics. LRCLIB often returns several rows for one song: the original
+        # native script, a romanisation and an English translation. Title and
+        # artist are identical for all three, so script is the only signal.
+        if target_script and content:
+            native_ratio = lyrics_script_ratio(content, target_script)
+            if native_ratio >= 0.35:
+                score += 6
+            elif native_ratio < 0.05:
+                score -= 6
         return score
 
     # 3. Query LRCLIB with structured parameters first.
@@ -454,6 +510,12 @@ def fetch_lyrics_sync(
                     return LyricsResult(plain=lyrics_ovh, synced="")
         except Exception as ovh_exc:
             logger.debug("Lyrics.ovh query failed: %s", ovh_exc)
+
+    if stale_script_cached is not None:
+        logger.info("Falling back to script-mismatched cached lyrics for %s", video_id)
+        _lyrics_event(True, "cache-fallback", synced=bool(getattr(stale_script_cached, "synced", "")),
+                      video_id=video_id, title=title)
+        return stale_script_cached
 
     logger.debug("No lyrics found for title=%r artist=%r", title, artist)
     _lyrics_event(False, "none", video_id=video_id, title=title)

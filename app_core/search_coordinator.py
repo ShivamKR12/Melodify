@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from typing import Any, Optional
 
 from kivy.clock import Clock
@@ -58,8 +59,34 @@ class SearchCoordinator:
                 pass
             if not still_focused:
                 app.search_history_visible = False
+                self.reset_search_field_feedback()
 
         self._unfocus_event = Clock.schedule_once(_collapse, 0.22)
+
+    def reset_search_field_feedback(self) -> None:
+        """Clear the field's focus/hover state layer after blur.
+
+        KivyMD keeps the text-field state layer painted after the keyboard
+        closes on some Android IMEs, leaving a grey pill stuck behind the
+        query. Resetting it here guarantees the search bar returns to its
+        resting surface colour.
+        """
+        app = self.app
+        try:
+            if not (hasattr(app, "root") and app.root):
+                return
+            sm = app.root.ids.get("screen_manager")
+            if not sm or not sm.has_screen("search"):
+                return
+            screen = sm.get_screen("search")
+            field = screen.ids.get("search_input")
+            if field is None:
+                return
+            from utils.interaction_state import reset_transient_feedback
+
+            reset_transient_feedback(field)
+        except Exception as exc:
+            app_logger.debug(f"reset_search_field_feedback: {exc}")
 
     def clear_search_input(self) -> None:
         app = self.app
@@ -550,6 +577,7 @@ class SearchCoordinator:
             entries, include_ai=bool(getattr(app, "show_ai_songs", False))
         )
         app.search_loading = False
+        render_started = time.perf_counter()
         try:
             search_screen = app.root.ids.screen_manager.get_screen("search")
             if "search_status_label" in search_screen.ids:
@@ -596,10 +624,23 @@ class SearchCoordinator:
             if "search_results_list" in search_screen.ids:
                 search_screen.ids.search_results_list.data = rv_data
 
+            # Thumbnails for 100+ results used to enqueue one download per row,
+            # which saturated the network on the frame that painted results and
+            # caused the reported scroll jank/heat. Only visible-first rows are
+            # prefetched; the rest warm up as the list recycles.
             ensure_dl = resolve_symbol("ensure_artworks_downloaded", media_utils.ensure_artworks_downloaded)
-            ensure_dl([item["track_obj"] for item in rv_data], on_track_updated=app.on_search_artwork_downloaded)
+            ensure_dl([item["track_obj"] for item in rv_data][:24], on_track_updated=app.on_search_artwork_downloaded)
         except Exception as e:
             app_logger.error("Error rendering search results: %s", e)
+        try:
+            get_activity_telemetry().record(
+                "performance", "search_results_render",
+                origin="app_core/search_coordinator.py:on_search_results",
+                duration_ms=(time.perf_counter() - render_started) * 1000.0,
+                attrs={"rows": len(entries)},
+            )
+        except Exception:
+            pass
 
     def on_search_artwork_downloaded(self, track, art_path: str) -> None:
         app = self.app

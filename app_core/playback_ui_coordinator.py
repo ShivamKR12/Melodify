@@ -176,36 +176,66 @@ class PlaybackUICoordinator:
 
     def dismiss_mini_player(self) -> None:
         app = self.app
+        # Any optimistic play continuation queued by play_selected_track must not
+        # start audio after the user has dismissed both player surfaces (fixes
+        # "dismissed the mini player but the song kept playing").
+        self._play_intent = getattr(self, "_play_intent", 0) + 1
         if hasattr(app, "player_controller") and app.player_controller:
-            app.player_controller.pause()
+            app.player_controller.stop()
         app.mini_player_dismissed = True
         app.mini_player_visible = False
-        app_logger.info("Mini player dismissed via swipe down gesture.")
+        app_logger.info("Mini player dismissed via swipe down gesture; playback stopped.")
 
-    def play_selected_track(self, track) -> None:
+    def play_selected_track(self, track, queue=None) -> None:
         """Optimistic path (T9): make the player visible in the same frame as the tap.
         Model/queue/engine work is deferred to the next Kivy frame so it cannot block
         touch-to-paint feedback."""
         app = self.app
+        self._play_intent = getattr(self, "_play_intent", 0) + 1
+        intent = self._play_intent
         app.mini_player_dismissed = False
         app.mini_player_visible = True
         app.switch_screen("player")
-        Clock.schedule_once(lambda dt: self._complete_play_selected_track(track), 0)
+        Clock.schedule_once(
+            lambda dt: self._complete_play_selected_track(track, queue, intent), 0
+        )
 
-    def _complete_play_selected_track(self, track) -> None:
+    @staticmethod
+    def _matching_queue_track(queue, track):
+        """Find the same song instance in the tapped list (video-id aware)."""
+        vid = getattr(track, "video_id", "")
+        for candidate in queue or []:
+            if candidate is track:
+                return candidate
+            if vid and getattr(candidate, "video_id", "") == vid:
+                return candidate
+        return None
+
+    def _complete_play_selected_track(self, track, queue=None, intent=None) -> None:
         """Main-thread continuation: real model/queue/engine work after the UI painted."""
         app = self.app
+        if intent is not None and intent != getattr(self, "_play_intent", intent):
+            # A newer tap or a mini-player dismissal superseded this request.
+            return
         try:
             app.ensure_player_carousel()
             if track not in app.playlist_model.tracks:
                 app.playlist_model.add_track(track)
-            matched_queue_track = None
-            if hasattr(app, "active_playlist_tracks") and app.active_playlist_tracks:
-                for pt in app.active_playlist_tracks:
-                    if pt == track or (getattr(pt, "video_id", None) and pt.video_id == getattr(track, "video_id", None)):
-                        matched_queue_track = pt
-                        break
-            if matched_queue_track:
+            ordered = []
+            for candidate in list(queue or []):
+                if candidate is not None and candidate not in ordered:
+                    ordered.append(candidate)
+            matched_queue_track = self._matching_queue_track(ordered, track)
+            if matched_queue_track is None:
+                matched_queue_track = self._matching_queue_track(
+                    getattr(app, "active_playlist_tracks", None), track
+                )
+            if len(ordered) > 1 and matched_queue_track is not None:
+                # Tapped inside a visible shelf/list: play that whole list so
+                # Up Next is populated with the user's actual context.
+                app.player_controller.set_custom_queue(ordered, start_track=matched_queue_track)
+                track = matched_queue_track
+            elif matched_queue_track is not None:
                 app.player_controller.set_custom_queue(app.active_playlist_tracks, start_track=matched_queue_track)
                 track = matched_queue_track
             app.player_controller.set_track(track)
@@ -376,7 +406,9 @@ class PlaybackUICoordinator:
         app = self.app
         rows = []
         for tr in tracks:
-            art = tr.album_art if (tr.album_art and os.path.exists(tr.album_art)) else "album_art.png"
+            # Avoid one os.stat() per row on the main thread (300+ rows used to
+            # cost 5-15 ms and showed up as queue-sheet jank on Android).
+            art = tr.album_art or "album_art.png"
             rows.append({
                 "title": tr.title,
                 "artist": tr.artist,

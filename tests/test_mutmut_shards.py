@@ -29,12 +29,12 @@ from tools.run_mutmut_shard import (  # noqa: E402
 
 
 class MutmutShardTests(unittest.TestCase):
-    def test_fine_shards_cover_all_53_modules_without_gaps_or_overlaps(self) -> None:
+    def test_fine_shards_cover_all_55_modules_without_gaps_or_overlaps(self) -> None:
         res = validate_shards(REPO_ROOT)
         self.assertTrue(res["ok"], res)
         self.assertEqual(len(SHARDS), 26)
         self.assertEqual(res["total_expected"], res["total_covered"])
-        self.assertGreaterEqual(res["total_covered"], 53)
+        self.assertGreaterEqual(res["total_covered"], 55)
         self.assertEqual(res["duplicates"], [])
         self.assertEqual(res["uncovered"], [])
 

@@ -66,7 +66,7 @@ from app_core import (
     SettingsCoordinator,
     resolve_and_register_system_fonts,
 )
-from app_core.bootstrap import resolve_font_for_text
+from app_core.bootstrap import resolve_font_for_text, resolve_script_font
 from app_core.state import EQ_PRESETS, HEADPHONE_PROFILES, PROVIDER_LABELS, SEARCH_PLACEHOLDERS
 
 # Re-exported database & utility symbols for test/benchmark compatibility
@@ -213,6 +213,10 @@ class MusicApp(MDApp):
     selected_autoeq_profile = StringProperty("Harman In-Ear Target")
     crossfade_duration = NumericProperty(3.0)
     discord_rpc_enabled = BooleanProperty(True)
+    # Physical-pixel insets published by services/android_system_ui.py so the
+    # root layout stays below the transparent status/navigation bars.
+    system_bar_top_px = NumericProperty(0)
+    system_bar_bottom_px = NumericProperty(0)
     lyrics_timing_offset = NumericProperty(0.0)
 
     cache_size_label = StringProperty("Calculating...")
@@ -368,7 +372,7 @@ class MusicApp(MDApp):
     def sync_player_carousel_track(self, track): return self.playback_ui.sync_player_carousel_track(track)
     def on_carousel_index(self, index): return self.playback_ui.on_carousel_index(index)
     def dismiss_mini_player(self): return self.playback_ui.dismiss_mini_player()
-    def play_selected_track(self, track): return self.playback_ui.play_selected_track(track)
+    def play_selected_track(self, track, queue=None): return self.playback_ui.play_selected_track(track, queue=queue)
     def pop_icon(self, widget):
         """Zero-layout, render-only press pop for control icons (latency polish)."""
         from utils.motion import pop_widget
@@ -427,6 +431,12 @@ class MusicApp(MDApp):
     # =========================================================================
     def get_greeting(self): return self.catalog.get_greeting()
     def font_for_text(self, text: str) -> str: return resolve_font_for_text(text, self.resolved_unicode_font_name)
+    def script_font_for(self, script: str): return resolve_script_font(script)
+    def rich_text(self, text: str) -> str:
+        """Return escaped Kivy markup with per-script font runs for mixed text."""
+        from utils.script_text import build_script_markup
+
+        return build_script_markup(text, resolve_script_font)
     def on_artwork_downloaded(self, track, art_path): return self.catalog.on_artwork_downloaded(track, art_path)
     def _debounced_refresh_views(self, dt=None): return self.catalog.debounced_refresh_views(dt)
     def get_track_object_from_row(self, r): return self.catalog.get_track_object_from_row(r)
@@ -446,7 +456,7 @@ class MusicApp(MDApp):
     def refresh_library_data(self): return self.catalog.refresh_library_data()
     def _update_library_tile(self, lib, fan_id, artworks): return self.catalog.update_library_tile(lib, fan_id, artworks)
     @staticmethod
-    def is_user_library_playlist(name: str) -> bool: return CatalogCoordinator.is_user_library_playlist(name)
+    def is_user_library_playlist(name: str, track_count=None): return CatalogCoordinator.is_user_library_playlist(name, track_count)
     def _populate_playlists_grid(self): return self.catalog.populate_playlists_grid()
     def _sync_library_songs(self): return self.catalog.sync_library_songs()
     def open_album(self, album_name="New Releases", artist_name="Various Artists", artwork="album_art.png", tracks=None): return self.catalog.open_album(album_name, artist_name, artwork, tracks)

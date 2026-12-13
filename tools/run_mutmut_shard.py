@@ -1,17 +1,17 @@
 """Run an isolated per-subsystem mutmut shard without altering git-tracked pyproject.toml.
 
 Splits full-app AST mutation testing across 26 small GitHub Actions matrix runners
-with zero reduction in total modules or mutations (all 53 modules across 6 packages):
+with zero reduction in total modules or mutations (all 55 modules across 6 packages):
   - app_core (2): appcore_catalog (3), appcore_core (9)
   - controllers & models (4): controllers_player (1), models_database (1),
     models_db_worker (1), models_track_model (1)
   - services Audio & Media (5): services_audio_engine (1), services_audio_dsp (3),
-    services_buffer (1), services_audio_android (3), services_audio_lyrics_sync (3)
+    services_buffer (1), services_audio_android (4), services_audio_lyrics_sync (3)
   - services Providers & Telemetry (8): services_youtube (2), services_providers (6),
     services_recs (2), services_activity_telemetry (1), services_perf_telemetry (1),
     services_telemetry_http (1), services_perfetto_trace (1), services_logger (1)
   - utils (6): utils_des (1), utils_local_audio (1), utils_media_utils (1),
-    utils_content_filters (1), utils_text_normalization (1), utils_ui (4)
+    utils_content_filters (1), utils_text_normalization (2), utils_ui (4)
   - views (1): views (2)
 """
 
@@ -86,6 +86,7 @@ SERVICES_AUDIO_ANDROID_FILES: Tuple[str, ...] = (
     "services/android_media_lifecycle.py",
     "services/android_audio_fx.py",
     "services/autoeq_service.py",
+    "services/android_system_ui.py",
 )
 
 SERVICES_AUDIO_LYRICS_SYNC_FILES: Tuple[str, ...] = (
@@ -151,6 +152,7 @@ UTILS_CONTENT_FILTERS_FILES: Tuple[str, ...] = (
 
 UTILS_TEXT_NORMALIZATION_FILES: Tuple[str, ...] = (
     "utils/text_normalization.py",
+    "utils/script_text.py",
 )
 
 UTILS_UI_FILES: Tuple[str, ...] = (
@@ -226,7 +228,7 @@ SHARDS: Dict[str, ShardSpec] = {
     ),
     "services_audio_android": ShardSpec(
         name="services_audio_android",
-        title="services Android lifecycle, audio FX & AutoEQ (3 modules)",
+        title="services Android lifecycle, audio FX, AutoEQ & system UI (4 modules)",
         source_paths=("services",),
         only_mutate=SERVICES_AUDIO_ANDROID_FILES,
     ),
@@ -310,7 +312,7 @@ SHARDS: Dict[str, ShardSpec] = {
     ),
     "utils_text_normalization": ShardSpec(
         name="utils_text_normalization",
-        title="utils/text_normalization.py (1 module)",
+        title="utils text normalization & Unicode script detection (2 modules)",
         source_paths=("utils",),
         only_mutate=UTILS_TEXT_NORMALIZATION_FILES,
     ),
@@ -792,7 +794,7 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--shard", choices=sorted(SHARDS.keys()), help="Shard name to execute")
     parser.add_argument("--max-children", type=int, default=None, help="Override worker process count")
     parser.add_argument("--skip-clean-pytest", action="store_true", help="Skip initial pytest clean baseline")
-    parser.add_argument("--validate-only", action="store_true", help="Verify shard coverage across all 53 modules")
+    parser.add_argument("--validate-only", action="store_true", help="Verify shard coverage across all 55 modules")
     args = parser.parse_args(argv)
 
     if args.validate_only:
