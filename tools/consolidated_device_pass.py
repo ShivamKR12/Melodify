@@ -141,10 +141,11 @@ def main():
         screenshot(serial, out_dir, f"00_startup_{i:02d}")
 
     print("[3] Navigation timing")
-    for screen, fx in (("search", 0.5), ("library", 0.82), ("home", 0.18)):
+    # Nav bar at bottom: 3 items ~0.17, 0.5, 0.83; y ~0.93 (above gesture bar)
+    for screen, fx in (("search", 0.5), ("library", 0.83), ("home", 0.17)):
         before = len(telemetry(serial))
         t0 = time.monotonic()
-        tap(serial, w, h, fx, 0.885)
+        tap(serial, w, h, fx, 0.93)
         deadline = t0 + 5
         while time.monotonic() < deadline:
             new = telemetry(serial)[before:]
@@ -158,11 +159,15 @@ def main():
         screenshot(serial, out_dir, f"02_nav_{screen}")
 
     print("[4] Library sub-screens")
-    tap(serial, w, h, 0.82, 0.885)
-    time.sleep(1.5)
+    # Nav to library first
+    tap(serial, w, h, 0.83, 0.93)
+    time.sleep(2.0)  # wait for library screen to load
+    # Library screen cards (below top app bar ~0.04):
+    # - Favorites: full width card at y~0.08
+    # - Artists/Most Played/Downloaded: 3-col grid at y~0.17
     for name, fx, fy in (
-        ("favorites", 0.5, 0.30), ("artists", 0.20, 0.48),
-        ("most_played", 0.5, 0.48), ("downloaded", 0.80, 0.48),
+        ("favorites", 0.50, 0.08), ("artists", 0.17, 0.17),
+        ("most_played", 0.50, 0.17), ("downloaded", 0.83, 0.17),
     ):
         before = len(telemetry(serial))
         tap(serial, w, h, fx, fy)
@@ -183,11 +188,13 @@ def main():
     print("[5] Mini-player swipe-down dismiss")
     adb(serial, "shell", "input", "keyevent", "4")
     time.sleep(1)
-    tap(serial, w, h, 0.35, 0.44)  # a Home quick-pick row
+    # Home quick_picks list center ~y=0.20 (below header ~0.08 + greeting/mood ~0.12)
+    tap(serial, w, h, 0.35, 0.20)
     time.sleep(2.5)
     screenshot(serial, out_dir, "04_mini_player_visible")
-    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.78)),
-        str(int(w * 0.5)), str(int(h * 0.98)), "400")
+    # Swipe from mini player area (bottom ~0.85) down to gesture bar (~0.95)
+    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.85)),
+        str(int(w * 0.5)), str(int(h * 0.95)), "400")
     time.sleep(1.5)
     results["checks"]["swipe_dismiss_events"] = [
         e.get("name") for e in telemetry(serial)[-20:]
