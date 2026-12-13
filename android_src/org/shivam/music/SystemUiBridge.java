@@ -1,0 +1,138 @@
+package org.shivam.music;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+
+/**
+ * Edge-to-edge system bar helper for the Melodify activity.
+ *
+ * The Kivy root layout paints the app background itself, so the status and
+ * navigation bars are made transparent and the Kivy root is padded by the
+ * reported insets (via {@link #getSystemBarInsetsPx}). This keeps every control
+ * below the status bar while the background colour flows behind both bars.
+ *
+ * All work is marshalled to the Android UI thread; every SDK branch is guarded
+ * because the bridge is compiled against the platform SDK without AndroidX.
+ */
+public final class SystemUiBridge {
+
+    private static final String TAG = "SystemUiBridge";
+
+    private SystemUiBridge() {}
+
+    private static int dimensPx(Activity activity, String name) {
+        try {
+            int id = activity.getResources().getIdentifier(name, "dimen", "android");
+            if (id > 0) {
+                return activity.getResources().getDimensionPixelSize(id);
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    /**
+     * Draw the app behind transparent status/navigation bars.
+     *
+     * @param backgroundArgb opaque app-background colour (0xAARRGGBB)
+     * @param lightIcons     true for a light theme (dark system-bar glyphs)
+     */
+    public static void applyEdgeToEdge(final Activity activity, final int backgroundArgb, final boolean lightIcons) {
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Window window = activity.getWindow();
+                    if (window == null) {
+                        return;
+                    }
+                    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        window.setDecorFitsSystemWindows(false);
+                        window.setStatusBarColor(Color.TRANSPARENT);
+                        window.setNavigationBarColor(Color.TRANSPARENT);
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            window.setStatusBarContrastEnforced(false);
+                            window.setNavigationBarContrastEnforced(false);
+                        }
+                        WindowInsetsController controller = window.getInsetsController();
+                        if (controller != null) {
+                            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                            controller.setSystemBarsAppearance(lightIcons ? mask : 0, mask);
+                        }
+                    } else {
+                        int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+                        if (lightIcons) {
+                            if (Build.VERSION.SDK_INT >= 23) {
+                                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                            }
+                            if (Build.VERSION.SDK_INT >= 26) {
+                                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                            }
+                        }
+                        window.getDecorView().setSystemUiVisibility(flags);
+                        window.setStatusBarColor(Color.TRANSPARENT);
+                        window.setNavigationBarColor(Color.TRANSPARENT);
+                    }
+                    View decor = window.getDecorView();
+                    if (decor != null) {
+                        // The bars are transparent, so this is the colour seen
+                        // behind them (matches the Kivy root background).
+                        decor.setBackground(new ColorDrawable(backgroundArgb));
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "applyEdgeToEdge failed", t);
+                }
+            }
+        });
+    }
+
+    /** @return {topInsetPx, bottomInsetPx} for status bar + navigation bar. */
+    public static int[] getSystemBarInsetsPx(final Activity activity) {
+        final int[] out = new int[] {0, 0};
+        if (activity == null) {
+            return out;
+        }
+        try {
+            View decor = activity.getWindow().getDecorView();
+            WindowInsets insets = (decor != null) ? decor.getRootWindowInsets() : null;
+            if (insets != null) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    Insets bars = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    out[0] = bars.top;
+                    out[1] = bars.bottom;
+                } else {
+                    out[0] = insets.getSystemWindowInsetTop();
+                    out[1] = insets.getSystemWindowInsetBottom();
+                }
+            }
+            // Root insets can be 0 before the first traversal; fall back to the
+            // framework dimensions so the top app bar is never overlapped.
+            if (out[0] <= 0) {
+                out[0] = dimensPx(activity, "status_bar_height");
+            }
+            if (out[1] <= 0) {
+                out[1] = dimensPx(activity, "navigation_bar_height");
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "getSystemBarInsetsPx failed", t);
+        }
+        return out;
+    }
+}

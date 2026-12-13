@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import threading
 import time
+from functools import lru_cache
 from typing import Any
 
 from kivy.clock import Clock
@@ -21,107 +22,207 @@ from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
 from services.telemetry_service import get_telemetry
 from utils import media_utils
+from utils.script_text import BASE_SCRIPTS, script_profile
 from utils.theme_utils import apply_simpmusic_theme, get_active_palette, update_theme_from_image
 
 
 _REGISTERED_SCRIPT_FONTS: dict[str, str] = {}
 
-_SCRIPT_RANGES = (
-    ("bengali", 0x0980, 0x09FF),
-    ("gurmukhi", 0x0A00, 0x0A7F),
-    ("gujarati", 0x0A80, 0x0AFF),
-    ("tamil", 0x0B80, 0x0BFF),
-    ("telugu", 0x0C00, 0x0C7F),
-    ("kannada", 0x0C80, 0x0CFF),
-    ("malayalam", 0x0D00, 0x0D7F),
-    ("arabic", 0x0600, 0x06FF),
-    ("cjk", 0x3040, 0x30FF),
-    ("cjk", 0x4E00, 0x9FFF),
-    ("cjk", 0xAC00, 0xD7AF),
-)
+# Extra font filenames discovered by scanning the platform font directory.
+# Cached so a missing script costs one directory listing, not one per label.
+_SYSTEM_FONT_FILES: list[str] = []
+
+_SCRIPT_FONT_KEYWORDS = {
+    "gurmukhi": ("gurmukhi", "punjabi"),
+    "bengali": ("bengali",),
+    "gujarati": ("gujarati",),
+    "tamil": ("tamil",),
+    "telugu": ("telugu",),
+    "kannada": ("kannada",),
+    "malayalam": ("malayalam",),
+    "thai": ("thai",),
+    "hebrew": ("hebrew",),
+    "arabic": ("arabic", "naskh"),
+    "cjk": ("cjk", "hans", "hant", "sc-", "jp-", "kr-", "chinese", "japanese", "korean", "yahei", "simsun", "malgun", "msgothic", "meiryo", "yugoth"),
+    "hangul": ("hangul", "korean", "malgun"),
+}
 
 
-def _register_script_fallback_fonts(windir: str) -> None:
-    """Register script-specific system fonts so non-Devanagari titles do not render tofu."""
-    fonts_dir = os.path.join(windir, "Fonts")
+def _scan_system_fonts(search_dirs: tuple[str, ...]) -> None:
+    """Cache the platform font filenames once so script discovery stays cheap."""
+    if _SYSTEM_FONT_FILES:
+        return
+    found: list[str] = []
+    for directory in search_dirs:
+        try:
+            if not directory or not os.path.isdir(directory):
+                continue
+            for name in os.listdir(directory):
+                lower = name.lower()
+                if lower.endswith((".ttf", ".otf", ".ttc")):
+                    found.append(os.path.join(directory, name))
+        except Exception:
+            continue
+    _SYSTEM_FONT_FILES.extend(found)
+
+
+def _discovered_font_for_script(script: str) -> str | None:
+    """Return the first system font whose filename advertises ``script``."""
+    keywords = _SCRIPT_FONT_KEYWORDS.get(script, ())
+    if not keywords:
+        return None
+    for path in _SYSTEM_FONT_FILES:
+        name = os.path.basename(path).lower()
+        if any(keyword in name for keyword in keywords):
+            return path
+    return None
+
+
+def _register_script_fallback_fonts(windir: str = "") -> None:
+    """Register script-specific system/bundled fonts so titles never render tofu.
+
+    Candidate lists cover Android (Noto per-script + CJK collections), Windows
+    (Nirmala UI, Microsoft YaHei, Malgun Gothic, Yu Gothic, Segoe UI) and Linux
+    (Noto CJK). When a known filename is missing we scan the platform font
+    directory for a face whose name advertises the script, so OEM skins that
+    rename Samsung/Noto variants still get a usable alias.
+    """
+    fonts_dir = os.path.join(windir, "Fonts") if windir else ""
+    search_dirs = tuple(
+        d for d in (fonts_dir, "/system/fonts", "/usr/share/fonts", "/usr/share/fonts/truetype", "/usr/share/fonts/opentype") if d
+    )
+    _scan_system_fonts(search_dirs)
     candidates = {
         "gurmukhi": [
             "/system/fonts/NotoSansGurmukhi-VF.ttf",
             "/system/fonts/NotoSansGurmukhi-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            "/system/fonts/NotoSansGurmukhiUI-Regular.ttf",
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "bengali": [
             "/system/fonts/NotoSansBengali-VF.ttf",
             "/system/fonts/NotoSansBengali-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "gujarati": [
             "/system/fonts/NotoSansGujarati-VF.ttf",
             "/system/fonts/NotoSansGujarati-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "tamil": [
             "/system/fonts/NotoSansTamil-VF.ttf",
             "/system/fonts/NotoSansTamil-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "telugu": [
             "/system/fonts/NotoSansTelugu-VF.ttf",
             "/system/fonts/NotoSansTelugu-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "kannada": [
             "/system/fonts/NotoSansKannada-VF.ttf",
             "/system/fonts/NotoSansKannada-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
         ],
         "malayalam": [
             "/system/fonts/NotoSansMalayalam-VF.ttf",
             "/system/fonts/NotoSansMalayalam-Regular.ttf",
-            os.path.join(fonts_dir, "Nirmala.ttf"),
+            os.path.join(fonts_dir, "Nirmala.ttf") if fonts_dir else "",
+        ],
+        "thai": [
+            "/system/fonts/NotoSansThai-VF.ttf",
+            "/system/fonts/NotoSansThai-Regular.ttf",
+            os.path.join(fonts_dir, "Leelawadee UI.ttf") if fonts_dir else "",
+        ],
+        "hebrew": [
+            "/system/fonts/NotoSansHebrew-VF.ttf",
+            "/system/fonts/NotoSansHebrew-Regular.ttf",
+            os.path.join(fonts_dir, "david.ttf") if fonts_dir else "",
         ],
         "arabic": [
             "/system/fonts/NotoNaskhArabic-Regular.ttf",
             "/system/fonts/NotoSansArabic-VF.ttf",
             "/system/fonts/NotoSansArabic-Regular.ttf",
-            os.path.join(fonts_dir, "segoeui.ttf"),
-            os.path.join(fonts_dir, "arial.ttf"),
+            os.path.join(fonts_dir, "segoeui.ttf") if fonts_dir else "",
+            os.path.join(fonts_dir, "arial.ttf") if fonts_dir else "",
         ],
         "cjk": [
             "/system/fonts/NotoSansCJK-Regular.ttc",
             "/system/fonts/NotoSerifCJK-Regular.ttc",
+            "/system/fonts/NotoSansHans-Regular.otf",
+            "/system/fonts/NotoSansSC-Regular.otf",
+            "/system/fonts/NotoSansTC-Regular.otf",
+            "/system/fonts/NotoSansJP-Regular.otf",
+            "/system/fonts/NotoSansKR-Regular.otf",
+            "/system/fonts/DroidSansFallback.ttf",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-            os.path.join(fonts_dir, "msyh.ttc"),
-            os.path.join(fonts_dir, "msgothic.ttc"),
-            os.path.join(fonts_dir, "malgun.ttf"),
+            os.path.join(fonts_dir, "msyh.ttc") if fonts_dir else "",
+            os.path.join(fonts_dir, "simsun.ttc") if fonts_dir else "",
+            os.path.join(fonts_dir, "malgun.ttf") if fonts_dir else "",
+            os.path.join(fonts_dir, "msgothic.ttc") if fonts_dir else "",
+            os.path.join(fonts_dir, "YuGothM.ttc") if fonts_dir else "",
+        ],
+        "hangul": [
+            "/system/fonts/NotoSansKR-Regular.otf",
+            "/system/fonts/NotoSansCJK-Regular.ttc",
+            os.path.join(fonts_dir, "malgun.ttf") if fonts_dir else "",
         ],
     }
     for script, paths in candidates.items():
         alias = f"AppScript_{script}"
+        resolved = None
         for fp in paths:
             if fp and os.path.exists(fp):
-                try:
-                    LabelBase.register(alias, fn_regular=fp)
-                    _REGISTERED_SCRIPT_FONTS[script] = alias
-                    break
-                except Exception as exc:
-                    kivy_logger.debug("Font: script fallback %s (%s) skipped: %s", script, fp, exc)
+                resolved = fp
+                break
+        if not resolved:
+            resolved = _discovered_font_for_script(script)
+        if not resolved:
+            kivy_logger.debug("Font: no system face found for script %s", script)
+            continue
+        try:
+            LabelBase.register(alias, fn_regular=resolved)
+            _REGISTERED_SCRIPT_FONTS[script] = alias
+            kivy_logger.debug("Font: script %s -> %s (%s)", script, alias, resolved)
+        except Exception as exc:
+            kivy_logger.debug("Font: script fallback %s (%s) skipped: %s", script, resolved, exc)
+    kivy_logger.info(
+        "Font: registered script fallbacks: %s",
+        sorted(_REGISTERED_SCRIPT_FONTS.keys()) or "none",
+    )
+
+
+def resolve_script_font(script: str) -> str | None:
+    """Return the registered font alias for a script, or None."""
+    return _REGISTERED_SCRIPT_FONTS.get(script)
+
+
+@lru_cache(maxsize=1024)
+def _resolve_font_for_text_cached(text: str, default_unicode_font: str) -> str:
+    profile = script_profile(text)
+    if not profile:
+        return default_unicode_font
+    for script in BASE_SCRIPTS:
+        profile.pop(script, None)
+    if not profile:
+        return default_unicode_font
+    for script in sorted(profile, key=lambda key: profile[key], reverse=True):
+        alias = _REGISTERED_SCRIPT_FONTS.get(script)
+        if alias:
+            return alias
+    return default_unicode_font
 
 
 def resolve_font_for_text(text: str, default_unicode_font: str = "AppUnicodeFont") -> str:
-    """Return a registered script-specific font when text uses a non-Devanagari script."""
+    """Return the script font that covers the dominant non-Latin script in ``text``.
+
+    Cached because KV bindings call this on every text update (row recycling,
+    marquee ticks, search keystrokes). Pure-Latin and Devanagari text resolves to
+    ``default_unicode_font`` (bundled Latin + Devanagari face).
+    """
     if not text or not _REGISTERED_SCRIPT_FONTS:
         return default_unicode_font
-    for ch in str(text):
-        code = ord(ch)
-        if code < 0x0600 or (0x0900 <= code <= 0x097F):
-            continue
-        for script, lo, hi in _SCRIPT_RANGES:
-            if lo <= code <= hi:
-                alias = _REGISTERED_SCRIPT_FONTS.get(script)
-                if alias:
-                    return alias
-    return default_unicode_font
+    return _resolve_font_for_text_cached(str(text), default_unicode_font)
 
 
 def resolve_and_register_system_fonts():
@@ -226,7 +327,7 @@ def resolve_and_register_system_fonts():
         except Exception as e:
             kivy_logger.warning("Font: Registration error for unicode font: %s", e)
 
-    _register_script_fallback_fonts(os.environ.get("WINDIR", "C:\\Windows"))
+    _register_script_fallback_fonts(os.environ.get("WINDIR", ""))
 
     # Keep Roboto as the global KivyMD font (icons/nav render reliably), and
     # expose AppUnicodeFont for mixed-script content (lyrics, song titles).
@@ -442,6 +543,11 @@ class AppBootstrap:
         if os.environ.get("KIVY_HEADLESS") != "1":
             if platform in ("win", "macosx", "linux"):
                 Window.size = (360, 640)
+            elif platform == "android":
+                # Transparent status/nav bars + root inset padding (OI-045).
+                from services.android_system_ui import refresh_system_bars
+
+                Clock.schedule_once(lambda dt: refresh_system_bars(app, force=True), 0.05)
         Clock.schedule_once(lambda dt: app.start_warmup_pipeline(), 0.02)
 
     def start_warmup_pipeline(self) -> None:

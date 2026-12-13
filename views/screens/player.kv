@@ -336,7 +336,7 @@
                             Widget:
 
                             MDLabel:
-                                text: f"{len(app.player_controller.queue)} tracks" if app.player_controller else ""
+                                text: (f"{len(app.player_controller.queue)} track" if len(app.player_controller.queue) == 1 else f"{len(app.player_controller.queue)} tracks") if app.player_controller else ""
                                 font_style: "Label"
                                 role: "medium"
                                 halign: "right"

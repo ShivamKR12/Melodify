@@ -70,6 +70,13 @@ def dispatch_recycled_row_tap(screen, touch, start):
             continue
         if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
             return False  # normal on_release already fired; avoid duplicate
+        # This fallback only runs for a tap (<= 10 dp travel), but the row may
+        # never have received on_touch_down, so point `last_touch` at the
+        # current gesture before the drag guard in its on_release handler.
+        try:
+            view.last_touch = touch
+        except Exception:
+            pass
         view.dispatch("on_release")
         return True
     return False

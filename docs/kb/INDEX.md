@@ -4,11 +4,11 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\Desktop\Melodify` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `test/oi-035-listen-together-protocol` @ `123879e` · dirty entries: `9` · hooks: `.githooks`
-- **Codebase footprint:** `86` Python modules · `21` KV screens · `11` shared skills · `61` test files
+- **Git state:** branch `main` @ `40d2138` · dirty entries: `34` · hooks: `.githooks`
+- **Codebase footprint:** `88` Python modules · `21` KV screens · `11` shared skills · `62` test files
 - **Rule/skill parity:** `OK`
-- **Active peer claims:** opencode:12105135fa (5 scope(s)); opencode:11e427b6e8 (6 scope(s))
-- **Latest peer handoff:** `7161229e35a1` from `opencode` (main @ 434550f)
+- **Active peer claims:** opencode:a427e258d0 (15 scope(s)); opencode:ec28b4c5cf (27 scope(s))
+- **Latest peer handoff:** `7d76b7201938` from `opencode` (main @ 40d2138)
 <!-- kb:auto:end -->
 
 ## 1. Where Everything Lives (Fast Agent Routing)

@@ -122,8 +122,13 @@ def test_unit_coordinators_standalone():
 
     # CatalogCoordinator pure helper assertions
     assert CatalogCoordinator.is_user_library_playlist("My Chill Roadtrip") is True
-    assert CatalogCoordinator.is_user_library_playlist("Favorites") is False
-    assert CatalogCoordinator.is_user_library_playlist("Top Charts") is False
+    # Seeded collections with real tracks ARE user content; the old allow-list
+    # hid them and made the Playlists tab look empty (OI-041).
+    assert CatalogCoordinator.is_user_library_playlist("Favorites", 34) is True
+    assert CatalogCoordinator.is_user_library_playlist("Favorites", 0) is False
+    assert CatalogCoordinator.is_user_library_playlist("Top Charts", 12) is False
+    assert CatalogCoordinator.is_user_library_playlist("Dynamic_PL_179", 0) is False
+    assert CatalogCoordinator.is_user_library_playlist("Dynamic Integration Playlist", 0) is False
 
     # CatalogCoordinator.open_artist SQLite track inclusion + video_id deduplication
     from unittest.mock import patch as _patch

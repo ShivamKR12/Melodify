@@ -84,19 +84,28 @@ class LyricsCoordinator:
             )
         font_fn = getattr(app, "font_for_text", None)
         chosen_font = font_fn(text) if callable(font_fn) else app.resolved_unicode_font_name
-        return MDLabel(
-            text=text,
+        # Base face always covers Latin + Devanagari; any other script run is
+        # wrapped in [font=AppScript_*] markup so a mixed-script line (e.g.
+        # "Tere Naal • ਤੇਰੇ ਨਾਲ") renders every glyph instead of tofu-ing half.
+        rich_fn = getattr(app, "rich_text", None)
+        display_text = rich_fn(text) if callable(rich_fn) else str(text or "")
+        label = MDLabel(
+            text=display_text,
             font_style="Body" if inline else "Title",
             role="large" if inline else "medium",
             bold=not inline,
             adaptive_height=True,
             halign="left",
+            markup=bool(callable(rich_fn)),
             theme_font_name="Custom",
-            font_name=chosen_font,
+            font_name=app.resolved_unicode_font_name if callable(rich_fn) else chosen_font,
             opacity=0.45 if inline else 0.38,
             theme_text_color="Custom",
             text_color=[1, 1, 1, 0.70 if inline else 0.85],
         )
+        # Highlight/scroll code must use the unescaped lyric, not Kivy markup.
+        label.lyric_plain_text = str(text or "")
+        return label
 
     def on_player_time_change(self, instance, current_time: float) -> None:
         app = self.app
@@ -114,7 +123,7 @@ class LyricsCoordinator:
             _, new_box, new_lbl = widgets[idx]
             self._style_lyric_widget(new_box, new_lbl, active=True, inline=True)
             app._current_inline_lyric_index = idx
-            app.current_lyric_line = getattr(new_lbl, "text", None) or "Instrumental"
+            app.current_lyric_line = getattr(new_lbl, "lyric_plain_text", None) or "Instrumental"
             app._recenter_inline_lyric()
 
     def _close_legacy_sheet_if_open(self) -> None:

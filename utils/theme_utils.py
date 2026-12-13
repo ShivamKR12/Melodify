@@ -253,6 +253,14 @@ def apply_simpmusic_theme(app=None, palette: Optional[Dict[str, Any]] = None):
             app._refresh_home_header_texture()
     except Exception:
         pass
+    # Keep the transparent status/nav bars in sync with the new surface colour
+    # and icon contrast (OI-045).
+    try:
+        from services.android_system_ui import refresh_system_bars
+
+        refresh_system_bars(app)
+    except Exception:
+        pass
 
 def update_theme_from_image(image_path: str):
     """
@@ -276,6 +284,12 @@ def update_theme_from_image(image_path: str):
                 app._refresh_player_background_texture()
             if hasattr(app, "update_player_animated_bg"):
                 app.update_player_animated_bg()
+            try:
+                from services.android_system_ui import refresh_system_bars
+
+                refresh_system_bars(app)
+            except Exception:
+                pass
         Clock.schedule_once(_apply_on_main, 0)
 
     if image_path and os.path.exists(image_path) and not image_path.endswith("album_art.png"):
@@ -292,6 +306,12 @@ def update_theme_from_image(image_path: str):
                     app._refresh_player_background_texture()
                 if hasattr(app, "update_player_animated_bg"):
                     app.update_player_animated_bg()
+                try:
+                    from services.android_system_ui import refresh_system_bars
+
+                    refresh_system_bars(app)
+                except Exception:
+                    pass
         _PENDING_THEME_EVENT = Clock.schedule_once(_apply_default, 0.05)
 
 def get_active_palette() -> Optional[Dict[str, Any]]:
