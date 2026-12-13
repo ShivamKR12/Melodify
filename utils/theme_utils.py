@@ -254,7 +254,7 @@ def apply_simpmusic_theme(app=None, palette: Optional[Dict[str, Any]] = None):
     except Exception:
         pass
     # Keep the transparent status/nav bars in sync with the new surface colour
-    # and icon contrast (OI-045).
+    # and icon contrast (OI-056).
     try:
         from services.android_system_ui import refresh_system_bars
 

@@ -123,7 +123,7 @@ def test_unit_coordinators_standalone():
     # CatalogCoordinator pure helper assertions
     assert CatalogCoordinator.is_user_library_playlist("My Chill Roadtrip") is True
     # Seeded collections with real tracks ARE user content; the old allow-list
-    # hid them and made the Playlists tab look empty (OI-041).
+    # hid them and made the Playlists tab look empty (OI-048).
     assert CatalogCoordinator.is_user_library_playlist("Favorites", 34) is True
     assert CatalogCoordinator.is_user_library_playlist("Favorites", 0) is False
     assert CatalogCoordinator.is_user_library_playlist("Top Charts", 12) is False

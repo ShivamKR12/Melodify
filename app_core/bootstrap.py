@@ -544,7 +544,7 @@ class AppBootstrap:
             if platform in ("win", "macosx", "linux"):
                 Window.size = (360, 640)
             elif platform == "android":
-                # Transparent status/nav bars + root inset padding (OI-045).
+                # Transparent status/nav bars + root inset padding (OI-056).
                 from services.android_system_ui import refresh_system_bars
 
                 Clock.schedule_once(lambda dt: refresh_system_bars(app, force=True), 0.05)

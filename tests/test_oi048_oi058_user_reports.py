@@ -1,4 +1,4 @@
-"""Regression battery for the ten user-reported issues (OI-037..OI-047).
+"""Regression battery for the ten user-reported issues (OI-048..OI-058).
 
 Covers the headless-verifiable half of the fixes:
 
@@ -11,7 +11,7 @@ Covers the headless-verifiable half of the fixes:
 * search field state-layer reset on blur,
 * Android transparent system bars (mocked JNI bridge; desktop no-op).
 
-Run: ``python tests/test_oi038_oi047_user_reports.py``
+Run: ``python tests/test_oi048_oi058_user_reports.py``
 """
 
 import os
@@ -426,7 +426,7 @@ def test_android_system_ui_bridge():
 
 
 # --------------------------------------------------------------------------- #
-# 8. Media-button bridge (OI-043) — Java source contract
+# 8. Media-button bridge (OI-054) - Java source contract
 # --------------------------------------------------------------------------- #
 def test_media_button_bridge_contract():
     from services.android_media_lifecycle import (
@@ -494,7 +494,7 @@ def test_home_shelf_opens_with_its_own_queue():
 
 # --------------------------------------------------------------------------- #
 def run_test():
-    print("\n[TEST] OI-037..OI-047 user-reported regressions")
+    print("\n[TEST] OI-048..OI-058 user-reported regressions")
     check("Unicode script detection & markup", test_script_detection_and_markup)
     check("Lyrics prefers native script", test_lyrics_prefers_native_script)
     check("Lyrics stale cache handling", test_lyrics_cache_script_mismatch_refetch_and_fallback)
@@ -514,7 +514,7 @@ def run_test():
         for name, exc in FAILURES:
             print(f"  - {name}: {exc!r}")
         return 1
-    print("\n[ALL PASSED] 13/13 OI-037..OI-047 regression checks succeeded.")
+    print("\n[ALL PASSED] 13/13 OI-048..OI-058 regression checks succeeded.")
     return 0
 
 
