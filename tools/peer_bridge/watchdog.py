@@ -130,7 +130,7 @@ def run_once(
     firewall = check_firewall_status(cfg.listen_port)
     healed = heal_peer_urls(cfg, bridge_dir)
     sync: Dict[str, Any] = {"ok": False, "skipped": True}
-    if announce:
+    if announce and bool(getattr(cfg, "auto_sync_reminders", False)):
         try:
             sync = sync_with_peers(cfg, message="watchdog heartbeat", bridge_dir=bridge_dir)
         except Exception as exc:  # noqa: BLE001

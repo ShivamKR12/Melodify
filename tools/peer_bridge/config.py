@@ -94,7 +94,7 @@ class BridgeConfig:
     allow_ide_actions: bool = False
     cli_access_mode: str = "full"  # "full" | "verify" | "read_only" | "disabled"
     allow_destructive_cli: bool = False
-    auto_sync_reminders: bool = True
+    auto_sync_reminders: bool = False
     sync_poll_interval_s: int = 45
     sync_dirty_cooldown_s: int = 300
     peers: Dict[str, PeerEntry] = field(default_factory=dict)
@@ -152,7 +152,7 @@ class BridgeConfig:
             allow_ide_actions=bool(data.get("allow_ide_actions", False)),
             cli_access_mode=str(data.get("cli_access_mode") or "full"),
             allow_destructive_cli=bool(data.get("allow_destructive_cli", False)),
-            auto_sync_reminders=bool(data.get("auto_sync_reminders", True)),
+            auto_sync_reminders=bool(data.get("auto_sync_reminders", False)),
             sync_poll_interval_s=int(data.get("sync_poll_interval_s") or 45),
             sync_dirty_cooldown_s=int(data.get("sync_dirty_cooldown_s") or 300),
             peers=peers,

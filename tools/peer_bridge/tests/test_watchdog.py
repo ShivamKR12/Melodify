@@ -65,14 +65,25 @@ class WatchdogTests(unittest.TestCase):
             watchdog, "check_firewall_status", return_value={"ok": True, "missing_or_incomplete": []}
         ), mock.patch.object(watchdog, "heal_peer_urls", return_value=[]), mock.patch.object(
             watchdog, "sync_with_peers", return_value={"ok": True}
-        ), mock.patch.object(watchdog, "read_inbox", return_value=[]):
+        ) as sync_mock, mock.patch.object(watchdog, "read_inbox", return_value=[]):
             state = watchdog.run_once(self.cfg, self.bridge_dir)
 
         self.assertTrue(state["ok"])
         self.assertTrue(state["daemon_running"])
         self.assertTrue(state["firewall_ok"])
-        self.assertTrue(state["sync_ok"])
+        self.assertFalse(state["sync_ok"])
+        sync_mock.assert_not_called()
         self.assertTrue(watchdog.watchdog_state_path(self.bridge_dir).exists())
+
+        self.cfg.auto_sync_reminders = True
+        with mock.patch.object(watchdog, "is_local_daemon_running", return_value=True), mock.patch.object(
+            watchdog, "check_firewall_status", return_value={"ok": True, "missing_or_incomplete": []}
+        ), mock.patch.object(watchdog, "heal_peer_urls", return_value=[]), mock.patch.object(
+            watchdog, "sync_with_peers", return_value={"ok": True}
+        ) as sync_mock_opted_in, mock.patch.object(watchdog, "read_inbox", return_value=[]):
+            state_opted_in = watchdog.run_once(self.cfg, self.bridge_dir)
+        self.assertTrue(state_opted_in["sync_ok"])
+        sync_mock_opted_in.assert_called_once()
 
     def test_run_once_reports_missing_firewall_without_elevating(self) -> None:
         with mock.patch.object(watchdog, "is_local_daemon_running", return_value=True), mock.patch.object(

@@ -467,7 +467,11 @@ def run_one_click_connect(
         else check_firewall_status(cfg.listen_port)
     )
     daemon_started = _ensure_daemon_running(cfg.listen_port, cfg.workspace_root)
-    sync_res = sync_with_peers(cfg, message="One-click connect online", bridge_dir=bridge_dir)
+    sync_res = (
+        sync_with_peers(cfg, message="One-click connect online", bridge_dir=bridge_dir)
+        if bool(getattr(cfg, "auto_sync_reminders", False))
+        else {"ok": True, "skipped": "auto_sync_reminders_disabled"}
+    )
     diag = collect_network_diagnostics(cfg, bridge_dir=bridge_dir)
     return {
         "ok": True,

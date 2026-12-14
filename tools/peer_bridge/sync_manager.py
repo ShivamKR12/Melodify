@@ -233,6 +233,8 @@ def announce_changes_if_needed(
 ) -> Dict[str, Any]:
     """Broadcast a reminder to reachable peers when local commits, branch, or edits change."""
     snapshot = build_local_sync_snapshot(cfg.workspace_root)
+    if not force and not bool(getattr(cfg, "auto_sync_reminders", False)):
+        return {"announced": False, "reason": "auto_sync_reminders_disabled", "snapshot": snapshot}
     state = load_sync_state(bridge_dir)
     now = time.time()
 
@@ -456,16 +458,26 @@ def sync_with_peers(
     *,
     message: str = "",
     peer: str = "",
+    announce: Optional[bool] = None,
     bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Immediate multi-agent sync: announce state, poll peer locks/handoffs, and read unread inbox."""
-    announced = announce_changes_if_needed(
-        cfg,
-        bridge_dir=bridge_dir,
-        force=True,
-        custom_note=message,
-        target_peer=peer,
-    )
+    """Compare local/peer git state and read inbox; outbound peer notes require an explicit message or opt-in."""
+    should_announce = bool(message.strip()) if announce is None else bool(announce)
+    if should_announce:
+        announced = announce_changes_if_needed(
+            cfg,
+            bridge_dir=bridge_dir,
+            force=True,
+            custom_note=message,
+            target_peer=peer,
+        )
+    else:
+        announced = {
+            "announced": False,
+            "reason": "read_only_sync",
+            "delivery": {},
+            "snapshot": build_local_sync_snapshot(cfg.workspace_root),
+        }
     polled = poll_peers_for_changes(cfg, bridge_dir=bridge_dir)
 
     remote_contexts: Dict[str, Any] = {}

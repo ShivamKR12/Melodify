@@ -516,6 +516,12 @@ class AndroidStudioAndSdkTests(unittest.TestCase):
         }
 
         with mock.patch.object(sync_manager, "build_local_sync_snapshot", return_value=snap_v1):
+            disabled_res = sync_manager.announce_changes_if_needed(self.cfg_dhruv, bridge_dir=self.dir_dhruv)
+            self.assertFalse(disabled_res["announced"])
+            self.assertEqual(disabled_res["reason"], "auto_sync_reminders_disabled")
+
+        self.cfg_dhruv.auto_sync_reminders = True
+        with mock.patch.object(sync_manager, "build_local_sync_snapshot", return_value=snap_v1):
             base = sync_manager.announce_changes_if_needed(self.cfg_dhruv, bridge_dir=self.dir_dhruv)
             self.assertFalse(base["announced"])
             self.assertEqual(base["reason"], "baseline_recorded")
