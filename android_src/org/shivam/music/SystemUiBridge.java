@@ -62,6 +62,16 @@ public final class SystemUiBridge {
                             WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
                             | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
                     window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        WindowManager.LayoutParams lp = window.getAttributes();
+                        int desiredCutout = (Build.VERSION.SDK_INT >= 30)
+                                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                        if (lp.layoutInDisplayCutoutMode != desiredCutout) {
+                            lp.layoutInDisplayCutoutMode = desiredCutout;
+                            window.setAttributes(lp);
+                        }
+                    }
                     window.setBackgroundDrawable(new ColorDrawable(backgroundArgb));
                     if (Build.VERSION.SDK_INT >= 30) {
                         window.setDecorFitsSystemWindows(false);

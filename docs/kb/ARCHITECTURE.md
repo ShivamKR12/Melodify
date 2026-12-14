@@ -103,7 +103,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 87 Python 
 - `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`
 - `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
 - `tools/check_capabilities.py` (213L) — Verify the OpenCode/Antigravity capability surface for Melodify. — Symbols: `parse_frontmatter()`, `check_frontmatter_entries()`, `check_flat_frontmatter()`, `main()`
-- `tools/consolidated_device_pass.py` (218L) — Consolidated binary-safe Android device pass for Melodify. — Symbols: `adb()`, `screenshot()`, `telemetry()`, `wait_for_home()`, `tap()`
+- `tools/consolidated_device_pass.py` (238L) — Consolidated binary-safe Android device pass for Melodify. — Symbols: `adb()`, `screenshot()`, `telemetry()`, `wait_for_home()`, `tap()`
 - `tools/generate_presplash.py` (118L) — Render the Android presplash logo from the Material Design Icons font. — Symbols: `icon_font_path()`, `generate_presplash()`, `main()`
 - `tools/kb_sync.py` (683L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
 - `tools/peer_bridge/android_tools.py` (586L) — Android SDK, ADB, Logcat, MediaSession, and APK inspection helpers. — Symbols: `find_android_sdk()`, `find_adb_executable()`, `find_apkanalyzer_executable()`, `android_devices()`, `android_logcat()`

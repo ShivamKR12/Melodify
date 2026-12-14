@@ -157,7 +157,12 @@ def main():
     ):
         before = len(telemetry(serial))
         tap(serial, w, h, fx, fy)
-        time.sleep(1.5)
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            ev_slice = telemetry(serial)[before:]
+            if any(e.get("name") == "screen_switch_complete" for e in ev_slice):
+                break
+            time.sleep(0.15)
         results["checks"][f"card_{name}"] = [
             e.get("name") for e in telemetry(serial)[before:]
             if e.get("category") in ("app_action", "user_action", "lifecycle")
@@ -174,23 +179,38 @@ def main():
     print("[5] Mini-player swipe-down dismiss")
     tap(serial, w, h, 0.17, 0.885)
     time.sleep(1.2)
-    # Tap first Quick picks row (around y=0.49 on settled Home), wait for Player,
-    # then press Back to minimize to Home so MiniPlayerCard is visible above
-    # bottom_nav (y ~0.81), and swipe down onto bottom_nav (y ~0.88, staying
+    # Tap first Quick picks row (x=0.25, y=0.44 on 1080x2340 settled Home), wait for
+    # Player, then press Back to minimize to Home so MiniPlayerCard is visible above
+    # bottom_nav (y ~0.81), and swipe down onto bottom_nav (y ~0.89, staying
     # clear of the Samsung system navigation bar at y=0.94..1.00).
-    tap(serial, w, h, 0.35, 0.49)
-    time.sleep(2.5)
+    before_play = len(telemetry(serial))
+    tap(serial, w, h, 0.25, 0.44)
+    deadline = time.monotonic() + 3.5
+    entered_player = False
+    while time.monotonic() < deadline:
+        ev_slice = telemetry(serial)[before_play:]
+        if any(
+            e.get("name") == "screen_switch_complete"
+            and e.get("attrs", {}).get("to") == "player"
+            for e in ev_slice
+        ):
+            entered_player = True
+            break
+        time.sleep(0.15)
+    time.sleep(1.0)
     screenshot(serial, out_dir, "04_player_playing")
-    adb(serial, "shell", "input", "keyevent", "4")
-    time.sleep(1.2)
+    if entered_player:
+        adb(serial, "shell", "input", "keyevent", "4")
+        time.sleep(1.2)
     screenshot(serial, out_dir, "04_mini_player_visible")
+    before_swipe = len(telemetry(serial))
     adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
         str(int(w * 0.5)), str(int(h * 0.89)), "350")
     time.sleep(1.5)
     results["checks"]["swipe_dismiss_events"] = [
-        e.get("name") for e in telemetry(serial)[-20:]
+        e.get("name") for e in telemetry(serial)[before_swipe:]
         if "dismiss" in str(e.get("name", "")).lower()
-        or e.get("name") in ("mini_player_dismiss", "track_play_intent", "app.track_play_intent")
+        or e.get("name") in ("mini_player_dismiss", "app.dismiss_mini_player", "track_play_intent", "app.track_play_intent")
     ]
     screenshot(serial, out_dir, "05_after_swipe_dismiss")
 
