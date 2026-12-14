@@ -141,11 +141,10 @@ def main():
         screenshot(serial, out_dir, f"00_startup_{i:02d}")
 
     print("[3] Navigation timing")
-    # Nav bar at bottom: 3 items ~0.17, 0.5, 0.83; y ~0.93 (above gesture bar)
-    for screen, fx in (("search", 0.5), ("library", 0.83), ("home", 0.17)):
+    for screen, fx in (("search", 0.5), ("library", 0.82), ("home", 0.18)):
         before = len(telemetry(serial))
         t0 = time.monotonic()
-        tap(serial, w, h, fx, 0.93)
+        tap(serial, w, h, fx, 0.885)
         deadline = t0 + 5
         while time.monotonic() < deadline:
             new = telemetry(serial)[before:]
@@ -159,15 +158,16 @@ def main():
         screenshot(serial, out_dir, f"02_nav_{screen}")
 
     print("[4] Library sub-screens")
-    # Nav to library first
-    tap(serial, w, h, 0.83, 0.93)
-    time.sleep(2.0)  # wait for library screen to load
-    # Library screen cards (below top app bar ~0.04):
-    # - Favorites: full width card at y~0.08
-    # - Artists/Most Played/Downloaded: 3-col grid at y~0.17
+    tap(serial, w, h, 0.82, 0.885)
+    time.sleep(1.5)
+    # Corrected coordinates based on actual library.kv layout:
+    # Top app bar (small): 48dp, lib_overview_content padding 8dp
+    # Favorites card: 120dp at y=56-176dp (center ~0.18 on 640dp)
+    # Grid row (3 cols): 112dp at y=188-300dp (center ~0.38)
+    #   Artists (col 0): x~0.17, Most Played (col 1): x~0.5, Downloaded (col 2): x~0.83
     for name, fx, fy in (
-        ("favorites", 0.50, 0.08), ("artists", 0.17, 0.17),
-        ("most_played", 0.50, 0.17), ("downloaded", 0.83, 0.17),
+        ("favorites", 0.50, 0.18), ("artists", 0.17, 0.38),
+        ("most_played", 0.50, 0.38), ("downloaded", 0.83, 0.38),
     ):
         before = len(telemetry(serial))
         tap(serial, w, h, fx, fy)
@@ -188,13 +188,13 @@ def main():
     print("[5] Mini-player swipe-down dismiss")
     adb(serial, "shell", "input", "keyevent", "4")
     time.sleep(1)
-    # Home quick_picks list center ~y=0.20 (below header ~0.08 + greeting/mood ~0.12)
-    tap(serial, w, h, 0.35, 0.20)
+    # Tap a quick-pick row (header ~150dp + kicker 24dp + title 32dp + grid center 144dp = 350dp / 640dp ≈ 0.55)
+    tap(serial, w, h, 0.5, 0.55)
     time.sleep(2.5)
     screenshot(serial, out_dir, "04_mini_player_visible")
-    # Swipe from mini player area (bottom ~0.85) down to gesture bar (~0.95)
-    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.85)),
-        str(int(w * 0.5)), str(int(h * 0.95)), "400")
+    # Mini player at bottom (72dp on 640dp screen): center y ~0.94, swipe DOWN from ~0.90 to ~0.98
+    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.90)),
+        str(int(w * 0.5)), str(int(h * 0.98)), "400")
     time.sleep(1.5)
     results["checks"]["swipe_dismiss_events"] = [
         e.get("name") for e in telemetry(serial)[-20:]

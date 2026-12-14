@@ -29,7 +29,7 @@
 _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 88 Python modules, 21 KV screens, 0 master test suites._
 
 ### Shell Entry
-- `main.py` (504L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, _get_listen_together_service, _set_listen_together_service...)
+- `main.py` (500L) — Melodify Application Shell. — Symbols: `MusicApp`(on_selected_audio_quality, on_audio_quality, cache_dir, _get_listen_together_service, _set_listen_together_service...)
 
 ### App Coordinators (`app_core/`)
 - `app_core/bootstrap.py` (808L) — Application Bootstrap Coordinator (Fonts, Textures, Build, Warmup & Prewarming). — Symbols: `AppBootstrap`(_load_baked_texture, refresh_home_header_texture, refresh_player_background_texture, build_root, on_start...), `resolve_script_font()`, `resolve_font_for_text()`, `resolve_and_register_system_fonts()`
@@ -56,7 +56,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 88 Python 
 - `services/activity_telemetry.py` (755L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
 - `services/android_audio_fx.py` (111L) — Android Hardware AudioEffect Integration (Equalizer & PresetReverb via pyjnius). — Symbols: `AndroidAudioEffectBridge`(attach, apply, release)
 - `services/android_media_lifecycle.py` (973L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
-- `services/android_system_ui.py` (181L) — Edge-to-edge system status/navigation bars for the Android activity. — Symbols: `AndroidSystemUi`(_load_bridge, _activity, apply, read_insets, refresh...), `get_android_system_ui()`, `refresh_system_bars()`
+- `services/android_system_ui.py` (153L) — Edge-to-edge system status/navigation bars for the Android activity. — Symbols: `AndroidSystemUi`(_load_bridge, _activity, apply, read_insets, refresh), `get_android_system_ui()`, `refresh_system_bars()`
 - `services/audio_engine.py` (1589L) — Audio Engine & Playback Coordinator. — Symbols: `_PCMDeckHandle`(volume, volume, play, stop, unload...), `AudioEngine`(_handle_adaptive_quality_change, _handle_buffer_metrics, _cache_path_from_id, resolve_and_play_track, _is_request_current...), `get_cache_dir()`, `extract_video_id()`
 - `services/audio_output.py` (260L) — PCM Hardware Audio Output Backends. — Symbols: `_SDL_AudioSpec`, `BasePCMOutput`(write, queued_seconds, played_seconds, reset_frame_counter, pause...), `SDL2PCMOutput`(write, queued_seconds, pause, resume, flush...), `NullPCMOutput`(_drain_elapsed, write, queued_seconds, pause, resume...), `create_pcm_output()`
 - `services/autoeq_service.py` (68L) — AutoEq Headphone Correction Profiles Service. — Symbols: `get_all_autoeq_profiles()`, `get_autoeq_profile_names()`, `get_autoeq_curve()`, `search_autoeq_profiles()`

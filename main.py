@@ -213,10 +213,6 @@ class MusicApp(MDApp):
     selected_autoeq_profile = StringProperty("Harman In-Ear Target")
     crossfade_duration = NumericProperty(3.0)
     discord_rpc_enabled = BooleanProperty(True)
-    # Physical-pixel insets published by services/android_system_ui.py so the
-    # root layout stays below the transparent status/navigation bars.
-    system_bar_top_px = NumericProperty(0)
-    system_bar_bottom_px = NumericProperty(0)
     lyrics_timing_offset = NumericProperty(0.0)
 
     cache_size_label = StringProperty("Calculating...")
