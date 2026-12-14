@@ -58,7 +58,11 @@ public final class SystemUiBridge {
                     if (window == null) {
                         return;
                     }
+                    window.clearFlags(
+                            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                            | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
                     window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    window.setBackgroundDrawable(new ColorDrawable(backgroundArgb));
                     if (Build.VERSION.SDK_INT >= 30) {
                         window.setDecorFitsSystemWindows(false);
                         window.setStatusBarColor(Color.TRANSPARENT);
@@ -129,6 +133,21 @@ public final class SystemUiBridge {
             }
             if (out[1] <= 0) {
                 out[1] = dimensPx(activity, "navigation_bar_height");
+            }
+            // Subtract space Android already excluded from android.R.id.content
+            // (e.g. non-fullscreen SDLActivity layouts) so Kivy never double-pads.
+            View content = activity.findViewById(android.R.id.content);
+            if (decor != null && content != null && decor.getHeight() > 0 && content.getHeight() > 0) {
+                int[] contentLoc = new int[2];
+                int[] decorLoc = new int[2];
+                content.getLocationOnScreen(contentLoc);
+                decor.getLocationOnScreen(decorLoc);
+                int alreadyTop = Math.max(0, contentLoc[1] - decorLoc[1]);
+                int decorBottom = decorLoc[1] + decor.getHeight();
+                int contentBottom = contentLoc[1] + content.getHeight();
+                int alreadyBottom = Math.max(0, decorBottom - contentBottom);
+                out[0] = Math.max(0, out[0] - alreadyTop);
+                out[1] = Math.max(0, out[1] - alreadyBottom);
             }
         } catch (Throwable t) {
             Log.w(TAG, "getSystemBarInsetsPx failed", t);

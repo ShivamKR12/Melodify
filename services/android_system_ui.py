@@ -20,6 +20,9 @@ from kivy.utils import platform
 from services.logger import app_logger
 
 
+_INSET_RETRY_DELAYS = (0.15, 0.5, 1.2)
+
+
 def _argb(color) -> int:
     """Convert a Kivy rgba sequence (0..1) into an Android 0xAARRGGBB int."""
     try:
@@ -33,13 +36,15 @@ def _argb(color) -> int:
 
 
 class AndroidSystemUi:
-    """Applies transparent system bars (no Kivy-side padding needed)."""
+    """Applies transparent system bars and exposes their insets to Kivy."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._bridge = None
         self._bridge_loaded = False
         self._last_key = None
+        self._insets = (0, 0)
+        self._inset_events: list = []
 
     # ------------------------------------------------------------------ setup
     def _load_bridge(self):
@@ -130,6 +135,30 @@ class AndroidSystemUi:
             self.apply(bg, light_icons=light, force=force)
         except Exception as exc:
             app_logger.debug(f"system bar refresh: {exc}")
+        self._schedule_insets(app)
+
+    def _schedule_insets(self, app) -> None:
+        for event in list(self._inset_events):
+            try:
+                event.cancel()
+            except Exception:
+                pass
+        self._inset_events = []
+
+        def _publish(_dt=None):
+            top, bottom = self.read_insets()
+            try:
+                if getattr(app, "system_bar_top_px", 0) != top:
+                    app.system_bar_top_px = top
+                if getattr(app, "system_bar_bottom_px", 0) != bottom:
+                    app.system_bar_bottom_px = bottom
+            except Exception as exc:
+                app_logger.debug(f"system bar inset publish: {exc}")
+
+        # The first traversal may not have dispatched root insets yet; a couple
+        # of retries converge without a per-frame poll.
+        for delay in _INSET_RETRY_DELAYS:
+            self._inset_events.append(Clock.schedule_once(_publish, delay))
 
 
 _service = None

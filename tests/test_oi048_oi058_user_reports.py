@@ -421,8 +421,35 @@ def test_android_system_ui_bridge():
 
         fake.insets = [24, 400]  # stale/absurd nav-bar resource
         assert service.read_insets()[1] == 0
+
+        # Refresh must publish insets onto the app (guards against 072ae4d regression).
+        from types import SimpleNamespace
+
+        import time
+
+        fake.insets = [32, 48]
+        app_stub = SimpleNamespace(
+            theme_cls=SimpleNamespace(backgroundColor=(1, 1, 1, 1), theme_style="Light"),
+            system_bar_top_px=0,
+            system_bar_bottom_px=0,
+        )
+        service.refresh(app_stub, force=True)
+        deadline = time.monotonic() + 1.0
+        while time.monotonic() < deadline and app_stub.system_bar_top_px == 0:
+            time.sleep(0.05)
+            Clock.tick()
+        assert app_stub.system_bar_top_px == 32, app_stub.system_bar_top_px
+        assert app_stub.system_bar_bottom_px == 48, app_stub.system_bar_bottom_px
     finally:
         sui.platform = original_platform
+
+    with open(os.path.join(REPO_ROOT, "views", "main.kv"), encoding="utf-8") as fh:
+        main_kv = fh.read()
+    assert "system_bar_top_px" in main_kv and "system_bar_bottom_px" in main_kv
+    with open(os.path.join(REPO_ROOT, "main.py"), encoding="utf-8") as fh:
+        main_py = fh.read()
+    assert "system_bar_top_px = NumericProperty(0)" in main_py
+    assert "system_bar_bottom_px = NumericProperty(0)" in main_py
 
 
 # --------------------------------------------------------------------------- #

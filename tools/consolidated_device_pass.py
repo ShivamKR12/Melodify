@@ -64,24 +64,12 @@ def telemetry(serial):
 
 
 def wait_for_home(serial, limit=60):
-    """Wait for Home screen to be visible and ready.
-
-    The app starts on "home" (set during bootstrap), so no screen_navigate
-    event fires for the initial Home. Use app_on_start as the direct proxy
-    since bootstrap completes when Home is ready to render.
-    """
+    """Wait until Home has finished loading (splash_ready) and nav controls are enabled."""
     start = time.monotonic()
     while time.monotonic() - start < limit:
         events = telemetry(serial)
-        # Signal 1: app_on_start means bootstrap completed and Home is ready
-        for e in events:
-            if e.get("name") == "app_on_start":
-                # Return time since adb start (approximate cold start time)
-                return round((time.monotonic() - start) * 1000.0, 1)
-        # Signal 2: splash_ready from perf telemetry (DEC-026)
         if any(e.get("name") == "splash_ready" for e in events):
             return round((time.monotonic() - start) * 1000.0, 1)
-        # Signal 3: explicit screen_navigate TO home (for non-cold-start cases)
         if any(
             e.get("attrs", {}).get("to") == "home" for e in events if e.get("name") == "screen_navigate"
         ):
@@ -158,16 +146,14 @@ def main():
         screenshot(serial, out_dir, f"02_nav_{screen}")
 
     print("[4] Library sub-screens")
-    tap(serial, w, h, 0.82, 0.885)
+    tap(serial, w, h, 0.83, 0.885)
     time.sleep(1.5)
-    # Corrected coordinates based on actual library.kv layout:
-    # Top app bar (small): 48dp, lib_overview_content padding 8dp
-    # Favorites card: 120dp at y=56-176dp (center ~0.18 on 640dp)
-    # Grid row (3 cols): 112dp at y=188-300dp (center ~0.38)
-    #   Artists (col 0): x~0.17, Most Played (col 1): x~0.5, Downloaded (col 2): x~0.83
+    # Measured on 1080x2340 device screenshots: Favorites wide card sits around
+    # y=0.30, and the 3-column grid (Artists / Most Played / Downloaded) sits
+    # around y=0.45.
     for name, fx, fy in (
-        ("favorites", 0.50, 0.18), ("artists", 0.17, 0.38),
-        ("most_played", 0.50, 0.38), ("downloaded", 0.83, 0.38),
+        ("favorites", 0.50, 0.30), ("artists", 0.17, 0.45),
+        ("most_played", 0.50, 0.45), ("downloaded", 0.83, 0.45),
     ):
         before = len(telemetry(serial))
         tap(serial, w, h, fx, fy)
@@ -186,15 +172,20 @@ def main():
         time.sleep(1.2)
 
     print("[5] Mini-player swipe-down dismiss")
-    adb(serial, "shell", "input", "keyevent", "4")
-    time.sleep(1)
-    # Tap a quick-pick row (header ~150dp + kicker 24dp + title 32dp + grid center 144dp = 350dp / 640dp ≈ 0.55)
-    tap(serial, w, h, 0.5, 0.55)
+    tap(serial, w, h, 0.17, 0.885)
+    time.sleep(1.2)
+    # Tap first Quick picks row (around y=0.49 on settled Home), wait for Player,
+    # then press Back to minimize to Home so MiniPlayerCard is visible above
+    # bottom_nav (y ~0.81), and swipe down onto bottom_nav (y ~0.88, staying
+    # clear of the Samsung system navigation bar at y=0.94..1.00).
+    tap(serial, w, h, 0.35, 0.49)
     time.sleep(2.5)
+    screenshot(serial, out_dir, "04_player_playing")
+    adb(serial, "shell", "input", "keyevent", "4")
+    time.sleep(1.2)
     screenshot(serial, out_dir, "04_mini_player_visible")
-    # Mini player at bottom (72dp on 640dp screen): center y ~0.94, swipe DOWN from ~0.90 to ~0.98
-    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.90)),
-        str(int(w * 0.5)), str(int(h * 0.98)), "400")
+    adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
+        str(int(w * 0.5)), str(int(h * 0.89)), "350")
     time.sleep(1.5)
     results["checks"]["swipe_dismiss_events"] = [
         e.get("name") for e in telemetry(serial)[-20:]
@@ -209,6 +200,17 @@ def main():
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as fh:
         json.dump(results, fh, indent=2, ensure_ascii=False)
     print(json.dumps(results, indent=2, ensure_ascii=False))
+    missing = [
+        k for k in (
+            "home_visible_ms", "switch_to_search_ms", "switch_to_library_ms",
+            "switch_to_home_ms", "card_favorites", "card_artists",
+            "card_most_played", "card_downloaded", "swipe_dismiss_events",
+        )
+        if not results["checks"].get(k)
+    ]
+    if missing:
+        print("FAILED CHECKS (empty telemetry):", missing)
+        return 1
     return 0
 
 
