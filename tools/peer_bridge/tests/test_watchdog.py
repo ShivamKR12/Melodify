@@ -109,6 +109,38 @@ class WatchdogTests(unittest.TestCase):
             self.assertTrue(watchdog.uninstall_autostart())
             self.assertFalse(target.exists())
 
+    def test_sync_reminder_dedupes_and_watchdog_ignores_solo_app_edits(self) -> None:
+        from tools.peer_bridge.config import append_inbox_message, read_inbox
+
+        first = append_inbox_message(
+            sender="dhruv-pc:sync-watch",
+            subject="Sync update from dhruv-pc: main@ce32c96b",
+            body="heartbeat",
+            kind="sync_reminder",
+            bridge_dir=self.bridge_dir,
+        )
+        second = append_inbox_message(
+            sender="dhruv-pc:sync-watch",
+            subject="Sync update from dhruv-pc: main@ce32c96b",
+            body="heartbeat duplicate",
+            kind="sync_reminder",
+            bridge_dir=self.bridge_dir,
+        )
+        self.assertEqual(first["id"], second["id"])
+        self.assertEqual(len(read_inbox(unread_only=True, bridge_dir=self.bridge_dir)), 1)
+
+        solo_audit = {"unclaimed": ["main.py", "debug_events.py"], "blocked_by_other": []}
+        with mock.patch.object(watchdog, "is_local_daemon_running", return_value=True), mock.patch.object(
+            watchdog, "check_firewall_status", return_value={"ok": True, "missing_or_incomplete": []}
+        ), mock.patch.object(watchdog, "heal_peer_urls", return_value=[]), mock.patch.object(
+            watchdog, "sync_with_peers", return_value={"ok": True}
+        ), mock.patch(
+            "tools.peer_bridge.claim_guard.audit_workspace", return_value=solo_audit
+        ) as _:
+            state = watchdog.run_once(self.cfg, self.bridge_dir)
+        self.assertEqual(state["unclaimed_dirty"], [])
+        self.assertEqual(len(read_inbox(unread_only=True, bridge_dir=self.bridge_dir)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

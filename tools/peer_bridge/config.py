@@ -297,13 +297,14 @@ def append_inbox_message(
     metadata: Optional[Dict[str, Any]] = None,
     bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Append a persistent message to the local inbox."""
+    """Append a persistent message to the local inbox (deduping unread sync_reminders)."""
+    to_norm = (to or "all").strip().lower()
     entry = {
         "id": uuid.uuid4().hex[:12],
         "timestamp": time.time(),
         "iso_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sender": sender,
-        "to": (to or "all").strip().lower(),
+        "to": to_norm,
         "kind": kind,
         "subject": subject,
         "body": body,
@@ -313,6 +314,22 @@ def append_inbox_message(
     path = inbox_path(bridge_dir)
     with _IO_LOCK:
         path.parent.mkdir(parents=True, exist_ok=True)
+        if kind == "sync_reminder" and path.exists():
+            for line in reversed(path.read_text(encoding="utf-8").splitlines()):
+                if not line.strip():
+                    continue
+                try:
+                    existing = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (
+                    not existing.get("read")
+                    and existing.get("kind") == kind
+                    and existing.get("sender") == sender
+                    and existing.get("subject") == subject
+                    and str(existing.get("to") or "all").strip().lower() == to_norm
+                ):
+                    return existing
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry) + "\n")
         _chmod_private(path)

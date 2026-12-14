@@ -294,6 +294,20 @@
 - **Verification Criteria & Rollback:**
   - `ruff check`, `test_mutmut_shards.py`, `test_kb_sync.py`, and `test_hypothesis_properties.py` pass locally; `test.yml` (`50/50` + `pytest`) and all 6 `mutation-*.yml` boxes complete with `mutmut-cicd-stats.json` artifacts on `main`. Cleanly revertible per commit.
 
+### DEC-032 — Proven-Usefulness Gate, Capability Pruning, Quiet Peer-Bridge & OpenCode Delegation (`AGENTS.md` #18–#19)
+- **Status:** Implemented (2026-12-14)
+- **Why:**
+  1. Generic/wrong-stack skills (`marketing-ideas`, `ui-ux-pro-max`, `find-skills`, `be-delusional`, Gradle `android-emulator-skill`, `stale_session_microskills`), unused Spec-Kit scaffolding (`.specify/`, 22 `speckit.*.md` commands), and unreferenced `agent-team/` added prompt/command clutter without proven usefulness to Melodify.
+  2. `inbox.jsonl` accumulated `652` duplicate unread `dhruv-pc:sync-watch` heartbeat rows (`append_inbox_message` lacked `sync_reminder` deduplication), and `watchdog.py` posted `claim-guard` inbox alerts for every single-agent dirty file and debug scratch script (`debug_*.py`, `*.png`).
+  3. Delegating medium/large multi-file implementation work to OpenCode (`opencode_chat` / `opencode run`) preserves Antigravity tokens while keeping Antigravity as planner, independent `git diff` reviewer, CI watcher, and physical-device gatekeeper.
+- **Decision / Scope:**
+  - Add `AGENTS.md` #18 (Proven-Usefulness Gate) & #19 (OpenCode Token-Saving Delegation Protocol), mirrored into `GEMINI.md` §27–§29 and `.agents/rules/software-factory-rules.md` §14.
+  - Prune `marketing-ideas`, `ui-ux-pro-max`, `find-skills`, `be-delusional`, Gradle `android-emulator-skill`, `stale_session_microskills*`, `.opencode/commands/speckit.*.md`, `.specify/`, and `agent-team/`; keep the 5 proven `.agents/skills/` plus `.opencode/` (`researcher`, `reviewer`, `tester`, `android-build`, `/sync`, `/parallel`, `graphify`) and update `docs/kb/CAPABILITIES.md` with explicit Proven Evidence.
+  - Deduplicate unread `sync_reminder` rows in `tools/peer_bridge/config.py`, ignore debug scratch (`debug_*.py`, `tmp_*.py`, `*.png`) in `claim_guard.is_alert_worthy()`, restrict background watchdog `claim-guard` alerts in `watchdog.py` to protected shared files (`is_protected`) and cross-agent conflicts while preserving `.githooks/pre-commit` fail-closed protection, and acknowledge stale `sync-watch` backlog.
+- **Verification Criteria & Rollback:**
+  - `python tools/kb_sync.py check-rules`, `python tools/check_capabilities.py`, `ruff check`, `pytest tools/peer_bridge/tests/ -q`, and `python tests/test_kb_sync.py` pass; confirmed OpenCode recognizes the updated rules & delegation workflow. Cleanly revertible via git.
+
+
 ### DEC-032 — Self-Healing Peer Bridge: Autostart + Watchdog + Peer-IP Drift Repair
 - **Status:** Designed (`2026-12-08`, OI-025)
 - **Why:** Networking broke repeatedly because (1) the daemon only started from an agent SessionStart hook, (2) firewall rules were installed once manually, (3) Tailscale IPs drifted and peer configs kept stale URLs, and (4) nothing restarted or repaired these automatically. A fix that requires a human to remember a command will regress.
