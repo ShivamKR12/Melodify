@@ -45,7 +45,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 87 Python 
 - `app_core/state.py` (171L) — Application State Schema, Presets & Persisted Settings Hydration. — Symbols: `AppState`(init_ui_handles, hydrate_settings_from_db)
 
 ### Controllers (`controllers/`)
-- `controllers/player_controller.py` (772L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...), `format_duration()`
+- `controllers/player_controller.py` (778L) — Symbols: `PlayerController`(set_playlist, enqueue_track, set_custom_queue, rebuild_queue, toggle_shuffle...), `format_duration()`
 
 ### Data Models & DB Worker (`models/`)
 - `models/database.py` (1784L) — SQLite Persistence Layer backed by a Dedicated Single-Writer DatabaseWorker (Priority 5). — Symbols: `get_db_path()`, `get_connection()`, `flush_db_writes()`, `schedule_background_io()`, `get_db_worker_status()`
@@ -56,7 +56,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 87 Python 
 - `services/activity_telemetry.py` (755L) — Unified activity, metric and trace telemetry for Melodify. — Symbols: `ActivityTelemetry`(_default_dir, start, stop, set_enabled, set_http_enabled...), `install_app_action_hook()`, `get_activity_telemetry()`, `log_event()`
 - `services/android_audio_fx.py` (111L) — Android Hardware AudioEffect Integration (Equalizer & PresetReverb via pyjnius). — Symbols: `AndroidAudioEffectBridge`(attach, apply, release)
 - `services/android_media_lifecycle.py` (973L) — Android Native Media Lifecycle Coordinator (`GEMINI.md §23`). — Symbols: `PlaybackSessionSnapshot`(to_dict, from_dict), `AndroidMediaLifecycleCoordinator`(bind_controller, _service_state_path, _write_service_state, ensure_initialized, _broadcast_media_token...), `required_storage_permissions_for_sdk()`, `required_notification_permissions_for_sdk()`
-- `services/android_system_ui.py` (182L) — Edge-to-edge system status/navigation bars for the Android activity. — Symbols: `AndroidSystemUi`(_load_bridge, _activity, apply, read_insets, refresh...), `get_android_system_ui()`, `refresh_system_bars()`
+- `services/android_system_ui.py` (184L) — Edge-to-edge system status/navigation bars for the Android activity. — Symbols: `AndroidSystemUi`(_load_bridge, _activity, apply, read_insets, refresh...), `get_android_system_ui()`, `refresh_system_bars()`
 - `services/audio_engine.py` (1589L) — Audio Engine & Playback Coordinator. — Symbols: `_PCMDeckHandle`(volume, volume, play, stop, unload...), `AudioEngine`(_handle_adaptive_quality_change, _handle_buffer_metrics, _cache_path_from_id, resolve_and_play_track, _is_request_current...), `get_cache_dir()`, `extract_video_id()`
 - `services/audio_output.py` (260L) — PCM Hardware Audio Output Backends. — Symbols: `_SDL_AudioSpec`, `BasePCMOutput`(write, queued_seconds, played_seconds, reset_frame_counter, pause...), `SDL2PCMOutput`(write, queued_seconds, pause, resume, flush...), `NullPCMOutput`(_drain_elapsed, write, queued_seconds, pause, resume...), `create_pcm_output()`
 - `services/autoeq_service.py` (68L) — AutoEq Headphone Correction Profiles Service. — Symbols: `get_all_autoeq_profiles()`, `get_autoeq_profile_names()`, `get_autoeq_curve()`, `search_autoeq_profiles()`
@@ -103,7 +103,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 87 Python 
 - `tools/adb_capture.py` (37L) — Capture an Android screenshot as raw binary PNG. — Symbols: `main()`
 - `tools/android_device_probe.py` (196L) — Android ADB Hardware & Runtime Device Verification Tool (Priority 7). — Symbols: `inspect_android_device()`, `main()`
 - `tools/check_capabilities.py` (213L) — Verify the OpenCode/Antigravity capability surface for Melodify. — Symbols: `parse_frontmatter()`, `check_frontmatter_entries()`, `check_flat_frontmatter()`, `main()`
-- `tools/consolidated_device_pass.py` (238L) — Consolidated binary-safe Android device pass for Melodify. — Symbols: `adb()`, `screenshot()`, `telemetry()`, `wait_for_home()`, `tap()`
+- `tools/consolidated_device_pass.py` (253L) — Consolidated binary-safe Android device pass for Melodify. — Symbols: `adb()`, `screenshot()`, `telemetry()`, `last_telemetry_seq()`, `events_since()`
 - `tools/generate_presplash.py` (118L) — Render the Android presplash logo from the Material Design Icons font. — Symbols: `icon_font_path()`, `generate_presplash()`, `main()`
 - `tools/kb_sync.py` (683L) — Automatic, AST-only Living Knowledge Base & Rule Parity Synchronizer for Melodify. — Symbols: `detect_subsystems()`, `inspect_repo_architecture()`, `inspect_git_state()`, `check_rule_skill_parity()`, `replace_auto_block()`
 - `tools/peer_bridge/android_tools.py` (586L) — Android SDK, ADB, Logcat, MediaSession, and APK inspection helpers. — Symbols: `find_android_sdk()`, `find_adb_executable()`, `find_apkanalyzer_executable()`, `android_devices()`, `android_logcat()`

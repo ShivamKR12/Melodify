@@ -818,8 +818,8 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
                         matched = t
                         break
             if not matched:
-                from models.track_model import Track
-                matched = Track(
+                from models.track_model import TrackModel
+                matched = TrackModel(
                     title=self.title or "Unknown Title",
                     artist=self.artist or "Unknown Artist",
                     album_art=self.artwork or "album_art.png",

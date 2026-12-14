@@ -48,19 +48,33 @@ def screenshot(serial, out_dir, name):
 
 
 def telemetry(serial):
-    out = subprocess.run(
-        ["adb", "-s", serial, "shell", "run-as", PKG, "cat", "files/telemetry/events.jsonl"],
-        capture_output=True,
-        timeout=60,
-    ).stdout.decode("utf-8", "ignore")
-    events = []
-    for line in out.splitlines():
-        if line.strip().startswith("{"):
-            try:
-                events.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
-    return events
+    for _ in range(3):
+        proc = subprocess.run(
+            ["adb", "-s", serial, "shell", "run-as", PKG, "cat", "files/telemetry/events.jsonl"],
+            capture_output=True,
+            timeout=60,
+        )
+        out = proc.stdout.decode("utf-8", "ignore")
+        events = []
+        for line in out.splitlines():
+            if line.strip().startswith("{"):
+                try:
+                    events.append(json.loads(line))
+                except json.JSONDecodeError:
+                    pass
+        if proc.returncode == 0 and (events or not out.strip()):
+            return events
+        time.sleep(0.15)
+    return []
+
+
+def last_telemetry_seq(serial):
+    ev = telemetry(serial)
+    return max((e.get("seq", 0) for e in ev), default=0)
+
+
+def events_since(serial, seq):
+    return [e for e in telemetry(serial) if e.get("seq", 0) > seq]
 
 
 def wait_for_home(serial, limit=60):
@@ -130,12 +144,12 @@ def main():
 
     print("[3] Navigation timing")
     for screen, fx in (("search", 0.5), ("library", 0.82), ("home", 0.18)):
-        before = len(telemetry(serial))
+        since_seq = last_telemetry_seq(serial)
         t0 = time.monotonic()
         tap(serial, w, h, fx, 0.885)
         deadline = t0 + 5
         while time.monotonic() < deadline:
-            new = telemetry(serial)[before:]
+            new = events_since(serial, since_seq)
             if any(
                 e.get("name") == "screen_navigate" and e.get("attrs", {}).get("to") == screen
                 for e in new
@@ -155,16 +169,17 @@ def main():
         ("favorites", 0.50, 0.30), ("artists", 0.17, 0.45),
         ("most_played", 0.50, 0.45), ("downloaded", 0.83, 0.45),
     ):
-        before = len(telemetry(serial))
+        since_seq = last_telemetry_seq(serial)
         tap(serial, w, h, fx, fy)
-        deadline = time.monotonic() + 3.0
+        deadline = time.monotonic() + 3.5
         while time.monotonic() < deadline:
-            ev_slice = telemetry(serial)[before:]
+            ev_slice = events_since(serial, since_seq)
             if any(e.get("name") == "screen_switch_complete" for e in ev_slice):
                 break
             time.sleep(0.15)
+        time.sleep(0.6)
         results["checks"][f"card_{name}"] = [
-            e.get("name") for e in telemetry(serial)[before:]
+            e.get("name") for e in events_since(serial, since_seq)
             if e.get("category") in ("app_action", "user_action", "lifecycle")
             and e.get("name") in (
                 "app.show_favorites", "app.open_artist", "app.show_downloaded", "app.shelf_play",
@@ -183,12 +198,12 @@ def main():
     # Player, then press Back to minimize to Home so MiniPlayerCard is visible above
     # bottom_nav (y ~0.81), and swipe down onto bottom_nav (y ~0.89, staying
     # clear of the Samsung system navigation bar at y=0.94..1.00).
-    before_play = len(telemetry(serial))
+    since_play_seq = last_telemetry_seq(serial)
     tap(serial, w, h, 0.25, 0.44)
     deadline = time.monotonic() + 3.5
     entered_player = False
     while time.monotonic() < deadline:
-        ev_slice = telemetry(serial)[before_play:]
+        ev_slice = events_since(serial, since_play_seq)
         if any(
             e.get("name") == "screen_switch_complete"
             and e.get("attrs", {}).get("to") == "player"
@@ -203,12 +218,12 @@ def main():
         adb(serial, "shell", "input", "keyevent", "4")
         time.sleep(1.2)
     screenshot(serial, out_dir, "04_mini_player_visible")
-    before_swipe = len(telemetry(serial))
+    since_swipe_seq = last_telemetry_seq(serial)
     adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
         str(int(w * 0.5)), str(int(h * 0.89)), "350")
     time.sleep(1.5)
     results["checks"]["swipe_dismiss_events"] = [
-        e.get("name") for e in telemetry(serial)[before_swipe:]
+        e.get("name") for e in events_since(serial, since_swipe_seq)
         if "dismiss" in str(e.get("name", "")).lower()
         or e.get("name") in ("mini_player_dismiss", "app.dismiss_mini_player", "track_play_intent", "app.track_play_intent")
     ]

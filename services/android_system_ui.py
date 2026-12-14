@@ -32,7 +32,9 @@ def _argb(color) -> int:
         return 0xFF121212
     def _byte(v: float) -> int:
         return int(max(0.0, min(1.0, v)) * 255.0 + 0.5)
-    return (_byte(a) << 24) | (_byte(r) << 16) | (_byte(g) << 8) | _byte(b)
+    val = (_byte(a) << 24) | (_byte(r) << 16) | (_byte(g) << 8) | _byte(b)
+    # Pyjnius requires signed 32-bit Java jint (-2^31 .. 2^31 - 1).
+    return val - 0x100000000 if val >= 0x80000000 else val
 
 
 class AndroidSystemUi:

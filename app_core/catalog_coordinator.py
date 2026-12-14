@@ -148,9 +148,9 @@ class CatalogCoordinator:
             for t in app.playlist_model.tracks:
                 if (vid and t.video_id == vid) or (path and t.local_path == path) or (title and t.title == title):
                     return t
-        from models.track_model import Track
+        from models.track_model import TrackModel
 
-        return Track(
+        return TrackModel(
             title=r.get("title") or "Unknown Title",
             artist=r.get("artist") or "Unknown Artist",
             url=r.get("url") or "",

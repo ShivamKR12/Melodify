@@ -389,7 +389,8 @@ def test_android_system_ui_bridge():
     assert service.apply((0.1, 0.1, 0.1, 1.0)) is False  # desktop no-op
     assert service.read_insets() == (0, 0)
     service.refresh(None)
-    assert sui._argb((1.0, 0.0, 0.0, 1.0)) == 0xFFFF0000
+    assert sui._argb((1.0, 0.0, 0.0, 1.0)) == -0x10000
+    assert -0x80000000 <= sui._argb((1.0, 1.0, 1.0, 1.0)) <= 0x7FFFFFFF
 
     class FakeBridge:
         def __init__(self):
@@ -397,6 +398,7 @@ def test_android_system_ui_bridge():
             self.insets = [24, 48]
 
         def applyEdgeToEdge(self, activity, argb, light):
+            assert -0x80000000 <= argb <= 0x7FFFFFFF
             self.calls.append((activity, argb, light))
 
         def getSystemBarInsetsPx(self, activity):
@@ -411,7 +413,7 @@ def test_android_system_ui_bridge():
     sui.platform = "android"
     try:
         assert service.apply((1.0, 0.0, 0.0, 1.0), light_icons=True) is True
-        assert fake.calls and fake.calls[-1][1] == 0xFFFF0000
+        assert fake.calls and fake.calls[-1][1] == -0x10000
         assert fake.calls[-1][2] is True
         # Repeated identical refresh is coalesced (no per-theme-tick JNI call).
         before = len(fake.calls)
@@ -517,6 +519,23 @@ def test_home_shelf_opens_with_its_own_queue():
     assert store["track"].video_id == "a"
     assert [t.video_id for t in store["queue"]] == ["a", "b", "c"]
     assert app.active_playlist_tracks is store["queue"]
+
+    # Guard real device regressions: Up Next count property reactivity + TrackModel import.
+    from controllers.player_controller import PlayerController
+
+    pc = PlayerController()
+    assert pc.queue_count == 0
+    pc.set_custom_queue(store["queue"], start_track=store["track"])
+    assert pc.queue_count == 3
+    with open(os.path.join(REPO_ROOT, "views", "screens", "player.kv"), encoding="utf-8") as fh:
+        player_kv = fh.read()
+    assert "app.player_controller.queue_count" in player_kv
+    assert "len(app.player_controller.queue)" not in player_kv
+
+    fallback_track = CatalogCoordinator(app).get_track_object_from_row(
+        {"title": "Fallback Song", "artist": "Artist", "video_id": "v_fb"}
+    )
+    assert fallback_track.video_id == "v_fb"
 
 
 # --------------------------------------------------------------------------- #
