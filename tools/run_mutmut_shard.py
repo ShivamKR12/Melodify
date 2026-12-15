@@ -43,12 +43,14 @@ APPCORE_CATALOG_FILES: Tuple[str, ...] = (
 APPCORE_CORE_FILES: Tuple[str, ...] = (
     "app_core/__init__.py",
     "app_core/bootstrap.py",
+    "app_core/early_startup.py",
     "app_core/lifecycle.py",
     "app_core/lyrics_coordinator.py",
     "app_core/navigation_coordinator.py",
     "app_core/playback_ui_coordinator.py",
     "app_core/service_container.py",
     "app_core/settings_coordinator.py",
+    "app_core/sheets.py",
     "app_core/state.py",
 )
 
@@ -86,6 +88,7 @@ SERVICES_AUDIO_ANDROID_FILES: Tuple[str, ...] = (
     "services/android_media_lifecycle.py",
     "services/android_audio_fx.py",
     "services/autoeq_service.py",
+    "services/android_system_state.py",
     "services/android_system_ui.py",
 )
 
@@ -116,6 +119,7 @@ SERVICES_RECS_FILES: Tuple[str, ...] = (
 
 SERVICES_ACTIVITY_TELEMETRY_FILES: Tuple[str, ...] = (
     "services/activity_telemetry.py",
+    "services/platform_log_bridge.py",
 )
 
 SERVICES_PERF_TELEMETRY_FILES: Tuple[str, ...] = (

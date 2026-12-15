@@ -865,13 +865,21 @@ class BugHunter:
             if self.live and r < self.rounds - 1:
                 time.sleep(2)  # Brief pause between rounds
         
-        # Aggregate report (only count actual failures under defect severities)
-        failed_findings = [f for f in self.findings if not f["passed"]]
+        # Aggregate report (exclude informational unavailable-tool notices from defect counts)
+        failed_findings = [
+            f for f in self.findings
+            if not f["passed"] and f.get("severity") != "info"
+        ]
+        info_notices = [
+            f for f in self.findings
+            if not f["passed"] and f.get("severity") == "info"
+        ]
         self.report["detectors"] = all_results
         self.report["total_findings"] = len(failed_findings)
         self.report["critical"] = sum(1 for f in failed_findings if f["severity"] == "critical")
         self.report["major"] = sum(1 for f in failed_findings if f["severity"] == "major")
         self.report["minor"] = sum(1 for f in failed_findings if f["severity"] == "minor")
+        self.report["info_notices"] = len(info_notices)
         self.report["passed"] = sum(1 for f in self.findings if f["passed"])
         self.report["failed"] = len(failed_findings)
         
