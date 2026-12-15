@@ -22,9 +22,11 @@ os.chdir(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from kivy.clock import Clock
 from kivy.graphics import Line, Rectangle
+from kivy.metrics import dp
 from kivy.uix.stencilview import StencilView
 from kivy.uix.screenmanager import NoTransition
 from kivy.factory import Factory
+from kivymd.uix.floatlayout import MDFloatLayout
 
 from main import MusicApp
 from views.components import YouTubeLoadingCircle, ShimmerLoading
@@ -152,6 +154,39 @@ def run_test(on_complete=None):
         )
         results["lyrics_skeleton"] = True
         print("  [PASS] Lyrics skeleton reacts to lyrics_loading flag.")
+
+        # 5c. OI-060: the field must fill the whole card, with the clear button
+        # overlaid inside the card's trailing band. Resolved widget properties
+        # are asserted (not KV text), so a size_hint/parent typo fails here.
+        app.switch_screen("search")
+        search = sm.get_screen("search")
+        card = search.ids["search_bar_card"]
+        field = search.ids["search_input"]
+        clear = search.ids["search_clear_btn"]
+        assert len(card.children) == 1, "the card must contain only the overlay layout"
+        overlay = card.children[0]
+        assert isinstance(overlay, MDFloatLayout), type(overlay).__name__
+        assert tuple(field.size_hint) == (1, 1), field.size_hint
+        assert field.parent is overlay, "the field must cover the card, not a padded box"
+        # KivyMD's filled+leading-icon envelope, with a wider trailing band.
+        assert abs(field.padding[0] - dp(52)) <= 1, field.padding
+        assert abs(field.padding[2] - dp(56)) <= 1, field.padding
+        assert field.padding[1] > 8, (
+            f"vertical padding must centre the text, not pin it to the top: {field.padding}"
+        )
+        assert clear.parent is overlay
+        assert clear.pos_hint.get("right") == 0.97, clear.pos_hint
+        # Reveal it (without typing, which would run a real provider search) so
+        # the hidden-state size_hint override does not mask the declaration.
+        clear.disabled = False
+        clear.opacity = 1
+        assert tuple(clear.size_hint) == (None, None), clear.size_hint
+        assert clear.width > 0 and clear.height > 0, clear.size
+        clear.disabled = True
+        clear.opacity = 0
+        assert clear.width == 0 and clear.height == 0, "hidden button must not block taps"
+        results["search_pill_geometry"] = True
+        print("  [PASS] Search field spans the pill and the clear button overlays it.")
 
         # 5b. No invisible disabled widget may keep a non-zero area. Kivy's
         # Widget.on_touch_down returns True for a disabled collider, so such a

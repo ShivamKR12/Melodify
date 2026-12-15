@@ -19,15 +19,12 @@
                 size_hint_x: 1
                 size_hint_y: None
                 height: "56dp"
-                MDBoxLayout:
-                    padding: ["12dp", "0dp", "8dp", "0dp"]
-                    spacing: "4dp"
+                MDFloatLayout:
                     MDTextField:
                         id: search_input
                         mode: "filled"
                         theme_bg_color: "Custom"
-                        size_hint: 1, None
-                        height: "56dp"
+                        size_hint: 1, 1
                         radius: dp(28), dp(28), dp(28), dp(28)
                         active_line: False
                         theme_line_color: "Custom"
@@ -36,6 +33,12 @@
                         fill_color_focus: 0, 0, 0, 0
                         line_color_normal: 0, 0, 0, 0
                         line_color_focus: 0, 0, 0, 0
+                        # KivyMD's own filled+leading-icon envelope is
+                        # dp(52) left / (height/2 - line_height/2) + dp(8) top.
+                        # Only the trailing side changes: 56dp reserves the
+                        # overlaid clear button while the state layer still
+                        # reaches both rounded ends (OI-060).
+                        padding: [dp(52), (self.height / 2.0 - (self.line_height / 2.0) * len(self._lines)) + dp(8), dp(56), 0]
                         font_name: app.font_for_text(self.text)
                         on_text_validate: app.perform_search(self.text)
                         on_text: app.on_search_text_change(self.text)
@@ -48,7 +51,7 @@
                         id: search_clear_btn
                         icon: "close"
                         size_hint: None, None
-                        pos_hint: {"center_y": .5}
+                        pos_hint: {"right": .97, "center_y": .5}
                         opacity: 1 if search_input.text else 0
                         disabled: not bool(search_input.text)
                         on_release: app.clear_search_input()

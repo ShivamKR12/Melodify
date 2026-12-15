@@ -65,6 +65,35 @@ public final class SystemUiBridge {
      * @param lightIcons     true for a light theme (dark system-bar glyphs)
      */
     public static void applyEdgeToEdge(final Activity activity, final int backgroundArgb, final boolean lightIcons) {
+        applyInternal(activity, backgroundArgb, backgroundArgb, lightIcons, lightIcons, true);
+    }
+
+    /**
+     * Give the status bar and the navigation bar independent colours and icon
+     * polarity (OI-061).
+     *
+     * The Kivy root layout has a single background, so it can never show Home's
+     * bluish header tint under the clock while the bottom nav keeps its own
+     * surface colour. Painting each bar with its own opaque colour solves that
+     * without touching the Kivy layout.
+     *
+     * Only meaningful while {@code targetSdk <= 34}: Android 15+ (SDK 35)
+     * enforces edge-to-edge and ignores explicit bar colours. The 3-arg
+     * overload above stays as the fallback for that case and for old APKs.
+     *
+     * @param statusArgb opaque status-bar colour (0xAARRGGBB)
+     * @param navArgb    opaque navigation-bar colour (0xAARRGGBB)
+     * @param lightStatus true for dark status-bar glyphs (light background)
+     * @param lightNav    true for dark navigation-bar glyphs (light background)
+     */
+    public static void applyEdgeToEdgeSplit(final Activity activity, final int statusArgb, final int navArgb,
+                                            final boolean lightStatus, final boolean lightNav) {
+        applyInternal(activity, statusArgb, navArgb, lightStatus, lightNav, false);
+    }
+
+    private static void applyInternal(final Activity activity, final int statusArgb, final int navArgb,
+                                      final boolean lightStatus, final boolean lightNav,
+                                      final boolean transparentBars) {
         if (activity == null) {
             return;
         }
@@ -90,11 +119,11 @@ public final class SystemUiBridge {
                             window.setAttributes(lp);
                         }
                     }
-                    window.setBackgroundDrawable(new ColorDrawable(backgroundArgb));
+                    window.setBackgroundDrawable(new ColorDrawable(statusArgb));
                     if (Build.VERSION.SDK_INT >= 30) {
                         window.setDecorFitsSystemWindows(false);
-                        window.setStatusBarColor(Color.TRANSPARENT);
-                        window.setNavigationBarColor(Color.TRANSPARENT);
+                        window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+                        window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
                         if (Build.VERSION.SDK_INT >= 29) {
                             window.setStatusBarContrastEnforced(false);
                             window.setNavigationBarContrastEnforced(false);
@@ -103,29 +132,29 @@ public final class SystemUiBridge {
                         if (controller != null) {
                             int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                            controller.setSystemBarsAppearance(lightIcons ? mask : 0, mask);
+                            int appearance = (lightStatus ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
+                                    | (lightNav ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0);
+                            controller.setSystemBarsAppearance(appearance, mask);
                         }
                     } else {
                         int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-                        if (lightIcons) {
-                            if (Build.VERSION.SDK_INT >= 23) {
-                                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                            }
-                            if (Build.VERSION.SDK_INT >= 26) {
-                                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                            }
+                        if (lightStatus && Build.VERSION.SDK_INT >= 23) {
+                            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        }
+                        if (lightNav && Build.VERSION.SDK_INT >= 26) {
+                            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                         }
                         window.getDecorView().setSystemUiVisibility(flags);
-                        window.setStatusBarColor(Color.TRANSPARENT);
-                        window.setNavigationBarColor(Color.TRANSPARENT);
+                        window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+                        window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
                     }
                     View decor = window.getDecorView();
                     if (decor != null) {
-                        // The bars are transparent, so this is the colour seen
-                        // behind them (matches the Kivy root background).
-                        decor.setBackground(new ColorDrawable(backgroundArgb));
+                        // Seen behind the bars when they are transparent, and in
+                        // the letterbox during a resize/rotation otherwise.
+                        decor.setBackground(new ColorDrawable(statusArgb));
                     }
                 } catch (Throwable t) {
                     Log.w(TAG, "applyEdgeToEdge failed", t);

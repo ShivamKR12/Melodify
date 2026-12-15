@@ -19,6 +19,7 @@ from kivymd.uix.dialog import (
 from kivymd.uix.filemanager import MDFileManager
 
 from app_core.service_container import resolve_symbol
+from app_core.sheets import close_sheet, present_sheet
 from models.track_model import TrackModel
 from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
@@ -326,10 +327,11 @@ class PlaybackUICoordinator:
                     MDBottomSheetDragHandleTitle(text="Up Next"),
                     MDBottomSheetDragHandleButton(
                         icon="close",
-                        on_release=lambda x: app.queue_sheet.set_state("close"),
+                        on_release=self._close_queue_sheet,
                         # Some touch paths do not dispatch on_release for the
-                        # drag-handle button; close directly on touch-up too.
-                        on_touch_up=lambda w, t: app.queue_sheet.set_state("close"),
+                        # drag-handle button; close on touch-up too. Both
+                        # handlers funnel into one idempotent close (OI-062).
+                        on_touch_up=lambda w, t: self._close_queue_sheet(w, t),
                     ),
                     drag_handle_color=app.theme_cls.onSurfaceVariantColor,
                 ),
@@ -338,6 +340,10 @@ class PlaybackUICoordinator:
                 opening_time=0.2,
                 closing_time=0.15,
             )
+            app.queue_sheet._melodify_closing = False
+            # A brand-new sheet has no rendered rows; clearing the render key
+            # guarantees `_build_queue_rows()` runs even if the queue is unchanged.
+            app._queue_render_key = None
             # Virtualized queue: only the visible rows are instantiated. The old
             # MDList built one MDListItem per track (~70 ms each, ~25 s for a
             # 350-track library) and blocked the UI thread.
@@ -359,10 +365,26 @@ class PlaybackUICoordinator:
             app.queue_box.viewclass = QueueListItem
             app.queue_sheet.add_widget(app.queue_box)
             Window.add_widget(app.queue_sheet)
+            # Cached on purpose: kept in the tree while closed so the prewarmed
+            # rows stay built. `sweep_sheets` skips cached closed sheets.
+            app.queue_sheet._melodify_cached = True
 
         app.queue_sheet.width = Window.width
         app.queue_sheet.x = 0
         return app.queue_sheet
+
+    def _close_queue_sheet(self, *args) -> None:
+        """Idempotent Up Next dismissal (OI-062).
+
+        The drag handle binds both `on_release` and `on_touch_up`, so a single
+        tap used to run `set_state("close")` twice and restart the close
+        animation. `close_sheet()` now owns the guard for every call site.
+        """
+        app = self.app
+        sheet = getattr(app, "queue_sheet", None)
+        if sheet is None:
+            return
+        close_sheet(app, sheet, "queue_sheet")
 
     def show_queue_sheet(self) -> None:
         app = self.app
@@ -381,6 +403,10 @@ class PlaybackUICoordinator:
         if getattr(app, "_queue_render_key", None) != render_key:
             self._build_queue_rows(tracks, active)
             app._queue_render_key = render_key
+        try:
+            app.queue_sheet._melodify_closing = False
+        except Exception:
+            pass
         app.queue_sheet.set_state("open")
 
     def prewarm_queue_sheet(self, tracks=None, active=None) -> None:

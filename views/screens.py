@@ -57,7 +57,13 @@ def dispatch_recycled_row_tap(screen, touch, start):
     if abs(touch.x - start[0]) > dp(10) or abs(touch.y - start[1]) > dp(10):
         return False
     win_x, win_y = screen.to_window(*start)
-    for view in screen.walk():
+    # Materialise the walk: dispatching `on_release` can add/remove widgets
+    # (sheet close -> remove_widget), which mutates the tree mid-iteration.
+    try:
+        candidates = list(screen.walk())
+    except Exception:
+        return False
+    for view in candidates:
         if not hasattr(view, "on_release") or getattr(view, "disabled", False):
             continue
         if _hidden_in_tree(view, screen):
@@ -65,8 +71,11 @@ def dispatch_recycled_row_tap(screen, touch, start):
         parent = getattr(view, "parent", None)
         if parent is None:
             continue
-        local_x, local_y = parent.to_widget(win_x, win_y)
-        if not view.collide_point(local_x, local_y):
+        try:
+            local_x, local_y = parent.to_widget(win_x, win_y)
+            if not view.collide_point(local_x, local_y):
+                continue
+        except Exception:
             continue
         if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
             return False  # normal on_release already fired; avoid duplicate
@@ -77,7 +86,18 @@ def dispatch_recycled_row_tap(screen, touch, start):
             view.last_touch = touch
         except Exception:
             pass
-        view.dispatch("on_release")
+        try:
+            view.dispatch("on_release")
+        except Exception as exc:
+            # An exception here propagates into ScreenManager's touch dispatch
+            # and kills every following gesture (see the TypeError above).
+            try:
+                from services.logger import app_logger
+
+                app_logger.error(f"row tap dispatch failed for {type(view).__name__}: {exc}")
+            except Exception:
+                pass
+            return False
         return True
     return False
 

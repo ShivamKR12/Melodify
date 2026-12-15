@@ -31,6 +31,7 @@ from kivymd.uix.list import (
 from kivymd.uix.scrollview import MDScrollView
 
 from app_core.service_container import resolve_symbol
+from app_core.sheets import present_sheet
 from models import database as db_mod
 from models.track_model import TrackModel
 from services.activity_telemetry import get_activity_telemetry
@@ -1804,10 +1805,7 @@ class CatalogCoordinator:
         )
         scroll.add_widget(dlist)
         sheet.add_widget(scroll)
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
+        present_sheet(app, sheet)
 
     def ensure_storage_permissions(self, callback=None) -> None:
         from services.android_media_lifecycle import (

@@ -706,12 +706,21 @@ class AppBootstrap:
             except Exception as e:
                 app_logger.debug(f"Queue sheet prewarm: {e}")
             return
+        if getattr(self.app, "transition_in_progress", False):
+            # Never build widgets while a screen transition is animating
+            # (DEC-031 step 2). Retry shortly instead of stalling the tap.
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names, index, interval=max(interval, 0.1)), 0.2
+            )
+            return
         name = names[index]
         try:
             if not sm.has_screen(name):
                 sm.get_screen(name)
-            if name == "library":
-                self.app.refresh_library_data()
+            # OI-059: library *data* is refreshed by stage 2 and by
+            # NavigationCoordinator._prepare_screen() when the tab is opened.
+            # Refreshing it inside this prewarm chain blocked the main thread
+            # for the first seconds after Home appeared.
         except Exception as e:
             app_logger.debug(f"Deferred screen warmup {name}: {e}")
         Clock.schedule_once(
@@ -751,6 +760,11 @@ class AppBootstrap:
         if not getattr(self, "_prewarm_queue", None):
             return
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+            if getattr(app, "transition_in_progress", False):
+                # A tap is in flight: yield the main thread and retry, instead of
+                # building a screen underneath the transition (OI-059).
+                Clock.schedule_once(self.prewarm_next_screen, 0.25)
+                return
             sm = app.root.ids.screen_manager
             next_name = self._prewarm_queue.pop(0)
             if not sm.has_screen(next_name):

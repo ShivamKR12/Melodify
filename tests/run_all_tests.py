@@ -63,6 +63,7 @@ CORE_MODULES = [
     ("OI-020 Search Filters & DB Path Guard", "tests/test_oi020_search_filters.py"),
     ("OI-022 Artist, Anti-Tofu, Lyrics & Home Regressions", "tests/test_oi022_regressions.py"),
     ("OI-048..OI-058 User-Report Regressions (script, gestures, queue, bars)", "tests/test_oi048_oi058_user_reports.py"),
+    ("OI-059..OI-063 Wave 1 (startup gap, pills, bars, sheets, resume)", "tests/test_oi059_oi063_wave1.py"),
     ("OI-023 Repeat Mode Transitions", "tests/test_repeat_modes.py"),
     ("OI-023 MediaStore Content URI Playback", "tests/test_mediastore_uri_playback.py"),
     ("OI-023 Unicode Multilingual Matching", "tests/test_unicode_provider_matching.py"),

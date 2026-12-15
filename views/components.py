@@ -198,6 +198,12 @@ class HiddenCollapseIconButton(MDIconButton):
     ``size: (0, 0) if hidden`` binding is unreliable. Enforcing it in Python
     also keeps a hidden disabled widget from swallowing taps in Kivy, where
     ``Widget.on_touch_down`` returns True for any disabled collider.
+
+    Setting ``size`` alone is not enough either: MDIcon re-expands the widget to
+    the icon texture size (24x24) after our assignment, which left a 24 dp
+    touch blocker over the search field whenever a restored query had already
+    populated it. ``size_hint`` of 0 keeps the parent layout from ever giving it
+    an area again, and ``collide_point`` is the belt-and-braces guard.
     """
 
     def __init__(self, **kwargs):
@@ -207,9 +213,16 @@ class HiddenCollapseIconButton(MDIconButton):
 
     def _sync_hidden(self, *args):
         if self.disabled or self.opacity <= 0:
+            self.size_hint = (0, 0)
             self.size = (0, 0)
         else:
+            self.size_hint = (None, None)
             self.size = (dp(40), dp(40))
+
+    def collide_point(self, x, y):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().collide_point(x, y)
 
     def on_touch_down(self, touch):
         if self.disabled or self.opacity <= 0:
@@ -617,7 +630,13 @@ class EmbeddedRecycleView(RecycleView):
         # Touch coordinates may be window- or parent-local depending on which
         # path delivered the event, so try both the release and press positions.
         for pos in (touch.pos, start):
-            for view in self.walk():
+            # Materialise the tree: `on_release` can close a sheet and remove
+            # widgets while we iterate (OI-062).
+            try:
+                candidates = list(self.walk())
+            except Exception:
+                return handled
+            for view in candidates:
                 if not hasattr(view, "on_release") or getattr(view, "disabled", False):
                     continue
                 if not (
@@ -625,7 +644,10 @@ class EmbeddedRecycleView(RecycleView):
                     or isinstance(view, (TrackListItem, SearchHistoryItem, SearchSuggestionItem, PlaylistTileItem))
                 ):
                     continue
-                if not view.collide_point(*pos):
+                try:
+                    if not view.collide_point(*pos):
+                        continue
+                except Exception:
                     continue
                 if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
                     return handled  # already fired through normal ButtonBehavior
@@ -636,7 +658,18 @@ class EmbeddedRecycleView(RecycleView):
                 # the previous gesture and `_drag_release` could reject a tap.
                 view.last_touch = touch
                 view._last_release_time = getattr(touch, "time_start", time.time())
-                view.dispatch("on_release")
+                try:
+                    view.dispatch("on_release")
+                except Exception as exc:
+                    # Never let a handler exception escape into touch dispatch:
+                    # it aborts the rest of the gesture pipeline for this frame.
+                    try:
+                        from services.logger import app_logger
+
+                        app_logger.error(f"row release dispatch failed for {type(view).__name__}: {exc}")
+                    except Exception:
+                        pass
+                    return handled
                 return True
         return handled
 
@@ -1843,6 +1876,36 @@ void main(void) {
             self._shader_ctx = None
             self._gpu_shader_active = False
 
+    def recycle_graphics_context(self) -> bool:
+        """Rebuild the GPU shader after an EGL context loss (OI-063).
+
+        Android can destroy and recreate the GL context while the app is
+        backgrounded. A `RenderContext` compiled against the dead context then
+        renders nothing, which is one of the ways the app came back black.
+        Rebuilding is idempotent and cheap (one shader compile), so it is safe
+        to call on every resume.
+        """
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            return False
+        ctx = getattr(self, "_shader_ctx", None)
+        if ctx is not None:
+            try:
+                if ctx in self.canvas.before.children:
+                    self.canvas.before.remove(ctx)
+            except Exception:
+                pass
+        self._shader_ctx = None
+        self._shader_rect = None
+        self._gpu_shader_active = False
+        try:
+            self._init_gpu_shader()
+        except Exception:
+            return False
+        if self._gpu_shader_active:
+            self._update_geom()
+            self._sync_shader_uniforms()
+        return bool(self._gpu_shader_active)
+
     def _sync_shader_uniforms(self):
         if not self._gpu_shader_active or self._shader_ctx is None:
             return
@@ -2249,6 +2312,16 @@ class ShimmerLoading(StencilView):
         self._SHIMMER_TEX_CACHE["band"] = tex
         return tex
 
+    @classmethod
+    def clear_texture_cache(cls) -> None:
+        """Drop the cached shimmer band so the next build re-uploads it (OI-063).
+
+        A texture created against a destroyed EGL context uploads to nothing;
+        clearing the cache forces a fresh `Texture`/`CoreImage` on the new
+        context after a background->foreground cycle.
+        """
+        cls._SHIMMER_TEX_CACHE.clear()
+
     def _on_colors(self, instance, value):
         pass
 
@@ -2301,6 +2374,56 @@ class ShimmerLoading(StencilView):
 
 
 Factory.register('ShimmerLoading', cls=ShimmerLoading)
+
+
+def recycle_gl_assets(root=None) -> int:
+    """Rebuild GL-context-bound widgets after an EGL context loss (OI-063).
+
+    Android may destroy the EGL context while the app is backgrounded. Anything
+    that compiled a shader (`AnimatedBackground`) or uploaded a texture
+    (`ShimmerLoading`, the pre-baked header/player gradients) afterwards points
+    at objects the dead context owned, and the app comes back black until it is
+    force-closed. Rebuilding them is cheap and idempotent, so the resume path
+    can simply call this every time.
+
+    Returns the number of widgets recycled.
+    """
+    try:
+        from kivy.core.window import Window
+    except Exception:
+        return 0
+    node = root if root is not None else Window
+    try:
+        stack = list(node.children)
+    except Exception:
+        return 0
+    shimmer_cleared = False
+    recycled = 0
+    seen = 0
+    while stack and seen < 4000:
+        widget = stack.pop()
+        seen += 1
+        try:
+            stack.extend(widget.children)
+        except Exception:
+            pass
+        if isinstance(widget, AnimatedBackground):
+            try:
+                widget.recycle_graphics_context()
+                recycled += 1
+            except Exception:
+                pass
+        elif isinstance(widget, ShimmerLoading):
+            try:
+                if not shimmer_cleared:
+                    ShimmerLoading.clear_texture_cache()
+                    shimmer_cleared = True
+                widget._shimmer_tex = widget._build_shimmer_texture()
+                recycled += 1
+            except Exception:
+                pass
+    return recycled
+
 
 # Reusable skeleton primitives matching the shimmer demo (hero / thumbnail /
 # avatar / text lines). Registered after ShimmerLoading so the dynamic classes

@@ -16,6 +16,10 @@ class ApplicationLifecycle:
 
     def __init__(self, app: Any):
         self.app = app
+        # Android can deliver on_resume more than once per foreground event
+        # (permission dialogs, returning from another activity); coalesce the
+        # expensive repaint pass.
+        self._resume_repaint_scheduled = False
 
     def on_request_close(self, *args, **kwargs) -> bool:
         """Intercept window close requests to perform smooth exit sequence."""
@@ -50,6 +54,102 @@ class ApplicationLifecycle:
         else:
             app.stop()
 
+    def _theme_clearcolor(self) -> list:
+        """Return the clearcolor matching the current theme (never black)."""
+        app = self.app
+        try:
+            bg = getattr(getattr(app, "theme_cls", None), "backgroundColor", None)
+            if bg:
+                return list(bg)
+        except Exception:
+            pass
+        try:
+            from app_core.early_startup import startup_clearcolor
+
+            return startup_clearcolor()
+        except Exception:
+            return [0.98, 0.98, 0.98, 1.0]
+
+    def _apply_theme_clearcolor(self) -> None:
+        try:
+            from kivy.core.window import Window
+
+            Window.clearcolor = self._theme_clearcolor()
+        except Exception as exc:
+            app_logger.debug("clearcolor restore skipped: %s", exc)
+
+    def _flush_db_writes_async(self) -> None:
+        """Flush queued SQLite writes without stalling the Kivy thread (OI-063).
+
+        `flush_db_writes(timeout=1.5)` used to run inline in `on_pause`, so a
+        slow disk stalled the UI thread exactly when Android was taking its
+        pause screenshot. A *short* bounded drain still runs inline: Android may
+        reclaim a backgrounded process without ever calling `onDestroy`, so a
+        pure fire-and-forget flush can lose the session's last writes.
+        """
+        try:
+            flush_db_writes(timeout=0.2)
+        except Exception as exc:
+            app_logger.debug("pause DB drain skipped: %s", exc)
+
+        def _run():
+            try:
+                flush_db_writes(timeout=3.0)
+            except Exception as exc:
+                app_logger.debug("background DB flush skipped: %s", exc)
+
+        try:
+            import threading
+
+            threading.Thread(
+                target=_run, name="melodify-pause-flush", daemon=True
+            ).start()
+        except Exception:
+            _run()
+
+    def _repaint_after_resume(self, dt=None) -> None:
+        """Force a repaint and rebuild GL assets after backgrounding (OI-063).
+
+        Nothing in the old resume path asked for a frame: the clearcolor was
+        restored but, if the EGL surface was recreated while we were away,
+        Kivy's shader/texture objects still pointed at the dead context and the
+        window stayed black until the app was force-closed.
+        """
+        app = self.app
+        self._resume_repaint_scheduled = False
+        recycled = 0
+        try:
+            from views.components import recycle_gl_assets
+
+            recycled = recycle_gl_assets()
+        except Exception as exc:
+            app_logger.debug("gl recycle skipped: %s", exc)
+        for method in ("_refresh_home_header_texture", "_refresh_player_background_texture"):
+            try:
+                fn = getattr(app, method, None)
+                if callable(fn):
+                    fn()
+            except Exception as exc:
+                app_logger.debug(f"{method} on resume skipped: {exc}")
+        try:
+            from services.android_system_ui import refresh_system_bars
+
+            refresh_system_bars(app, force=True)
+        except Exception as exc:
+            app_logger.debug("system bars on resume skipped: %s", exc)
+        try:
+            from kivy.core.window import Window
+
+            Window.canvas.ask_update()
+        except Exception as exc:
+            app_logger.debug("resume repaint skipped: %s", exc)
+        get_activity_telemetry().record(
+            "lifecycle",
+            "app_on_resume_repaint",
+            attrs={"recycled": int(recycled)},
+            origin="app_core/lifecycle.py:_repaint_after_resume",
+        )
+
     def on_pause(self) -> bool:
         """
         Kivy/Android background lifecycle hook: persist active playback snapshot and
@@ -58,11 +158,12 @@ class ApplicationLifecycle:
         app = self.app
         get_activity_telemetry().record("lifecycle", "app_on_pause", origin="app_core/lifecycle.py:on_pause")
         try:
-            # Set window clearcolor to dark on pause so Android system translucency/call screens don't blend with light app window
-            from kivy.core.window import Window
+            # OI-063: never paint the window black here. `clearcolor` was set to
+            # [0,0,0,1] on pause, and if the resume repaint failed the app came
+            # back as a black rectangle. Keep the theme colour instead.
             from kivy.utils import platform
             if platform == "android":
-                Window.clearcolor = [0, 0, 0, 1]
+                self._apply_theme_clearcolor()
 
             if hasattr(app, "player_controller") and app.player_controller:
                 pc = app.player_controller
@@ -71,20 +172,22 @@ class ApplicationLifecycle:
                     pc.media_lifecycle.sync_playback_state(
                         pc.active_track, pc.is_playing, pc.current_time, pc.duration, force=True
                     )
-            flush_db_writes(timeout=1.5)
         except Exception as e:
             app_logger.debug("on_pause lifecycle sync skipped: %s", e)
+        # Disk I/O must not run on the Kivy thread (OI-063).
+        self._flush_db_writes_async()
         return True
 
     def on_resume(self) -> None:
-        """Re-synchronize MediaSession and UI player state after returning from background."""
+        """Re-synchronize MediaSession, repaint and rebuild GL assets after background."""
         app = self.app
         get_activity_telemetry().record("lifecycle", "app_on_resume", origin="app_core/lifecycle.py:on_resume")
+        self._apply_theme_clearcolor()
+        # Repaint on the next frame, once Kivy has processed its own resume.
+        if not self._resume_repaint_scheduled:
+            self._resume_repaint_scheduled = True
+            Clock.schedule_once(self._repaint_after_resume, 0)
         try:
-            from kivy.core.window import Window
-            if hasattr(app, "theme_cls") and app.theme_cls:
-                Window.clearcolor = list(app.theme_cls.backgroundColor)
-
             if hasattr(app, "player_controller") and app.player_controller:
                 pc = app.player_controller
                 if pc.active_track:

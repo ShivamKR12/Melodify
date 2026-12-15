@@ -20,6 +20,16 @@ Config.set("graphics", "vsync", "1")
 Config.set("graphics", "maxfps", "60")
 Config.set("kivy", "log_level", "info")
 
+if platform == "android":
+    # OI-059: paint the Android window background and enable edge-to-edge before
+    # SDL creates its SurfaceView. Doing this from `build()` was ~2.6 s too late
+    # (the presplash is already gone by then) and it resized the surface, which
+    # made BLAST reject Kivy's first full frame. Only sqlite3 + JNI run here.
+    from app_core.early_startup import apply_startup_clearcolor, apply_startup_system_bars
+
+    apply_startup_system_bars()
+    apply_startup_clearcolor()
+
 from kivy.loader import Loader
 
 Loader.num_workers = 4
