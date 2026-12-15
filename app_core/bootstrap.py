@@ -19,8 +19,10 @@ from kivy.utils import platform
 from app_core.service_container import resolve_symbol
 from app_core.state import SEARCH_PLACEHOLDERS
 from services.activity_telemetry import get_activity_telemetry
+from services.android_system_state import get_android_system_state
 from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
+from services.platform_log_bridge import get_platform_log_bridge
 from services.telemetry_service import get_telemetry
 from utils import media_utils
 from utils.script_text import BASE_SCRIPTS, script_profile
@@ -537,6 +539,21 @@ class AppBootstrap:
                              "touch_hook": telemetry.touch_hook_active,
                              "touch_hook_error": telemetry.touch_hook_error,
                          })
+        
+        # Initialize platform log bridge (OI-064) - lazy init on first record() call
+        try:
+            get_platform_log_bridge()
+        except Exception:
+            pass
+        
+        # Initialize Android system state capture (OI-064)
+        if platform == "android":
+            try:
+                android_state = get_android_system_state()
+                android_state.capture_on_lifecycle("app_start")
+            except Exception:
+                pass
+        
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
             Clock.schedule_interval(app._telemetry_sample_frame, 0)

@@ -5,9 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from kivy.clock import Clock
+from kivy.utils import platform
 
 from models.database import flush_db_writes
 from services.activity_telemetry import get_activity_telemetry
+from services.android_system_state import get_android_system_state, shutdown_android_system_state
 from services.logger import app_logger
 
 
@@ -176,6 +178,14 @@ class ApplicationLifecycle:
             app_logger.debug("on_pause lifecycle sync skipped: %s", e)
         # Disk I/O must not run on the Kivy thread (OI-063).
         self._flush_db_writes_async()
+        
+        # Capture Android system state on pause (OI-064)
+        try:
+            android_state = get_android_system_state()
+            android_state.capture_on_lifecycle("pause")
+        except Exception:
+            pass
+        
         return True
 
     def on_resume(self) -> None:
@@ -196,6 +206,13 @@ class ApplicationLifecycle:
                     )
         except Exception as e:
             app_logger.debug("on_resume lifecycle sync skipped: %s", e)
+        
+        # Capture Android system state on resume (OI-064)
+        try:
+            android_state = get_android_system_state()
+            android_state.capture_on_lifecycle("resume")
+        except Exception:
+            pass
 
     def restore_last_session(self):
         """Restore previously interrupted playback session snapshot into paused PlayerController."""
@@ -229,6 +246,12 @@ class ApplicationLifecycle:
             app.player_controller.stop()
         try:
             flush_db_writes(timeout=3.0)
+        except Exception:
+            pass
+        # Stop the Android state worker too (OI-064); telemetry stop halts
+        # the platform bridge it feeds.
+        try:
+            shutdown_android_system_state()
         except Exception:
             pass
         get_activity_telemetry().stop()

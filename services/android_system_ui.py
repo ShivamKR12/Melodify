@@ -16,6 +16,7 @@ import threading
 
 from kivy.clock import Clock
 from kivy.utils import platform
+from services.android_system_state import get_android_system_state
 
 def _logger():
     """Return the app logger only if logging is already initialised.
@@ -146,6 +147,8 @@ class AndroidSystemUi:
         self._inset_events: list = []
         # Tri-state: None = not probed yet, True/False = split bridge present.
         self._split_supported: bool | None = None
+        # Android system state capture (OI-064)
+        self._android_system_state = None
 
     # ------------------------------------------------------------------ setup
     def _load_bridge(self):
@@ -211,6 +214,12 @@ class AndroidSystemUi:
             if key == self._last_key and not force:
                 return True
             self._last_key = key
+        # Initialize Android system state capture (OI-064)
+        if self._android_system_state is None:
+            try:
+                self._android_system_state = get_android_system_state()
+            except Exception:
+                self._android_system_state = None
         try:
             if self._split_supported is None:
                 try:
@@ -232,6 +241,12 @@ class AndroidSystemUi:
                 hex(status_argb & 0xFFFFFF), hex(nav_argb & 0xFFFFFF),
                 light_status, light_nav,
             )
+            # Capture Android system state on bar policy change (OI-064)
+            if self._android_system_state:
+                try:
+                    self._android_system_state.capture("bar_policy_change", ui_capture=True)
+                except Exception:
+                    pass
             return True
         except Exception as exc:
             _warning("System bars apply failed: %s", exc)
@@ -256,7 +271,20 @@ class AndroidSystemUi:
             # blank strip, while still accepting tall/landscape bars.
             if bottom > _max_nav_inset():
                 bottom = 0
-            self._insets = (max(0, top), max(0, bottom))
+            new_insets = (max(0, top), max(0, bottom))
+            if self._android_system_state is None:
+                try:
+                    self._android_system_state = get_android_system_state()
+                except Exception:
+                    self._android_system_state = None
+            if new_insets != self._insets:
+                self._insets = new_insets
+                # Capture Android system state on inset change (OI-064)
+                if self._android_system_state:
+                    try:
+                        self._android_system_state.capture("inset_change", ui_capture=True)
+                    except Exception:
+                        pass
         except Exception as exc:
             _debug("System bar insets read failed: %s", exc)
         return self._insets
