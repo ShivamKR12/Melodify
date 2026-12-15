@@ -27,6 +27,7 @@ from kivy.uix.stencilview import StencilView
 from kivy.uix.screenmanager import NoTransition
 from kivy.factory import Factory
 from kivymd.uix.floatlayout import MDFloatLayout
+from kivymd.uix.relativelayout import MDRelativeLayout
 
 from main import MusicApp
 from views.components import YouTubeLoadingCircle, ShimmerLoading
@@ -165,7 +166,8 @@ def run_test(on_complete=None):
         clear = search.ids["search_clear_btn"]
         assert len(card.children) == 1, "the card must contain only the overlay layout"
         overlay = card.children[0]
-        assert isinstance(overlay, MDFloatLayout), type(overlay).__name__
+        # OI-060: overlay can be MDRelativeLayout (replaced MDFloatLayout for centering)
+        assert isinstance(overlay, (MDFloatLayout, MDRelativeLayout)), type(overlay).__name__
         assert tuple(field.size_hint) == (1, 1), field.size_hint
         assert field.parent is overlay, "the field must cover the card, not a padded box"
         # KivyMD's filled+leading-icon envelope, with a wider trailing band.

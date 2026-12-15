@@ -158,6 +158,7 @@ class AndroidMediaLifecycleCoordinator:
         self._broadcast_receiver = None
 
         self._last_state_sync_ts: float = 0.0
+        self._last_playback_state: Optional[bool] = None  # Track play/pause for transition-only capture (OI-064)
         self._state_file_dir: Optional[str] = None
         self._last_service_sig: Optional[tuple] = None
 
@@ -801,12 +802,15 @@ class AndroidMediaLifecycleCoordinator:
                 is_favorite=is_fav,
                 is_shuffle=is_shuf,
             )
-        # Capture Android system state on playback state sync (OI-064)
+        # Capture Android system state ONLY on playback state transitions (OI-064)
+        # Don't capture on every progress tick (1Hz spam)
         if self._android_system_state:
-            try:
-                self._android_system_state.capture(f"playback_sync_{'play' if is_playing else 'pause'}", ui_capture=True)
-            except Exception:
-                pass
+            if self._last_playback_state != is_playing:
+                try:
+                    self._android_system_state.capture(f"playback_sync_{'play' if is_playing else 'pause'}", ui_capture=True)
+                except Exception:
+                    pass
+                self._last_playback_state = is_playing
 
         if self._jni is not None:
             self._jni.update_media_session(title, artist, dur_ms, pos_ms, bool(is_playing))

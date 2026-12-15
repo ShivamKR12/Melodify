@@ -218,15 +218,24 @@ def library_sub_screens(serial, out_dir, w, h):
 
 
 def mini_player_dismiss(serial, out_dir, w, h):
-    """Phase: Mini-player swipe-down dismiss"""
+    """Phase: Mini-player swipe-down dismiss
+
+    Polling fix (OI-065): Use telemetry event polling with deadline instead
+    of fixed sleeps for more reliable state detection.
+    """
     print("[phase] Mini-player swipe-down dismiss")
     results = {}
     
+    # Tap mini-player to expand
     tap(serial, w, h, 0.17, 0.885)
-    time.sleep(1.2)
+    time.sleep(1.0)
+    
+    # Tap play area
     since_play_seq = last_telemetry_seq(serial)
     tap(serial, w, h, 0.25, 0.44)
-    deadline = time.monotonic() + 3.5
+    
+    # Poll for screen transition with deadline (fixes flaky fixed sleeps)
+    deadline = time.monotonic() + 4.0
     entered_player = False
     while time.monotonic() < deadline:
         ev_slice = events_since(serial, since_play_seq)
@@ -237,22 +246,35 @@ def mini_player_dismiss(serial, out_dir, w, h):
         ):
             entered_player = True
             break
-        time.sleep(0.15)
-    time.sleep(1.0)
+        time.sleep(0.1)  # Faster polling
+    time.sleep(0.5)  # Brief settle
     screenshot(serial, out_dir, "04_player_playing")
+    
     if entered_player:
-        adb(serial, "shell", "input", "keyevent", "4")
-        time.sleep(1.2)
+        adb(serial, "shell", "input", "keyevent", "4")  # Back to mini-player
+        time.sleep(1.0)
     screenshot(serial, out_dir, "04_mini_player_visible")
+    
+    # Swipe down to dismiss
     since_swipe_seq = last_telemetry_seq(serial)
     adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
         str(int(w * 0.5)), str(int(h * 0.89)), "350")
-    time.sleep(1.5)
-    results["swipe_dismiss_events"] = [
-        e.get("name") for e in events_since(serial, since_swipe_seq)
-        if "dismiss" in str(e.get("name", "")).lower()
-        or e.get("name") in ("mini_player_dismiss", "app.dismiss_mini_player", "track_play_intent", "app.track_play_intent")
-    ]
+    
+    # Poll for dismiss events with deadline
+    deadline = time.monotonic() + 3.0
+    dismiss_events = []
+    while time.monotonic() < deadline:
+        ev_slice = events_since(serial, since_swipe_seq)
+        dismiss_events = [
+            e.get("name") for e in ev_slice
+            if "dismiss" in str(e.get("name", "")).lower()
+            or e.get("name") in ("mini_player_dismiss", "app.dismiss_mini_player", "track_play_intent", "app.track_play_intent")
+        ]
+        if dismiss_events:
+            break
+        time.sleep(0.1)
+    time.sleep(0.5)
+    results["swipe_dismiss_events"] = dismiss_events
     screenshot(serial, out_dir, "05_after_swipe_dismiss")
     
     run_system_state_probe(serial, out_dir, "mini_player")
@@ -260,24 +282,31 @@ def mini_player_dismiss(serial, out_dir, w, h):
 
 
 def search_ime_focus(serial, out_dir, w, h):
-    """Phase: Search focus + IME (OI-064)"""
+    """Phase: Search focus + IME (OI-064)
+
+    Nav order fix (OI-065): Focus search bar -> wait for IME -> capture ->
+    type -> capture -> dismiss IME with back key.
+    """
     print("[phase] Search IME focus")
     results = {}
     
-    # Tap search bar (top center)
+    # Step 1: Tap search bar (top center) to focus
     tap(serial, w, h, 0.5, 0.08)
-    time.sleep(1.5)
-    screenshot(serial, out_dir, "06_search_focused")
+    time.sleep(1.0)  # Wait for focus + IME to appear
     
-    # Type text
+    # Step 2: Capture IME state BEFORE typing (fixes nav order)
+    screenshot(serial, out_dir, "06_search_focused")
+    run_system_state_probe(serial, out_dir, "search_ime_focused")
+    
+    # Step 3: Type text
     adb(serial, "shell", "input", "text", "test%ssong")
-    time.sleep(1)
+    time.sleep(0.5)
     screenshot(serial, out_dir, "06_search_typed")
     
-    # Capture IME state
-    run_system_state_probe(serial, out_dir, "search_ime")
+    # Step 4: Capture IME state AFTER typing
+    run_system_state_probe(serial, out_dir, "search_ime_typed")
     
-    # Dismiss IME
+    # Step 5: Dismiss IME with back key
     adb(serial, "shell", "input", "keyevent", "4")  # Back
     time.sleep(0.5)
     screenshot(serial, out_dir, "06_search_dismissed")

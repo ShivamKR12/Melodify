@@ -41,6 +41,20 @@ _MIN_PERIODIC_INTERVAL_MS = 30000  # 30s for periodic background checks (memory,
 _UI_THREAD_TIMEOUT_MS = 500  # Max wait for UI thread callback
 
 
+def _java_simple_name(obj: Any) -> str:
+    """Get simple class name from a JNI object without using getSimpleName().
+
+    OI-064: Some Android API levels / pyjnius builds lack getSimpleName().
+    Use getName().rsplit('.', 1)[-1] as a robust fallback.
+    """
+    try:
+        cls = obj.getClass()
+        name = cls.getName()
+        return name.rsplit(".", 1)[-1] if "." in name else name
+    except Exception:
+        return "Unknown"
+
+
 class _AndroidStateWorker(threading.Thread):
     """Daemon worker that drains snapshot requests and writes via platform log bridge.
 
@@ -187,7 +201,7 @@ class _AndroidStateWorker(threading.Thread):
             focus_info = {}
             if focus:
                 focus_info = {
-                    "class": focus.getClass().getSimpleName(),
+                    "class": _java_simple_name(focus),
                     "id": self._safe_id(focus.getId()),
                     "has_focus": True,
                 }
@@ -325,7 +339,7 @@ class _AndroidStateWorker(threading.Thread):
             if activity is None:
                 return {"error": "no_activity"}
 
-            activity_class = activity.getClass().getSimpleName()
+            activity_class = _java_simple_name(activity)
 
             ActivityManager = autoclass("android.app.ActivityManager")
             am = activity.getSystemService("activity")

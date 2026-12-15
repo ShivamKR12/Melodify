@@ -556,7 +556,12 @@ class AppBootstrap:
         
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
-            Clock.schedule_interval(app._telemetry_sample_frame, 0)
+            # OI-059/OI-063: Replace 60FPS spin (schedule_interval with 0) with
+            # on-demand frame hook via Window.on_flip. This fires once per rendered
+            # frame instead of continuously spinning the Clock.
+            from kivy.core.window import Window
+            app._telemetry_frame_hook = lambda *args: app._telemetry_sample_frame(1/60)
+            Window.bind(on_flip=app._telemetry_frame_hook)
             Clock.schedule_interval(app._telemetry_sample_memory, 2.0)
         if os.environ.get("KIVY_HEADLESS") != "1":
             if platform in ("win", "macosx", "linux"):
@@ -751,7 +756,8 @@ class AppBootstrap:
     def stage_2_populate_library_and_history(self, dt=None) -> None:
         self.app.load_search_history_from_db()
         self.app.refresh_library_data()
-        Clock.schedule_interval(self.cycle_search_placeholder, 3.0)
+        # OI-059/OI-063: cycle_search_placeholder is scheduled in start_warmup_pipeline;
+        # do NOT schedule again here to avoid duplicate 3s timers.
 
     def cycle_search_placeholder(self, *args) -> None:
         app = self.app

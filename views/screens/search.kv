@@ -15,16 +15,17 @@
                 theme_bg_color: "Custom"
                 radius: [dp(28)]
                 ripple_behavior: False
-                md_bg_color: app.theme_cls.surfaceContainerHighColor
+                md_bg_color: app.theme_cls.surfaceContainerHighestColor if search_input.focus else app.theme_cls.surfaceContainerHighColor
                 size_hint_x: 1
                 size_hint_y: None
                 height: "56dp"
-                MDFloatLayout:
+                MDRelativeLayout:
                     MDTextField:
                         id: search_input
                         mode: "filled"
                         theme_bg_color: "Custom"
                         size_hint: 1, 1
+                        pos_hint: {"center_x": .5, "center_y": .5}
                         radius: dp(28), dp(28), dp(28), dp(28)
                         active_line: False
                         theme_line_color: "Custom"

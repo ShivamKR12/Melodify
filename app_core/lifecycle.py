@@ -139,18 +139,36 @@ class ApplicationLifecycle:
             refresh_system_bars(app, force=True)
         except Exception as exc:
             app_logger.debug("system bars on resume skipped: %s", exc)
+        # OI-063: Force viewport update and cascaded canvas redraws to
+        # recover from EGL context loss on resume. Coalesce additional
+        # redraws at +0.10s and +0.30s to handle delayed surface recreation.
         try:
             from kivy.core.window import Window
-
+            Window.update_viewport()
+            if app.root:
+                app.root.canvas.ask_update()
             Window.canvas.ask_update()
         except Exception as exc:
             app_logger.debug("resume repaint skipped: %s", exc)
+        # Coalesced follow-up redraws for delayed surface recreation
+        Clock.schedule_once(lambda dt: self._coalesced_resume_redraw(), 0.10)
+        Clock.schedule_once(lambda dt: self._coalesced_resume_redraw(), 0.30)
         get_activity_telemetry().record(
             "lifecycle",
             "app_on_resume_repaint",
             attrs={"recycled": int(recycled)},
             origin="app_core/lifecycle.py:_repaint_after_resume",
         )
+
+    def _coalesced_resume_redraw(self, dt=None) -> None:
+        """Coalesced follow-up canvas redraw after resume."""
+        try:
+            from kivy.core.window import Window
+            if self.app.root:
+                self.app.root.canvas.ask_update()
+            Window.canvas.ask_update()
+        except Exception as exc:
+            app_logger.debug("coalesced resume redraw skipped: %s", exc)
 
     def on_pause(self) -> bool:
         """
@@ -233,6 +251,13 @@ class ApplicationLifecycle:
         try:
             Clock.unschedule(app._telemetry_sample_frame)
             Clock.unschedule(app._telemetry_sample_memory)
+            # OI-059/OI-063: Unbind Window.on_flip frame hook
+            if hasattr(app, "_telemetry_frame_hook"):
+                try:
+                    from kivy.core.window import Window
+                    Window.unbind(on_flip=app._telemetry_frame_hook)
+                except Exception:
+                    pass
             if getattr(app, "_telemetry_metric_event", None):
                 app._telemetry_metric_event.cancel()
         except Exception:
