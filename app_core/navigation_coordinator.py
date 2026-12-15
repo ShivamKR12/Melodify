@@ -74,15 +74,28 @@ class NavigationCoordinator:
                 else:
                     # DEC-031 step 3: FadeTransition/SlideTransition render TWO full
                     # widget trees for 180 ms. Use an instant screen swap plus a
-                    # cheap opacity fade on the single visible ScreenManager tree.
+                    # lightweight single-tree opacity pulse guaranteed to settle at 1.0.
                     from kivy.uix.screenmanager import NoTransition
 
-                    sm.transition = NoTransition()
+                    if getattr(sm.transition, "is_active", False):
+                        try:
+                            sm.transition.stop()
+                        except Exception:
+                            pass
+                    if not isinstance(sm.transition, NoTransition):
+                        sm.transition = NoTransition()
                     with get_trace_service().section(f"transition:{old_screen}->{screen_name}"):
                         sm.current = screen_name
+                    for child in list(getattr(sm, "children", [])):
+                        if child is not sm.current_screen:
+                            try:
+                                sm.real_remove_widget(child)
+                            except Exception:
+                                pass
                     Animation.stop_all(sm, "opacity")
-                    sm.opacity = 0.55
-                    Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                    sm.opacity = 0.88
+                    Animation(opacity=1.0, duration=0.06, t="out_quad").start(sm)
+                    Clock.schedule_once(lambda dt: setattr(sm, "opacity", 1.0), 0.14)
                 transition_ms = round((time.perf_counter() - t_trans0) * 1000.0, 2)
                 app.sync_nav_bar(screen_name)
                 prepare_ms = None
@@ -242,12 +255,25 @@ class NavigationCoordinator:
                 # Same single-tree strategy as switch_screen (DEC-031 step 3).
                 from kivy.uix.screenmanager import NoTransition
 
-                sm.transition = NoTransition()
+                if getattr(sm.transition, "is_active", False):
+                    try:
+                        sm.transition.stop()
+                    except Exception:
+                        pass
+                if not isinstance(sm.transition, NoTransition):
+                    sm.transition = NoTransition()
                 with get_trace_service().section(f"transition:{old_screen}->{dest}"):
                     sm.current = dest
+                for child in list(getattr(sm, "children", [])):
+                    if child is not sm.current_screen:
+                        try:
+                            sm.real_remove_widget(child)
+                        except Exception:
+                            pass
                 Animation.stop_all(sm, "opacity")
-                sm.opacity = 0.55
-                Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                sm.opacity = 0.88
+                Animation(opacity=1.0, duration=0.06, t="out_quad").start(sm)
+                Clock.schedule_once(lambda dt: setattr(sm, "opacity", 1.0), 0.14)
                 app.transition_in_progress = True
                 Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
             app.sync_nav_bar(dest)

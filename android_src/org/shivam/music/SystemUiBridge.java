@@ -6,7 +6,9 @@ import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.util.Log;
+import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -38,6 +40,22 @@ public final class SystemUiBridge {
         } catch (Throwable ignored) {
         }
         return 0;
+    }
+
+    private static SurfaceView findSurfaceView(View root) {
+        if (root instanceof SurfaceView) {
+            return (SurfaceView) root;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                SurfaceView found = findSurfaceView(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -144,18 +162,23 @@ public final class SystemUiBridge {
             if (out[1] <= 0) {
                 out[1] = dimensPx(activity, "navigation_bar_height");
             }
-            // Subtract space Android already excluded from android.R.id.content
-            // (e.g. non-fullscreen SDLActivity layouts) so Kivy never double-pads.
-            View content = activity.findViewById(android.R.id.content);
-            if (decor != null && content != null && decor.getHeight() > 0 && content.getHeight() > 0) {
-                int[] contentLoc = new int[2];
+            // Subtract space Android already excluded from the rendered SDL2 SurfaceView
+            // (fallback to android.R.id.content). setDecorFitsSystemWindows(false) expands
+            // DecorView/content to 0..screenH while fullscreen=0 SDL SurfaceView can still
+            // remain constrained by system bar bounds, which would otherwise double-pad Kivy.
+            View target = findSurfaceView(decor);
+            if (target == null) {
+                target = activity.findViewById(android.R.id.content);
+            }
+            if (decor != null && target != null && decor.getHeight() > 0 && target.getHeight() > 0) {
+                int[] targetLoc = new int[2];
                 int[] decorLoc = new int[2];
-                content.getLocationOnScreen(contentLoc);
+                target.getLocationOnScreen(targetLoc);
                 decor.getLocationOnScreen(decorLoc);
-                int alreadyTop = Math.max(0, contentLoc[1] - decorLoc[1]);
+                int alreadyTop = Math.max(0, targetLoc[1] - decorLoc[1]);
                 int decorBottom = decorLoc[1] + decor.getHeight();
-                int contentBottom = contentLoc[1] + content.getHeight();
-                int alreadyBottom = Math.max(0, decorBottom - contentBottom);
+                int targetBottom = targetLoc[1] + target.getHeight();
+                int alreadyBottom = Math.max(0, decorBottom - targetBottom);
                 out[0] = Math.max(0, out[0] - alreadyTop);
                 out[1] = Math.max(0, out[1] - alreadyBottom);
             }

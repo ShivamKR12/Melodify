@@ -34,10 +34,18 @@ if not hasattr(MDFabButton, "radius"):
 
 
 def _drag_release(widget) -> bool:
-    """True when this widget's release came from a scroll/swipe, not a tap."""
+    """True when this widget's release came from a scroll/swipe or already handled this touch."""
     from utils.interaction_state import tap_was_drag
 
-    return tap_was_drag(getattr(widget, "last_touch", None))
+    touch = getattr(widget, "last_touch", None)
+    if tap_was_drag(touch):
+        return True
+    uid = getattr(touch, "uid", None)
+    if uid is not None:
+        if getattr(widget, "_last_handled_touch_uid", None) == uid:
+            return True
+        widget._last_handled_touch_uid = uid
+    return False
 
 
 def _rv_track_queue(widget) -> list:
