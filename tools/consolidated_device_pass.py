@@ -284,14 +284,28 @@ def mini_player_dismiss(serial, out_dir, w, h):
 def search_ime_focus(serial, out_dir, w, h):
     """Phase: Search focus + IME (OI-064)
 
-    Nav order fix (OI-065): Focus search bar -> wait for IME -> capture ->
-    type -> capture -> dismiss IME with back key.
+    Nav order fix (OI-065): Navigate to Search tab -> tap Search pill ->
+    wait for IME -> capture -> type -> capture -> dismiss IME with back key.
     """
     print("[phase] Search IME focus")
     results = {}
-    
-    # Step 1: Tap search bar (top center) to focus
-    tap(serial, w, h, 0.5, 0.08)
+
+    # Step 0: Switch to Search bottom-nav tab first so pill tap targets SearchScreen.
+    since_seq = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.5, 0.885)
+    deadline = time.monotonic() + 3.0
+    while time.monotonic() < deadline:
+        if any(
+            e.get("name") == "screen_navigate" and e.get("attrs", {}).get("to") == "search"
+            for e in events_since(serial, since_seq)
+        ):
+            break
+        time.sleep(0.1)
+    time.sleep(0.4)
+    screenshot(serial, out_dir, "06_search_screen")
+
+    # Step 1: Tap Search pill (top center-left, avoiding filter button) to focus
+    tap(serial, w, h, 0.42, 0.08)
     time.sleep(1.0)  # Wait for focus + IME to appear
     
     # Step 2: Capture IME state BEFORE typing (fixes nav order)

@@ -557,10 +557,20 @@ class AppBootstrap:
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
             # OI-059/OI-063: Replace 60FPS spin (schedule_interval with 0) with
-            # on-demand frame hook via Window.on_flip. This fires once per rendered
-            # frame instead of continuously spinning the Clock.
+            # on-demand frame hook via Window.on_flip measuring real inter-frame dt
+            # when frames render instead of keeping Clock spinning when idle.
+            import time as _time
             from kivy.core.window import Window
-            app._telemetry_frame_hook = lambda *args: app._telemetry_sample_frame(1/60)
+
+            _last_flip = [_time.monotonic()]
+
+            def _on_flip_sample(*_args):
+                now = _time.monotonic()
+                dt = max(0.0, min(now - _last_flip[0], 0.5))
+                _last_flip[0] = now
+                app._telemetry_sample_frame(dt)
+
+            app._telemetry_frame_hook = _on_flip_sample
             Window.bind(on_flip=app._telemetry_frame_hook)
             Clock.schedule_interval(app._telemetry_sample_memory, 2.0)
         if os.environ.get("KIVY_HEADLESS") != "1":

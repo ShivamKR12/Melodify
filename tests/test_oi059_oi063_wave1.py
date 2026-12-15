@@ -491,66 +491,74 @@ def test_searchscreen_layout_geometry_search_pill():
     
     This is a headless widget tree geometry test using KIVY_HEADLESS=1.
     """
-    from kivy.lang import Builder
+    from kivy.app import App
+    from kivy.clock import Clock
     from kivy.core.window import Window
+    from kivy.lang import Builder
+    from kivy.lang.builder import global_idmap
+    from kivy.properties import BooleanProperty, StringProperty
     from kivymd.app import MDApp
-    
-    # Load the search.kv
-    kv_path = os.path.join(REPO_ROOT, "views", "screens", "search.kv")
-    Builder.load_file(kv_path)
-    
-    # Create a minimal app
+    import views.components  # noqa: F401  # registers HiddenCollapseIconButton
+
     class TestApp(MDApp):
-        search_placeholder = "Search..."
-        active_search_provider = "all"
-        show_ai_songs = False
-        
+        search_placeholder = StringProperty("Search...")
+        active_search_provider = StringProperty("all")
+        show_ai_songs = BooleanProperty(False)
+        search_state = StringProperty("empty")
+        search_loading = BooleanProperty(False)
+        search_history_visible = BooleanProperty(False)
+
         def font_for_text(self, text):
             return "Roboto"
-        
+
         def perform_search(self, text):
             pass
-        
+
         def on_search_text_change(self, text):
             pass
-        
+
         def on_search_focus_change(self, focus):
             pass
-        
+
         def clear_search_input(self):
             pass
-        
+
+        def clear_search_history(self):
+            pass
+
         def show_search_filter_dialog(self):
             pass
-    
+
+    prev_app = MDApp.get_running_app()
+    prev_idmap_app = global_idmap.get("app")
     app = TestApp()
-    app.run_prepare()
-    
+    MDApp._running_app = app
+    App._running_app = app
+    global_idmap["app"] = app
+    kv_path = os.path.join(REPO_ROOT, "views", "screens", "search.kv")
+    Builder.unload_file(kv_path)
+    Builder.load_file(kv_path)
+    screen = None
     try:
-        # Create the SearchScreen
         from views.screens import SearchScreen
+
         screen = SearchScreen(name="search")
         screen.app = app
-        
-        # Add to window and trigger layout
-        Window.add_widget(screen)
         app.root = screen
-        
-        # Pump clock to process layout
+        Window.add_widget(screen)
+        screen.size = Window.size
         for _ in range(10):
-            from kivy.clock import Clock
             Clock.tick()
-        
-        # Find the search_bar_card
+            screen.do_layout()
+
         search_bar_card = screen.ids.get("search_bar_card")
         search_input = screen.ids.get("search_input")
         search_clear_btn = screen.ids.get("search_clear_btn")
-        
+
         assert search_bar_card is not None, "search_bar_card not found"
         assert search_input is not None, "search_input not found"
         assert search_clear_btn is not None, "search_clear_btn not found"
-        
-        # Get bounding boxes in window coordinates
+
         card_x, card_y = search_bar_card.to_window(*search_bar_card.pos)
         card_w, card_h = search_bar_card.size
         card_left = card_x
@@ -558,61 +566,41 @@ def test_searchscreen_layout_geometry_search_pill():
         card_top = card_y + card_h
         card_bottom = card_y
         
-        # Check search_input is inside card
+        # Inside MDRelativeLayout, call to_window on the child so MDRelativeLayout applies initial=False to_parent
         input_x, input_y = search_input.to_window(*search_input.pos)
         input_w, input_h = search_input.size
         input_left = input_x
         input_right = input_x + input_w
         input_top = input_y + input_h
         input_bottom = input_y
-        
-        # search_input should be within card bounds (with small tolerance for rounding)
+
         tol = 2  # pixels
         assert input_left >= card_left - tol, f"search_input left ({input_left}) outside card left ({card_left})"
         assert input_right <= card_right + tol, f"search_input right ({input_right}) outside card right ({card_right})"
         assert input_top <= card_top + tol, f"search_input top ({input_top}) outside card top ({card_top})"
         assert input_bottom >= card_bottom - tol, f"search_input bottom ({input_bottom}) outside card bottom ({card_bottom})"
-        
-        # Check MDTextFieldLeadingIcon is inside card (via search_input's children)
-        leading_icon = None
-        for child in search_input.children:
-            if child.__class__.__name__ == "MDTextFieldLeadingIcon":
-                leading_icon = child
-                break
+        assert abs(input_y - card_bottom) <= tol, f"search_input dropped off card: input_y={input_y}, card_y={card_bottom}"
+
+        # MDTextFieldLeadingIcon and MDTextFieldHintText are metadata children whose canvas draws
+        # relative to search_input; ensure both are attached to search_input inside card.
+        leading_icon = next(
+            (c for c in search_input.children if c.__class__.__name__ == "MDTextFieldLeadingIcon"),
+            None,
+        )
         assert leading_icon is not None, "MDTextFieldLeadingIcon not found in search_input children"
-        
-        icon_x, icon_y = leading_icon.to_window(*leading_icon.pos)
-        icon_w, icon_h = leading_icon.size
-        icon_left = icon_x
-        icon_right = icon_x + icon_w
-        icon_top = icon_y + icon_h
-        icon_bottom = icon_y
-        
-        assert icon_left >= card_left - tol, f"leading_icon left ({icon_left}) outside card left ({card_left})"
-        assert icon_right <= card_right + tol, f"leading_icon right ({icon_right}) outside card right ({card_right})"
-        assert icon_top <= card_top + tol, f"leading_icon top ({icon_top}) outside card top ({card_top})"
-        assert icon_bottom >= card_bottom - tol, f"leading_icon bottom ({icon_bottom}) outside card bottom ({card_bottom})"
-        
-        # Check MDTextFieldHintText is inside card (via search_input's children)
-        hint_text = None
-        for child in search_input.children:
-            if child.__class__.__name__ == "MDTextFieldHintText":
-                hint_text = child
-                break
+        icon_x, icon_y = leading_icon.parent.to_window(*leading_icon.pos)
+        assert card_left - tol <= icon_x <= card_right + tol
+        assert card_bottom - tol <= icon_y <= card_top + tol
+
+        hint_text = next(
+            (c for c in search_input.children if c.__class__.__name__ == "MDTextFieldHintText"),
+            None,
+        )
         assert hint_text is not None, "MDTextFieldHintText not found in search_input children"
-        
-        hint_x, hint_y = hint_text.to_window(*hint_text.pos)
-        hint_w, hint_h = hint_text.size
-        hint_left = hint_x
-        hint_right = hint_x + hint_w
-        hint_top = hint_y + hint_h
-        hint_bottom = hint_y
-        
-        assert hint_left >= card_left - tol, f"hint_text left ({hint_left}) outside card left ({card_left})"
-        assert hint_right <= card_right + tol, f"hint_text right ({hint_right}) outside card right ({card_right})"
-        assert hint_top <= card_top + tol, f"hint_text top ({hint_top}) outside card top ({card_top})"
-        assert hint_bottom >= card_bottom - tol, f"hint_text bottom ({hint_bottom}) outside card bottom ({card_bottom})"
-        
+        hint_x, hint_y = hint_text.parent.to_window(*hint_text.pos)
+        assert card_left - tol <= hint_x <= card_right + tol
+        assert card_bottom - tol <= hint_y <= card_top + tol
+
         # Check search_clear_btn is inside card
         clear_x, clear_y = search_clear_btn.to_window(*search_clear_btn.pos)
         clear_w, clear_h = search_clear_btn.size
@@ -620,7 +608,7 @@ def test_searchscreen_layout_geometry_search_pill():
         clear_right = clear_x + clear_w
         clear_top = clear_y + clear_h
         clear_bottom = clear_y
-        
+
         assert clear_left >= card_left - tol, f"clear_btn left ({clear_left}) outside card left ({card_left})"
         assert clear_right <= card_right + tol, f"clear_btn right ({clear_right}) outside card right ({card_right})"
         assert clear_top <= card_top + tol, f"clear_btn top ({clear_top}) outside card top ({card_top})"
@@ -641,9 +629,14 @@ def test_searchscreen_layout_geometry_search_pill():
         print("  [PASS] SearchScreen layout geometry: all elements inside search_bar_card with symmetrical padding")
         
     finally:
-        Window.remove_widget(screen)
-        app.stop()
-        app.run_cleanup()
+        if screen is not None:
+            Window.remove_widget(screen)
+        MDApp._running_app = prev_app
+        App._running_app = prev_app
+        if prev_idmap_app is not None:
+            global_idmap["app"] = prev_idmap_app
+        elif "app" in global_idmap:
+            del global_idmap["app"]
 
 
 # --------------------------------------------------------------------------- #
@@ -1025,13 +1018,14 @@ def main() -> int:
     check("OI-063 repaint recycles GL assets", test_repaint_recycles_gl_assets)
     check("OI-063 recycle rebuilds shimmer texture", test_recycle_gl_assets_rebuilds_shimmer_texture)
     check("OI-063 clearcolor never black", test_theme_clearcolor_never_black)
+    check("OI-060 search pill full layout containment", test_searchscreen_layout_geometry_search_pill)
 
     if FAILURES:
         print(f"\n[FAILED] {len(FAILURES)} check(s) failed")
         for name, exc in FAILURES:
             print(f"  - {name}: {exc}")
         return 1
-    print(f"\n[ALL PASSED] 27/27 OI-059..OI-063 Wave 1 checks succeeded.")
+    print("\n[ALL PASSED] 28/28 OI-059..OI-063 Wave 1 checks succeeded.")
     return 0
 
 

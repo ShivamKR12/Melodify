@@ -161,19 +161,13 @@ class BugHunter:
             return None
 
     def _filter_after_home_screenshots(self, screenshots: list[Path]) -> list[Path]:
-        """Filter out *after_home* screenshots from detector analysis (OI-065).
+        """Exclude *after_home* Android Launcher wallpaper screenshots (OI-065).
 
-        These are transitional frames captured during background→resume probe
-        that don't represent stable UI states and should be excluded from
-        symmetry, contrast, and tofu detection.
+        Only launcher-home captures taken right after KEYCODE_HOME are outside
+        Melodify. `after_resume` and `resume_settled` are live app captures and
+        must remain visible to detectors (especially BLAST black-screen).
         """
-        filtered = []
-        for png in screenshots:
-            name = png.name.lower()
-            if "after_home" in name or "after_resume" in name or "resume_settled" in name:
-                continue
-            filtered.append(png)
-        return filtered
+        return [png for png in screenshots if "after_home" not in png.name.lower()]
 
     def detect_bar_decoupling(self, screenshots: list[Path]) -> dict:
         """Detect status/nav bar color drift from screen content edge.
@@ -839,9 +833,7 @@ class BugHunter:
         """Run all 6 detectors on collected artifacts."""
         results = {}
 
-        screenshots = artifacts.get("screenshots", [])
-        # OI-065: Filter out *after_home* transitional screenshots from visual detectors
-        screenshots = self._filter_after_home_screenshots(screenshots)
+        screenshots = self._filter_after_home_screenshots(artifacts.get("screenshots", []))
         logcat = artifacts.get("logcat")
         gfxinfo = artifacts.get("dumpsys_gfxinfo")
         anr = artifacts.get("anr_traces")
