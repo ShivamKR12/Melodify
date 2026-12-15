@@ -618,7 +618,12 @@ class EmbeddedRecycleView(RecycleView):
         # path delivered the event, so try both the release and press positions.
         for pos in (touch.pos, start):
             for view in self.walk():
-                if not hasattr(view, "on_release") or not getattr(view, "track_obj", None):
+                if not hasattr(view, "on_release") or getattr(view, "disabled", False):
+                    continue
+                if not (
+                    getattr(view, "track_obj", None)
+                    or isinstance(view, (TrackListItem, SearchHistoryItem, SearchSuggestionItem, PlaylistTileItem))
+                ):
                     continue
                 if not view.collide_point(*pos):
                     continue

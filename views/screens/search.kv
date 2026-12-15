@@ -477,7 +477,7 @@
                                     MDButtonText:
                                         text: "Clear all"
 
-                            RecycleView:
+                            EmbeddedRecycleView:
                                 id: search_history_list
                                 viewclass: "SearchHistoryItem"
                                 data: []
@@ -500,7 +500,7 @@
                                 bold: True
                                 adaptive_height: True
 
-                            RecycleView:
+                            EmbeddedRecycleView:
                                 id: search_suggestions_list
                                 viewclass: "SearchSuggestionItem"
                                 data: []
@@ -584,7 +584,7 @@
                                 opacity: 1 if not app.search_loading and not search_results_list.data else 0
                                 height: "48dp" if not app.search_loading and not search_results_list.data else 0
 
-                            RecycleView:
+                            EmbeddedRecycleView:
                                 id: search_results_list
                                 viewclass: "TrackListItem"
                                 data: []

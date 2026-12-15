@@ -93,7 +93,7 @@ _Auto-generated AST & glob map via `python tools/kb_sync.py sync` — 87 Python 
 - `utils/theme_utils.py` (331L) — SimpMusic Dynamic Palette & Material 3 Theming Engine for Melodify. — Symbols: `rgb_to_hsl()`, `hsl_to_rgb()`, `get_perceived_luminance()`, `lerp()`, `extract_palette_from_image()`
 
 ### Views Python (`views/`)
-- `views/components.py` (2425L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_script_alias, _display_text, _on_prop_change, _on_text_color, _schedule_marquee...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
+- `views/components.py` (2430L) — Symbols: `PreciseScrollEffect`(update_velocity, convert_overscroll), `TouchBlockingFabButton`(on_touch_down, on_touch_up), `HiddenCollapseIconButton`(_sync_hidden, on_touch_down, on_touch_up), `RoundedSettingsItem`(on_parent, _sync_rounded_radius, on_touch_down), `MarqueeLabel`(_script_alias, _display_text, _on_prop_change, _on_text_color, _schedule_marquee...), `PassiveTrailingCheckbox`(on_touch_down, on_touch_move, on_touch_up)
 - `views/screens.py` (268L) — Symbols: `SplashScreen`, `HomeScreen`, `SearchScreen`, `LibraryScreen`, `SettingsScreen`, `PlayerScreen`(toggle_description, on_enter, on_leave)
 
 ### Android Native Service & Java
