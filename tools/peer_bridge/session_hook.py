@@ -28,7 +28,11 @@ from tools.peer_bridge.config import (  # noqa: E402
 )
 from tools.peer_bridge.local_sync import get_latest_handoff, list_active_claims  # noqa: E402
 from tools.peer_bridge.peer_client import is_local_daemon_running  # noqa: E402
-from tools.peer_bridge.sync_manager import build_hook_reminder_text  # noqa: E402
+from tools.peer_bridge.sync_manager import (  # noqa: E402
+    build_hook_reminder_text,
+    load_sync_state,
+    save_sync_state,
+)
 
 
 def _ensure_daemon_running(port: int, workspace_root: str) -> bool:
@@ -93,10 +97,21 @@ def run_hook(stdin_payload: Dict[str, Any], event: str = "session_start") -> Dic
             notes.append(reminder)
         claims = [c for c in list_active_claims() if str(c.get("client") or "").lower() != "antigravity"]
         if claims:
-            claim_desc = ", ".join(
-                f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in claims[:3]
-            )
-            notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
+            state = load_sync_state()
+            seen_claims = set(str(x) for x in (state.get("prompted_claim_sigs") or []))
+            fresh_claims = []
+            for claim in claims[:3]:
+                sig = f"{claim.get('id') or ''}:{claim.get('client')}:{','.join((claim.get('files') or ['*'])[:3])}"
+                if sig not in seen_claims:
+                    seen_claims.add(sig)
+                    fresh_claims.append(claim)
+            if fresh_claims:
+                state["prompted_claim_sigs"] = sorted(seen_claims)[-50:]
+                save_sync_state(state)
+                claim_desc = ", ".join(
+                    f"{c.get('client')}:{','.join((c.get('files') or ['*'])[:3])}" for c in fresh_claims
+                )
+                notes.append(f"Active workspace claim(s): {claim_desc} (call `sync_status`)")
         inject: List[Dict[str, Any]] = (
             [{"systemMessage": {"systemMessage": " | ".join(notes)}}] if notes else []
         )

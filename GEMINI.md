@@ -179,7 +179,7 @@ All standing rules in `AGENTS.md` ("Recurring failure patterns") and `.agents/sk
    - The local dev laptop is an i3 running Windows 11 Pro; headless `ubuntu-22.04` GitHub Actions runners are dramatically faster (and support `fork` for `mutmut`). Locally run only `ruff check` + single affected test files; execute `run_all_tests.py --all`, unbounded `hypothesis`, full `pytest`, `mutmut`, and benchmarks exclusively on GitHub Actions CI (`.github/workflows/test.yml` & `.github/workflows/mutation-*.yml`) unless the user explicitly overrides.
 6. **Proven-Usefulness Gate & OpenCode Delegation (`DEC-032`):**
    - Only add, keep, or invoke tools, skills, slash commands, subagents, or helper scripts whose concrete utility to Melodify is empirically proven in this repository (`docs/kb/CAPABILITIES.md`); prune generic/unused/wrong-stack capabilities immediately.
-   - Delegate medium/large multi-file implementation, refactoring, test authoring, and heavy exploration to OpenCode (`opencode_chat` / `opencode run`) while keeping Antigravity as planner, independent `git diff` reviewer, CI watcher, and physical-device gatekeeper (tiny 1–2 file fixes stay direct).
+   - Delegate medium/large multi-file implementation, refactoring, test authoring, and heavy exploration to OpenCode via `opencode_chat` or `opencode.exe api post /api/session/<id>/prompt` (`AGENTS.md` #19; avoid `--server`/`--attach` and `opencode run --session`), while keeping Antigravity as planner, independent `git diff` reviewer, CI watcher, and physical-device gatekeeper (tiny 1–2 file fixes stay direct).
 
 ---
 

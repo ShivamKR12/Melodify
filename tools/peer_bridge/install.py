@@ -42,8 +42,9 @@ Use `melodify-peer-bridge` whenever coordinating across **Antigravity**, **OpenC
 ## Same-PC Multi-Agent Sync
 1. **Check before touching files:** Call `sync_status()` to see git branch/dirty files, active locks (`active_claims`), unread messages for you, the latest structured handoff, and live sessions from Antigravity & OpenCode.
 2. **Claim scope before editing:** Call `claim_workspace(task=..., files=[...])` before modifying files. If another agent holds an overlapping exclusive lock, coordinate via `send_local_note` / `ask_local_peer` / `opencode_chat` instead of overwriting their edits.
-3. **Message, query, or continue one chat:** Call `send_local_note(...)`, `ask_local_peer(...)`, or `opencode_chat(...)` (pins one persistent OpenCode session).
-4. **Release & hand off cleanly:** Before finishing or switching tools, call `publish_handoff(...)` or `release_workspace()`.
+3. **Message, query, or continue the active chat:** Use `opencode_chat(prompt=..., session_id=...)` (adopts the active workspace session and posts via `opencode.exe api post /api/session/<id>/prompt` with local auto-auth; avoid `--server`/`--attach` and avoid `opencode run --session` which can hang on lock sync). Reserve `ask_local_peer(...)` for short read-only Q&A and `send_local_note(...)` for async inbox notes.
+4. **Rotate heavy sessions & abort cleanly:** If `sync_status()` shows an oversized OpenCode thread (>~10 MB), create/seed a fresh session and switch with `python tools/peer_bridge/opencode_session.py pin <new_id>`. Interrupt stuck turns via `opencode.exe api post /api/session/<id>/abort`.
+5. **Release & hand off cleanly:** Before finishing or switching tools, call `publish_handoff(...)` or `release_workspace()`.
 
 ## Cross-PC Peer, Android Studio & CLI Tools
 1. **Check alignment & sync:** Call `peer_status(peer=...)` or `sync_with_peers(message=...)` to compare branches, `HEAD`, active claims, and handoffs across PCs.
@@ -129,6 +130,8 @@ def install_plugin_bundle(
         encoding="utf-8",
     )
 
+    # Omit PreInvocation so Antigravity does not spawn pythonw.exe on every tool turn;
+    # SessionStart already starts the daemon/watchdog and surfaces unread state once per session.
     hooks_json = {
         "melodify-peer-bridge-session": {
             "SessionStart": [
@@ -136,13 +139,6 @@ def install_plugin_bundle(
                     "type": "command",
                     "command": f'"{py}" "{hook_script}" --event session_start',
                     "timeout": 15,
-                }
-            ],
-            "PreInvocation": [
-                {
-                    "type": "command",
-                    "command": f'"{py}" "{hook_script}" --event pre_invocation',
-                    "timeout": 5,
                 }
             ],
         }
