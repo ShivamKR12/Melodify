@@ -14,6 +14,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
+import java.lang.ref.WeakReference;
+
 /**
  * Edge-to-edge system bar helper for the Melodify activity.
  *
@@ -24,10 +26,24 @@ import android.view.WindowManager;
  *
  * All work is marshalled to the Android UI thread; every SDK branch is guarded
  * because the bridge is compiled against the platform SDK without AndroidX.
+ *
+ * OI-064: the applied policy is cached and re-imposed whenever window insets
+ * are re-dispatched (sticky listener) or on demand ({@link #reapplyLastPolicy}).
+ * Samsung One UI resets APPEARANCE_LIGHT_STATUS_BARS when the Samsung IME
+ * attaches/detaches, which used to flip the status-bar icons to the wrong
+ * polarity over the light Search header.
  */
 public final class SystemUiBridge {
 
     private static final String TAG = "SystemUiBridge";
+
+    private static int _lastStatusArgb = 0xFF121212;
+    private static int _lastNavArgb = 0xFF121212;
+    private static boolean _lastLightStatus = false;
+    private static boolean _lastLightNav = false;
+    private static boolean _lastTransparent = false;
+    private static boolean _reapplying = false;
+    private static WeakReference<View> _stickyViewRef = null;
 
     private SystemUiBridge() {}
 
@@ -81,8 +97,8 @@ public final class SystemUiBridge {
      * enforces edge-to-edge and ignores explicit bar colours. The 3-arg
      * overload above stays as the fallback for that case and for old APKs.
      *
-     * @param statusArgb opaque status-bar colour (0xAARRGGBB)
-     * @param navArgb    opaque navigation-bar colour (0xAARRGGBB)
+     * @param statusArgb  opaque status-bar colour (0xAARRGGBB)
+     * @param navArgb     opaque navigation-bar colour (0xAARRGGBB)
      * @param lightStatus true for dark status-bar glyphs (light background)
      * @param lightNav    true for dark navigation-bar glyphs (light background)
      */
@@ -105,59 +121,187 @@ public final class SystemUiBridge {
                     if (window == null) {
                         return;
                     }
-                    window.clearFlags(
-                            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
-                            | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-                    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-                    if (Build.VERSION.SDK_INT >= 28) {
-                        WindowManager.LayoutParams lp = window.getAttributes();
-                        int desiredCutout = (Build.VERSION.SDK_INT >= 30)
-                                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                        if (lp.layoutInDisplayCutoutMode != desiredCutout) {
-                            lp.layoutInDisplayCutoutMode = desiredCutout;
-                            window.setAttributes(lp);
-                        }
-                    }
-                    window.setBackgroundDrawable(new ColorDrawable(statusArgb));
-                    if (Build.VERSION.SDK_INT >= 30) {
-                        window.setDecorFitsSystemWindows(false);
-                        window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-                        window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
-                        if (Build.VERSION.SDK_INT >= 29) {
-                            window.setStatusBarContrastEnforced(false);
-                            window.setNavigationBarContrastEnforced(false);
-                        }
-                        WindowInsetsController controller = window.getInsetsController();
-                        if (controller != null) {
-                            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                            int appearance = (lightStatus ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
-                                    | (lightNav ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0);
-                            controller.setSystemBarsAppearance(appearance, mask);
-                        }
-                    } else {
-                        int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-                        if (lightStatus && Build.VERSION.SDK_INT >= 23) {
-                            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                        }
-                        if (lightNav && Build.VERSION.SDK_INT >= 26) {
-                            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                        }
-                        window.getDecorView().setSystemUiVisibility(flags);
-                        window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-                        window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
-                    }
-                    View decor = window.getDecorView();
-                    if (decor != null) {
-                        // Seen behind the bars when they are transparent, and in
-                        // the letterbox during a resize/rotation otherwise.
-                        decor.setBackground(new ColorDrawable(statusArgb));
-                    }
+                    _lastStatusArgb = statusArgb;
+                    _lastNavArgb = navArgb;
+                    _lastLightStatus = lightStatus;
+                    _lastLightNav = lightNav;
+                    _lastTransparent = transparentBars;
+                    applyNow(window, statusArgb, navArgb, lightStatus, lightNav, transparentBars);
+                    installStickyListener(activity, window);
                 } catch (Throwable t) {
                     Log.w(TAG, "applyEdgeToEdge failed", t);
+                }
+            }
+        });
+    }
+
+    private static void applyNow(Window window, int statusArgb, int navArgb,
+                                 boolean lightStatus, boolean lightNav, boolean transparentBars) {
+        window.clearFlags(
+                WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                        | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            int desiredCutout = (Build.VERSION.SDK_INT >= 30)
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            if (lp.layoutInDisplayCutoutMode != desiredCutout) {
+                lp.layoutInDisplayCutoutMode = desiredCutout;
+                window.setAttributes(lp);
+            }
+        }
+        window.setBackgroundDrawable(new ColorDrawable(statusArgb));
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            if (Build.VERSION.SDK_INT >= 29) {
+                window.setStatusBarContrastEnforced(false);
+                window.setNavigationBarContrastEnforced(false);
+            }
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                int appearance = (lightStatus ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
+                        | (lightNav ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0);
+                controller.setSystemBarsAppearance(appearance, mask);
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (lightStatus && Build.VERSION.SDK_INT >= 23) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (lightNav && Build.VERSION.SDK_INT >= 26) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            window.getDecorView().setSystemUiVisibility(flags);
+            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+        }
+        View decor = window.getDecorView();
+        if (decor != null) {
+            decor.setBackground(new ColorDrawable(statusArgb));
+        }
+    }
+
+    /**
+     * Install a sticky OnApplyWindowInsetsListener on the decor view so the
+     * last applied bar colours and icon polarity are re-imposed whenever
+     * insets are re-dispatched (IME show/hide, split-screen, rotation).
+     * Delegates to {@code v.onApplyWindowInsets(insets)} so child views
+     * (SDLSurface, DummyEdit) still receive full insets cleanly.
+     */
+    private static void installStickyListener(final Activity activity, Window window) {
+        try {
+            View decor = window.getDecorView();
+            if (decor == null) {
+                return;
+            }
+            View bound = (_stickyViewRef != null) ? _stickyViewRef.get() : null;
+            if (bound == decor) {
+                return;
+            }
+            _stickyViewRef = new WeakReference<View>(decor);
+            decor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                    if (!_reapplying && activity.getWindow() != null) {
+                        reapplyAppearanceOnly(activity.getWindow());
+                    }
+                    return v.onApplyWindowInsets(insets);
+                }
+            });
+            decor.requestApplyInsets();
+        } catch (Throwable t) {
+            Log.w(TAG, "installStickyListener failed", t);
+        }
+    }
+
+    private static void applyAppearanceOnly(Window window, int statusArgb, int navArgb,
+                                            boolean lightStatus, boolean lightNav, boolean transparentBars) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                int appearance = (lightStatus ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
+                        | (lightNav ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0);
+                controller.setSystemBarsAppearance(appearance, mask);
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (lightStatus && Build.VERSION.SDK_INT >= 23) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (lightNav && Build.VERSION.SDK_INT >= 26) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            View decor = window.getDecorView();
+            if (decor != null) {
+                decor.setSystemUiVisibility(flags);
+            }
+            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
+            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+        }
+    }
+
+    private static void reapplyAppearanceOnly(Window window) {
+        if (_reapplying) {
+            return;
+        }
+        _reapplying = true;
+        try {
+            applyAppearanceOnly(window, _lastStatusArgb, _lastNavArgb, _lastLightStatus, _lastLightNav, _lastTransparent);
+        } catch (Throwable t) {
+            Log.w(TAG, "reapplyAppearanceOnly failed", t);
+        } finally {
+            _reapplying = false;
+        }
+    }
+
+    private static void reapplyLastPolicyInternal(Window window) {
+        if (_reapplying) {
+            return;
+        }
+        _reapplying = true;
+        try {
+            applyNow(window, _lastStatusArgb, _lastNavArgb, _lastLightStatus, _lastLightNav, _lastTransparent);
+        } catch (Throwable t) {
+            Log.w(TAG, "reapplyLastPolicy failed", t);
+        } finally {
+            _reapplying = false;
+        }
+    }
+
+    /**
+     * Re-apply the cached bar policy on demand. Called from Python when the
+     * search field gains focus (IME opens) so dark glyphs survive the Samsung
+     * IME resetting the system appearance over the light header (OI-064).
+     */
+    public static void reapplyLastPolicy(final Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Window window = activity.getWindow();
+                    if (window == null) {
+                        return;
+                    }
+                    reapplyLastPolicyInternal(window);
+                    installStickyListener(activity, window);
+                } catch (Throwable t) {
+                    Log.w(TAG, "reapplyLastPolicy failed", t);
                 }
             }
         });
@@ -183,18 +327,12 @@ public final class SystemUiBridge {
                     out[1] = insets.getSystemWindowInsetBottom();
                 }
             }
-            // Root insets can be 0 before the first traversal; fall back to the
-            // framework dimensions so the top app bar is never overlapped.
             if (out[0] <= 0) {
                 out[0] = dimensPx(activity, "status_bar_height");
             }
             if (out[1] <= 0) {
                 out[1] = dimensPx(activity, "navigation_bar_height");
             }
-            // Subtract space Android already excluded from the rendered SDL2 SurfaceView
-            // (fallback to android.R.id.content). setDecorFitsSystemWindows(false) expands
-            // DecorView/content to 0..screenH while fullscreen=0 SDL SurfaceView can still
-            // remain constrained by system bar bounds, which would otherwise double-pad Kivy.
             View target = findSurfaceView(decor);
             if (target == null) {
                 target = activity.findViewById(android.R.id.content);

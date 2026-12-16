@@ -15,6 +15,8 @@ from kivymd.uix.scrollview import MDScrollView, StretchOverScrollStencil
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.stencilview import StencilView
 from kivy.uix.widget import Widget
+from kivy.uix.screenmanager import Screen
+from kivymd.uix.screen import MDScreen
 from kivy.graphics import Color, Ellipse, Rectangle, Mesh, Line, RoundedRectangle, PushMatrix, PopMatrix, Rotate
 from kivy.core.image import Image as CoreImage
 from kivy.animation import Animation
@@ -24,6 +26,118 @@ from kivy.metrics import dp
 from kivy.factory import Factory
 
 from utils.script_text import build_script_markup
+
+
+def _is_widget_effectively_visible(widget) -> bool:
+    """Return True if widget and all its ancestors are effectively visible.
+
+    Checks: widget.parent is None, widget.disabled, widget.opacity == 0,
+    widget.width <= 0, widget.height <= 0, OR any ancestor has
+    disabled=True, opacity == 0, width <= 0, height <= 0, OR an ancestor
+    Screen/MDScreen has a .manager whose .current != screen.name.
+    """
+    if widget is None:
+        return False
+    if widget.parent is None:
+        return False
+    if getattr(widget, "disabled", False):
+        return False
+    if getattr(widget, "opacity", 1) == 0:
+        return False
+    if getattr(widget, "width", 0) <= 0:
+        return False
+    if getattr(widget, "height", 0) <= 0:
+        return False
+
+    # Check ancestors for visibility constraints
+    node = widget.parent
+    while node is not None and node is not node.parent:
+        if getattr(node, "disabled", False):
+            return False
+        if getattr(node, "opacity", 1) == 0:
+            return False
+        if getattr(node, "width", 0) <= 0:
+            return False
+        if getattr(node, "height", 0) <= 0:
+            return False
+        # Check if ancestor is a Screen/MDScreen with manager that's not current
+        if isinstance(node, (Screen, MDScreen)):
+            manager = getattr(node, "manager", None)
+            if manager is not None:
+                current = getattr(manager, "current", None)
+                if current is not None and current != node.name:
+                    return False
+        next_parent = getattr(node, "parent", None)
+        if next_parent is node:
+            break
+        node = next_parent
+
+    return True
+
+
+def sync_widget_animations(root=None, paused: bool = False) -> int:
+    """Pause or re-sync all MarqueeLabel, ShimmerLoading, and YouTubeLoadingCircle widgets.
+
+    Args:
+        root: Root widget to traverse (defaults to Window).
+        paused: If True, pause all animations. If False, re-sync (restart if visible).
+
+    Returns:
+        Number of widgets processed.
+    """
+    try:
+        from kivy.core.window import Window
+    except Exception:
+        return 0
+
+    node = root if root is not None else Window
+    try:
+        stack = list(node.children)
+    except Exception:
+        return 0
+
+    processed = 0
+    seen_nodes = set()
+    while stack and len(seen_nodes) < 4000:
+        widget = stack.pop()
+        wid = id(widget)
+        if wid in seen_nodes:
+            continue
+        seen_nodes.add(wid)
+        try:
+            stack.extend(widget.children)
+            if hasattr(widget, "screens") and isinstance(getattr(widget, "screens", None), (list, tuple)):
+                stack.extend(widget.screens)
+        except Exception:
+            pass
+
+        if isinstance(widget, MarqueeLabel):
+            if paused:
+                widget._stop_anim()
+                widget._marquee_paused_by_sync = True
+            else:
+                widget._marquee_paused_by_sync = False
+                widget._schedule_marquee()
+            processed += 1
+        elif isinstance(widget, ShimmerLoading):
+            if paused:
+                widget._stop_anim()
+                widget._shimmer_paused_by_sync = True
+            else:
+                widget._shimmer_paused_by_sync = False
+                widget._sync_anim_state()
+            processed += 1
+        elif isinstance(widget, YouTubeLoadingCircle):
+            if paused:
+                widget._stop_anims()
+                widget._ytlc_paused_by_sync = True
+            else:
+                widget._ytlc_paused_by_sync = False
+                widget._sync_anim_state()
+            processed += 1
+
+    return processed
+
 
 # KivyMD 2.0 icon/FAB buttons use a rectangular ripple by default. Give them a
 # radius so their state layer matches the circular/pill geometry everywhere.
@@ -307,6 +421,8 @@ class MarqueeLabel(ScrollView):
         # every glyph instead of showing tofu for one half.
         base_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
         self._anim = None
+        self._marquee_start_event = None
+        self._marquee_paused_by_sync = False
         self._label = MDLabel(
             text=self._display_text(),
             font_style=self.font_style,
@@ -326,6 +442,9 @@ class MarqueeLabel(ScrollView):
         self.bind(halign=self._on_prop_change)
         self.bind(text_color=self._on_text_color)
         self.bind(width=self._schedule_marquee)
+        self.bind(opacity=self._sync_anim_state)
+        self.bind(disabled=self._sync_anim_state)
+        self.bind(size=self._sync_anim_state)
         self._label.bind(texture_size=self._schedule_marquee)
         self.add_widget(self._label)
         self._schedule_marquee()
@@ -355,11 +474,19 @@ class MarqueeLabel(ScrollView):
         else:
             self._label.theme_text_color = "Primary"
 
+    def _should_animate(self) -> bool:
+        if getattr(self, "_marquee_paused_by_sync", False):
+            return False
+        return _is_widget_effectively_visible(self)
+
     def _schedule_marquee(self, *args):
         Clock.unschedule(self._update_marquee)
         Clock.schedule_once(self._update_marquee, 0.05)
 
     def _update_marquee(self, dt):
+        if not self._should_animate():
+            self._stop_anim()
+            return
         if self._anim:
             try:
                 self._anim.stop(self)
@@ -398,7 +525,40 @@ class MarqueeLabel(ScrollView):
                 Animation(scroll_x=0.0, duration=0.0)
             )
             self._anim.repeat = True
-            Clock.schedule_once(lambda d: self._anim.start(self) if self._anim else None, 0)
+            # Cancel any pending start callback
+            if self._marquee_start_event:
+                try:
+                    Clock.unschedule(self._marquee_start_event)
+                except Exception:
+                    pass
+            self._marquee_start_event = Clock.schedule_once(lambda d: self._anim.start(self) if self._anim else None, 0)
+
+    def _stop_anim(self):
+        if self._anim:
+            try:
+                self._anim.stop(self)
+            except Exception:
+                pass
+            self._anim = None
+        # Also cancel any pending start callback
+        if self._marquee_start_event:
+            try:
+                Clock.unschedule(self._marquee_start_event)
+            except Exception:
+                pass
+            self._marquee_start_event = None
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            self._schedule_marquee()
+        else:
+            self._stop_anim()
+
+    def on_parent(self, instance, parent):
+        if parent is None:
+            self._stop_anim()
+        else:
+            self._sync_anim_state()
 
     def on_touch_down(self, touch):
         if self.touch_pass_through:
@@ -1592,14 +1752,11 @@ class YouTubeLoadingCircle(Widget):
         Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
     def _should_animate(self) -> bool:
-        return bool(
-            self.active
-            and self.opacity > 0
-            and self.parent is not None
-            and not self.disabled
-            and self.width > 0
-            and self.height > 0
-        )
+        if getattr(self, "_ytlc_paused_by_sync", False):
+            return False
+        if not self.active:
+            return False
+        return _is_widget_effectively_visible(self)
 
     def _sync_anim_state(self, *args):
         if self._should_animate():
@@ -2326,24 +2483,11 @@ class ShimmerLoading(StencilView):
         pass
 
     def _should_animate(self) -> bool:
-        if not (
-            self.auto_start
-            and self.parent is not None
-            and not self.disabled
-            and self.opacity > 0
-            and self.width > 0
-            and self.height > 0
-        ):
+        if getattr(self, "_shimmer_paused_by_sync", False):
             return False
-        # Do not burn 60fps frames while an ancestor skeleton/container is hidden or collapsed.
-        node = self.parent
-        while node is not None and node is not node.parent:
-            if getattr(node, "disabled", False) or getattr(node, "opacity", 1) == 0:
-                return False
-            if node.width <= 0 or node.height <= 0:
-                return False
-            node = getattr(node, "parent", None)
-        return True
+        if not self.auto_start:
+            return False
+        return _is_widget_effectively_visible(self)
 
     def _sync_anim_state(self, *args):
         if self._should_animate():
@@ -2399,12 +2543,17 @@ def recycle_gl_assets(root=None) -> int:
         return 0
     shimmer_cleared = False
     recycled = 0
-    seen = 0
-    while stack and seen < 4000:
+    seen_nodes = set()
+    while stack and len(seen_nodes) < 4000:
         widget = stack.pop()
-        seen += 1
+        wid = id(widget)
+        if wid in seen_nodes:
+            continue
+        seen_nodes.add(wid)
         try:
             stack.extend(widget.children)
+            if hasattr(widget, "screens") and isinstance(getattr(widget, "screens", None), (list, tuple)):
+                stack.extend(widget.screens)
         except Exception:
             pass
         if isinstance(widget, AnimatedBackground):

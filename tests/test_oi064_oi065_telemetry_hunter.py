@@ -812,6 +812,73 @@ def test_continuous_bug_hunter_filters_after_home_only():
 
 
 
+# Wave 4: OI-064 and OI-065 tests
+def test_oi064_reapply_last_policy():
+    """Verify AndroidSystemUi.reapply_last_policy + SystemUiBridge sticky insets listener."""
+    from services.android_system_ui import AndroidSystemUi
+
+    ui = AndroidSystemUi()
+    assert hasattr(ui, "reapply_last_policy"), "reapply_last_policy missing on AndroidSystemUi"
+    java_src = Path("android_src/org/shivam/music/SystemUiBridge.java").read_text(encoding="utf-8")
+    assert "reapplyLastPolicy" in java_src
+    assert "v.onApplyWindowInsets(insets)" in java_src, "OnApplyWindowInsetsListener must delegate to v.onApplyWindowInsets(insets)"
+    print("  PASS: AndroidSystemUi + SystemUiBridge sticky reapply verified")
+
+
+def test_oi064_search_coordinator_calls_reapply():
+    """Verify SearchCoordinator._reassert_search_bars uses get_android_system_ui().reapply_last_policy()."""
+    import inspect
+    import app_core.search_coordinator as search_coordinator
+
+    source = inspect.getsource(search_coordinator.SearchCoordinator._reassert_search_bars)
+    assert "get_android_system_ui().reapply_last_policy()" in source
+    print("  PASS: SearchCoordinator calls get_android_system_ui().reapply_last_policy()")
+
+
+def test_oi064_light_status_icons_api30():
+    """Verify _AndroidStateWorker._capture_ui_thread_state checks API 30 getSystemBarsAppearance."""
+    import inspect
+    import services.android_system_state as android_system_state
+
+    source = inspect.getsource(android_system_state._AndroidStateWorker._capture_ui_thread_state)
+    assert "getSystemBarsAppearance" in source and "APPEARANCE_LIGHT_STATUS_BARS" in source
+    print("  PASS: android_system_state uses getSystemBarsAppearance for API 30+ polarity")
+
+
+def test_oi065_bug_hunter_fast_scan_and_top_level_collection():
+    """Verify BugHunter downsamples analysis & prefers top-level PNGs cleanly in <1s."""
+    from PIL import Image
+    from tools.continuous_bug_hunter import BugHunter
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        Image.new("RGB", (1080, 2340), color=(250, 250, 252)).save(tmp / "01_home.png")
+        nested = tmp / "state_capture_1"
+        nested.mkdir()
+        Image.new("RGB", (1080, 2340), color=(0, 0, 0)).save(nested / "07_dup.png")
+
+        hunter = BugHunter(artifacts_dir=tmp, live=False, output_root=tmp / "out")
+        t0 = time.monotonic()
+        artifacts = hunter.collect_artifacts(1)
+        names = [p.name for p in artifacts["screenshots"]]
+        assert names == ["01_home.png"], f"Expected only top-level PNGs, got {names}"
+        hunter.run_detectors(artifacts)
+        elapsed = time.monotonic() - t0
+        assert elapsed < 3.0, f"Offline BugHunter took too long: {elapsed:.2f}s"
+    print(f"  PASS: BugHunter collects top-level PNGs and completes quickly")
+
+
+def test_oi065_polling_helper():
+    """Verify consolidated_device_pass._poll_for_events exists with deadline/interval."""
+    import inspect
+    import tools.consolidated_device_pass as cdp
+
+    assert hasattr(cdp, "_poll_for_events"), "_poll_for_events helper missing"
+    source = inspect.getsource(cdp._poll_for_events)
+    assert "deadline" in source and "time.monotonic" in source and "poll_interval" in source
+    print("  PASS: _poll_for_events helper verified")
+
+
 def run_all_tests():
     """Run all tests and report results."""
     tests = [
@@ -833,6 +900,11 @@ def run_all_tests():
         ("JNI _java_simple_name helper", test_java_simple_name_helper),
         ("Transition-only media sync", test_android_media_lifecycle_capture_only_on_transitions),
         ("BugHunter skips after_home only", test_continuous_bug_hunter_filters_after_home_only),
+        ("OI-064 reapply_last_policy & sticky listener", test_oi064_reapply_last_policy),
+        ("OI-064 search_coordinator calls reapply", test_oi064_search_coordinator_calls_reapply),
+        ("OI-064 light_status_icons uses API 30+", test_oi064_light_status_icons_api30),
+        ("OI-065 BugHunter fast top-level scan", test_oi065_bug_hunter_fast_scan_and_top_level_collection),
+        ("OI-065 consolidated polling helper", test_oi065_polling_helper),
     ]
     
     passed = 0

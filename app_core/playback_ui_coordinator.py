@@ -186,6 +186,13 @@ class PlaybackUICoordinator:
             app.player_controller.stop()
         app.mini_player_dismissed = True
         app.mini_player_visible = False
+        try:
+            from views.components import sync_widget_animations
+
+            if hasattr(app, "root") and app.root:
+                sync_widget_animations(app.root, paused=False)
+        except Exception:
+            pass
         get_activity_telemetry().record(
             "app_action", "mini_player_dismiss",
             attrs={"reason": "swipe_down"},
@@ -202,6 +209,13 @@ class PlaybackUICoordinator:
         intent = self._play_intent
         app.mini_player_dismissed = False
         app.mini_player_visible = True
+        try:
+            from views.components import sync_widget_animations
+
+            if hasattr(app, "root") and app.root:
+                sync_widget_animations(app.root, paused=False)
+        except Exception:
+            pass
         get_activity_telemetry().record(
             "app_action", "track_play_intent",
             attrs={"title": getattr(track, "title", ""), "video_id": getattr(track, "video_id", ""), "queue_size": len(queue) if queue else 0},

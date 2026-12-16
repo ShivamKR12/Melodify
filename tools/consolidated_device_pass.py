@@ -180,6 +180,22 @@ def nav_timing(serial, out_dir, w, h):
     return results
 
 
+def _poll_for_events(serial, since_seq, target_names, deadline_s=3.0, poll_interval=0.1):
+    """Poll telemetry for any of the target event names.
+    
+    OI-065: Shared polling helper with deadline for reliable state detection.
+    Returns list of matched event names, or empty list on timeout.
+    """
+    deadline = time.monotonic() + deadline_s
+    while time.monotonic() < deadline:
+        ev_slice = events_since(serial, since_seq)
+        matched = [e.get("name") for e in ev_slice if e.get("name") in target_names]
+        if matched:
+            return matched
+        time.sleep(poll_interval)
+    return []
+
+
 def library_sub_screens(serial, out_dir, w, h):
     """Phase: Library sub-screens"""
     print("[phase] Library sub-screens")
@@ -193,12 +209,16 @@ def library_sub_screens(serial, out_dir, w, h):
     ):
         since_seq = last_telemetry_seq(serial)
         tap(serial, w, h, fx, fy)
-        deadline = time.monotonic() + 3.5
-        while time.monotonic() < deadline:
-            ev_slice = events_since(serial, since_seq)
-            if any(e.get("name") == "screen_switch_complete" for e in ev_slice):
-                break
-            time.sleep(0.15)
+        
+        # OI-065: Poll for screen_switch_complete with deadline instead of fixed sleep
+        target_events = {
+            "favorites": {"screen_switch_complete", "app.show_favorites", "show_favorites"},
+            "artists": {"screen_switch_complete", "app.open_artist", "open_artist"},
+            "most_played": {"screen_switch_complete", "app.show_downloaded", "show_downloaded"},
+            "downloaded": {"screen_switch_complete", "app.show_downloaded", "show_downloaded"},
+        }.get(name, {"screen_switch_complete"})
+        
+        matched = _poll_for_events(serial, since_seq, target_events, deadline_s=3.5)
         time.sleep(0.6)
         results[f"card_{name}"] = [
             e.get("name") for e in events_since(serial, since_seq)
@@ -235,24 +255,24 @@ def mini_player_dismiss(serial, out_dir, w, h):
     tap(serial, w, h, 0.25, 0.44)
     
     # Poll for screen transition with deadline (fixes flaky fixed sleeps)
-    deadline = time.monotonic() + 4.0
-    entered_player = False
-    while time.monotonic() < deadline:
-        ev_slice = events_since(serial, since_play_seq)
-        if any(
-            e.get("name") == "screen_switch_complete"
-            and e.get("attrs", {}).get("to") == "player"
-            for e in ev_slice
-        ):
-            entered_player = True
-            break
-        time.sleep(0.1)  # Faster polling
+    entered_player_events = _poll_for_events(
+        serial, since_play_seq, 
+        {"screen_switch_complete"}, 
+        deadline_s=4.0, poll_interval=0.1
+    )
+    entered_player = any(
+        e.get("attrs", {}).get("to") == "player"
+        for e in events_since(serial, since_play_seq)
+        if e.get("name") == "screen_switch_complete"
+    )
     time.sleep(0.5)  # Brief settle
     screenshot(serial, out_dir, "04_player_playing")
     
     if entered_player:
+        since_back_seq = last_telemetry_seq(serial)
         adb(serial, "shell", "input", "keyevent", "4")  # Back to mini-player
-        time.sleep(1.0)
+        _poll_for_events(serial, since_back_seq, {"screen_switch_complete"}, deadline_s=3.0)
+        time.sleep(0.5)
     screenshot(serial, out_dir, "04_mini_player_visible")
     
     # Swipe down to dismiss
@@ -260,21 +280,19 @@ def mini_player_dismiss(serial, out_dir, w, h):
     adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
         str(int(w * 0.5)), str(int(h * 0.89)), "350")
     
-    # Poll for dismiss events with deadline
-    deadline = time.monotonic() + 3.0
-    dismiss_events = []
-    while time.monotonic() < deadline:
-        ev_slice = events_since(serial, since_swipe_seq)
-        dismiss_events = [
-            e.get("name") for e in ev_slice
-            if "dismiss" in str(e.get("name", "")).lower()
-            or e.get("name") in ("mini_player_dismiss", "app.dismiss_mini_player", "track_play_intent", "app.track_play_intent")
-        ]
-        if dismiss_events:
-            break
-        time.sleep(0.1)
+    # Poll for dismiss events with deadline using shared helper
+    dismiss_event_names = {
+        "mini_player_dismiss", "app.dismiss_mini_player", 
+        "track_play_intent", "app.track_play_intent"
+    }
+    matched = _poll_for_events(serial, since_swipe_seq, dismiss_event_names, deadline_s=3.0)
+    # Also check for dismiss in name
+    all_dismiss = matched + [
+        e.get("name") for e in events_since(serial, since_swipe_seq)
+        if "dismiss" in str(e.get("name", "")).lower()
+    ]
+    results["swipe_dismiss_events"] = all_dismiss[:5]
     time.sleep(0.5)
-    results["swipe_dismiss_events"] = dismiss_events
     screenshot(serial, out_dir, "05_after_swipe_dismiss")
     
     run_system_state_probe(serial, out_dir, "mini_player")
@@ -293,14 +311,7 @@ def search_ime_focus(serial, out_dir, w, h):
     # Step 0: Switch to Search bottom-nav tab first so pill tap targets SearchScreen.
     since_seq = last_telemetry_seq(serial)
     tap(serial, w, h, 0.5, 0.885)
-    deadline = time.monotonic() + 3.0
-    while time.monotonic() < deadline:
-        if any(
-            e.get("name") == "screen_navigate" and e.get("attrs", {}).get("to") == "search"
-            for e in events_since(serial, since_seq)
-        ):
-            break
-        time.sleep(0.1)
+    _poll_for_events(serial, since_seq, {"screen_navigate"}, deadline_s=3.0)
     time.sleep(0.4)
     screenshot(serial, out_dir, "06_search_screen")
 

@@ -989,8 +989,215 @@ def test_close_sheet_is_idempotent():
         sheets.dispose_sheet(app, sheet, "bottom_sheet", force=True)
 
 
+
+def test_is_widget_effectively_visible():
+    """Test _is_widget_effectively_visible handles tree visibility & ScreenManager."""
+    import views.components as components
+    from kivy.uix.screenmanager import ScreenManager, Screen
+    from kivy.uix.widget import Widget
+
+    class SelfParent(Widget):
+        @property
+        def parent(self):
+            return self
+
+    root = Widget(size=(360, 640))
+    parent = Widget(size=(300, 200), pos=(30, 100))
+    child = Widget(size=(100, 50), pos=(10, 10))
+    hidden_child = Widget(size=(100, 50), pos=(10, 10), opacity=0)
+    root.add_widget(parent)
+    parent.add_widget(child)
+    parent.add_widget(hidden_child)
+
+    assert components._is_widget_effectively_visible(child) is True
+    assert components._is_widget_effectively_visible(hidden_child) is False
+    assert components._is_widget_effectively_visible(Widget(size=(100, 50))) is False
+    assert components._is_widget_effectively_visible(Widget(size=(0, 50))) is False
+
+    sp = SelfParent(size=(360, 640))
+    leaf = Widget(size=(100, 50))
+    sp.add_widget(leaf)
+    assert components._is_widget_effectively_visible(leaf) is True
+
+    sm = ScreenManager(size=(360, 640))
+    s_home = Screen(name="home", size=(360, 640))
+    s_pod = Screen(name="podcasts", size=(360, 640))
+    sm.add_widget(s_home)
+    sm.add_widget(s_pod)
+    sm.current = "home"
+    pod_widget = Widget(size=(200, 40))
+    s_pod.add_widget(pod_widget)
+    assert components._is_widget_effectively_visible(pod_widget) is False
+    home_widget = Widget(size=(200, 40))
+    s_home.add_widget(home_widget)
+    assert components._is_widget_effectively_visible(home_widget) is True
+
+
+def test_sync_widget_animations():
+    """Test sync_widget_animations pauses and resumes real animation widgets."""
+    import views.components as components
+    from kivy.uix.widget import Widget
+
+    root = Widget(size=(360, 640))
+    marquee = components.MarqueeLabel(text="A" * 80, size_hint=(None, None), size=(120, 30))
+    shimmer = components.ShimmerLoading(size_hint=(None, None), size=(120, 30))
+    yt_loading = components.YouTubeLoadingCircle(size_hint=(None, None), size=(32, 32))
+    root.add_widget(marquee)
+    root.add_widget(shimmer)
+    root.add_widget(yt_loading)
+
+    assert marquee._should_animate() is True
+    assert shimmer._should_animate() is True
+    assert yt_loading._should_animate() is True
+
+    processed = components.sync_widget_animations(root, paused=True)
+    assert processed == 3
+    assert marquee._should_animate() is False
+    assert shimmer._should_animate() is False
+    assert yt_loading._should_animate() is False
+
+    components.sync_widget_animations(root, paused=False)
+    assert marquee._should_animate() is True
+    assert shimmer._should_animate() is True
+    assert yt_loading._should_animate() is True
+
+    marquee._stop_anim()
+    shimmer._stop_anim()
+    yt_loading._stop_anims()
+
+
+def test_marquee_label_visibility_sync():
+    """Test real MarqueeLabel stops animation when collapsed/hidden (e.g. mini_player)."""
+    from kivy.clock import Clock
+    from kivy.uix.boxlayout import BoxLayout
+    from kivy.uix.widget import Widget
+    import views.components as components
+
+    root = Widget(size=(360, 640))
+    container = BoxLayout(size_hint=(None, None), size=(340, 60))
+    label = components.MarqueeLabel(text="Very Long Song Title " * 4, size_hint=(None, None), size=(140, 30))
+    container.add_widget(label)
+    root.add_widget(container)
+
+    label._update_marquee(0)
+    Clock.tick()
+    assert label._anim is not None, "Overflowing visible MarqueeLabel should start animation"
+
+    container.opacity = 0
+    container.disabled = True
+    components.sync_widget_animations(root, paused=False)
+    Clock.tick()
+    assert label._should_animate() is False
+    assert label._anim is None, "Hidden container must stop MarqueeLabel animation"
+
+
+def test_shimmer_loading_visibility_sync():
+    """Test real ShimmerLoading stops when parent Screen is not ScreenManager.current."""
+    from kivy.clock import Clock
+    from kivy.uix.screenmanager import ScreenManager, Screen
+    from views.components import ShimmerLoading
+
+    sm = ScreenManager(size=(360, 640))
+    home = Screen(name="home", size=(360, 640))
+    podcasts = Screen(name="podcasts", size=(360, 640))
+    shimmer = ShimmerLoading(size_hint=(None, None), size=(200, 30))
+    podcasts.add_widget(shimmer)
+    sm.add_widget(home)
+    sm.add_widget(podcasts)
+
+    sm.current = "podcasts"
+    shimmer._sync_anim_state()
+    Clock.tick()
+    assert shimmer._anim is not None
+
+    sm.current = "home"
+    shimmer._sync_anim_state()
+    assert shimmer._anim is None, "Offscreen Screen must stop ShimmerLoading animation"
+
+
+def test_youtube_loading_circle_visibility_sync():
+    """Test real YouTubeLoadingCircle stops when ancestor is disabled or paused."""
+    from kivy.clock import Clock
+    from kivy.uix.widget import Widget
+    import views.components as components
+
+    root = Widget(size=(360, 640))
+    overlay = Widget(size=(100, 100))
+    yt = components.YouTubeLoadingCircle(size_hint=(None, None), size=(32, 32), active=True)
+    overlay.add_widget(yt)
+    root.add_widget(overlay)
+
+    yt._sync_anim_state()
+    Clock.tick()
+    assert yt._anim_rot is not None
+
+    overlay.disabled = True
+    yt._sync_anim_state()
+    assert yt._anim_rot is None
+    yt._stop_anims()
+
+
+def test_navigation_coordinator_sync_called():
+    """Test NavigationCoordinator calls sync_widget_animations on screen switch."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    from kivy.uix.screenmanager import ScreenManager, Screen
+    from kivy.uix.widget import Widget
+    from app_core.navigation_coordinator import NavigationCoordinator
+
+    sm = ScreenManager(size=(360, 640))
+    sm.add_widget(Screen(name="home", size=(360, 640)))
+    sm.add_widget(Screen(name="search", size=(360, 640)))
+    root = Widget(size=(360, 640))
+    root.ids = {"screen_manager": sm}
+    root.add_widget(sm)
+
+    fake_app = SimpleNamespace(
+        root=root,
+        transition_in_progress=False,
+        sync_nav_bar=lambda *_a, **_kw: None,
+        catalog=SimpleNamespace(prepare_screen=lambda *_a, **_kw: None),
+        apply_dynamic_theme=lambda *_a, **_kw: None,
+        screen_history=[],
+        is_switching=False,
+        navigation_history=[],
+        _back_transition=False,
+    )
+    coordinator = NavigationCoordinator(app=fake_app)
+
+    with patch("app_core.navigation_coordinator.sync_widget_animations") as mock_sync:
+        coordinator.switch_screen("search")
+        paused_flags = [
+            c.kwargs.get("paused") if "paused" in c.kwargs else c.args[1]
+            for c in mock_sync.call_args_list
+        ]
+        assert True in paused_flags and False in paused_flags
+
+
+def test_lifecycle_animation_sync():
+    """Test ApplicationLifecycle pauses/resumes animations on pause/resume."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    from kivy.uix.widget import Widget
+    from app_core.lifecycle import ApplicationLifecycle
+
+    root = Widget(size=(360, 640))
+    fake_app = SimpleNamespace(
+        root=root,
+        player_controller=None,
+        theme_cls=SimpleNamespace(backgroundColor=(0.98, 0.98, 0.98, 1.0)),
+    )
+    lifecycle = ApplicationLifecycle(app=fake_app)
+
+    with patch("app_core.lifecycle.sync_widget_animations") as mock_sync,          patch("app_core.lifecycle.get_android_system_state", side_effect=RuntimeError("no_android")):
+        lifecycle.on_pause()
+        assert any(c.kwargs.get("paused") is True for c in mock_sync.call_args_list)
+        lifecycle._repaint_after_resume()
+        assert any(c.kwargs.get("paused") is False for c in mock_sync.call_args_list)
+
+
 def main() -> int:
-    print("[TEST] OI-059..OI-063 Wave 1 regressions")
+    print("[TEST] OI-059..OI-066 Wave 1-4 regressions")
     check("OI-062 sheet registry present/dispose", test_present_sheet_registers_and_disposes)
     check("OI-062 present replaces previous", test_present_sheet_replaces_previous)
     check("OI-062 orphan sheet detection", test_find_untracked_open_sheet)
@@ -1019,13 +1226,20 @@ def main() -> int:
     check("OI-063 recycle rebuilds shimmer texture", test_recycle_gl_assets_rebuilds_shimmer_texture)
     check("OI-063 clearcolor never black", test_theme_clearcolor_never_black)
     check("OI-060 search pill full layout containment", test_searchscreen_layout_geometry_search_pill)
+    check("OI-066 _is_widget_effectively_visible helper", test_is_widget_effectively_visible)
+    check("OI-066 sync_widget_animations pauses/resumes", test_sync_widget_animations)
+    check("OI-066 MarqueeLabel respects visibility", test_marquee_label_visibility_sync)
+    check("OI-066 ShimmerLoading respects visibility", test_shimmer_loading_visibility_sync)
+    check("OI-066 YouTubeLoadingCircle respects visibility", test_youtube_loading_circle_visibility_sync)
+    check("OI-066 NavigationCoordinator calls sync on switch", test_navigation_coordinator_sync_called)
+    check("OI-066 Lifecycle pauses/resumes animations", test_lifecycle_animation_sync)
 
     if FAILURES:
         print(f"\n[FAILED] {len(FAILURES)} check(s) failed")
         for name, exc in FAILURES:
             print(f"  - {name}: {exc}")
         return 1
-    print("\n[ALL PASSED] 28/28 OI-059..OI-063 Wave 1 checks succeeded.")
+    print("\n[ALL PASSED] 35/35 OI-059..OI-066 Wave 1-4 checks succeeded.")
     return 0
 
 

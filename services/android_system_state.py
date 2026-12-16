@@ -227,9 +227,34 @@ class _AndroidStateWorker(threading.Thread):
 
             status_color = window.getStatusBarColor()
             nav_color = window.getNavigationBarColor()
+
+            # OI-064: Use getSystemBarsAppearance() on API 30+ instead of deprecated
+            # decor.getSystemUiVisibility(). The Samsung IME resets the appearance
+            # on API 30+, so we need the modern API to read the correct icon polarity.
+            light_status = False
+            light_nav = False
             system_ui_vis = decor.getSystemUiVisibility()
-            light_status = bool(system_ui_vis & 0x00002000)
-            light_nav = bool(system_ui_vis & 0x00000010)
+            try:
+                Build_VERSION = autoclass("android.os.Build$VERSION")
+                sdk_int = int(Build_VERSION.SDK_INT)
+                if sdk_int >= 30:
+                    WindowInsetsController = autoclass("android.view.WindowInsetsController")
+                    controller = window.getInsetsController()
+                    if controller is not None:
+                        appearance = controller.getSystemBarsAppearance()
+                        light_status = bool(appearance & WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
+                        light_nav = bool(appearance & WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
+                    else:
+                        # Fallback to legacy
+                        light_status = bool(system_ui_vis & 0x00002000)
+                        light_nav = bool(system_ui_vis & 0x00000010)
+                else:
+                    light_status = bool(system_ui_vis & 0x00002000)
+                    light_nav = bool(system_ui_vis & 0x00000010)
+            except Exception:
+                # Fallback to legacy on any error
+                light_status = bool(system_ui_vis & 0x00002000)
+                light_nav = bool(system_ui_vis & 0x00000010)
 
             bar_policy = {
                 "insets_px": insets,

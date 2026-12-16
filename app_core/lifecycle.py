@@ -11,6 +11,7 @@ from models.database import flush_db_writes
 from services.activity_telemetry import get_activity_telemetry
 from services.android_system_state import get_android_system_state, shutdown_android_system_state
 from services.logger import app_logger
+from views.components import sync_widget_animations
 
 
 class ApplicationLifecycle:
@@ -119,6 +120,13 @@ class ApplicationLifecycle:
         """
         app = self.app
         self._resume_repaint_scheduled = False
+        # Re-sync widget animations on resume so visible widgets resume their
+        # animations instead of staying paused forever.
+        if hasattr(app, "root") and app.root:
+            try:
+                sync_widget_animations(app.root, paused=False)
+            except Exception as exc:
+                app_logger.debug(f"widget animation resume sync skipped: {exc}")
         recycled = 0
         try:
             from views.components import recycle_gl_assets
@@ -194,6 +202,13 @@ class ApplicationLifecycle:
                     )
         except Exception as e:
             app_logger.debug("on_pause lifecycle sync skipped: %s", e)
+        # Stop offscreen/hidden widget animations while the app is backgrounded
+        # so they don't burn 60 FPS on the GL context.
+        if hasattr(app, "root") and app.root:
+            try:
+                sync_widget_animations(app.root, paused=True)
+            except Exception as exc:
+                app_logger.debug(f"widget animation pause on pause skipped: {exc}")
         # Disk I/O must not run on the Kivy thread (OI-063).
         self._flush_db_writes_async()
         

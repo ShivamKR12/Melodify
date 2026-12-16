@@ -21,6 +21,7 @@ from services.android_system_ui import refresh_system_bars
 from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
 from utils.interaction_state import clear_press_feedback
+from views.components import sync_widget_animations
 
 
 class NavigationCoordinator:
@@ -71,6 +72,10 @@ class NavigationCoordinator:
                     # they cannot add janky frames (DEC-031 step 5 hook).
                     app.transition_in_progress = True
                     Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
+                # Pause widget animations on the root while we switch screens so
+                # offscreen/hidden widgets don't burn 60 FPS during the transition.
+                if hasattr(app, "root") and app.root:
+                    sync_widget_animations(app.root, paused=True)
                 if headless:
                     from kivy.uix.screenmanager import NoTransition
 
@@ -107,6 +112,10 @@ class NavigationCoordinator:
                 transition_ms = round((time.perf_counter() - t_trans0) * 1000.0, 2)
                 app.sync_nav_bar(screen_name)
                 refresh_system_bars(app, screen_name=screen_name)
+                # Re-sync widget animations now that the target screen is current
+                # and visible, preventing offscreen/hidden widgets from burning 60 FPS.
+                if hasattr(app, "root") and app.root:
+                    sync_widget_animations(app.root, paused=False)
                 prepare_ms = None
                 if headless:
                     t_prep0 = time.perf_counter()
@@ -310,6 +319,10 @@ class NavigationCoordinator:
                 Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
             app.sync_nav_bar(dest)
             refresh_system_bars(app, screen_name=dest)
+            # Re-sync widget animations now that the target screen is current
+            # and visible, preventing offscreen/hidden widgets from burning 60 FPS.
+            if hasattr(app, "root") and app.root:
+                sync_widget_animations(app.root, paused=False)
 
     def on_keyboard(self, window, key, scancode=None, codepoint=None, modifier=None, *args, **kwargs) -> bool:
         """Handle hardware keys, including Android back button (Key 27 / Escape)."""

@@ -37,15 +37,24 @@ class SearchCoordinator:
         Opening the keyboard makes Android re-theme the window: the status bar
         used to follow the black IME backdrop and the whole top went dark. The
         bar policy is screen-scoped, so re-applying "search" (light bar, dark
-        icons) after focus/blur wins that race.
+        icons) after focus/blur wins that race.  On API 30+ the Samsung IME
+        resets the appearance, so reapply the cached policy via the Java bridge
+        so icons stay dark (OI-064).
         """
         app = self.app
 
         def _apply(_dt=None):
             try:
-                from services.android_system_ui import refresh_system_bars
+                from services.android_system_ui import get_android_system_ui, refresh_system_bars
 
                 refresh_system_bars(app, force=True, screen_name="search")
+                # OI-064: reapply the cached light/dark policy via the Java
+                # bridge after refresh so the Samsung IME resetting APPEARANCE
+                # doesn't leave icons in the wrong polarity over the light bar.
+                try:
+                    get_android_system_ui().reapply_last_policy()
+                except Exception as exc:
+                    app_logger.debug(f"reapply_last_policy search: {exc}")
             except Exception:
                 pass
 

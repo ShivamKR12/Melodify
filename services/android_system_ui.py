@@ -289,6 +289,26 @@ class AndroidSystemUi:
             _debug("System bar insets read failed: %s", exc)
         return self._insets
 
+    def reapply_last_policy(self) -> bool:
+        """Re-apply the cached bar policy on the Java side (OI-064).
+
+        Useful when the IME opens and Samsung One UI resets the appearance.
+        """
+        if platform != "android":
+            return False
+        bridge = self._load_bridge()
+        if bridge is None:
+            return False
+        activity = self._activity()
+        if activity is None:
+            return False
+        try:
+            bridge.reapplyLastPolicy(activity)
+            return True
+        except Exception as exc:
+            _debug(f"reapply_last_policy failed: {exc}")
+            return False
+
     def refresh(self, app, force: bool = False, screen_name: str | None = None) -> None:
         """Apply the bars for the current screen and publish insets."""
         if platform != "android" or app is None:
