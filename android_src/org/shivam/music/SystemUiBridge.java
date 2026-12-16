@@ -146,10 +146,24 @@ public final class SystemUiBridge {
             int desiredCutout = (Build.VERSION.SDK_INT >= 30)
                     ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                     : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            int desiredSoftInput = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+                    | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED;
+            boolean changed = false;
             if (lp.layoutInDisplayCutoutMode != desiredCutout) {
                 lp.layoutInDisplayCutoutMode = desiredCutout;
+                changed = true;
+            }
+            if ((lp.softInputMode & WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                    != WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING) {
+                lp.softInputMode = (lp.softInputMode & ~WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                        | desiredSoftInput;
+                changed = true;
+            }
+            if (changed) {
                 window.setAttributes(lp);
             }
+        } else {
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         }
         window.setBackgroundDrawable(new ColorDrawable(statusArgb));
         if (Build.VERSION.SDK_INT >= 30) {
@@ -185,6 +199,7 @@ public final class SystemUiBridge {
         View decor = window.getDecorView();
         if (decor != null) {
             decor.setBackground(new ColorDrawable(statusArgb));
+            decor.invalidate();
         }
     }
 
@@ -223,6 +238,7 @@ public final class SystemUiBridge {
 
     private static void applyAppearanceOnly(Window window, int statusArgb, int navArgb,
                                             boolean lightStatus, boolean lightNav, boolean transparentBars) {
+        window.setBackgroundDrawable(new ColorDrawable(statusArgb));
         if (Build.VERSION.SDK_INT >= 30) {
             window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
             window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
@@ -250,6 +266,11 @@ public final class SystemUiBridge {
             }
             window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
             window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+        }
+        View decor = window.getDecorView();
+        if (decor != null) {
+            decor.setBackground(new ColorDrawable(statusArgb));
+            decor.invalidate();
         }
     }
 

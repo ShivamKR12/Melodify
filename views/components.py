@@ -2315,11 +2315,21 @@ class SleeveFanWidget(Widget):
         for prop in ("artworks", "ring_color", "round_covers"):
             self.bind(**{prop: self._schedule_rebuild})
         self.bind(pos=self._schedule_rebuild, size=self._schedule_rebuild)
-        Clock.schedule_once(self._rebuild, 0)
+        # OI-069: Rebuild synchronously if dimensions are already valid,
+        # avoiding a frame of lag from Clock.schedule_once.
+        if self.width > 0 and self.height > 0:
+            self._rebuild()
+        else:
+            Clock.schedule_once(self._rebuild, 0)
 
     def _schedule_rebuild(self, *args):
-        Clock.unschedule(self._rebuild)
-        Clock.schedule_once(self._rebuild, 0)
+        # OI-069: If we have valid dimensions, rebuild synchronously to avoid frame lag.
+        # Only defer if widget hasn't been laid out yet.
+        if self.width > 0 and self.height > 0:
+            self._rebuild()
+        else:
+            Clock.unschedule(self._rebuild)
+            Clock.schedule_once(self._rebuild, 0)
 
     _TEX_CACHE = {}
 

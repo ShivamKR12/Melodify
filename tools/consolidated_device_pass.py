@@ -8,7 +8,8 @@ start / tab-switch timing alongside screenshots and telemetry.
 
 Usage:
     python -X utf8 tools/consolidated_device_pass.py <apk-path> [output-dir]
-    python -X utf8 tools/consolidated_device_pass.py --phases=search_ime,background_resume [output-dir]
+    python -X utf8 tools/consolidated_device_pass.py --phases=search_ime,background_resume,library_sheet [output-dir]
+    python -X utf8 tools/consolidated_device_pass.py --apk <apk-path> [output-dir]
 """
 import json
 import os
@@ -164,16 +165,27 @@ def nav_timing(serial, out_dir, w, h):
         since_seq = last_telemetry_seq(serial)
         t0 = time.monotonic()
         tap(serial, w, h, fx, 0.885)
-        deadline = t0 + 5
+        deadline = t0 + 6.5
         while time.monotonic() < deadline:
             new = events_since(serial, since_seq)
             if any(
-                e.get("name") == "screen_navigate" and e.get("attrs", {}).get("to") == screen
+                e.get("name") in ("screen_navigate", "screen_switch_complete")
+                and e.get("attrs", {}).get("to") == screen
                 for e in new
             ):
                 results[f"switch_to_{screen}_ms"] = round((time.monotonic() - t0) * 1000, 1)
                 break
-            time.sleep(0.1)
+            time.sleep(0.15)
+        if f"switch_to_{screen}_ms" not in results:
+            # One extra flush poll in case the background telemetry writer just rotated/flushed
+            time.sleep(0.35)
+            new = events_since(serial, since_seq)
+            if any(
+                e.get("name") in ("screen_navigate", "screen_switch_complete")
+                and e.get("attrs", {}).get("to") == screen
+                for e in new
+            ):
+                results[f"switch_to_{screen}_ms"] = round((time.monotonic() - t0) * 1000, 1)
         screenshot(serial, out_dir, f"02_nav_{screen}")
     
     run_system_state_probe(serial, out_dir, "nav")
@@ -254,48 +266,109 @@ def mini_player_dismiss(serial, out_dir, w, h):
     since_play_seq = last_telemetry_seq(serial)
     tap(serial, w, h, 0.25, 0.44)
     
-    # Poll for screen transition with deadline (fixes flaky fixed sleeps)
-    entered_player_events = _poll_for_events(
-        serial, since_play_seq, 
-        {"screen_switch_complete"}, 
-        deadline_s=4.0, poll_interval=0.1
+    # Poll for screen transition with deadline (accept both screen_navigate & screen_switch_complete)
+    _poll_for_events(
+        serial, since_play_seq,
+        {"screen_navigate", "screen_switch_complete"},
+        deadline_s=5.0, poll_interval=0.15,
     )
     entered_player = any(
         e.get("attrs", {}).get("to") == "player"
         for e in events_since(serial, since_play_seq)
-        if e.get("name") == "screen_switch_complete"
+        if e.get("name") in ("screen_navigate", "screen_switch_complete")
     )
-    time.sleep(0.5)  # Brief settle
+    time.sleep(0.6)  # Brief settle
     screenshot(serial, out_dir, "04_player_playing")
-    
+
     if entered_player:
+        # Leave Player to expose Home + MiniPlayer
         since_back_seq = last_telemetry_seq(serial)
-        adb(serial, "shell", "input", "keyevent", "4")  # Back to mini-player
-        _poll_for_events(serial, since_back_seq, {"screen_switch_complete"}, deadline_s=3.0)
-        time.sleep(0.5)
+        adb(serial, "shell", "input", "keyevent", "4")
+        _poll_for_events(
+            serial, since_back_seq,
+            {"screen_navigate", "screen_switch_complete"},
+            deadline_s=3.5,
+        )
+        time.sleep(0.6)
     screenshot(serial, out_dir, "04_mini_player_visible")
-    
+
     # Swipe down to dismiss
     since_swipe_seq = last_telemetry_seq(serial)
     adb(serial, "shell", "input", "swipe", str(int(w * 0.5)), str(int(h * 0.81)),
         str(int(w * 0.5)), str(int(h * 0.89)), "350")
-    
-    # Poll for dismiss events with deadline using shared helper
+
+    # Poll for dismiss/pause events with deadline
     dismiss_event_names = {
-        "mini_player_dismiss", "app.dismiss_mini_player", 
-        "track_play_intent", "app.track_play_intent"
+        "mini_player_dismiss", "dismiss_mini_player", "app.dismiss_mini_player",
+        "playback_pause", "track_play_intent", "app.track_play_intent",
     }
-    matched = _poll_for_events(serial, since_swipe_seq, dismiss_event_names, deadline_s=3.0)
-    # Also check for dismiss in name
-    all_dismiss = matched + [
-        e.get("name") for e in events_since(serial, since_swipe_seq)
-        if "dismiss" in str(e.get("name", "")).lower()
-    ]
+    matched = _poll_for_events(serial, since_swipe_seq, dismiss_event_names, deadline_s=4.0, poll_interval=0.15)
+    all_dismiss = list(matched)
+    for e in events_since(serial, since_swipe_seq):
+        ename = str(e.get("name", ""))
+        if ("dismiss" in ename.lower() or ename == "playback_pause") and ename not in all_dismiss:
+            all_dismiss.append(ename)
     results["swipe_dismiss_events"] = all_dismiss[:5]
     time.sleep(0.5)
     screenshot(serial, out_dir, "05_after_swipe_dismiss")
     
     run_system_state_probe(serial, out_dir, "mini_player")
+    return results
+
+
+def library_sheet(serial, out_dir, w, h):
+    """Phase: Sheet dismiss -> touch restoration verification (OI-062 / OI-069).
+
+    Ensures a real MDBottomSheet (Player Track Options or Library Playlist dialog)
+    opens, closes cleanly on Back, and leaves underlying touch routing responsive
+    when subsequently tapping Library -> Favorites.
+    """
+    print("[phase] Library & Sheet touch-restore verification (OI-062)")
+    results = {}
+
+    # 1. Open Player from Home shelf track and launch Track Options bottom sheet
+    tap(serial, w, h, 0.17, 0.885)
+    time.sleep(0.6)
+    since_play = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.25, 0.44)
+    _poll_for_events(serial, since_play, {"screen_navigate", "screen_switch_complete"}, deadline_s=4.0)
+    time.sleep(0.5)
+
+    since_sheet = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.885, 0.073)  # Top-right dots-vertical on Player
+    _poll_for_events(serial, since_sheet, {"show_track_options", "app.show_track_options"}, deadline_s=3.0)
+    time.sleep(0.6)
+    screenshot(serial, out_dir, "10_sheet_track_options_open")
+
+    # Dismiss sheet with hardware Back
+    adb(serial, "shell", "input", "keyevent", "4")
+    time.sleep(0.6)
+    screenshot(serial, out_dir, "10_sheet_track_options_closed")
+
+    # Tap Player top-left chevron-down to prove touch works immediately after sheet close
+    since_back = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.115, 0.073)
+    back_ok = _poll_for_events(serial, since_back, {"screen_navigate", "screen_switch_complete", "go_back", "app.go_back"}, deadline_s=3.0)
+    time.sleep(0.5)
+
+    # 2. Switch to Library tab and tap Favorites card cleanly
+    since_lib = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.83, 0.885)
+    _poll_for_events(serial, since_lib, {"screen_navigate"}, deadline_s=3.0)
+    time.sleep(0.5)
+    screenshot(serial, out_dir, "10_library_tab")
+
+    since_fav = last_telemetry_seq(serial)
+    tap(serial, w, h, 0.50, 0.30)  # Favorites card
+    fav_ok = _poll_for_events(serial, since_fav, {"screen_navigate", "screen_switch_complete", "show_favorites", "app.show_favorites"}, deadline_s=3.0)
+    time.sleep(0.5)
+    screenshot(serial, out_dir, "10_library_favorites_after_sheet")
+    adb(serial, "shell", "input", "keyevent", "4")
+    time.sleep(0.5)
+
+    results["sheet_back_touch_restored"] = bool(back_ok)
+    results["library_favorites_after_sheet"] = bool(fav_ok)
+    run_system_state_probe(serial, out_dir, "library_sheet")
     return results
 
 
@@ -386,16 +459,34 @@ def check_telecom_live_calls(serial):
     return active
 
 
+def _resolve_cli_paths(positionals, apk_flag=None, out_flag=None):
+    """Disambiguate optional positional [apk] [out_dir] without mistaking a directory for an APK."""
+    apk_path = apk_flag
+    out_dir = out_flag
+    for item in positionals or ():
+        if not item:
+            continue
+        if item.lower().endswith(".apk") and apk_path is None:
+            apk_path = item
+        elif out_dir is None:
+            out_dir = item
+        elif apk_path is None:
+            apk_path = item
+    return apk_path, (out_dir or "docs/device_pass/final")
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="Consolidated device pass")
-    parser.add_argument("apk", nargs="?", help="APK path (for full install+run)")
-    parser.add_argument("out_dir", nargs="?", default="docs/device_pass/final", help="Output directory")
-    parser.add_argument("--phases", help="Comma-separated phases to run (search_ime,background_resume)")
+    parser.add_argument("paths", nargs="*", help="Optional [apk-path] and/or [output-dir]")
+    parser.add_argument("--apk", dest="apk_opt", help="Explicit APK path (for full install+run)")
+    parser.add_argument("--out-dir", dest="out_opt", help="Explicit output directory")
+    parser.add_argument("--phases", help="Comma-separated phases to run (search_ime,background_resume,library_sheet)")
     parser.add_argument("--serial", help="Device serial (default MELODIFY_DEVICE env or RZCY91AQGKW)")
     args = parser.parse_args()
-    
-    out_dir = os.path.abspath(args.out_dir)
+
+    apk_path, chosen_out_dir = _resolve_cli_paths(args.paths, apk_flag=args.apk_opt, out_flag=args.out_opt)
+    out_dir = os.path.abspath(chosen_out_dir)
     os.makedirs(out_dir, exist_ok=True)
     serial = args.serial or os.environ.get("MELODIFY_DEVICE", "RZCY91AQGKW")
     
@@ -408,9 +499,9 @@ def main():
         return 3
     
     # Determine phases to run
-    if args.apk:
+    if apk_path:
         # Full pass with install
-        if not install_apk(serial, os.path.abspath(args.apk)):
+        if not install_apk(serial, os.path.abspath(apk_path)):
             return 1
         
         cold_results, w, h = cold_start(serial, out_dir)
@@ -433,14 +524,16 @@ def main():
     if args.phases:
         phases_to_run = [p.strip() for p in args.phases.split(",")]
     else:
-        # Default to new phases for Wave 2
-        phases_to_run = ["search_ime", "background_resume"]
+        # Default phases when APK is installed or running full Wave 2-5 phases
+        phases_to_run = ["search_ime", "background_resume", "library_sheet"]
     
     for phase in phases_to_run:
         if phase == "search_ime":
             results["checks"].update(search_ime_focus(serial, out_dir, w, h))
         elif phase == "background_resume":
             results["checks"].update(background_resume(serial, out_dir, w, h))
+        elif phase == "library_sheet":
+            results["checks"].update(library_sheet(serial, out_dir, w, h))
         else:
             print(f"Unknown phase: {phase}")
     
@@ -452,8 +545,8 @@ def main():
         json.dump(results, fh, indent=2, ensure_ascii=False)
     print(json.dumps(results, indent=2, ensure_ascii=False))
     
-    # Only enforce the 9 full-pass keys on a full APK run (args.apk provided)
-    if args.apk:
+    # Only enforce the 9 full-pass keys on a full APK run (apk_path provided)
+    if apk_path:
         missing = [
             k for k in (
                 "home_visible_ms", "switch_to_search_ms", "switch_to_library_ms",

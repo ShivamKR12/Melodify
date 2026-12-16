@@ -65,6 +65,7 @@ CORE_MODULES = [
     ("OI-048..OI-058 User-Report Regressions (script, gestures, queue, bars)", "tests/test_oi048_oi058_user_reports.py"),
     ("OI-059..OI-063 Wave 1 (startup gap, pills, bars, sheets, resume)", "tests/test_oi059_oi063_wave1.py"),
     ("OI-064/OI-065 SDL+Android State Capture & Bug Hunter", "tests/test_oi064_oi065_telemetry_hunter.py"),
+    ("OI-067..OI-069 Wave 5 (IME bar, paused spin, lazy prewarm, M3 ripple, SleeveFan)", "tests/test_wave5_regressions.py"),
     ("OI-023 Repeat Mode Transitions", "tests/test_repeat_modes.py"),
     ("OI-023 MediaStore Content URI Playback", "tests/test_mediastore_uri_playback.py"),
     ("OI-023 Unicode Multilingual Matching", "tests/test_unicode_provider_matching.py"),

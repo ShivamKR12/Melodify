@@ -1353,7 +1353,7 @@ class AudioEngine:
                         base_vol = 0.0 if self.muted else self.volume
                         self.player.volume = max(0.0, min(base_vol, base_vol * (rem_time / self.crossfade_duration)))
 
-        if self.on_time_update:
+        if not self.paused and self.on_time_update:
             self.on_time_update(self.elapsed, self.duration)
 
         # Fallback non-PCM track end detection
@@ -1376,6 +1376,9 @@ class AudioEngine:
             if self._using_pcm_pipeline and self._pcm_output and self._pcm_deck_a:
                 self._pcm_output.pause()
                 self._pcm_deck_a.stop()
+                # OI-068: Unschedule 30 Hz _update timer when paused to avoid
+                # unnecessary CPU/GL wakeups while idle.
+                Clock.unschedule(self._update)
                 return
         try:
             if hasattr(self.player, "_mediaplayer") and self.player._mediaplayer:
@@ -1394,6 +1397,8 @@ class AudioEngine:
                 self.player.stop()
         except Exception:
             self.player.stop()
+        # OI-068: Unschedule 30 Hz _update timer for non-PCM path when paused.
+        Clock.unschedule(self._update)
 
     def unpause(self) -> None:
         if not self.player:
@@ -1405,6 +1410,9 @@ class AudioEngine:
                 self._pcm_deck_a.state = "play"
                 self._pcm_deck_a._state = "playing"
                 self._pcm_output.resume()
+                # OI-068: Reschedule 30 Hz _update timer when resuming PCM playback.
+                Clock.unschedule(self._update)
+                Clock.schedule_interval(self._update, 1.0 / 30.0)
                 return
         try:
             if hasattr(self.player, "_mediaplayer") and self.player._mediaplayer:
@@ -1425,6 +1433,9 @@ class AudioEngine:
         except Exception:
             self.player.play()
             Clock.schedule_once(lambda dt: self._safe_seek(self.elapsed), 0.1)
+        # OI-068: Reschedule 30 Hz _update timer when resuming non-PCM playback.
+        Clock.unschedule(self._update)
+        Clock.schedule_interval(self._update, 1.0 / 30.0)
 
     def seek(self, target_pos: float) -> None:
         if not self.player:
@@ -1440,6 +1451,8 @@ class AudioEngine:
                 self.dsp.reset_state()
                 return
         self._safe_seek(target)
+        if self.paused and self.on_time_update:
+            self.on_time_update(self.elapsed, self.duration)
 
     def set_volume(self, val: float) -> None:
         """Set playback volume level in range [0.0, 1.0]."""

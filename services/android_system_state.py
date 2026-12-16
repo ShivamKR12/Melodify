@@ -40,6 +40,40 @@ _WORKER_POLL_INTERVAL = 0.05  # 50ms
 _MIN_PERIODIC_INTERVAL_MS = 30000  # 30s for periodic background checks (memory, audio, process)
 _UI_THREAD_TIMEOUT_MS = 500  # Max wait for UI thread callback
 
+_ACTIVE_RUNNABLES_LOCK = threading.Lock()
+_ACTIVE_RUNNABLES: set = set()
+_RUNNABLE_CLS = None
+
+
+def _make_ui_runnable(callback: Callable):
+    """Wrap a Python callable in a pyjnius ``java/lang/Runnable`` cleanly."""
+    global _RUNNABLE_CLS
+    if _RUNNABLE_CLS is None:
+        from jnius import PythonJavaClass, java_method
+
+        class _UiRunnable(PythonJavaClass):
+            __javainterfaces__ = ["java/lang/Runnable"]
+            __javacontext__ = "app"
+
+            def __init__(self, fn: Callable):
+                super().__init__()
+                self._fn = fn
+
+            @java_method("()V")
+            def run(self):
+                try:
+                    self._fn()
+                finally:
+                    with _ACTIVE_RUNNABLES_LOCK:
+                        _ACTIVE_RUNNABLES.discard(self)
+
+        _RUNNABLE_CLS = _UiRunnable
+
+    runnable = _RUNNABLE_CLS(callback)
+    with _ACTIVE_RUNNABLES_LOCK:
+        _ACTIVE_RUNNABLES.add(runnable)
+    return runnable
+
 
 def _java_simple_name(obj: Any) -> str:
     """Get simple class name from a JNI object without using getSimpleName().
@@ -443,6 +477,31 @@ class AndroidSystemState:
             # If no Kivy/Clock available, run synchronously (for testing)
             callback()
 
+    @staticmethod
+    def _android_ui_scheduler(callback: Callable) -> None:
+        """Android UI thread scheduler using ``activity.runOnUiThread(Runnable)``.
+
+        CRITICAL: All JNI/UI View calls MUST happen on the Android UI thread.
+        Kivy's Clock runs on SDLThread (and stops ticking during onPause), so
+        calling Android Window/Decor/Insets APIs via ``java.lang.Runnable`` on
+        the Android Looper UI thread keeps UI captures alive (OI-069).
+        """
+        runnable = None
+        try:
+            from jnius import autoclass
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            activity = PythonActivity.mActivity
+            if activity is not None:
+                runnable = _make_ui_runnable(callback)
+                activity.runOnUiThread(runnable)
+                return
+        except Exception:
+            if runnable is not None:
+                with _ACTIVE_RUNNABLES_LOCK:
+                    _ACTIVE_RUNNABLES.discard(runnable)
+        # Fallback: run synchronously if no activity available
+        callback()
+
     def _ensure_started(self) -> None:
         with self._lock:
             if not self._initialized:
@@ -506,6 +565,11 @@ def get_android_system_state(ui_scheduler: Optional[Callable[[Callable], None]] 
                 is_android = False
             
             if is_android or force_android:
+                # OI-069: Use Android UI thread scheduler for UI captures on Android.
+                # Kivy's Clock runs on the Kivy main thread, which is NOT the Android UI thread.
+                # View/JNI calls (window, decor, insets, IME) MUST run on Android UI thread.
+                if is_android and ui_scheduler is None:
+                    ui_scheduler = AndroidSystemState._android_ui_scheduler
                 _state_instance = AndroidSystemState(ui_scheduler)
             else:
                 # Return a no-op instance that safely does nothing

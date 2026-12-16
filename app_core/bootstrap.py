@@ -501,6 +501,7 @@ class AppBootstrap:
         # frame never reads as a second, separate loading screen.
         try:
             Window.clearcolor = list(app.theme_cls.backgroundColor)
+            Window.softinput_mode = "below_target"
         except Exception:
             pass
 
@@ -617,9 +618,11 @@ class AppBootstrap:
             Clock.schedule_once(
                 lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.0), 0
             )
-            # Start idle prewarming for all remaining screens (artist, playlist,
-            # recently_played, analytics, etc.) to eliminate cold builds on tap.
-            Clock.schedule_once(self.start_idle_prewarming, 0.1)
+            # OI-068: Only start idle prewarming when MELODIFY_EAGER_PREWARM=1 is set.
+            # This avoids eager screen instantiation (and its startup memory/GL bloat)
+            # during normal cold starts. Benchmark runs can opt-in with the env var.
+            if os.environ.get("MELODIFY_EAGER_PREWARM") == "1":
+                Clock.schedule_once(self.start_idle_prewarming, 0.1)
             return
 
         # Unified interactive startup (Desktop & Android):
@@ -723,9 +726,11 @@ class AppBootstrap:
         Clock.schedule_once(
             lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player", "lyrics"], interval=0.14), 0.10
         )
-        # Start idle prewarming for all remaining screens (artist, playlist,
-        # recently_played, analytics, etc.) to eliminate cold builds on tap.
-        Clock.schedule_once(self.start_idle_prewarming, 0.25)
+        # OI-068: Only start idle prewarming when MELODIFY_EAGER_PREWARM=1 is set.
+        # This avoids eager screen instantiation (and its startup memory/GL bloat)
+        # during normal cold starts. Benchmark runs can opt-in with the env var.
+        if os.environ.get("MELODIFY_EAGER_PREWARM") == "1":
+            Clock.schedule_once(self.start_idle_prewarming, 0.25)
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
         """Instantiates only high-frequency screens during idle gaps after startup."""

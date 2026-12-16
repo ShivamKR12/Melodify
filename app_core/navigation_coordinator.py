@@ -356,6 +356,14 @@ class NavigationCoordinator:
         target = mapping.get(item_text) or icon_mapping.get(item_icon) or item_text.lower()
         app = self.app
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+            sm = app.root.ids.screen_manager
+            # OI-069: Clear ripple/press feedback from bottom nav bar immediately
+            # and after touch-up settles so M3CommonRipple never stays gray.
+            clear_press_feedback(bar)
+            Clock.schedule_once(lambda dt, b=bar: clear_press_feedback(b), 0)
+            Clock.schedule_once(lambda dt, b=bar: clear_press_feedback(b), 0.15)
+            if sm.current and sm.has_screen(sm.current):
+                clear_press_feedback(sm.get_screen(sm.current))
             app.switch_screen(target)
 
     def sync_nav_bar(self, screen_name: str) -> None:
