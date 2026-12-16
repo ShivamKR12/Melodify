@@ -184,7 +184,9 @@ class ApplicationLifecycle:
         sync ForegroundService + MediaSession while keeping audio alive (`return True`).
         """
         app = self.app
-        get_activity_telemetry().record("lifecycle", "app_on_pause", origin="app_core/lifecycle.py:on_pause")
+        telemetry = get_activity_telemetry()
+        telemetry.set_app_paused(True)
+        telemetry.record("lifecycle", "app_on_pause", origin="app_core/lifecycle.py:on_pause")
         try:
             # OI-063: never paint the window black here. `clearcolor` was set to
             # [0,0,0,1] on pause, and if the resume repaint failed the app came
@@ -224,7 +226,9 @@ class ApplicationLifecycle:
     def on_resume(self) -> None:
         """Re-synchronize MediaSession, repaint and rebuild GL assets after background."""
         app = self.app
-        get_activity_telemetry().record("lifecycle", "app_on_resume", origin="app_core/lifecycle.py:on_resume")
+        telemetry = get_activity_telemetry()
+        telemetry.set_app_paused(False)
+        telemetry.record("lifecycle", "app_on_resume", origin="app_core/lifecycle.py:on_resume")
         self._apply_theme_clearcolor()
         # Repaint on the next frame, once Kivy has processed its own resume.
         if not self._resume_repaint_scheduled:
@@ -275,6 +279,8 @@ class ApplicationLifecycle:
                     pass
             if getattr(app, "_telemetry_metric_event", None):
                 app._telemetry_metric_event.cancel()
+            if getattr(app, "_telemetry_heartbeat_event", None):
+                app._telemetry_heartbeat_event.cancel()
         except Exception:
             pass
         try:

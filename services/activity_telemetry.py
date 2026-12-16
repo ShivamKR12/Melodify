@@ -146,6 +146,12 @@ class ActivityTelemetry:
         self._tap_slop_px = None
         # Platform log bridge integration (OI-064)
         self._platform_bridge = None
+        # Main-thread (SDLThread) stall watchdog
+        self._main_thread_id: Optional[int] = threading.main_thread().ident
+        self._heartbeat_mono: float = time.monotonic()
+        self._heartbeat_installed: bool = False
+        self._app_paused: bool = False
+        self._last_stall_dump_mono: float = 0.0
 
     @staticmethod
     def _default_dir() -> str:
@@ -642,21 +648,97 @@ class ActivityTelemetry:
         except Exception:
             pass
 
+    def heartbeat(self, _dt=None) -> None:
+        """Record a main-thread (SDLThread) Clock heartbeat for freeze detection."""
+        self._heartbeat_mono = time.monotonic()
+        self._heartbeat_installed = True
+
+    def set_app_paused(self, paused: bool) -> None:
+        """Suppress stall dumps while Android legitimately pauses the activity."""
+        self._app_paused = bool(paused)
+        if not paused:
+            self._heartbeat_mono = time.monotonic()
+
+    def _check_main_thread_stall(self, paths: Dict[str, str]) -> None:
+        """Emit a main-thread Python stack snapshot if Clock stalls >= 2.5s while foregrounded."""
+        if not self._heartbeat_installed or self._app_paused or self._main_thread_id is None:
+            return
+        now = time.monotonic()
+        stalled_s = now - self._heartbeat_mono
+        if stalled_s < 2.5 or (now - self._last_stall_dump_mono) < 10.0:
+            return
+        self._last_stall_dump_mono = now
+        try:
+            frame = sys._current_frames().get(self._main_thread_id)
+            stack_lines = traceback.format_stack(frame)[-20:] if frame is not None else []
+        except Exception:
+            stack_lines = []
+        stack_text = "".join(stack_lines)[-3500:]
+        attrs = {
+            "stalled_seconds": round(stalled_s, 2),
+            "thread_id": self._main_thread_id,
+            "stack": stack_text,
+        }
+        try:
+            if self._platform_bridge is not None:
+                self._platform_bridge.record(
+                    "sdl_watchdog",
+                    "main_thread_stall",
+                    attrs=attrs,
+                    origin="services/activity_telemetry.py:_check_main_thread_stall",
+                )
+        except Exception:
+            pass
+        try:
+            with self._lock:
+                self._seq += 1
+                seq_val = self._seq
+            payload = {
+                "seq": seq_val,
+                "id": uuid.uuid4().hex[:12],
+                "session_id": self._session_id,
+                "ts_utc": _utc_now(),
+                "t_monotonic_ms": round(time.perf_counter() * 1000.0, 3),
+                "category": "error",
+                "name": "main_thread_stall",
+                "level": "error",
+                "origin": "services/activity_telemetry.py:_check_main_thread_stall",
+                "thread": "telemetry-writer",
+                "attrs": attrs,
+            }
+            os.makedirs(os.path.dirname(paths["errors"]), exist_ok=True)
+            with open(paths["errors"], "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+                fh.flush()
+        except Exception:
+            pass
+        try:
+            from services.logger import app_logger
+
+            app_logger.error(f"[SDLThread Watchdog] Main thread stalled {stalled_s:.2f}s:\n{stack_text}")
+        except Exception:
+            pass
+
     def _writer_loop(self) -> None:
         paths = self._paths()
         batch: list[Dict[str, Any]] = []
         last_flush = time.monotonic()
         while not self._stop.is_set() or not self._queue.empty():
+            self._check_main_thread_stall(paths)
             try:
                 item = self._queue.get(timeout=0.25)
             except queue.Empty:
                 item = None
             if item is None:
+                if batch and (time.monotonic() - last_flush) >= 0.25:
+                    self._flush_batch(paths, batch)
+                    batch = []
+                    last_flush = time.monotonic()
                 if self._stop.is_set():
                     break
                 continue
             batch.append(item)
-            if len(batch) >= 100 or (time.monotonic() - last_flush) >= 0.5:
+            if len(batch) >= 100 or (time.monotonic() - last_flush) >= 0.25:
                 self._flush_batch(paths, batch)
                 batch = []
                 last_flush = time.monotonic()

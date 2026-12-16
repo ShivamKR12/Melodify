@@ -526,6 +526,9 @@ class AppBootstrap:
         app._telemetry_metric_event = Clock.schedule_interval(
             lambda dt: telemetry.record_metric_snapshot(), 5.0
         )
+        if os.environ.get("KIVY_HEADLESS") != "1":
+            telemetry.heartbeat()
+            app._telemetry_heartbeat_event = Clock.schedule_interval(telemetry.heartbeat, 0.25)
         if telemetry.http_enabled and os.environ.get("KIVY_HEADLESS") != "1":
             app._telemetry_http = TelemetryHTTPServer(
                 telemetry,

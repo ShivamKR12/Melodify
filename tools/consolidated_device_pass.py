@@ -80,11 +80,12 @@ def events_since(serial, seq):
     return [e for e in telemetry(serial) if e.get("seq", 0) > seq]
 
 
-def wait_for_home(serial, limit=60):
-    """Wait until Home has finished loading (splash_ready) and nav controls are enabled."""
+def wait_for_home(serial, limit=60, prev_session_ids=None):
+    """Wait until Home has finished loading (splash_ready) for the newly launched session."""
     start = time.monotonic()
+    stale = set(prev_session_ids or ())
     while time.monotonic() - start < limit:
-        events = telemetry(serial)
+        events = [e for e in telemetry(serial) if not stale or e.get("session_id") not in stale]
         if any(e.get("name") == "splash_ready" for e in events):
             return round((time.monotonic() - start) * 1000.0, 1)
         if any(
@@ -143,9 +144,10 @@ def cold_start(serial, out_dir):
     print("[phase] Cold start")
     results = {}
     
+    prev_sessions = {e.get("session_id") for e in telemetry(serial) if e.get("session_id")}
     start_result = adb(serial, "shell", "am", "start", "-W", "-n", ACTIVITY)
     results["am_start_W"] = start_result.stdout.decode("utf-8", "ignore").strip()
-    home_ms = wait_for_home(serial)
+    home_ms = wait_for_home(serial, prev_session_ids=prev_sessions)
     results["home_visible_ms"] = home_ms
     w, h = screenshot(serial, out_dir, "01_home")
     for i in range(16):
@@ -326,9 +328,14 @@ def library_sheet(serial, out_dir, w, h):
     print("[phase] Library & Sheet touch-restore verification (OI-062)")
     results = {}
 
-    # 1. Open Player from Home shelf track and launch Track Options bottom sheet
+    # 0. Dismiss IME if left open from Search and return to Home cleanly
+    imm_dump = adb(serial, "shell", "dumpsys", "input_method").stdout.decode("utf-8", "ignore")
+    if "mInputShown=true" in imm_dump:
+        adb(serial, "shell", "input", "keyevent", "4")
+        time.sleep(0.5)
     tap(serial, w, h, 0.17, 0.885)
     time.sleep(0.6)
+    # 1. Open Player from Home shelf track and launch Track Options bottom sheet
     since_play = last_telemetry_seq(serial)
     tap(serial, w, h, 0.25, 0.44)
     _poll_for_events(serial, since_play, {"screen_navigate", "screen_switch_complete"}, deadline_s=4.0)

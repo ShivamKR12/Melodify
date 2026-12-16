@@ -171,7 +171,7 @@ def _rv_track_queue(widget) -> list:
     is what the user expects to see (and play) next.
     """
     node = getattr(widget, "parent", None)
-    while node is not None:
+    while node is not None and node is not node.parent:
         if isinstance(node, RecycleView):
             tracks = []
             for item in list(getattr(node, "data", None) or []):

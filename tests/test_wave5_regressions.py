@@ -10,6 +10,8 @@ Run: ``python tests/test_wave5_regressions.py`` or ``pytest tests/test_wave5_reg
 
 import os
 import sys
+import tempfile
+import time
 from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -300,6 +302,33 @@ def test_wave5_consolidated_device_pass_cli_paths():
     assert _resolve_cli_paths([]) == (None, "docs/device_pass/final")
 
 
+def test_wave5_activity_telemetry_stall_watchdog_captures_stack():
+    from services.activity_telemetry import ActivityTelemetry
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tel = ActivityTelemetry(base_dir=tmp)
+        tel._heartbeat_installed = True
+        tel._app_paused = False
+        tel._heartbeat_mono = time.monotonic() - 4.0
+        bridge_calls = []
+        tel._platform_bridge = SimpleNamespace(
+            record=lambda cat, evt, attrs=None, origin="": bridge_calls.append((cat, evt, attrs))
+        )
+        paths = tel._paths()
+        tel._check_main_thread_stall(paths)
+        assert len(bridge_calls) == 1
+        cat, evt, attrs = bridge_calls[0]
+        assert cat == "sdl_watchdog" and evt == "main_thread_stall"
+        assert attrs["stalled_seconds"] >= 3.5
+        assert "stack" in attrs and attrs["stack"].strip()
+        assert os.path.exists(paths["errors"])
+        tel.set_app_paused(True)
+        tel._heartbeat_mono = time.monotonic() - 10.0
+        tel._last_stall_dump_mono = 0.0
+        tel._check_main_thread_stall(paths)
+        assert len(bridge_calls) == 1, "Watchdog must stay silent while app is paused"
+
+
 def main() -> int:
     tests = [
         test_wave5_oi067_search_hint_hides_on_focus_and_text,
@@ -310,6 +339,7 @@ def main() -> int:
         test_wave5_oi069_sleeve_fan_widget_rebuilds_synchronously_on_pos_change,
         test_wave5_oi069_android_ui_scheduler_uses_java_runnable,
         test_wave5_consolidated_device_pass_cli_paths,
+        test_wave5_activity_telemetry_stall_watchdog_captures_stack,
     ]
     failures = 0
     for fn in tests:
