@@ -26,12 +26,11 @@
 MDBoxLayout:
     orientation: "vertical"
     md_bg_color: app.theme_cls.backgroundColor
-    padding: 0, app.system_bar_top_px, 0, app.system_bar_bottom_px
 
     LazyScreenManager:
         id: screen_manager
         current: "home"
-        transition: __import__('kivy.uix.screenmanager').uix.screenmanager.SlideTransition(duration=0.18)
+        transition: __import__('kivy.uix.screenmanager').uix.screenmanager.NoTransition()
 
         HomeScreen:
 
@@ -146,12 +145,15 @@ MDBoxLayout:
         id: bottom_nav
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
-        # Stay hidden while the Home shimmer is up: the skeleton is a full-screen
-        # loading state, so revealing the nav underneath makes it look like the
-        # chrome is "loading in" at the bottom (2026-12-04 report).
-        opacity: 1 if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
-        height: dp(80) if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
-        disabled: not (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"])
+        md_bg_color: app.theme_cls.surfaceContainerHighestColor
+        # Floating bottom nav sits above the screen content; system_bar_bottom_px
+        # protects the content under transparent nav bar, padding pushes nav up.
+        padding: 0, 0, 0, app.system_bar_bottom_px
+        # OI-059/DEC-021: gated on `splash_completed` only so taps land immediately
+        # once Home is ready instead of waiting behind `home_loading`.
+        opacity: 1 if app.splash_completed else 0
+        height: dp(80) if app.splash_completed else 0
+        disabled: not app.splash_completed
 
         NavBarItem:
             icon: "home"

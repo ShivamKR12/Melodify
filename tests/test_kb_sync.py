@@ -45,7 +45,7 @@ class LivingKnowledgeBaseTests(unittest.TestCase):
     def test_rule_and_skill_parity_reports_shared_skills(self) -> None:
         res = check_rule_skill_parity(_REPO_ROOT)
         if (_REPO_ROOT / ".agents" / "skills").is_dir():
-            self.assertGreaterEqual(res["shared_skills_count"], 8)
+            self.assertGreaterEqual(res["shared_skills_count"], 5)
             self.assertIn("kivy-music-player-engineering", res["shared_skills"])
         # AGENTS.md must point to docs/kb/INDEX.md and ui-visual-audit.md
         for w in res["warnings"]:

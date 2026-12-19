@@ -373,6 +373,19 @@ class TestScreenTouchFallback(unittest.TestCase):
         self.assertEqual(len(releases), 1, "a row tap must play exactly once")
         manager.remove_widget(screen)
 
+    def test_search_lists_use_embedded_recycleview(self):
+        """SearchScreen lists inside MDScrollView must use EmbeddedRecycleView."""
+        kv_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "views", "screens", "search.kv",
+        )
+        with open(kv_path, encoding="utf-8") as fh:
+            kv = fh.read()
+        for list_id in ("search_history_list", "search_suggestions_list", "search_results_list"):
+            idx = kv.index(f"id: {list_id}")
+            block = kv[max(0, idx - 80):idx]
+            self.assertIn("EmbeddedRecycleView:", block, f"{list_id} must use EmbeddedRecycleView")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

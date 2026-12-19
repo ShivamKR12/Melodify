@@ -130,7 +130,7 @@ def run_once(
     firewall = check_firewall_status(cfg.listen_port)
     healed = heal_peer_urls(cfg, bridge_dir)
     sync: Dict[str, Any] = {"ok": False, "skipped": True}
-    if announce:
+    if announce and bool(getattr(cfg, "auto_sync_reminders", False)):
         try:
             sync = sync_with_peers(cfg, message="watchdog heartbeat", bridge_dir=bridge_dir)
         except Exception as exc:  # noqa: BLE001
@@ -141,16 +141,18 @@ def run_once(
     except Exception:  # noqa: BLE001
         unread = 0
 
-    # Claim-protocol audit: surface dirty files no claim covers, so a parallel
-    # edit cannot stay invisible until handoff. Never fatal to the heal loop.
+    # Claim-protocol audit: only alert from the background watchdog for
+    # unclaimed shared rulebook/workflow files so solo app/debug edits don't spam.
     claim_state: Dict[str, Any] = {}
     try:
-        from tools.peer_bridge.claim_guard import audit_workspace, maybe_notify_unclaimed
+        from tools.peer_bridge.claim_guard import audit_workspace, is_protected, maybe_notify_unclaimed
 
         claim_audit = audit_workspace(cfg.workspace_root, bridge_dir)
-        maybe_notify_unclaimed(claim_audit, bridge_dir)
+        protected_unclaimed = [p for p in claim_audit["unclaimed"] if is_protected(p)]
+        if protected_unclaimed:
+            maybe_notify_unclaimed({**claim_audit, "unclaimed": protected_unclaimed}, bridge_dir)
         claim_state = {
-            "unclaimed_dirty": claim_audit["unclaimed"],
+            "unclaimed_dirty": protected_unclaimed,
             "claimed_by_other": claim_audit["blocked_by_other"],
         }
     except Exception as exc:  # noqa: BLE001

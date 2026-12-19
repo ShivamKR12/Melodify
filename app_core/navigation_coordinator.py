@@ -9,10 +9,19 @@ from typing import Any
 from kivy.animation import Animation
 from kivy.clock import Clock
 
+from app_core.sheets import (
+    close_sheet,
+    dispose_sheet,
+    find_untracked_open_sheet,
+    is_sheet_open,
+    sweep_sheets,
+)
 from services.activity_telemetry import get_activity_telemetry
+from services.android_system_ui import refresh_system_bars
 from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
 from utils.interaction_state import clear_press_feedback
+from views.components import sync_widget_animations
 
 
 class NavigationCoordinator:
@@ -63,6 +72,10 @@ class NavigationCoordinator:
                     # they cannot add janky frames (DEC-031 step 5 hook).
                     app.transition_in_progress = True
                     Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
+                # Pause widget animations on the root while we switch screens so
+                # offscreen/hidden widgets don't burn 60 FPS during the transition.
+                if hasattr(app, "root") and app.root:
+                    sync_widget_animations(app.root, paused=True)
                 if headless:
                     from kivy.uix.screenmanager import NoTransition
 
@@ -74,17 +87,35 @@ class NavigationCoordinator:
                 else:
                     # DEC-031 step 3: FadeTransition/SlideTransition render TWO full
                     # widget trees for 180 ms. Use an instant screen swap plus a
-                    # cheap opacity fade on the single visible ScreenManager tree.
+                    # lightweight single-tree opacity pulse guaranteed to settle at 1.0.
                     from kivy.uix.screenmanager import NoTransition
 
-                    sm.transition = NoTransition()
+                    if getattr(sm.transition, "is_active", False):
+                        try:
+                            sm.transition.stop()
+                        except Exception:
+                            pass
+                    if not isinstance(sm.transition, NoTransition):
+                        sm.transition = NoTransition()
                     with get_trace_service().section(f"transition:{old_screen}->{screen_name}"):
                         sm.current = screen_name
+                    for child in list(getattr(sm, "children", [])):
+                        if child is not sm.current_screen:
+                            try:
+                                sm.real_remove_widget(child)
+                            except Exception:
+                                pass
                     Animation.stop_all(sm, "opacity")
-                    sm.opacity = 0.55
-                    Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                    sm.opacity = 0.88
+                    Animation(opacity=1.0, duration=0.06, t="out_quad").start(sm)
+                    Clock.schedule_once(lambda dt: setattr(sm, "opacity", 1.0), 0.14)
                 transition_ms = round((time.perf_counter() - t_trans0) * 1000.0, 2)
                 app.sync_nav_bar(screen_name)
+                refresh_system_bars(app, screen_name=screen_name)
+                # Re-sync widget animations now that the target screen is current
+                # and visible, preventing offscreen/hidden widgets from burning 60 FPS.
+                if hasattr(app, "root") and app.root:
+                    sync_widget_animations(app.root, paused=False)
                 prepare_ms = None
                 if headless:
                     t_prep0 = time.perf_counter()
@@ -168,14 +199,29 @@ class NavigationCoordinator:
 
         Handling every open/animating status fixes Back not dismissing a sheet
         when `state` has not yet caught up with `status` (or vice versa).
+        Closing states count as open: a Back press during the close animation
+        must finish that close instead of navigating underneath it (OI-062).
         """
-        if sheet is None:
-            return False
-        if getattr(sheet, "state", None) == "open":
-            return True
-        return getattr(sheet, "status", None) in (
-            "opening_with_swipe", "opening_with_animation", "opened"
-        )
+        return is_sheet_open(sheet)
+
+    def _close_or_force(self, app, sheet, attr: str) -> None:
+        """Close a sheet; a second Back on a wedged close force-removes it.
+
+        `close_sheet()` is idempotent, so pressing Back twice used to leave a
+        drawer stuck in a `closing_*` state that KivyMD never resolved to
+        `closed` - still swallowing every touch, with Back now a no-op.
+        """
+        if close_sheet(app, sheet, attr):
+            return
+
+        def _force(_dt):
+            try:
+                if is_sheet_open(sheet):
+                    dispose_sheet(app, sheet, attr, force=True)
+            except Exception as exc:
+                app_logger.debug(f"forced sheet dispose failed: {exc}")
+
+        Clock.schedule_once(_force, 0.35)
 
     def _close_open_overlays(self) -> bool:
         app = self.app
@@ -197,19 +243,27 @@ class NavigationCoordinator:
                 except Exception:
                     pass
                 app._lyrics_scroll_anim = None
-            app.lyrics_sheet.set_state("close")
+            self._close_or_force(app, app.lyrics_sheet, "lyrics_sheet")
             return True
         if self._sheet_is_open(getattr(app, "queue_sheet", None)):
-            app.queue_sheet.set_state("close")
+            self._close_or_force(app, app.queue_sheet, "queue_sheet")
             return True
         if self._sheet_is_open(getattr(app, "bottom_sheet", None)):
-            app.bottom_sheet.set_state("close")
+            self._close_or_force(app, app.bottom_sheet, "")
             return True
         for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog"):
             dlg = getattr(app, attr, None)
             if dlg and getattr(dlg, "_is_open", False):
                 dlg.dismiss()
                 return True
+        # Last resort: a sheet that was never registered on the app (the OI-062
+        # freeze) is invisible to the named sweep above. Remove any *open*
+        # orphan so the next Back press is not swallowed.
+        orphan = find_untracked_open_sheet(app)
+        if orphan is not None:
+            close_sheet(app, orphan, "")
+            return True
+        sweep_sheets(app)
         return False
 
     def go_back(self, target=None) -> None:
@@ -242,15 +296,33 @@ class NavigationCoordinator:
                 # Same single-tree strategy as switch_screen (DEC-031 step 3).
                 from kivy.uix.screenmanager import NoTransition
 
-                sm.transition = NoTransition()
+                if getattr(sm.transition, "is_active", False):
+                    try:
+                        sm.transition.stop()
+                    except Exception:
+                        pass
+                if not isinstance(sm.transition, NoTransition):
+                    sm.transition = NoTransition()
                 with get_trace_service().section(f"transition:{old_screen}->{dest}"):
                     sm.current = dest
+                for child in list(getattr(sm, "children", [])):
+                    if child is not sm.current_screen:
+                        try:
+                            sm.real_remove_widget(child)
+                        except Exception:
+                            pass
                 Animation.stop_all(sm, "opacity")
-                sm.opacity = 0.55
-                Animation(opacity=1.0, duration=0.10, t="out_quad").start(sm)
+                sm.opacity = 0.88
+                Animation(opacity=1.0, duration=0.06, t="out_quad").start(sm)
+                Clock.schedule_once(lambda dt: setattr(sm, "opacity", 1.0), 0.14)
                 app.transition_in_progress = True
                 Clock.schedule_once(lambda dt: setattr(app, "transition_in_progress", False), 0.2)
             app.sync_nav_bar(dest)
+            refresh_system_bars(app, screen_name=dest)
+            # Re-sync widget animations now that the target screen is current
+            # and visible, preventing offscreen/hidden widgets from burning 60 FPS.
+            if hasattr(app, "root") and app.root:
+                sync_widget_animations(app.root, paused=False)
 
     def on_keyboard(self, window, key, scancode=None, codepoint=None, modifier=None, *args, **kwargs) -> bool:
         """Handle hardware keys, including Android back button (Key 27 / Escape)."""
@@ -266,6 +338,10 @@ class NavigationCoordinator:
                         getattr(getattr(app, attr, None), "_is_open", False)
                         for attr in ("dialog", "quality_dialog", "cache_dialog", "autoeq_dialog", "auth_dialog", "playlist_dialog", "search_filter_dialog")
                     )
+                    # A sheet that escaped `present_sheet()` still swallows every
+                    # touch; Back must dismiss it instead of leaving the app
+                    # (OI-062).
+                    or find_untracked_open_sheet(app) is not None
                 )
                 if has_overlay or sm.current != "home":
                     app.go_back()
@@ -280,6 +356,14 @@ class NavigationCoordinator:
         target = mapping.get(item_text) or icon_mapping.get(item_icon) or item_text.lower()
         app = self.app
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+            sm = app.root.ids.screen_manager
+            # OI-069: Clear ripple/press feedback from bottom nav bar immediately
+            # and after touch-up settles so M3CommonRipple never stays gray.
+            clear_press_feedback(bar)
+            Clock.schedule_once(lambda dt, b=bar: clear_press_feedback(b), 0)
+            Clock.schedule_once(lambda dt, b=bar: clear_press_feedback(b), 0.15)
+            if sm.current and sm.has_screen(sm.current):
+                clear_press_feedback(sm.get_screen(sm.current))
             app.switch_screen(target)
 
     def sync_nav_bar(self, screen_name: str) -> None:

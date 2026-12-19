@@ -16,10 +16,115 @@ import threading
 
 from kivy.clock import Clock
 from kivy.utils import platform
+from services.android_system_state import get_android_system_state
 
-from services.logger import app_logger
+def _logger():
+    """Return the app logger only if logging is already initialised.
+
+    `services.logger` does JNI lookups, `os.makedirs` and a write probe at
+    import time. `app_core/early_startup.py` imports this module before the Kivy
+    window exists precisely to touch as little as possible, so never *trigger*
+    that import here: diagnostics emitted before the boot log exists are dropped
+    (OI-059).
+    """
+    import sys
+
+    module = sys.modules.get("services.logger")
+    return getattr(module, "app_logger", None) if module is not None else None
+
+
+def _debug(message: str, *args) -> None:
+    try:
+        logger = _logger()
+        if logger is not None:
+            logger.debug(message, *args)
+    except Exception:
+        pass
+
+
+def _info(message: str, *args) -> None:
+    try:
+        logger = _logger()
+        if logger is not None:
+            logger.info(message, *args)
+    except Exception:
+        pass
+
+
+def _warning(message: str, *args) -> None:
+    try:
+        logger = _logger()
+        if logger is not None:
+            logger.warning(message, *args)
+    except Exception:
+        pass
+
 
 _INSET_RETRY_DELAYS = (0.15, 0.5, 1.2)
+
+# --- Live edge-to-edge bar policy (DEC-052) ------------------------------
+# Colors and insets are now derived from live edge tokens pushed by the Java
+# OnApplyWindowInsetsListener and marshalled via Clock.schedule_once().
+# Per-screen allowlists (_DARK_BARS_SCREENS, etc.) are no longer used; the
+# old sampled constants were removed in favor of palette-derived values.
+# See utils/theme_utils.py:get_active_palette() and Bootstrap.refresh_*.
+
+
+def _max_nav_inset() -> int:
+    """Upper bound for a plausible navigation-bar inset, in physical pixels."""
+    try:
+        from kivy.metrics import Metrics
+
+        return max(240, int(Metrics.height * 0.25))
+    except Exception:
+        return 320
+
+
+def _current_screen_name(app) -> str:
+    """Best-effort current screen name without assuming the KV tree exists."""
+    try:
+        root = getattr(app, "root", None)
+        ids = getattr(root, "ids", None)
+        if ids is not None and "screen_manager" in ids:
+            return str(ids["screen_manager"].current or "")
+    except Exception:
+        pass
+    return ""
+
+
+def resolve_screen_bars(app, screen_name: str | None = None):
+    """Return ``(status_rgba, nav_rgba, light_status, light_nav)`` for a screen.
+
+    The status bar follows the top edge of the visible screen; the navigation
+    bar follows the bottom nav surface. They are deliberately independent
+    (OI-061/DEC-052): dark Player/Lyrics needs a dark top with white icons
+    while the tab screens need a white top with dark icons.
+    """
+    if screen_name is None:
+        screen_name = _current_screen_name(app)
+    screen_name = str(screen_name or "")
+
+    from utils.theme_utils import get_active_palette
+
+    palette = get_active_palette() or {}
+    # Palette may be None until Bootstrap/theme setup completes (headless too).
+    # Never crash on a missing palette: fall back to dark theme-safe defaults.
+    is_light = palette.get("theme_style", "Light") == "Light"
+
+    # Status bar follows the top edge (Home gradient or Player backdrop)
+    status_rgba = palette.get("status_bar_color", palette.get("backgroundColor"))
+    # Nav bar follows the bottom surface (MDNavigationBar background)
+    nav_rgba = palette.get("nav_bar_color", palette.get("surfaceContainerColor"))
+
+    # Default to dark bar / dark icons if nothing in palette yet
+    if status_rgba is None:
+        status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_light else (0.98, 0.98, 0.98, 1.0)
+    if nav_rgba is None:
+        nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_light else (0.94, 0.94, 0.96, 1.0)
+
+    # Icon polarity: light background needs dark icons (light_icons=True in Java Bridge),
+    # and vice versa. `light_status/nav` here means "is the bar background light?".
+    return (status_rgba, nav_rgba, is_light, is_light)
 
 
 def _argb(color) -> int:
@@ -31,7 +136,9 @@ def _argb(color) -> int:
         return 0xFF121212
     def _byte(v: float) -> int:
         return int(max(0.0, min(1.0, v)) * 255.0 + 0.5)
-    return (_byte(a) << 24) | (_byte(r) << 16) | (_byte(g) << 8) | _byte(b)
+    val = (_byte(a) << 24) | (_byte(r) << 16) | (_byte(g) << 8) | _byte(b)
+    # Pyjnius requires signed 32-bit Java jint (-2^31 .. 2^31 - 1).
+    return val - 0x100000000 if val >= 0x80000000 else val
 
 
 class AndroidSystemUi:
@@ -44,6 +151,10 @@ class AndroidSystemUi:
         self._last_key = None
         self._insets = (0, 0)
         self._inset_events: list = []
+        # Tri-state: None = not probed yet, True/False = split bridge present.
+        self._split_supported: bool | None = None
+        # Android system state capture (OI-064)
+        self._android_system_state = None
 
     # ------------------------------------------------------------------ setup
     def _load_bridge(self):
@@ -56,10 +167,10 @@ class AndroidSystemUi:
             from jnius import autoclass
 
             self._bridge = autoclass("org.shivam.music.SystemUiBridge")
-            app_logger.info("SystemUiBridge loaded")
+            _info("SystemUiBridge loaded")
         except Exception as exc:
             # Old APK or build without android_src additions: keep opaque bars.
-            app_logger.warning("SystemUiBridge unavailable: %s", exc)
+            _warning("SystemUiBridge unavailable: %s", exc)
             self._bridge = None
         return self._bridge
 
@@ -74,9 +185,22 @@ class AndroidSystemUi:
             return None
 
     # ------------------------------------------------------------------ apply
-    def apply(self, background_color=None, light_icons: bool = False,
-              force: bool = False) -> bool:
-        """Make the bars transparent and tint the area behind them."""
+    def apply(self, status_color=None, nav_color=None,
+              light_status: bool | None = None, light_nav: bool | None = None,
+              force: bool = False, light_icons: bool | None = None) -> bool:
+        """Tint the status bar and the navigation bar independently.
+
+        Each bar gets its own colour and its own icon polarity (OI-061). The
+        Java bridge's split entry point is used when the installed APK has it;
+        older APKs fall back to the original single-colour call so a
+        Python-only rollback stays safe. ``light_icons`` is the pre-OI-061
+        single-polarity argument and still works (both bars).
+        """
+        if light_icons is not None:
+            if light_status is None:
+                light_status = light_icons
+            if light_nav is None:
+                light_nav = light_icons
         if platform != "android":
             return False
         bridge = self._load_bridge()
@@ -85,55 +209,128 @@ class AndroidSystemUi:
         activity = self._activity()
         if activity is None:
             return False
-        bg = background_color if background_color is not None else (0.07, 0.07, 0.09, 1.0)
-        argb = _argb(bg)
-        key = (argb, bool(light_icons))
+        status_bg = status_color if status_color is not None else (0.07, 0.07, 0.09, 1.0)
+        nav_bg = nav_color if nav_color is not None else status_bg
+        status_argb = _argb(status_bg)
+        nav_argb = _argb(nav_bg)
+        light_status = bool(light_status) if light_status is not None else bool(light_nav)
+        light_nav = bool(light_nav) if light_nav is not None else light_status
+        key = (status_argb, nav_argb, light_status, light_nav)
         with self._lock:
             if key == self._last_key and not force:
                 return True
             self._last_key = key
+        # Initialize Android system state capture (OI-064)
+        if self._android_system_state is None:
+            try:
+                self._android_system_state = get_android_system_state()
+            except Exception:
+                self._android_system_state = None
         try:
-            bridge.applyEdgeToEdge(activity, argb, bool(light_icons))
-            app_logger.info("System bars: transparent (light_icons=%s)", bool(light_icons))
+            if self._split_supported is None:
+                try:
+                    bridge.applyEdgeToEdgeSplit(activity, status_argb, nav_argb,
+                                                light_status, light_nav)
+                    self._split_supported = True
+                except Exception as exc:
+                    self._split_supported = False
+                    _info("System bars: split bridge unavailable (%s)", exc)
+            elif self._split_supported:
+                bridge.applyEdgeToEdgeSplit(activity, status_argb, nav_argb,
+                                            light_status, light_nav)
+            if not self._split_supported:
+                # Old APK: one colour + one polarity for both bars. The status
+                # bar colour wins because the top inset is always visible.
+                bridge.applyEdgeToEdge(activity, status_argb, light_status)
+            _info(
+                "System bars: status=%s nav=%s light=%s/%s",
+                hex(status_argb & 0xFFFFFF), hex(nav_argb & 0xFFFFFF),
+                light_status, light_nav,
+            )
+            # Capture Android system state on bar policy change (OI-064)
+            if self._android_system_state:
+                try:
+                    self._android_system_state.capture("bar_policy_change", ui_capture=True)
+                except Exception:
+                    pass
             return True
         except Exception as exc:
-            app_logger.warning("System bars apply failed: %s", exc)
+            _warning("System bars apply failed: %s", exc)
             with self._lock:
                 self._last_key = None
             return False
 
-    def read_insets(self) -> tuple[int, int]:
-        """Return (top, bottom) system bar insets in physical pixels."""
+    def read_insets(self) -> tuple[int, int, int, int, int]:
+        """Return (top, bottom, left, right, ime) insets in physical pixels."""
         bridge = self._load_bridge()
         if bridge is None:
-            return (0, 0)
+            return (0, 0, 0, 0, 0)
         activity = self._activity()
         if activity is None:
             return self._insets
         try:
+            # getSystemBarInsetsPx returns [top, bottom, left, right, ime] (DEC-052)
             values = bridge.getSystemBarInsetsPx(activity)
-            top, bottom = int(values[0]), int(values[1])
+            top = int(values[0])
+            bottom = int(values[1])
+            left = int(values[2]) if len(values) > 2 else 0
+            right = int(values[3]) if len(values) > 3 else 0
+            ime = int(values[4]) if len(values) > 4 else 0
+
             # Android's navigation_bar_height fallback is the height of the
-            # portrait bar. A 3-button nav bar reports ~48dp; clamp to a sane
-            # range so a stale resource never adds a huge blank strip.
-            if bottom > 200:
+            # portrait bar. A 3-button nav bar reports ~48dp; clamp to a
+            # quarter of the display so a stale resource never adds a huge
+            # blank strip, while still accepting tall/landscape bars.
+            if bottom > _max_nav_inset():
                 bottom = 0
-            self._insets = (max(0, top), max(0, bottom))
+            new_insets = (max(0, top), max(0, bottom), max(0, left), max(0, right), max(0, ime))
+            if self._android_system_state is None:
+                try:
+                    self._android_system_state = get_android_system_state()
+                except Exception:
+                    self._android_system_state = None
+            if new_insets != self._insets:
+                self._insets = new_insets
+                # Capture Android system state on inset change (OI-064)
+                if self._android_system_state:
+                    try:
+                        self._android_system_state.capture("inset_change", ui_capture=True)
+                    except Exception:
+                        pass
         except Exception as exc:
-            app_logger.debug("System bar insets read failed: %s", exc)
+            _debug("System bar insets read failed: %s", exc)
         return self._insets
 
-    def refresh(self, app, force: bool = False) -> None:
-        """Apply the bars from the app's current theme and publish insets."""
+    def reapply_last_policy(self) -> bool:
+        """Re-apply the cached bar policy on the Java side (OI-064).
+
+        Useful when the IME opens and Samsung One UI resets the appearance.
+        """
+        if platform != "android":
+            return False
+        bridge = self._load_bridge()
+        if bridge is None:
+            return False
+        activity = self._activity()
+        if activity is None:
+            return False
+        try:
+            bridge.reapplyLastPolicy(activity)
+            return True
+        except Exception as exc:
+            _debug(f"reapply_last_policy failed: {exc}")
+            return False
+
+    def refresh(self, app, force: bool = False, screen_name: str | None = None) -> None:
+        """Apply the bars for the current screen and publish insets."""
         if platform != "android" or app is None:
             return
         try:
-            theme_cls = app.theme_cls
-            bg = getattr(theme_cls, "backgroundColor", (0.07, 0.07, 0.09, 1.0))
-            light = str(getattr(theme_cls, "theme_style", "Dark")).lower() == "light"
-            self.apply(bg, light_icons=light, force=force)
+            status_bg, nav_bg, light_status, light_nav = resolve_screen_bars(app, screen_name)
+            self.apply(status_bg, nav_bg, light_status=light_status,
+                       light_nav=light_nav, force=force)
         except Exception as exc:
-            app_logger.debug(f"system bar refresh: {exc}")
+            _debug(f"system bar refresh: {exc}")
         self._schedule_insets(app)
 
     def _schedule_insets(self, app) -> None:
@@ -145,14 +342,20 @@ class AndroidSystemUi:
         self._inset_events = []
 
         def _publish(_dt=None):
-            top, bottom = self.read_insets()
+            top, bottom, left, right, ime = self.read_insets()
             try:
                 if getattr(app, "system_bar_top_px", 0) != top:
                     app.system_bar_top_px = top
                 if getattr(app, "system_bar_bottom_px", 0) != bottom:
                     app.system_bar_bottom_px = bottom
+                if getattr(app, "system_bar_left_px", 0) != left:
+                    app.system_bar_left_px = left
+                if getattr(app, "system_bar_right_px", 0) != right:
+                    app.system_bar_right_px = right
+                if getattr(app, "system_bar_ime_px", 0) != ime:
+                    app.system_bar_ime_px = ime
             except Exception as exc:
-                app_logger.debug(f"system bar inset publish: {exc}")
+                _debug(f"system bar inset publish: {exc}")
 
         # The first traversal may not have dispatched root insets yet; a couple
         # of retries converge without a per-frame poll.
@@ -173,9 +376,9 @@ def get_android_system_ui() -> AndroidSystemUi:
     return _service
 
 
-def refresh_system_bars(app, force: bool = False) -> None:
-    """Convenience entry point used by the theme pipeline."""
+def refresh_system_bars(app, force: bool = False, screen_name: str | None = None) -> None:
+    """Convenience entry point used by the theme pipeline and navigation."""
     try:
-        get_android_system_ui().refresh(app, force=force)
+        get_android_system_ui().refresh(app, force=force, screen_name=screen_name)
     except Exception as exc:
-        app_logger.debug(f"refresh_system_bars: {exc}")
+        _debug(f"refresh_system_bars: {exc}")

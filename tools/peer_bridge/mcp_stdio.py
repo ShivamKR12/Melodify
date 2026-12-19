@@ -438,6 +438,10 @@ TOOLS: List[Dict[str, Any]] = [
                     "type": "string",
                     "description": "Optional OpenCode server URL override.",
                 },
+                "session_id": {
+                    "type": "string",
+                    "description": "Optional explicit OpenCode session ID to target and pin.",
+                },
             },
             "required": ["prompt"],
             "additionalProperties": False,
@@ -452,6 +456,10 @@ TOOLS: List[Dict[str, Any]] = [
                 "base_url": {
                     "type": "string",
                     "description": "Optional OpenCode server URL override.",
+                },
+                "session_id": {
+                    "type": "string",
+                    "description": "Optional explicit OpenCode session ID to target and pin.",
                 },
             },
             "additionalProperties": False,
@@ -960,11 +968,13 @@ def handle_tool_call(
         if not prompt:
             raise ValueError("prompt is required.")
         base_url = str(args.get("base_url") or "").strip() or None
+        session_id = str(args.get("session_id") or "").strip()
         return prompt_pinned_session(
             prompt,
             base_url=base_url,
             bridge_dir=bridge_dir,
             directory=cfg.workspace_root,
+            session_id=session_id,
         )
 
     if name == "opencode_session_status":

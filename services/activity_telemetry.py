@@ -29,9 +29,15 @@ import traceback
 import uuid
 from collections import deque
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, Iterator, Optional
 
 from services.telemetry_service import get_telemetry
+from services.platform_log_bridge import get_platform_log_bridge
+
+# Optional override for the telemetry base directory (used by tests to redirect
+# persistence to a temp dir without constructing a new instance).
+_LOG_DIR = None
 
 _SECRET_KEY_PARTS = (
     "token", "secret", "password", "cookie", "authorization", "signature",
@@ -74,9 +80,7 @@ def _redact(value: Any, depth: int = 0) -> Any:
         return [_redact(v, depth + 1) for v in list(value)[:50]]
     if isinstance(value, (str, bytes)):
         try:
-            # Imported lazily: youtube_extractor itself emits activity events, so
-            # a module-level import here would create a cycle.
-            from services.youtube_extractor import redact_sensitive_text
+            from services.youtube_extractor import redact_sensitive_text  # noqa: E402
 
             return redact_sensitive_text(value)
         except Exception:
@@ -140,9 +144,19 @@ class ActivityTelemetry:
         self._touch_hook_active = False
         self._touch_hook_error = ""
         self._tap_slop_px = None
+        # Platform log bridge integration (OI-064)
+        self._platform_bridge = None
+        # Main-thread (SDLThread) stall watchdog
+        self._main_thread_id: Optional[int] = threading.main_thread().ident
+        self._heartbeat_mono: float = time.monotonic()
+        self._heartbeat_installed: bool = False
+        self._app_paused: bool = False
+        self._last_stall_dump_mono: float = 0.0
 
     @staticmethod
     def _default_dir() -> str:
+        if _LOG_DIR is not None:
+            return str(_LOG_DIR)
         try:
             from kivy.utils import platform
 
@@ -156,6 +170,14 @@ class ActivityTelemetry:
 
             app = App.get_running_app()
             if app is not None:
+                return os.path.join(app.user_data_dir, "telemetry")
+        except Exception:
+            pass
+        # Desktop fallback: share user_data_dir/logs with platform_log_bridge (H2)
+        try:
+            from kivy.app import App
+            app = App.get_running_app()
+            if app is not None and getattr(app, "user_data_dir", None):
                 return os.path.join(app.user_data_dir, "telemetry")
         except Exception:
             pass
@@ -179,6 +201,17 @@ class ActivityTelemetry:
         self._writer_thread.start()
         self._install_touch_hook()
         self._install_excepthooks()
+        # Initialize platform log bridge (OI-064) — share user_data_dir/logs with bootstrap
+        # unless tests explicitly override _LOG_DIR to isolate a temp dir.
+        try:
+            log_dir = (
+                Path(self._base_dir) / "logs"
+                if _LOG_DIR is not None
+                else Path(self._base_dir).parent / "logs"
+            )
+            self._platform_bridge = get_platform_log_bridge(log_dir)
+        except Exception:
+            self._platform_bridge = None
         self.record("lifecycle", "telemetry_started", origin=_origin(), attrs={
             "session_id": self._session_id,
             "base_dir": self._base_dir,
@@ -190,8 +223,17 @@ class ActivityTelemetry:
     def stop(self) -> None:
         self.record("lifecycle", "telemetry_stopped", origin=_origin())
         self._uninstall_touch_hook()
+        # Stop platform log bridge (OI-064)
+        if self._platform_bridge:
+            try:
+                self._platform_bridge.stop()
+            except Exception:
+                pass
         self._stop.set()
-        self._queue.put(None)
+        try:
+            self._queue.put_nowait(None)
+        except queue.Full:
+            pass
         if self._writer_thread is not None:
             self._writer_thread.join(timeout=2.0)
         with self._lock:
@@ -301,6 +343,12 @@ class ActivityTelemetry:
             self._queue.put_nowait({"kind": "event", "payload": event})
         except queue.Full:
             pass
+        # Forward lifecycle/error events to platform bridge (OI-064)
+        if self._platform_bridge and category in ("lifecycle", "error"):
+            try:
+                self._platform_bridge.record(category, name, attrs=attrs, trace_id=trace_id, origin=origin)
+            except Exception:
+                pass
         return event
 
     def record_error(
@@ -327,6 +375,9 @@ class ActivityTelemetry:
             self._queue.put_nowait({"kind": "error", "payload": entry})
         except queue.Full:
             pass
+        # No direct bridge forward here: record("error", ...) above already
+        # forwards (gated on _enabled), so errors are never double-written
+        # or captured while telemetry is disabled.
         return entry
 
     def record_metric_snapshot(self) -> Dict[str, Any]:
@@ -597,21 +648,97 @@ class ActivityTelemetry:
         except Exception:
             pass
 
+    def heartbeat(self, _dt=None) -> None:
+        """Record a main-thread (SDLThread) Clock heartbeat for freeze detection."""
+        self._heartbeat_mono = time.monotonic()
+        self._heartbeat_installed = True
+
+    def set_app_paused(self, paused: bool) -> None:
+        """Suppress stall dumps while Android legitimately pauses the activity."""
+        self._app_paused = bool(paused)
+        if not paused:
+            self._heartbeat_mono = time.monotonic()
+
+    def _check_main_thread_stall(self, paths: Dict[str, str]) -> None:
+        """Emit a main-thread Python stack snapshot if Clock stalls >= 2.5s while foregrounded."""
+        if not self._heartbeat_installed or self._app_paused or self._main_thread_id is None:
+            return
+        now = time.monotonic()
+        stalled_s = now - self._heartbeat_mono
+        if stalled_s < 2.5 or (now - self._last_stall_dump_mono) < 10.0:
+            return
+        self._last_stall_dump_mono = now
+        try:
+            frame = sys._current_frames().get(self._main_thread_id)
+            stack_lines = traceback.format_stack(frame)[-20:] if frame is not None else []
+        except Exception:
+            stack_lines = []
+        stack_text = "".join(stack_lines)[-3500:]
+        attrs = {
+            "stalled_seconds": round(stalled_s, 2),
+            "thread_id": self._main_thread_id,
+            "stack": stack_text,
+        }
+        try:
+            if self._platform_bridge is not None:
+                self._platform_bridge.record(
+                    "sdl_watchdog",
+                    "main_thread_stall",
+                    attrs=attrs,
+                    origin="services/activity_telemetry.py:_check_main_thread_stall",
+                )
+        except Exception:
+            pass
+        try:
+            with self._lock:
+                self._seq += 1
+                seq_val = self._seq
+            payload = {
+                "seq": seq_val,
+                "id": uuid.uuid4().hex[:12],
+                "session_id": self._session_id,
+                "ts_utc": _utc_now(),
+                "t_monotonic_ms": round(time.perf_counter() * 1000.0, 3),
+                "category": "error",
+                "name": "main_thread_stall",
+                "level": "error",
+                "origin": "services/activity_telemetry.py:_check_main_thread_stall",
+                "thread": "telemetry-writer",
+                "attrs": attrs,
+            }
+            os.makedirs(os.path.dirname(paths["errors"]), exist_ok=True)
+            with open(paths["errors"], "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+                fh.flush()
+        except Exception:
+            pass
+        try:
+            from services.logger import app_logger
+
+            app_logger.error(f"[SDLThread Watchdog] Main thread stalled {stalled_s:.2f}s:\n{stack_text}")
+        except Exception:
+            pass
+
     def _writer_loop(self) -> None:
         paths = self._paths()
         batch: list[Dict[str, Any]] = []
         last_flush = time.monotonic()
         while not self._stop.is_set() or not self._queue.empty():
+            self._check_main_thread_stall(paths)
             try:
                 item = self._queue.get(timeout=0.25)
             except queue.Empty:
                 item = None
             if item is None:
+                if batch and (time.monotonic() - last_flush) >= 0.25:
+                    self._flush_batch(paths, batch)
+                    batch = []
+                    last_flush = time.monotonic()
                 if self._stop.is_set():
                     break
                 continue
             batch.append(item)
-            if len(batch) >= 100 or (time.monotonic() - last_flush) >= 0.5:
+            if len(batch) >= 100 or (time.monotonic() - last_flush) >= 0.25:
                 self._flush_batch(paths, batch)
                 batch = []
                 last_flush = time.monotonic()
@@ -753,3 +880,16 @@ def log_event(category: str, event: str, **attrs: Any) -> None:
         get_activity_telemetry().record(category, event, attrs=attrs or None)
     except Exception:
         pass
+
+
+def shutdown_activity_telemetry() -> None:
+    """Stop and clear the global activity telemetry instance."""
+    global _GLOBAL
+    with _GLOBAL_LOCK:
+        instance = _GLOBAL
+        _GLOBAL = None
+    if instance is not None:
+        try:
+            instance.stop()
+        except Exception:
+            pass

@@ -15,6 +15,8 @@ from kivymd.uix.scrollview import MDScrollView, StretchOverScrollStencil
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.stencilview import StencilView
 from kivy.uix.widget import Widget
+from kivy.uix.screenmanager import Screen
+from kivymd.uix.screen import MDScreen
 from kivy.graphics import Color, Ellipse, Rectangle, Mesh, Line, RoundedRectangle, PushMatrix, PopMatrix, Rotate
 from kivy.core.image import Image as CoreImage
 from kivy.animation import Animation
@@ -25,6 +27,118 @@ from kivy.factory import Factory
 
 from utils.script_text import build_script_markup
 
+
+def _is_widget_effectively_visible(widget) -> bool:
+    """Return True if widget and all its ancestors are effectively visible.
+
+    Checks: widget.parent is None, widget.disabled, widget.opacity == 0,
+    widget.width <= 0, widget.height <= 0, OR any ancestor has
+    disabled=True, opacity == 0, width <= 0, height <= 0, OR an ancestor
+    Screen/MDScreen has a .manager whose .current != screen.name.
+    """
+    if widget is None:
+        return False
+    if widget.parent is None:
+        return False
+    if getattr(widget, "disabled", False):
+        return False
+    if getattr(widget, "opacity", 1) == 0:
+        return False
+    if getattr(widget, "width", 0) <= 0:
+        return False
+    if getattr(widget, "height", 0) <= 0:
+        return False
+
+    # Check ancestors for visibility constraints
+    node = widget.parent
+    while node is not None and node is not node.parent:
+        if getattr(node, "disabled", False):
+            return False
+        if getattr(node, "opacity", 1) == 0:
+            return False
+        if getattr(node, "width", 0) <= 0:
+            return False
+        if getattr(node, "height", 0) <= 0:
+            return False
+        # Check if ancestor is a Screen/MDScreen with manager that's not current
+        if isinstance(node, (Screen, MDScreen)):
+            manager = getattr(node, "manager", None)
+            if manager is not None:
+                current = getattr(manager, "current", None)
+                if current is not None and current != node.name:
+                    return False
+        next_parent = getattr(node, "parent", None)
+        if next_parent is node:
+            break
+        node = next_parent
+
+    return True
+
+
+def sync_widget_animations(root=None, paused: bool = False) -> int:
+    """Pause or re-sync all MarqueeLabel, ShimmerLoading, and YouTubeLoadingCircle widgets.
+
+    Args:
+        root: Root widget to traverse (defaults to Window).
+        paused: If True, pause all animations. If False, re-sync (restart if visible).
+
+    Returns:
+        Number of widgets processed.
+    """
+    try:
+        from kivy.core.window import Window
+    except Exception:
+        return 0
+
+    node = root if root is not None else Window
+    try:
+        stack = list(node.children)
+    except Exception:
+        return 0
+
+    processed = 0
+    seen_nodes = set()
+    while stack and len(seen_nodes) < 4000:
+        widget = stack.pop()
+        wid = id(widget)
+        if wid in seen_nodes:
+            continue
+        seen_nodes.add(wid)
+        try:
+            stack.extend(widget.children)
+            if hasattr(widget, "screens") and isinstance(getattr(widget, "screens", None), (list, tuple)):
+                stack.extend(widget.screens)
+        except Exception:
+            pass
+
+        if isinstance(widget, MarqueeLabel):
+            if paused:
+                widget._stop_anim()
+                widget._marquee_paused_by_sync = True
+            else:
+                widget._marquee_paused_by_sync = False
+                widget._schedule_marquee()
+            processed += 1
+        elif isinstance(widget, ShimmerLoading):
+            if paused:
+                widget._stop_anim()
+                widget._shimmer_paused_by_sync = True
+            else:
+                widget._shimmer_paused_by_sync = False
+                widget._sync_anim_state()
+            processed += 1
+        elif isinstance(widget, YouTubeLoadingCircle):
+            if paused:
+                widget._stop_anims()
+                widget._ytlc_paused_by_sync = True
+            else:
+                widget._ytlc_paused_by_sync = False
+                widget._sync_anim_state()
+            processed += 1
+
+    return processed
+
+
 # KivyMD 2.0 icon/FAB buttons use a rectangular ripple by default. Give them a
 # radius so their state layer matches the circular/pill geometry everywhere.
 if not hasattr(MDIconButton, "radius"):
@@ -34,10 +148,18 @@ if not hasattr(MDFabButton, "radius"):
 
 
 def _drag_release(widget) -> bool:
-    """True when this widget's release came from a scroll/swipe, not a tap."""
+    """True when this widget's release came from a scroll/swipe or already handled this touch."""
     from utils.interaction_state import tap_was_drag
 
-    return tap_was_drag(getattr(widget, "last_touch", None))
+    touch = getattr(widget, "last_touch", None)
+    if tap_was_drag(touch):
+        return True
+    uid = getattr(touch, "uid", None)
+    if uid is not None:
+        if getattr(widget, "_last_handled_touch_uid", None) == uid:
+            return True
+        widget._last_handled_touch_uid = uid
+    return False
 
 
 def _rv_track_queue(widget) -> list:
@@ -49,7 +171,7 @@ def _rv_track_queue(widget) -> list:
     is what the user expects to see (and play) next.
     """
     node = getattr(widget, "parent", None)
-    while node is not None:
+    while node is not None and node is not node.parent:
         if isinstance(node, RecycleView):
             tracks = []
             for item in list(getattr(node, "data", None) or []):
@@ -190,6 +312,12 @@ class HiddenCollapseIconButton(MDIconButton):
     ``size: (0, 0) if hidden`` binding is unreliable. Enforcing it in Python
     also keeps a hidden disabled widget from swallowing taps in Kivy, where
     ``Widget.on_touch_down`` returns True for any disabled collider.
+
+    Setting ``size`` alone is not enough either: MDIcon re-expands the widget to
+    the icon texture size (24x24) after our assignment, which left a 24 dp
+    touch blocker over the search field whenever a restored query had already
+    populated it. ``size_hint`` of 0 keeps the parent layout from ever giving it
+    an area again, and ``collide_point`` is the belt-and-braces guard.
     """
 
     def __init__(self, **kwargs):
@@ -199,9 +327,16 @@ class HiddenCollapseIconButton(MDIconButton):
 
     def _sync_hidden(self, *args):
         if self.disabled or self.opacity <= 0:
+            self.size_hint = (0, 0)
             self.size = (0, 0)
         else:
+            self.size_hint = (None, None)
             self.size = (dp(40), dp(40))
+
+    def collide_point(self, x, y):
+        if self.disabled or self.opacity <= 0:
+            return False
+        return super().collide_point(x, y)
 
     def on_touch_down(self, touch):
         if self.disabled or self.opacity <= 0:
@@ -286,6 +421,8 @@ class MarqueeLabel(ScrollView):
         # every glyph instead of showing tofu for one half.
         base_font = "AppUnicodeFont" if LabelBase._fonts.get("AppUnicodeFont") else "Roboto"
         self._anim = None
+        self._marquee_start_event = None
+        self._marquee_paused_by_sync = False
         self._label = MDLabel(
             text=self._display_text(),
             font_style=self.font_style,
@@ -305,6 +442,9 @@ class MarqueeLabel(ScrollView):
         self.bind(halign=self._on_prop_change)
         self.bind(text_color=self._on_text_color)
         self.bind(width=self._schedule_marquee)
+        self.bind(opacity=self._sync_anim_state)
+        self.bind(disabled=self._sync_anim_state)
+        self.bind(size=self._sync_anim_state)
         self._label.bind(texture_size=self._schedule_marquee)
         self.add_widget(self._label)
         self._schedule_marquee()
@@ -334,11 +474,19 @@ class MarqueeLabel(ScrollView):
         else:
             self._label.theme_text_color = "Primary"
 
+    def _should_animate(self) -> bool:
+        if getattr(self, "_marquee_paused_by_sync", False):
+            return False
+        return _is_widget_effectively_visible(self)
+
     def _schedule_marquee(self, *args):
         Clock.unschedule(self._update_marquee)
         Clock.schedule_once(self._update_marquee, 0.05)
 
     def _update_marquee(self, dt):
+        if not self._should_animate():
+            self._stop_anim()
+            return
         if self._anim:
             try:
                 self._anim.stop(self)
@@ -377,7 +525,40 @@ class MarqueeLabel(ScrollView):
                 Animation(scroll_x=0.0, duration=0.0)
             )
             self._anim.repeat = True
-            Clock.schedule_once(lambda d: self._anim.start(self) if self._anim else None, 0)
+            # Cancel any pending start callback
+            if self._marquee_start_event:
+                try:
+                    Clock.unschedule(self._marquee_start_event)
+                except Exception:
+                    pass
+            self._marquee_start_event = Clock.schedule_once(lambda d: self._anim.start(self) if self._anim else None, 0)
+
+    def _stop_anim(self):
+        if self._anim:
+            try:
+                self._anim.stop(self)
+            except Exception:
+                pass
+            self._anim = None
+        # Also cancel any pending start callback
+        if self._marquee_start_event:
+            try:
+                Clock.unschedule(self._marquee_start_event)
+            except Exception:
+                pass
+            self._marquee_start_event = None
+
+    def _sync_anim_state(self, *args):
+        if self._should_animate():
+            self._schedule_marquee()
+        else:
+            self._stop_anim()
+
+    def on_parent(self, instance, parent):
+        if parent is None:
+            self._stop_anim()
+        else:
+            self._sync_anim_state()
 
     def on_touch_down(self, touch):
         if self.touch_pass_through:
@@ -609,10 +790,24 @@ class EmbeddedRecycleView(RecycleView):
         # Touch coordinates may be window- or parent-local depending on which
         # path delivered the event, so try both the release and press positions.
         for pos in (touch.pos, start):
-            for view in self.walk():
-                if not hasattr(view, "on_release") or not getattr(view, "track_obj", None):
+            # Materialise the tree: `on_release` can close a sheet and remove
+            # widgets while we iterate (OI-062).
+            try:
+                candidates = list(self.walk())
+            except Exception:
+                return handled
+            for view in candidates:
+                if not hasattr(view, "on_release") or getattr(view, "disabled", False):
                     continue
-                if not view.collide_point(*pos):
+                if not (
+                    getattr(view, "track_obj", None)
+                    or isinstance(view, (TrackListItem, SearchHistoryItem, SearchSuggestionItem, PlaylistTileItem))
+                ):
+                    continue
+                try:
+                    if not view.collide_point(*pos):
+                        continue
+                except Exception:
                     continue
                 if getattr(view, "_last_release_time", 0.0) >= touch.time_start:
                     return handled  # already fired through normal ButtonBehavior
@@ -623,7 +818,18 @@ class EmbeddedRecycleView(RecycleView):
                 # the previous gesture and `_drag_release` could reject a tap.
                 view.last_touch = touch
                 view._last_release_time = getattr(touch, "time_start", time.time())
-                view.dispatch("on_release")
+                try:
+                    view.dispatch("on_release")
+                except Exception as exc:
+                    # Never let a handler exception escape into touch dispatch:
+                    # it aborts the rest of the gesture pipeline for this frame.
+                    try:
+                        from services.logger import app_logger
+
+                        app_logger.error(f"row release dispatch failed for {type(view).__name__}: {exc}")
+                    except Exception:
+                        pass
+                    return handled
                 return True
         return handled
 
@@ -818,8 +1024,8 @@ class TrackListItem(RecycleDataViewBehavior, MDListItem):
                         matched = t
                         break
             if not matched:
-                from models.track_model import Track
-                matched = Track(
+                from models.track_model import TrackModel
+                matched = TrackModel(
                     title=self.title or "Unknown Title",
                     artist=self.artist or "Unknown Artist",
                     album_art=self.artwork or "album_art.png",
@@ -1546,14 +1752,11 @@ class YouTubeLoadingCircle(Widget):
         Clock.schedule_once(lambda dt: self._sync_anim_state(), 0)
 
     def _should_animate(self) -> bool:
-        return bool(
-            self.active
-            and self.opacity > 0
-            and self.parent is not None
-            and not self.disabled
-            and self.width > 0
-            and self.height > 0
-        )
+        if getattr(self, "_ytlc_paused_by_sync", False):
+            return False
+        if not self.active:
+            return False
+        return _is_widget_effectively_visible(self)
 
     def _sync_anim_state(self, *args):
         if self._should_animate():
@@ -1830,6 +2033,36 @@ void main(void) {
             self._shader_ctx = None
             self._gpu_shader_active = False
 
+    def recycle_graphics_context(self) -> bool:
+        """Rebuild the GPU shader after an EGL context loss (OI-063).
+
+        Android can destroy and recreate the GL context while the app is
+        backgrounded. A `RenderContext` compiled against the dead context then
+        renders nothing, which is one of the ways the app came back black.
+        Rebuilding is idempotent and cheap (one shader compile), so it is safe
+        to call on every resume.
+        """
+        if os.environ.get("KIVY_HEADLESS") == "1":
+            return False
+        ctx = getattr(self, "_shader_ctx", None)
+        if ctx is not None:
+            try:
+                if ctx in self.canvas.before.children:
+                    self.canvas.before.remove(ctx)
+            except Exception:
+                pass
+        self._shader_ctx = None
+        self._shader_rect = None
+        self._gpu_shader_active = False
+        try:
+            self._init_gpu_shader()
+        except Exception:
+            return False
+        if self._gpu_shader_active:
+            self._update_geom()
+            self._sync_shader_uniforms()
+        return bool(self._gpu_shader_active)
+
     def _sync_shader_uniforms(self):
         if not self._gpu_shader_active or self._shader_ctx is None:
             return
@@ -2082,11 +2315,21 @@ class SleeveFanWidget(Widget):
         for prop in ("artworks", "ring_color", "round_covers"):
             self.bind(**{prop: self._schedule_rebuild})
         self.bind(pos=self._schedule_rebuild, size=self._schedule_rebuild)
-        Clock.schedule_once(self._rebuild, 0)
+        # OI-069: Rebuild synchronously if dimensions are already valid,
+        # avoiding a frame of lag from Clock.schedule_once.
+        if self.width > 0 and self.height > 0:
+            self._rebuild()
+        else:
+            Clock.schedule_once(self._rebuild, 0)
 
     def _schedule_rebuild(self, *args):
-        Clock.unschedule(self._rebuild)
-        Clock.schedule_once(self._rebuild, 0)
+        # OI-069: If we have valid dimensions, rebuild synchronously to avoid frame lag.
+        # Only defer if widget hasn't been laid out yet.
+        if self.width > 0 and self.height > 0:
+            self._rebuild()
+        else:
+            Clock.unschedule(self._rebuild)
+            Clock.schedule_once(self._rebuild, 0)
 
     _TEX_CACHE = {}
 
@@ -2236,28 +2479,25 @@ class ShimmerLoading(StencilView):
         self._SHIMMER_TEX_CACHE["band"] = tex
         return tex
 
+    @classmethod
+    def clear_texture_cache(cls) -> None:
+        """Drop the cached shimmer band so the next build re-uploads it (OI-063).
+
+        A texture created against a destroyed EGL context uploads to nothing;
+        clearing the cache forces a fresh `Texture`/`CoreImage` on the new
+        context after a background->foreground cycle.
+        """
+        cls._SHIMMER_TEX_CACHE.clear()
+
     def _on_colors(self, instance, value):
         pass
 
     def _should_animate(self) -> bool:
-        if not (
-            self.auto_start
-            and self.parent is not None
-            and not self.disabled
-            and self.opacity > 0
-            and self.width > 0
-            and self.height > 0
-        ):
+        if getattr(self, "_shimmer_paused_by_sync", False):
             return False
-        # Do not burn 60fps frames while an ancestor skeleton/container is hidden or collapsed.
-        node = self.parent
-        while node is not None and node is not node.parent:
-            if getattr(node, "disabled", False) or getattr(node, "opacity", 1) == 0:
-                return False
-            if node.width <= 0 or node.height <= 0:
-                return False
-            node = getattr(node, "parent", None)
-        return True
+        if not self.auto_start:
+            return False
+        return _is_widget_effectively_visible(self)
 
     def _sync_anim_state(self, *args):
         if self._should_animate():
@@ -2288,6 +2528,61 @@ class ShimmerLoading(StencilView):
 
 
 Factory.register('ShimmerLoading', cls=ShimmerLoading)
+
+
+def recycle_gl_assets(root=None) -> int:
+    """Rebuild GL-context-bound widgets after an EGL context loss (OI-063).
+
+    Android may destroy the EGL context while the app is backgrounded. Anything
+    that compiled a shader (`AnimatedBackground`) or uploaded a texture
+    (`ShimmerLoading`, the pre-baked header/player gradients) afterwards points
+    at objects the dead context owned, and the app comes back black until it is
+    force-closed. Rebuilding them is cheap and idempotent, so the resume path
+    can simply call this every time.
+
+    Returns the number of widgets recycled.
+    """
+    try:
+        from kivy.core.window import Window
+    except Exception:
+        return 0
+    node = root if root is not None else Window
+    try:
+        stack = list(node.children)
+    except Exception:
+        return 0
+    shimmer_cleared = False
+    recycled = 0
+    seen_nodes = set()
+    while stack and len(seen_nodes) < 4000:
+        widget = stack.pop()
+        wid = id(widget)
+        if wid in seen_nodes:
+            continue
+        seen_nodes.add(wid)
+        try:
+            stack.extend(widget.children)
+            if hasattr(widget, "screens") and isinstance(getattr(widget, "screens", None), (list, tuple)):
+                stack.extend(widget.screens)
+        except Exception:
+            pass
+        if isinstance(widget, AnimatedBackground):
+            try:
+                widget.recycle_graphics_context()
+                recycled += 1
+            except Exception:
+                pass
+        elif isinstance(widget, ShimmerLoading):
+            try:
+                if not shimmer_cleared:
+                    ShimmerLoading.clear_texture_cache()
+                    shimmer_cleared = True
+                widget._shimmer_tex = widget._build_shimmer_texture()
+                recycled += 1
+            except Exception:
+                pass
+    return recycled
+
 
 # Reusable skeleton primitives matching the shimmer demo (hero / thumbnail /
 # avatar / text lines). Registered after ShimmerLoading so the dynamic classes

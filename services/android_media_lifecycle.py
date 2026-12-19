@@ -29,6 +29,7 @@ from kivy.clock import Clock
 from kivy.utils import platform
 
 from services.logger import get_logger
+from services.android_system_state import get_android_system_state
 
 logger = get_logger("AndroidMediaLifecycle")
 
@@ -143,6 +144,8 @@ class AndroidMediaLifecycleCoordinator:
         self.foreground_service_running: bool = False
         self.wakelock_held: bool = False
         self._session_initialized: bool = False
+        # Android system state capture (OI-064)
+        self._android_system_state = None
 
         # Native Android JNI references (populated only on Android or injected mocks)
         self._media_session = None
@@ -155,6 +158,7 @@ class AndroidMediaLifecycleCoordinator:
         self._broadcast_receiver = None
 
         self._last_state_sync_ts: float = 0.0
+        self._last_playback_state: Optional[bool] = None  # Track play/pause for transition-only capture (OI-064)
         self._state_file_dir: Optional[str] = None
         self._last_service_sig: Optional[tuple] = None
 
@@ -335,6 +339,14 @@ class AndroidMediaLifecycleCoordinator:
                     logger.warning("Android BroadcastReceiver setup skipped: %s", br_exc)
 
             self._broadcast_media_token()
+
+            # Initialize Android system state capture (OI-064)
+            try:
+                self._android_system_state = get_android_system_state()
+                # Capture initial state
+                self._android_system_state.capture_on_lifecycle("media_init")
+            except Exception:
+                self._android_system_state = None
 
             with self._lock:
                 self._session_initialized = True
@@ -618,6 +630,12 @@ class AndroidMediaLifecycleCoordinator:
                 self.paused_by_transient_focus = False
                 if pc and pc.active_track and not pc.is_playing:
                     pc.play()
+        # Capture Android system state on audio focus change (OI-064)
+        if self._android_system_state:
+            try:
+                self._android_system_state.capture(f"audio_focus_{focus_change}", ui_capture=True)
+            except Exception:
+                pass
 
     def on_os_broadcast(self, action: str, intent: Any = None) -> None:
         """
@@ -628,6 +646,12 @@ class AndroidMediaLifecycleCoordinator:
         if act == "android.media.AUDIO_BECOMING_NOISY":
             logger.info("ACTION_AUDIO_BECOMING_NOISY received -> pausing immediately")
             Clock.schedule_once(lambda dt: self._pause_on_route_disconnect(), 0)
+            # Capture Android system state on route disconnect (OI-064)
+            if self._android_system_state:
+                try:
+                    self._android_system_state.capture("route_disconnect_noisy", ui_capture=True)
+                except Exception:
+                    pass
             return
 
         if act == "android.intent.action.HEADSET_PLUG" and intent is not None:
@@ -636,6 +660,12 @@ class AndroidMediaLifecycleCoordinator:
                 if state == 0:  # 0 = unplugged
                     logger.info("Wired headset unplugged -> pausing playback")
                     Clock.schedule_once(lambda dt: self._pause_on_route_disconnect(), 0)
+                    # Capture Android system state on route disconnect (OI-064)
+                    if self._android_system_state:
+                        try:
+                            self._android_system_state.capture("route_disconnect_headset", ui_capture=True)
+                        except Exception:
+                            pass
             except Exception:
                 pass
             return
@@ -647,6 +677,12 @@ class AndroidMediaLifecycleCoordinator:
                 if bt_state == 0:
                     logger.info("Bluetooth audio route disconnected -> pausing playback")
                     Clock.schedule_once(lambda dt: self._pause_on_route_disconnect(), 0)
+                    # Capture Android system state on route disconnect (OI-064)
+                    if self._android_system_state:
+                        try:
+                            self._android_system_state.capture("route_disconnect_bluetooth", ui_capture=True)
+                        except Exception:
+                            pass
             except Exception:
                 pass
             return
@@ -766,6 +802,15 @@ class AndroidMediaLifecycleCoordinator:
                 is_favorite=is_fav,
                 is_shuffle=is_shuf,
             )
+        # Capture Android system state ONLY on playback state transitions (OI-064)
+        # Don't capture on every progress tick (1Hz spam)
+        if self._android_system_state:
+            if self._last_playback_state != is_playing:
+                try:
+                    self._android_system_state.capture(f"playback_sync_{'play' if is_playing else 'pause'}", ui_capture=True)
+                except Exception:
+                    pass
+                self._last_playback_state = is_playing
 
         if self._jni is not None:
             self._jni.update_media_session(title, artist, dur_ms, pos_ms, bool(is_playing))

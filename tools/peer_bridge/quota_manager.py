@@ -283,11 +283,17 @@ class QuotaManager:
                  client.lower())
             )
         else:
-            # Create new
+            # Create or reactivate inactive row cleanly
             self.session_conn.execute(
                 """INSERT INTO persistent_sessions
                    (client, session_id, conversation_id, model, created_at, last_used, is_active)
-                   VALUES (?, ?, ?, ?, ?, ?, 1)""",
+                   VALUES (?, ?, ?, ?, ?, ?, 1)
+                   ON CONFLICT(client) DO UPDATE SET
+                       session_id = CASE WHEN excluded.session_id != '' THEN excluded.session_id ELSE persistent_sessions.session_id END,
+                       conversation_id = CASE WHEN excluded.conversation_id != '' THEN excluded.conversation_id ELSE persistent_sessions.conversation_id END,
+                       model = CASE WHEN excluded.model != '' THEN excluded.model ELSE persistent_sessions.model END,
+                       last_used = excluded.last_used,
+                       is_active = 1""",
                 (client.lower(),
                  session_id or "",
                  conversation_id or "",

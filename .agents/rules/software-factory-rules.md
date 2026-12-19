@@ -163,6 +163,14 @@ See [`.agents/rules/ponytail.md`](ponytail.md) for the full discipline, commands
 
 ---
 
+## 14. Proven-Usefulness Gate & Dual-Agent Role Split
+**Never keep or add tools, skills, commands, or scripts whose concrete usefulness to Melodify is unproven.**
+
+- **Keep only proven essentials:** every skill/tool in `docs/kb/CAPABILITIES.md` must cite real Melodify bugs fixed, CI/device passes, or active token/speed savings — prune generic SaaS/React/Gradle boilerplate and dead experiments.
+- **Token-saving OpenCode delegation (`AGENTS.md` #19):** delegate multi-file edits, refactors, KV/UI updates, test writing, and broad codebase searches to OpenCode (`opencode_chat` or `opencode run`); Antigravity plans, reviews `git diff`, watches CI, and verifies physical device evidence. Small 1–2 file fixes stay direct.
+
+---
+
 ## Enforcement Checklist (Pre-Commit / Pre-Push)
 
 | Check | Tool | Required |
