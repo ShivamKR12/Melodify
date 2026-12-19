@@ -25,8 +25,7 @@
 
 MDBoxLayout:
     orientation: "vertical"
-    md_bg_color: [0.07, 0.07, 0.09, 1] if screen_manager.current in ("player", "lyrics") else app.theme_cls.backgroundColor
-    padding: 0, app.system_bar_top_px, 0, app.system_bar_bottom_px
+    md_bg_color: app.theme_cls.backgroundColor
 
     LazyScreenManager:
         id: screen_manager
@@ -146,17 +145,15 @@ MDBoxLayout:
         id: bottom_nav
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
-        # OI-059: gated on `splash_completed` only. The snapshot path commits it
-        # as soon as the Home shell is ready, so the nav is tappable immediately
-        # instead of waiting behind `home_loading` and the deferred
-        # library/idle prewarm chain - that wait is what made taps on Search land
-        # on nothing. `splash_completed` can be committed one tick before
-        # `_reveal_snapshot_home()` drops the shimmer, but that reveal is a
-        # 0-delay Clock callback, so both land in the same frame: the "no nav
-        # over a visible skeleton" rule still holds (OI-017 / DEC-021).
-        opacity: 1 if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
-        height: dp(80) if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
-        disabled: not (app.splash_completed and screen_manager.current in ["home", "search", "library"])
+        md_bg_color: app.theme_cls.surfaceContainerHighestColor
+        # Floating bottom nav sits above the screen content; system_bar_bottom_px
+        # protects the content under transparent nav bar, padding pushes nav up.
+        padding: 0, 0, 0, app.system_bar_bottom_px
+        # OI-059/DEC-021: gated on `splash_completed` only so taps land immediately
+        # once Home is ready instead of waiting behind `home_loading`.
+        opacity: 1 if app.splash_completed else 0
+        height: dp(80) if app.splash_completed else 0
+        disabled: not app.splash_completed
 
         NavBarItem:
             icon: "home"

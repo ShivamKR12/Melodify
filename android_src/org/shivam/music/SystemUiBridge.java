@@ -165,11 +165,11 @@ public final class SystemUiBridge {
         } else {
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         }
-        window.setBackgroundDrawable(new ColorDrawable(statusArgb));
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false);
-            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
             if (Build.VERSION.SDK_INT >= 29) {
                 window.setStatusBarContrastEnforced(false);
                 window.setNavigationBarContrastEnforced(false);
@@ -193,12 +193,12 @@ public final class SystemUiBridge {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             }
             window.getDecorView().setSystemUiVisibility(flags);
-            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
         }
         View decor = window.getDecorView();
         if (decor != null) {
-            decor.setBackground(new ColorDrawable(statusArgb));
+            decor.setBackground(new ColorDrawable(Color.TRANSPARENT));
             decor.invalidate();
         }
     }
@@ -238,10 +238,10 @@ public final class SystemUiBridge {
 
     private static void applyAppearanceOnly(Window window, int statusArgb, int navArgb,
                                             boolean lightStatus, boolean lightNav, boolean transparentBars) {
-        window.setBackgroundDrawable(new ColorDrawable(statusArgb));
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         if (Build.VERSION.SDK_INT >= 30) {
-            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
             WindowInsetsController controller = window.getInsetsController();
             if (controller != null) {
                 int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
@@ -264,12 +264,12 @@ public final class SystemUiBridge {
             if (decor != null) {
                 decor.setSystemUiVisibility(flags);
             }
-            window.setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb);
-            window.setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
         }
         View decor = window.getDecorView();
         if (decor != null) {
-            decor.setBackground(new ColorDrawable(statusArgb));
+            decor.setBackground(new ColorDrawable(Color.TRANSPARENT));
             decor.invalidate();
         }
     }
@@ -328,9 +328,9 @@ public final class SystemUiBridge {
         });
     }
 
-    /** @return {topInsetPx, bottomInsetPx} for status bar + navigation bar. */
+    /** @return {top, bottom, left, right, ime} insets in physical pixels. */
     public static int[] getSystemBarInsetsPx(final Activity activity) {
-        final int[] out = new int[] {0, 0};
+        final int[] out = new int[] {0, 0, 0, 0, 0};
         if (activity == null) {
             return out;
         }
@@ -339,10 +339,16 @@ public final class SystemUiBridge {
             WindowInsets insets = (decor != null) ? decor.getRootWindowInsets() : null;
             if (insets != null) {
                 if (Build.VERSION.SDK_INT >= 30) {
+                    // System bars (status + navigation): top, bottom, left, right.
                     Insets bars = insets.getInsets(
                             WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                     out[0] = bars.top;
                     out[1] = bars.bottom;
+                    out[2] = bars.left;
+                    out[3] = bars.right;
+                    // IME (keyboard) inset - bottom is the meaningful component.
+                    Insets imeInsets = insets.getInsets(WindowInsets.Type.ime());
+                    out[4] = imeInsets.bottom;
                 } else {
                     out[0] = insets.getSystemWindowInsetTop();
                     out[1] = insets.getSystemWindowInsetBottom();
@@ -354,6 +360,8 @@ public final class SystemUiBridge {
             if (out[1] <= 0) {
                 out[1] = dimensPx(activity, "navigation_bar_height");
             }
+            // Subtract space already occupied by the SurfaceView/content so we
+            // don't double-pad when Kivy has already consumed part of the inset.
             View target = findSurfaceView(decor);
             if (target == null) {
                 target = activity.findViewById(android.R.id.content);

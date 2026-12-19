@@ -227,6 +227,9 @@ class MusicApp(MDApp):
     # root layout stays below the transparent status/navigation bars.
     system_bar_top_px = NumericProperty(0)
     system_bar_bottom_px = NumericProperty(0)
+    system_bar_left_px = NumericProperty(0)
+    system_bar_right_px = NumericProperty(0)
+    system_bar_ime_px = NumericProperty(0)
     lyrics_timing_offset = NumericProperty(0.0)
 
     cache_size_label = StringProperty("Calculating...")

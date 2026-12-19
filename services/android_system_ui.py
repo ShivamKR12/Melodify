@@ -62,18 +62,12 @@ def _warning(message: str, *args) -> None:
 
 _INSET_RETRY_DELAYS = (0.15, 0.5, 1.2)
 
-# --- Per-screen bar policy (OI-061) -------------------------------------
-# Sampled from the real UI so the bars match the pixels they sit above:
-# - Home header gradient top edge: assets/home_header_light.png (230,230,251)
-#   and assets/home_header_dark.png (28,27,69), also the formula in
-#   `Bootstrap.refresh_home_header_texture` (primary * 0.15 + 0.85).
-# - Player/Lyrics backdrop: the root `md_bg_color` for those screens in
-#   views/main.kv:28 (0.07, 0.07, 0.09) = #121217.
-_HOME_STATUS_LIGHT = (0.902, 0.902, 0.984, 1.0)  # #E6E6FB
-_HOME_STATUS_DARK = (0.110, 0.106, 0.271, 1.0)   # #1C1B45
-_DARK_BARS_SCREENS = ("player", "lyrics")
-_DARK_BARS_RGBA = (0.071, 0.071, 0.090, 1.0)     # #121217
-_DARK_NAV_RGBA = (0.11, 0.11, 0.13, 1.0)         # surfaceContainerColor (Dark)
+# --- Live edge-to-edge bar policy (DEC-052) ------------------------------
+# Colors and insets are now derived from live edge tokens pushed by the Java
+# OnApplyWindowInsetsListener and marshalled via Clock.schedule_once().
+# Per-screen allowlists (_DARK_BARS_SCREENS, etc.) are no longer used; the
+# old sampled constants were removed in favor of palette-derived values.
+# See utils/theme_utils.py:get_active_palette() and Bootstrap.refresh_*.
 
 
 def _max_nav_inset() -> int:
@@ -103,22 +97,34 @@ def resolve_screen_bars(app, screen_name: str | None = None):
 
     The status bar follows the top edge of the visible screen; the navigation
     bar follows the bottom nav surface. They are deliberately independent
-    (OI-061): dark Player/Lyrics needs a dark top with white icons while the
-    tab screens need a white top with dark icons.
+    (OI-061/DEC-052): dark Player/Lyrics needs a dark top with white icons
+    while the tab screens need a white top with dark icons.
     """
-    theme_cls = getattr(app, "theme_cls", None)
-    is_light = str(getattr(theme_cls, "theme_style", "Light")).lower() == "light"
     if screen_name is None:
         screen_name = _current_screen_name(app)
     screen_name = str(screen_name or "")
-    bg = tuple(getattr(theme_cls, "backgroundColor", (0.98, 0.98, 0.98, 1.0)))
-    surface = tuple(getattr(theme_cls, "surfaceContainerColor", bg))
-    if screen_name in _DARK_BARS_SCREENS:
-        return (_DARK_BARS_RGBA, _DARK_NAV_RGBA, False, False)
-    if screen_name == "home":
-        status = _HOME_STATUS_LIGHT if is_light else _HOME_STATUS_DARK
-        return (status, surface, is_light, is_light)
-    return (bg, surface, is_light, is_light)
+
+    from utils.theme_utils import get_active_palette
+
+    palette = get_active_palette() or {}
+    # Palette may be None until Bootstrap/theme setup completes (headless too).
+    # Never crash on a missing palette: fall back to dark theme-safe defaults.
+    is_light = palette.get("theme_style", "Light") == "Light"
+
+    # Status bar follows the top edge (Home gradient or Player backdrop)
+    status_rgba = palette.get("status_bar_color", palette.get("backgroundColor"))
+    # Nav bar follows the bottom surface (MDNavigationBar background)
+    nav_rgba = palette.get("nav_bar_color", palette.get("surfaceContainerColor"))
+
+    # Default to dark bar / dark icons if nothing in palette yet
+    if status_rgba is None:
+        status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_light else (0.98, 0.98, 0.98, 1.0)
+    if nav_rgba is None:
+        nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_light else (0.94, 0.94, 0.96, 1.0)
+
+    # Icon polarity: light background needs dark icons (light_icons=True in Java Bridge),
+    # and vice versa. `light_status/nav` here means "is the bar background light?".
+    return (status_rgba, nav_rgba, is_light, is_light)
 
 
 def _argb(color) -> int:
@@ -254,24 +260,30 @@ class AndroidSystemUi:
                 self._last_key = None
             return False
 
-    def read_insets(self) -> tuple[int, int]:
-        """Return (top, bottom) system bar insets in physical pixels."""
+    def read_insets(self) -> tuple[int, int, int, int, int]:
+        """Return (top, bottom, left, right, ime) insets in physical pixels."""
         bridge = self._load_bridge()
         if bridge is None:
-            return (0, 0)
+            return (0, 0, 0, 0, 0)
         activity = self._activity()
         if activity is None:
             return self._insets
         try:
+            # getSystemBarInsetsPx returns [top, bottom, left, right, ime] (DEC-052)
             values = bridge.getSystemBarInsetsPx(activity)
-            top, bottom = int(values[0]), int(values[1])
+            top = int(values[0])
+            bottom = int(values[1])
+            left = int(values[2]) if len(values) > 2 else 0
+            right = int(values[3]) if len(values) > 3 else 0
+            ime = int(values[4]) if len(values) > 4 else 0
+
             # Android's navigation_bar_height fallback is the height of the
             # portrait bar. A 3-button nav bar reports ~48dp; clamp to a
             # quarter of the display so a stale resource never adds a huge
             # blank strip, while still accepting tall/landscape bars.
             if bottom > _max_nav_inset():
                 bottom = 0
-            new_insets = (max(0, top), max(0, bottom))
+            new_insets = (max(0, top), max(0, bottom), max(0, left), max(0, right), max(0, ime))
             if self._android_system_state is None:
                 try:
                     self._android_system_state = get_android_system_state()
@@ -330,12 +342,18 @@ class AndroidSystemUi:
         self._inset_events = []
 
         def _publish(_dt=None):
-            top, bottom = self.read_insets()
+            top, bottom, left, right, ime = self.read_insets()
             try:
                 if getattr(app, "system_bar_top_px", 0) != top:
                     app.system_bar_top_px = top
                 if getattr(app, "system_bar_bottom_px", 0) != bottom:
                     app.system_bar_bottom_px = bottom
+                if getattr(app, "system_bar_left_px", 0) != left:
+                    app.system_bar_left_px = left
+                if getattr(app, "system_bar_right_px", 0) != right:
+                    app.system_bar_right_px = right
+                if getattr(app, "system_bar_ime_px", 0) != ime:
+                    app.system_bar_ime_px = ime
             except Exception as exc:
                 _debug(f"system bar inset publish: {exc}")
 
