@@ -4,7 +4,7 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\AppData\Local\Temp\opencode\oi072_wt` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `fix/oi072-mutmut-source-root` @ `5f54e51` · dirty entries: `4` · hooks: `.githooks`
+- **Git state:** branch `fix/oi072-mutmut-source-root` @ `68b969d` · dirty entries: `3` · hooks: `.githooks`
 - **Codebase footprint:** `94` Python modules · `21` KV screens · `5` shared skills · `66` test files
 - **Rule/skill parity:** `OK`
 - **Active peer claims:** opencode:5bbd2b3de1 (4 scope(s))

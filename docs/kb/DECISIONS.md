@@ -587,7 +587,7 @@
 - **Verification:**
   - **Implemented:** root split applied; `ruff check` and `py_compile` PASS.
   - **Headless:** 35/35 normal run; **35/35 simulated mutmut layout** (test copied to `<repo>/mutants/tests`, run with `PYTHONPATH=<repo>`) — the exact condition that failed in CI now passes. Reproduction of the red case is the CI run log itself.
-  - **CI:** Pending — merge to main, then the `Mutation: app_core` workflow must complete green with non-zero `killed`.
+  - **CI ✅ (2026-12-20):** PR #13 (`68b969d`) merged as `8363af7`; `Melodify Automated Test CI` `50649065882`/`50649375198` green and `Mutation: app_core` run `50649375209` **success** with both `appcore_catalog` and `appcore_core` jobs green (the shard that previously aborted at `killed=0`); all other shards (views/utils/controllers+models/providers/audio) also success on the same SHA.
   - **Device:** N/A (host-side test harness; no device involved).
 - **Rollback:** Revert the `REPO_ROOT` split; no app code, schema, dependency, or signing changes.
-| **DEC-055** | Authoritative source root for source-inspection tests under mutmut (`OI-072`) | Split `_TEST_ROOT` (sys.path/cwd, mutated modules) from `REPO_ROOT` (authoritative checkout when under `mutants/`) in `test_oi059_oi063_wave1.py`. | Implemented + Headless Verified locally (35/35 normal + 35/35 simulated-mutants layout); CI mutation shard green pending. |
+| **DEC-055** | Authoritative source root for source-inspection tests under mutmut (`OI-072`) | Split `_TEST_ROOT` (sys.path/cwd, mutated modules) from `REPO_ROOT` (authoritative checkout when under `mutants/`) in `test_oi059_oi063_wave1.py`. | Implemented + Headless Verified (35/35 normal + 35/35 simulated-mutants layout) + CI Verified (`50649375209` success, `appcore_core` green; all 6 shards green on `8363af7`). |
