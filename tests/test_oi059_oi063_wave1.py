@@ -194,42 +194,64 @@ def test_navigation_back_dismisses_orphan_sheet():
 # --------------------------------------------------------------------------- #
 # OI-061: per-screen bar policy + split bridge
 # --------------------------------------------------------------------------- #
-def _light_app():
+def _bar_app(theme_style="Light", bg=(0.98, 0.98, 0.98, 1.0),
+             surface=(0.95, 0.95, 0.95, 1.0), root_bg=None):
     return SimpleNamespace(
         theme_cls=SimpleNamespace(
-            theme_style="Light",
-            backgroundColor=(0.98, 0.98, 0.98, 1.0),
-            surfaceContainerColor=(0.95, 0.95, 0.95, 1.0),
+            theme_style=theme_style,
+            backgroundColor=bg,
+            surfaceContainerColor=surface,
         ),
-        root=None,
+        root=SimpleNamespace(md_bg_color=root_bg) if root_bg is not None else None,
     )
 
 
 def test_resolve_screen_bars_policy():
-    """DEC-052: colors derive from the palette (app.theme_cls here), not
-    from hardcoded per-screen allowlists."""
+    """DEC-052/OI-056: colors and polarity derive from the rendered edges,
+    not from hardcoded per-screen allowlists."""
     import services.android_system_ui as sui
 
-    app = _light_app()
+    light_app = _bar_app()
     for screen in ("home", "search", "player", "lyrics"):
-        status, nav, light_status, light_nav = sui.resolve_screen_bars(app, screen)
+        status, nav, light_status, light_nav = sui.resolve_screen_bars(light_app, screen)
         assert status[:3] == (0.98, 0.98, 0.98), (screen, status)
         assert nav[:3] == (0.95, 0.95, 0.95), (screen, nav)
-        assert light_status is True and light_nav is True, (screen, light_status, light_nav)
+        assert (light_status, light_nav) == (True, True), (screen, light_status, light_nav)
 
-    dark_app = SimpleNamespace(
-        theme_cls=SimpleNamespace(
-            theme_style="Dark",
-            backgroundColor=(0.05, 0.05, 0.06, 1.0),
-            surfaceContainerColor=(0.11, 0.11, 0.13, 1.0),
-        ),
-        root=None,
+    # OI-056: Player/Lyrics paint the root dark even in the Light theme, so
+    # status icons must be light while the bottom nav surface stays light.
+    dark_backdrop = _bar_app(root_bg=(0.07, 0.07, 0.09, 1.0))
+    for screen in ("player", "lyrics"):
+        status, nav, light_status, light_nav = sui.resolve_screen_bars(dark_backdrop, screen)
+        assert status[:3] == (0.07, 0.07, 0.09), (screen, status)
+        assert nav[:3] == (0.95, 0.95, 0.95), (screen, nav)
+        assert (light_status, light_nav) == (False, True), (
+            screen, light_status, light_nav
+        )
+
+    # A screen switch repaints the root; polarity follows it with no allowlist.
+    dark_backdrop.root.md_bg_color = (0.98, 0.98, 0.98, 1.0)
+    status, nav, light_status, light_nav = sui.resolve_screen_bars(dark_backdrop, "player")
+    assert (status[:3], light_status, light_nav) == ((0.98, 0.98, 0.98), True, True)
+
+    dark_app = _bar_app(
+        "Dark", bg=(0.05, 0.05, 0.06, 1.0),
+        surface=(0.11, 0.11, 0.13, 1.0), root_bg=(0.05, 0.05, 0.06, 1.0),
     )
     for screen in ("home", "search", "player", "lyrics"):
         status, nav, light_status, light_nav = sui.resolve_screen_bars(dark_app, screen)
         assert status[:3] == (0.05, 0.05, 0.06), (screen, status)
         assert nav[:3] == (0.11, 0.11, 0.13), (screen, nav)
-        assert light_status is False and light_nav is False, (screen, light_status, light_nav)
+        assert (light_status, light_nav) == (False, False), (screen, light_status, light_nav)
+
+    # Before the KV tree exists (early startup / headless) the theme is the
+    # fallback, with polarity derived from those colors.
+    no_root = _bar_app("Dark", bg=(0.05, 0.05, 0.06, 1.0),
+                       surface=(0.11, 0.11, 0.13, 1.0))
+    status, nav, light_status, light_nav = sui.resolve_screen_bars(no_root, "home")
+    assert status[:3] == (0.05, 0.05, 0.06), status
+    assert nav[:3] == (0.11, 0.11, 0.13), nav
+    assert (light_status, light_nav) == (False, False), (light_status, light_nav)
 
 
 def test_split_bridge_is_used_when_available():

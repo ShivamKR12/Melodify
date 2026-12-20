@@ -62,11 +62,13 @@ def _warning(message: str, *args) -> None:
 
 _INSET_RETRY_DELAYS = (0.15, 0.5, 1.2)
 
-# --- Live edge-to-edge bar policy (DEC-052) ------------------------------
-# Bar colors/polarity are derived from the theme (app.theme_cls wins; the
-# live palette is the fallback via _theme_policy_source()). Insets are
-# pushed by the Java OnApplyWindowInsetsListener and marshalled via
-# Clock.schedule_once(); see utils/theme_utils.py:get_active_palette().
+# --- Live edge-to-edge bar policy (DEC-052 / OI-056) ---------------------
+# The status bar follows the *rendered* root backdrop (app.root.md_bg_color),
+# which turns dark on Player/Lyrics while tab screens stay on the theme
+# background. Icon polarity is derived from those same colors, so dark
+# backdrops get light icons (OI-056). Theme/palette are the fallback before
+# the KV tree exists. Insets are pushed by the Java
+# OnApplyWindowInsetsListener and marshalled via Clock.schedule_once().
 
 
 def _max_nav_inset() -> int:
@@ -89,6 +91,33 @@ def _current_screen_name(app) -> str:
     except Exception:
         pass
     return ""
+
+
+def _rendered_backdrop(app):
+    """Return the root's rendered ``md_bg_color`` (the real top edge token).
+
+    ``views/main.kv`` paints the root dark for Player/Lyrics and with the
+    theme background elsewhere, so this is the color actually visible behind
+    the transparent status bar. Returns None before the KV tree is built.
+    """
+    try:
+        root = getattr(app, "root", None)
+        color = getattr(root, "md_bg_color", None)
+        if color is None:
+            return None
+        rgba = tuple(float(channel) for channel in color[:4])
+        return rgba if len(rgba) == 4 else None
+    except Exception:
+        return None
+
+
+def _luminance(color) -> float:
+    """Rec.709 luma in sRGB space; enough to decide icon polarity."""
+    try:
+        r, g, b = (float(color[0]), float(color[1]), float(color[2]))
+    except Exception:
+        return 1.0
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def _theme_policy_source(app):
@@ -119,23 +148,29 @@ def _theme_policy_source(app):
 def resolve_screen_bars(app, screen_name: str | None = None):
     """Return ``(status_rgba, nav_rgba, light_status, light_nav)`` for a screen.
 
-    The status bar follows the top edge of the visible screen; the navigation
-    bar follows the bottom nav surface. They are deliberately independent
-    (OI-061/DEC-052): dark Player/Lyrics needs a dark top with white icons
-    while the tab screens need a white top with dark icons.
+    The status bar follows the rendered top edge (the root backdrop, which
+    turns dark on Player/Lyrics); the navigation bar follows the bottom nav
+    surface. Each bar's icon polarity is derived from its own background
+    (OI-061/DEC-052/OI-056): dark Player/Lyrics gets white icons while the
+    tab screens keep dark icons.
     """
     if screen_name is None:
         screen_name = _current_screen_name(app)
     screen_name = str(screen_name or "")
 
     theme_cls = _theme_policy_source(app)
-    if theme_cls is not None:
-        is_light = str(getattr(theme_cls, "theme_style", "Light")).lower() == "light"
-        # Status bar follows the top edge: the background surface color.
+    rendered = _rendered_backdrop(app)
+    if rendered is not None:
+        # OI-056: this is the pixel color actually behind the status bar.
+        status_rgba = rendered
+        nav_rgba = tuple(
+            getattr(theme_cls, "surfaceContainerColor", status_rgba)
+        ) if theme_cls is not None else status_rgba
+    elif theme_cls is not None:
+        # Before the KV tree is built (cold start / headless) use the theme.
         status_rgba = tuple(
             getattr(theme_cls, "backgroundColor", (0.98, 0.98, 0.98, 1.0))
         )
-        # Nav bar follows the bottom surface: the surface container color.
         nav_rgba = tuple(
             getattr(theme_cls, "surfaceContainerColor", status_rgba)
         )
@@ -145,22 +180,20 @@ def resolve_screen_bars(app, screen_name: str | None = None):
         palette = get_active_palette() or {}
         # Palette may be None until Bootstrap/theme setup completes (headless too).
         # Never crash on a missing palette: fall back to dark theme-safe defaults.
-        is_light = palette.get("theme_style", "Light") == "Light"
-
-        # Status bar follows the top edge (Home gradient or Player backdrop)
+        is_palette_light = palette.get("theme_style", "Light") == "Light"
         status_rgba = palette.get("status_bar_color", palette.get("backgroundColor"))
-        # Nav bar follows the bottom surface (MDNavigationBar background)
         nav_rgba = palette.get("nav_bar_color", palette.get("surfaceContainerColor"))
-
-        # Default to dark bar / dark icons if nothing in palette yet
         if status_rgba is None:
-            status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_light else (0.98, 0.98, 0.98, 1.0)
+            status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_palette_light else (0.98, 0.98, 0.98, 1.0)
         if nav_rgba is None:
-            nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_light else (0.94, 0.94, 0.96, 1.0)
+            nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_palette_light else (0.94, 0.94, 0.96, 1.0)
 
-    # Icon polarity: light background needs dark icons (light_icons=True in Java Bridge),
-    # and vice versa. `light_status/nav` here means "is the bar background light?".
-    return (status_rgba, nav_rgba, is_light, is_light)
+    # Icon polarity: a light background needs dark icons (light_icons=True in
+    # the Java bridge), and vice versa. Derive both from the actual colors so
+    # a dark screen in a light theme is handled correctly.
+    is_light = _luminance(status_rgba) >= 0.5
+    light_nav = _luminance(nav_rgba) >= 0.5
+    return (status_rgba, nav_rgba, is_light, light_nav)
 
 
 def _argb(color) -> int:
@@ -189,6 +222,7 @@ class AndroidSystemUi:
         self._inset_events: list = []
         # Tri-state: None = not probed yet, True/False = split bridge present.
         self._split_supported: bool | None = None
+        self._refresh_token = 0
         # Android system state capture (OI-064)
         self._android_system_state = None
 
@@ -357,16 +391,36 @@ class AndroidSystemUi:
             _debug(f"reapply_last_policy failed: {exc}")
             return False
 
-    def refresh(self, app, force: bool = False, screen_name: str | None = None) -> None:
-        """Apply the bars for the current screen and publish insets."""
-        if platform != "android" or app is None:
-            return
+    def _apply_policy(self, app, screen_name: str | None = None,
+                        force: bool = False) -> None:
         try:
             status_bg, nav_bg, light_status, light_nav = resolve_screen_bars(app, screen_name)
             self.apply(status_bg, nav_bg, light_status=light_status,
                        light_nav=light_nav, force=force)
         except Exception as exc:
             _debug(f"system bar refresh: {exc}")
+
+    def refresh(self, app, force: bool = False, screen_name: str | None = None) -> None:
+        """Apply the bars for the current screen and publish insets."""
+        if platform != "android" or app is None:
+            return
+        self._apply_policy(app, screen_name, force=force)
+        # The root backdrop is bound in KV to screen_manager.current; on a
+        # screen switch that binding can lag this synchronous pass by a
+        # frame, leaving stale polarity on Player/Lyrics (OI-056). Re-resolve
+        # once on the next frame; apply() dedupes unchanged keys, and the
+        # token coalesces rapid successive refreshes (theme + navigation).
+        self._refresh_token += 1
+        token = self._refresh_token
+
+        def _again(_dt=None):
+            if token == self._refresh_token:
+                self._apply_policy(app, screen_name)
+
+        try:
+            Clock.schedule_once(_again, 0)
+        except Exception:
+            pass
         self._schedule_insets(app)
 
     def _schedule_insets(self, app) -> None:
