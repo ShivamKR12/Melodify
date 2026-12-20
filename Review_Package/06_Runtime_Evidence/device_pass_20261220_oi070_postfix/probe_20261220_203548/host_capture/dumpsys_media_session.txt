@@ -1,0 +1,165 @@
+MEDIA SESSION SERVICE (dumpsys media_session)
+
+=== PACKAGE SUMMARY ===
+Total sessions: 2 across 2 package(s)
+
+Package Name                              UID      Sessions  Active
+------------------------------------------------------------------------
+com.maxrave.simpmusic                     10326    1         1
+org.shivam.music.melodify                 10426    1         1
+
+=== DETAILED SESSION INFO ===
+8 sessions listeners.
+Global priority session is com.android.server.telecom/HeadsetMediaButton/1 (userId=0)
+  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton/1 (userId=0)
+    SUMMARY: package=com.android.server.telecom, uid=1000, controllers=0, active=false
+    ownerPid=1289, ownerUid=1000, userId=0
+    package=com.android.server.telecom
+    launchIntent=null
+    mediaButtonReceiver=null
+    active=false
+    flags=65537
+    rating type=0
+    controllers: 0
+    state=null
+    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+    metadata: null
+    queueTitle=null, size=0
+User Records:
+Record for full_user=0, profile_user=150
+  Volume key long-press listener: null
+  Volume key long-press listener package: 
+  Media key listener: null
+  Media key listener package: 
+  OnMediaKeyEventDispatchedListener: added 0 listener(s)
+  OnMediaKeyEventSessionChangedListener: added 2 listener(s)
+    from com.android.bluetooth
+    from com.android.systemui
+  Last MediaButtonReceiver: MBR {pi=null, componentName=ComponentInfo{com.maxrave.simpmusic/androidx.media3.session.MediaButtonReceiver}, type=1, pkg=com.maxrave.simpmusic}
+  High priority mediakey receiver: null
+  Volume key long-press receiver: null
+  Media button session is com.maxrave.simpmusic/androidx.media3.session.id.com.maxrave.media3.service.SimpleMediaService/13 (userId=0)
+  Sessions Stack - have 2 sessions:
+    KivyMusicSession org.shivam.music.melodify/KivyMusicSession/14 (userId=0)
+      SUMMARY: package=org.shivam.music.melodify, uid=10426, controllers=8, active=true
+      ownerPid=13241, ownerUid=10426, userId=0
+      package=org.shivam.music.melodify
+      launchIntent=PendingIntent{b662328: PendingIntentRecord{4790afc org.shivam.music.melodify startActivity (allowlist: eb303f9:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+      mediaButtonReceiver=null
+      active=true
+      flags=3
+      rating type=0
+      controllers: 8
+      state=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=160939857, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: size=6, description=Ed Sheeran - Shape of You (Official Music Video), Ed Sheeran, null
+      queueTitle=null, size=0
+    androidx.media3.session.id.com.maxrave.media3.service.SimpleMediaService com.maxrave.simpmusic/androidx.media3.session.id.com.maxrave.media3.service.SimpleMediaService/13 (userId=0)
+      SUMMARY: package=com.maxrave.simpmusic, uid=10326, controllers=4, active=true
+      ownerPid=11796, ownerUid=10326, userId=0
+      package=com.maxrave.simpmusic
+      launchIntent=PendingIntent{854b890: PendingIntentRecord{baea589 com.maxrave.simpmusic startActivity}}
+      mediaButtonReceiver=MBR {pi=null, componentName=ComponentInfo{com.maxrave.simpmusic/androidx.media3.session.MediaButtonReceiver}, type=1, pkg=com.maxrave.simpmusic}
+      active=true
+      flags=7
+      rating type=0
+      controllers: 4
+      state=PlaybackState {state=PAUSED(2), position=4137, buffered position=213344, speed=0.0, updated=160837246, actions=7339997, custom actions=[Action:mName='Liked, mIcon=2131230852, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Shuffle, mIcon=2131230862, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Repeat Off, mIcon=2131231359, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Radio, mIcon=2131231357, mExtras=Bundle[mParcelledData.dataSize=140]], active item id=0, error=null}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: size=11, description=Lutt Le Gaya (From "Dhurandhar"), Shashwat Sachdev, Simran Choudhary, Lutt Le Gaya (From "Dhurandhar")
+      queueTitle=null, size=0
+isAppCastingOn:false
+isMultiSoundOn:false
+MediaSession events
+12-20 14:51:36:686 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 14:51:36:736 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 14:51:36:756 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 14:51:39:102 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 14:55:41:896 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 14:57:45:618 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 14:57:47:171 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:20:58:673 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:21:08:709 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:30:23:074 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:35:43:260 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:37:33:098 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:41:13:316 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:42:32:201 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:42:38:529 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:42:39:012 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:44:39:625 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 15:50:49:132 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:01:22:639 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:01:23:083 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:18:56:727 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:19:10:760 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:22:16:215 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:35:42:657 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:35:59:694 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:37:05:933 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:37:07:332 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:39:46:740 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:46:07:102 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:46:08:107 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:46:34:569 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 16:46:36:380 VolKeyEvt, pkg=com.instagram.android,opPkg=com.instagram.android,pid=16754,uid=10419,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 18:05:58:284 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:524 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:576 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:626 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:678 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:729 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:778 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:831 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:882 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:933 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:58:982 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:59:032 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:59:082 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:05:59:120 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 18:06:00:028 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 18:06:00:137 VolKeyEvt, pkg=com.google.android.apps.tachyon,opPkg=com.google.android.apps.tachyon,pid=20480,uid=10249,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 20:03:23:965 VolKeyEvt, pkg=android,opPkg=android,pid=1289,uid=1000,asSystem=false,code=KEYCODE_VOLUME_DOWN,act:ACTION_DOWN,stream=-2147483648,musicOnly=true
+12-20 20:03:24:146 VolKeyEvt, pkg=android,opPkg=android,pid=1289,uid=1000,asSystem=false,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=true
+12-20 20:03:24:276 VolKeyEvt, pkg=android,opPkg=android,pid=1289,uid=1000,asSystem=false,code=KEYCODE_VOLUME_DOWN,act:ACTION_DOWN,stream=-2147483648,musicOnly=true
+12-20 20:03:24:409 VolKeyEvt, pkg=android,opPkg=android,pid=1289,uid=1000,asSystem=false,code=KEYCODE_VOLUME_DOWN,act:ACTION_UP,stream=-2147483648,musicOnly=true
+12-20 20:09:54:287 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_DOWN
+12-20 20:09:54:349 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_UP
+12-20 20:10:00:125 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:10:00:174 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:10:15:224 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_DOWN
+12-20 20:10:15:300 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_UP
+12-20 20:10:28:854 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:10:28:974 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:12:15:765 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_DOWN
+12-20 20:12:15:845 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_UP
+12-20 20:12:52:022 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:12:52:082 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:16:58:905 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_DOWN
+12-20 20:16:58:976 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_UP
+12-20 20:17:09:151 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:17:09:215 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:18:24:929 VolKeyEvt, pkg=com.samsung.android.incallui,opPkg=com.samsung.android.incallui,pid=8564,uid=1001,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 20:18:24:936 VolKeyEvt, pkg=com.samsung.android.incallui,opPkg=com.samsung.android.incallui,pid=8564,uid=1001,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 20:18:25:194 VolKeyEvt, pkg=com.samsung.android.incallui,opPkg=com.samsung.android.incallui,pid=8564,uid=1001,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_DOWN,stream=-2147483648,musicOnly=false
+12-20 20:18:25:196 VolKeyEvt, pkg=com.samsung.android.incallui,opPkg=com.samsung.android.incallui,pid=8564,uid=1001,asSystem=true,code=KEYCODE_VOLUME_UP,act:ACTION_UP,stream=-2147483648,musicOnly=false
+12-20 20:23:52:969 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_DOWN
+12-20 20:23:53:045 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PAUSE,act:ACTION_UP
+12-20 20:23:58:496 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:23:58:556 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:32:19:917 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:32:19:969 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+12-20 20:33:53:857 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_DOWN
+12-20 20:33:54:131 MediaKeyEvt,pkg=com.android.bluetooth pid=20153,uid=1002,asSystem=false,code=KEYCODE_MEDIA_PLAY,act:ACTION_UP
+
+isSupportMediaDataPlatform:false
+
+Audio playback (lastly played comes first)
+  uid=10326 packages=com.maxrave.simpmusic 
+Media session config:
+  media_session_calback_fgs_allowlist_duration_ms: [cur: 10000, def: 10000]
+  media_session_callback_fgs_while_in_use_temp_allow_duration_ms: [cur: 10000, def: 10000]
+  media_session_temp_user_engaged_duration_ms: [cur: 600000, def: 600000]

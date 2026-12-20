@@ -1,0 +1,65 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 114911282 Realtime: 160949157
+
+** MEMINFO in pid 13241 [org.shivam.music.melodify] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    35289    26492     8776   258446    36584   321180   311739     9440
+  Dalvik Heap     5658      916     4424       35     7844    27144     2568    24576
+ Dalvik Other     8244      872      228      450    15708                           
+        Stack      612      476      136      896      620                           
+       Ashmem       10        0        0        0      540                           
+    Other dev       21        0       20        0      500                           
+     .so mmap    22976     2524    13568       19    62928                           
+    .jar mmap     3295        0      696        0    39228                           
+    .apk mmap      185        0      120        0     1380                           
+    .dex mmap      164        0      156       48      940                           
+    .oat mmap       41        0        0        0     1052                           
+    .art mmap     5674     1304     3752     4712    16688                           
+   Other mmap       43        4       32        0      636                           
+   EGL mtrack    20031    20031        0        0    20031                           
+    GL mtrack   275420   275420        0        0   275420                           
+      Unknown    57072    46544    10516   117461    57792                           
+        TOTAL   816802   374583    42424   382067   537891   348324   314307    34016
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     5972                          24532
+         Native Heap:    26492                          36584
+                Code:    17400                         120104
+               Stack:      476                            620
+            Graphics:   295451                         295451
+       Private Other:    71216
+              System:   399795
+             Unknown:                                   60600
+ 
+           TOTAL PSS:   816802            TOTAL RSS:   537891       TOTAL SWAP PSS:   382067
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       26        Proxy Binders:       78
+       Parcel memory:        8         Parcel count:       34
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      344                             31
+ Other (nonmalloced):      116                             84
+   Bitmap (malloced):        2                            675
+ 
+ Mapped Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+              Unique:        0                              0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 

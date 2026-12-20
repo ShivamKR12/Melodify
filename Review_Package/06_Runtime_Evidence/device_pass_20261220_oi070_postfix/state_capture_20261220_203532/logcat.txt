@@ -1,0 +1,49 @@
+--------- beginning of main
+12-20 20:35:28.547   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{RemoteWallpaperAnim:1:1#6 parentId=3 z=1} 1 children}] reparent to LayerHierarchy{RequestedLayerState{OneHanded:0:23#3 parentId=2} 9 children}
+12-20 20:35:28.547   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=RemoteWallpaperAnim:1:1#6)/@0xc5727ce - animation-leash of remote_wallpaper#24162} no children}] reparent to OffscreenRoot
+12-20 20:35:28.547   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=RemoteWallpaperAnim:1:1#6)/@0xc5727ce - animation-leash of remote_wallpaper#24162} no children}] RelativeParent to null
+12-20 20:35:28.549   960   960 I SurfaceFlinger: id=24161 Destroyed Surface(name=Task=140#24138)/@0x3b6fbb8_transition-leash#24161
+12-20 20:35:28.549   960   960 I SurfaceFlinger: id=24160 Destroyed Surface(name=Task=1#37)/@0x46f102a_transition-leash#24160
+12-20 20:35:28.549   960   960 I SurfaceFlinger: id=24159 Destroyed Transition Root: Task=1#24159
+12-20 20:35:28.549   960   960 I SurfaceFlinger: id=24162 Removed Surface(name=RemoteWallpaperAnim:1:1#6)/@0xc5727ce - animation-leash of remote_wallpaper#24162 (135)
+12-20 20:35:28.553 23738 14945 W System.err: java.lang.IllegalArgumentException: Unknown URI content://com.samsung.android.smartsuggestions.search/v1/calllog
+12-20 20:35:28.554 23738 14945 W System.err: 	at android.os.Debug$$ExternalSyntheticBUOutline2.m$2(D8$$SyntheticClass:0)
+12-20 20:35:28.554 23738 14945 W System.err: 	at android.content.ContentResolver.update(ContentResolver.java:2504)
+12-20 20:35:28.554 23738 14945 W System.err: 	at android.content.ContentResolver.update(ContentResolver.java:2469)
+12-20 20:35:28.554 23738 14945 W System.err: 	at vs.a.e(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:23)
+12-20 20:35:28.554 23738 14945 W System.err: 	at vs.a.f(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:13)
+12-20 20:35:28.554 23738 14945 W System.err: 	at eq.d.a(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:44)
+12-20 20:35:28.554 23738 14945 W System.err: 	at eq.h.call(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:21)
+12-20 20:35:28.554 23738 14945 W System.err: 	at b60.c.m(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:26)
+12-20 20:35:28.554 23738 14945 W System.err: 	at m50.p.l(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:6)
+12-20 20:35:28.554 23738 14945 W System.err: 	at b60.r.run(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:39)
+12-20 20:35:28.554 23738 14945 W System.err: 	at m50.k.run(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:10)
+12-20 20:35:28.554 23738 14945 W System.err: 	at d60.v.run(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:22)
+12-20 20:35:28.554 23738 14945 W System.err: 	at d60.v.call(r8-map-id-86cc6881bd81616e12c16171394c92bae4cd403a679b0eb28bd90e5bf531da95:1)
+12-20 20:35:28.554 23738 14945 W System.err: 	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+12-20 20:35:28.554 23738 14945 W System.err: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:323)
+12-20 20:35:28.554 23738 14945 W System.err: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-20 20:35:28.554 23738 14945 W System.err: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-20 20:35:28.554 23738 14945 W System.err: 	at java.lang.Thread.run(Thread.java:1571)
+12-20 20:35:28.563   960   960 I SurfaceFlinger: destroyed Surface(name=RemoteWallpaperAnim:1:1#6)/@0xc5727ce - animation-leash of remote_wallpaper#24162
+12-20 20:35:28.564   960   960 I SurfaceFlinger: id=24162 Destroyed Surface(name=RemoteWallpaperAnim:1:1#6)/@0xc5727ce - animation-leash of remote_wallpaper#24162
+12-20 20:35:28.579   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151} no children}] reparent to OffscreenRoot
+12-20 20:35:28.580   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151} no children}] RelativeParent to null
+12-20 20:35:28.581   960   960 I SurfaceFlinger: id=24151 Removed VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151 (134)
+12-20 20:35:28.596   960   960 I SurfaceFlinger: destroyed VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151
+12-20 20:35:28.598   960   960 I SurfaceFlinger: id=24151 Destroyed VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151
+12-20 20:35:28.821   960  1024 I SurfaceFlinger: Capture layer list: 	 Wallpaper BBQ wrapper 5_phone|system#66(preserveDisplayColors:0)
+12-20 20:35:28.821   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2464#24156(preserveDisplayColors:0)
+12-20 20:35:28.821   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:28.821   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:29.898  1289  3411 D InputDispatcher: Inject key (15344/2000): action=0, f=0x0, d=-1, time=114890758000000
+12-20 20:35:29.901  1289  3411 D InputDispatcher: Inject key (15344/2000): action=1, f=0x0, d=-1, time=114890761000000
+12-20 20:35:29.946   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:35:31.139   960  1024 I SurfaceFlinger: Capture layer list: 	 Wallpaper BBQ wrapper 5_phone|system#66(preserveDisplayColors:0)
+12-20 20:35:31.140   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2464#24156(preserveDisplayColors:0)
+12-20 20:35:31.140   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:31.140   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:32.921   960  1024 I SurfaceFlinger: Capture layer list: 	 Wallpaper BBQ wrapper 5_phone|system#66(preserveDisplayColors:0)
+12-20 20:35:32.921   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2464#24156(preserveDisplayColors:0)
+12-20 20:35:32.921   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:32.921   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)

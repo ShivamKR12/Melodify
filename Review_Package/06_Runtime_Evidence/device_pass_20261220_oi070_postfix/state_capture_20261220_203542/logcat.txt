@@ -1,0 +1,67 @@
+--------- beginning of main
+12-20 20:35:41.063   960  2150 I SurfaceFlinger: id=24175 createSurf, flag=24000, Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24175
+12-20 20:35:41.065   960   960 I SurfaceFlinger: [Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24175] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{9565760 type=2019 android.os.BinderProxy@3bc8992}#72 parentId=22} 2 children}
+12-20 20:35:41.066   960  2150 I SurfaceFlinger: id=24176 createSurf, flag=24000, Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24176
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{ca2a419 NavigationBar0#73 parentId=24175} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24175 parentId=72} 1 children}
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{7fe3831 StatusBar#75 parentId=24176} 1 children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24176 parentId=74} 1 children}
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24165} no children}] reparent to OffscreenRoot
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24165} no children}] RelativeParent to null
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24164} no children}] reparent to OffscreenRoot
+12-20 20:35:41.081   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24164} no children}] RelativeParent to null
+12-20 20:35:41.082   960   960 I SurfaceFlinger: [Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24176] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{ac1ccd8 type=2000 android.os.BinderProxy@1d1f44a}#74 parentId=15} 1 children}
+12-20 20:35:41.088   960  1447 D SurfaceFlinger: [input] setFocusedWindow: af5b378 org.shivam.music.melodify/org.kivy.android.PythonActivity
+12-20 20:35:41.088  1289  3411 D InputDispatcher: Once focus requested (0): af5b378 org.shivam.music.melodify/org.kivy.android.PythonActivity
+12-20 20:35:41.088  1289  3411 D InputDispatcher: Focus left window (0): a74a767 NotificationShade
+12-20 20:35:41.088  1289  3411 D InputDispatcher: Focus entered window (0): af5b378 org.shivam.music.melodify/org.kivy.android.PythonActivity
+12-20 20:35:41.090 13241 13241 V SDL     : onWindowFocusChanged(): true
+12-20 20:35:41.090 13241 13241 V SDL     : nativeResume()
+12-20 20:35:41.094 13241 13241 V SDL     : nativeFocusChanged()
+12-20 20:35:41.121  1289  1953 D MediaSessionService: onSessionPlaybackStateChanged: record=org.shivam.music.melodify/KivyMusicSession/14 (userId=0) playbackState=PlaybackState {state=PLAYING(3), position=0, buffered position=0, speed=1.0, updated=160939857, actions=823, custom actions=[Action:mName='Favorite, mIcon=2130771968, mExtras=null, Action:mName='Shuffle Off, mIcon=2130771976, mExtras=null], active item id=-1, error=null}
+12-20 20:35:41.131   960   960 I SurfaceFlinger: RequestedLayer [a74a767 NotificationShade#77] hidden!! flag  from(0) --> to(1)
+12-20 20:35:41.131   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{VRI-NotificationShade$_1922#83} no children}] reparent to OffscreenRoot
+12-20 20:35:41.131   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{VRI-NotificationShade$_1922#83} no children}] RelativeParent to null
+12-20 20:35:41.140   960   960 D SurfaceFlinger: Display 4633128672291735931 HWC layers:
+12-20 20:35:41.140   960   960 D SurfaceFlinger:   SOLID_COLOR |                        0 | 00000002 | N/A          |    0.0    0.0    0.0    0.0 |    0    0 1080 2340 | Background for 6a1d399 SurfaceView[o[...]kivy.android.PythonActivity]@0#24173 (0)
+12-20 20:35:41.140   960   960 D SurfaceFlinger:        DEVICE |            8254927147870 | 00002100 | RGBA_8888    |    0.0    0.0 1080.0  100.0 |    0    0 1080  100 | VRI-StatusBar$_1922#82 (30473)
+12-20 20:35:41.140   960   960 D SurfaceFlinger:        DEVICE |            8254927147872 | 00002100 | RGBA_8888    |    0.0    0.0 1080.0  136.0 |    0 2204 1080 2340 | VRI-NavigationBar0$_1922#81 (11229)
+12-20 20:35:41.140   960   960 D SurfaceFlinger: 
+12-20 20:35:41.143   960  2202 I SurfaceFlinger: id=24165 Removed Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24165 (138)
+12-20 20:35:41.144   960  1024 I SurfaceFlinger: id=24177 createSurf, flag=24004, Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24177
+12-20 20:35:41.145   960  2150 I SurfaceFlinger: id=24164 Removed Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24164 (139)
+--------- beginning of system
+12-20 20:35:41.146  1289  1953 I ImeTracker: system_server:4464d847: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false displayId 0
+12-20 20:35:41.148   960   960 I SurfaceFlinger: destroyed Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24165
+12-20 20:35:41.148   960   960 I SurfaceFlinger: destroyed Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24164
+12-20 20:35:41.148   960   960 I SurfaceFlinger: [Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24177] attach to parent LayerHierarchy{RequestedLayerState{WindowToken{b369cbc type=2011 android.os.Binder@6c010af}#86 parentId=14} 2 children}
+12-20 20:35:41.149  1289  1311 I ImeTracker: system_server:4464d847: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-20 20:35:41.150   960   960 I SurfaceFlinger: id=24165 Destroyed Surface(name=7fe3831 StatusBar#75)/@0x9dd99ac - animation-leash of insets_animation#24165
+12-20 20:35:41.150   960   960 I SurfaceFlinger: id=24164 Destroyed Surface(name=ca2a419 NavigationBar0#73)/@0x22f4981 - animation-leash of insets_animation#24164
+12-20 20:35:41.181   960   960 I SurfaceFlinger: RequestedLayer [Surface(name=5ef34a0 InputMethod#122[...]tion-leash of insets_animation#24177] hidden!! flag  from(1) --> to(0)
+12-20 20:35:41.181   960   960 E SurfaceFlinger: alpha changed 1.000 -> 0.000 - Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24177
+12-20 20:35:41.181   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{ImeContainer#14 parentId=24113 relativeParentId=24120 z=1} 1 children}] reparent to LayerHierarchy{RequestedLayerState{ActivityRecord{43228371 u0 org.shivam.music.melodify/org.kivy.android.PythonActivity t139}#24113 parentId=24112} 3 children}
+12-20 20:35:41.181   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{ImeContainer#14 parentId=24113 relativeParentId=24120 z=1} 1 children}] RelativeParent to LayerHierarchy{RequestedLayerState{af5b378 org.shivam.music.melodify/org.kivy.android.PythonActivity#24120 parentId=24113} 2 children}
+12-20 20:35:41.181   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{5ef34a0 InputMethod#122 parentId=24177} no children}] reparent to LayerHierarchy{RequestedLayerState{Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24177 parentId=86} 1 children}
+12-20 20:35:41.181   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24163} no children}] reparent to OffscreenRoot
+12-20 20:35:41.181   960   960 I SurfaceFlinger: [LayerHierarchy{RequestedLayerState{Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24163} no children}] RelativeParent to null
+12-20 20:35:41.185   960  2150 I SurfaceFlinger: id=24163 Removed Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24163 (137)
+12-20 20:35:41.197   960   960 I SurfaceFlinger: destroyed Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24163
+12-20 20:35:41.199   960   960 I SurfaceFlinger: id=24163 Destroyed Surface(name=5ef34a0 InputMethod#122)/@0x5e0ec1e - animation-leash of insets_animation#24163
+12-20 20:35:41.313 13241 13305 I python  : [INFO   ] [MusicApp    ] System bars: status=0xfafafa nav=0xf0f0f5 light=True/True
+12-20 20:35:41.497 13241 13305 I BLASTBufferQueue: [6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#3](f:0,a:0,s:0) onFrameAvailable the first frame is available
+12-20 20:35:41.499   960  2150 I SurfaceFlinger: [6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172] setTransactionState with the first frame. bufferData(ID: 56869661966346, frameNumber: 1)
+12-20 20:35:41.525   960   960 D SurfaceFlinger: Display 4633128672291735931 HWC layers:
+12-20 20:35:41.525   960   960 D SurfaceFlinger:        DEVICE |           56869661966346 | 00000502 | RGBA_8888    |    0.0    0.0 1080.0 2340.0 |    0    0 1080 2340 | 6a1d399 SurfaceView[org.shivam.music[...]droid.PythonActivity]@0(BLAST)#24172 (1)
+12-20 20:35:41.525   960   960 D SurfaceFlinger:        DEVICE |            8254927147867 | 00002100 | RGBA_8888    |    0.0    0.0 1080.0  100.0 |    0    0 1080  100 | VRI-StatusBar$_1922#82 (30488)
+12-20 20:35:41.525   960   960 D SurfaceFlinger:        DEVICE |            8254927147872 | 00002100 | RGBA_8888    |    0.0    0.0 1080.0  136.0 |    0 2204 1080 2340 | VRI-NavigationBar0$_1922#81 (11229)
+12-20 20:35:41.525   960   960 D SurfaceFlinger: 
+12-20 20:35:42.036   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:35:42.036   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:35:42.036   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:35:42.036   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:42.036   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:42.398   960   960 I SurfaceFlinger: [VRI-StatusBar$_1922#82] setFrameRateCategory: NoPreference
+12-20 20:35:42.838   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:35:42.838   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:35:42.838   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:35:42.838   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:42.838   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
