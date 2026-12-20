@@ -4,7 +4,7 @@
 
 <!-- kb:auto:start -->
 - **Canonical repo root:** `C:\Users\Shivam\AppData\Local\Temp\opencode\oi056_wt` (legacy `Desktop\Music` is frozen archive)
-- **Git state:** branch `fix/oi056-dark-bar-icons` @ `9841871` · dirty entries: `368` · hooks: `.githooks`
+- **Git state:** branch `fix/oi056-dark-bar-icons` @ `5632b44` · dirty entries: `3` · hooks: `.githooks`
 - **Codebase footprint:** `94` Python modules · `21` KV screens · `5` shared skills · `66` test files
 - **Rule/skill parity:** `OK`
 - **Active peer claims:** opencode:19d0186a2a (7 scope(s)); opencode:961ee714c4 (8 scope(s))

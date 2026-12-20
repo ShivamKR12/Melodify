@@ -574,7 +574,7 @@
 - **Verification:**
   - **Designed:** This entry and the `OI-056` row in `docs/kb/OPEN_ITEMS.md`.
   - **Implemented:** `_rendered_backdrop()` / `_luminance()` / next-frame re-apply present in `services/android_system_ui.py`; `py_compile` and `ruff check` PASS.
-  - **Headless:** `tests/test_oi059_oi063_wave1.py` 35/35 (incl. dark-backdrop-in-light-theme, backdrop flip on switch, dark-theme and pre-KV fallback cases in `test_resolve_screen_bars_policy`), `tests/test_edge_to_edge_system_bars.py` 6/6.
+  - **Headless:** `tests/test_oi059_oi063_wave1.py` 35/35 (incl. dark-backdrop-in-light-theme, backdrop flip on switch, dark-theme and pre-KV fallback cases in `test_resolve_screen_bars_policy`), `tests/test_edge_to_edge_system_bars.py` 6/6. GitHub Actions CI run `50646853448` PASS (2m17s) on PR #12.
   - **Device:** Physical testing not performed - no device was attached during implementation (`adb_devices` empty). Pending: CI-built APK on SM_A176B; expect white status icons on Player/Lyrics and dark icons on Home/Search.
 - **Rollback:** Standard git revert on this change; no schema, dependency, permission, or signing-key changes.
-| **DEC-054** | Rendered-backdrop bar polarity for dark screens (`OI-056`) | Derive status colour from `app.root.md_bg_color` and each bar's icon polarity from its own colour (`_luminance()`), with a next-frame re-apply in `refresh()`; theme/palette stay as the pre-KV fallback. | Implemented + Headless Verified locally (wave-1 35/35, edge-to-edge 6/6); CI + device verification pending. |
+| **DEC-054** | Rendered-backdrop bar polarity for dark screens (`OI-056`) | Derive status colour from `app.root.md_bg_color` and each bar's icon polarity from its own colour (`_luminance()`), with a next-frame re-apply in `refresh()`; theme/palette stay as the pre-KV fallback. | Implemented + Headless/CI Verified (wave-1 35/35, edge-to-edge 6/6; CI run 50646853448 PASS on PR #12); device verification pending. |
