@@ -42,6 +42,7 @@ from kivymd.uix.scrollview import MDScrollView
 from kivymd.uix.textfield import MDTextField, MDTextFieldHintText
 
 from app_core.service_container import resolve_symbol
+from app_core.sheets import close_sheet, present_sheet
 from models.database import (
     add_playlist,
     add_track,
@@ -459,10 +460,7 @@ class PlaylistOptionsCoordinator:
             )
         scroll.add_widget(dlist)
         sheet.add_widget(scroll)
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
+        present_sheet(app, sheet)
 
     def show_add_to_active_playlist_sheet(self) -> None:
         app = self.app
@@ -494,10 +492,7 @@ class PlaylistOptionsCoordinator:
         scroll.add_widget(dlist)
         sheet.add_widget(scroll)
 
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
+        present_sheet(app, sheet)
 
         def build_track_widget(t):
             def on_add(inst):
@@ -584,17 +579,7 @@ class PlaylistOptionsCoordinator:
                 )
             )
         sheet.add_widget(dlist)
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
-        app.bottom_sheet = sheet
-
-        def _cleanup_sheet(*args):
-            if sheet.state == "close" and sheet in Window.children:
-                Window.remove_widget(sheet)
-
-        sheet.bind(on_close=lambda *a: Clock.schedule_once(_cleanup_sheet, 0.2))
+        present_sheet(app, sheet)
 
     def show_add_to_playlist_sheet(self, track=None) -> None:
         app = self.app
@@ -648,10 +633,7 @@ class PlaylistOptionsCoordinator:
             )
         scroll.add_widget(dlist)
         sheet.add_widget(scroll)
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
+        present_sheet(app, sheet)
 
     def download_track_offline(self, track) -> None:
         app = self.app
@@ -794,7 +776,7 @@ class PlaylistOptionsCoordinator:
         dlist = MDList()
 
         def _close_and(fn):
-            return lambda x: (sheet.set_state("close"), fn())
+            return lambda x: (close_sheet(app, sheet), fn())
 
         def _play_next():
             pc = app.player_controller
@@ -921,14 +903,4 @@ class PlaylistOptionsCoordinator:
         content_box.add_widget(sv)
         sheet.add_widget(content_box)
 
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
-        app.bottom_sheet = sheet
-
-        def _cleanup_sheet(*args):
-            if sheet.state == "close" and sheet in Window.children:
-                Window.remove_widget(sheet)
-
-        sheet.bind(on_close=lambda *a: Clock.schedule_once(_cleanup_sheet, 0.2))
+        present_sheet(app, sheet)

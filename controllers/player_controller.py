@@ -46,6 +46,7 @@ class PlayerController(EventDispatcher):
     formatted_duration = StringProperty("03:00")
     volume = NumericProperty(1.0)
     is_muted = BooleanProperty(False)
+    queue_count = NumericProperty(0)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -54,6 +55,7 @@ class PlayerController(EventDispatcher):
         self.queue = []
         self.user_ordered_queue = []
         self.queue_index = 0
+        self.queue_count = 0
         self.audio_engine = AudioEngine()
         self.audio_engine.on_time_update = self._on_audio_time_update
         self.audio_engine.on_track_end = self._on_audio_track_end
@@ -91,6 +93,7 @@ class PlayerController(EventDispatcher):
             self.user_ordered_queue.append(track)
         log_event("playback", "queue_enqueue", video_id=getattr(track, "video_id", ""),
                   queue_size=len(self.queue))
+        self.queue_count = len(self.queue)
         return True
 
     def set_custom_queue(self, tracks: list, start_track=None):
@@ -107,6 +110,7 @@ class PlayerController(EventDispatcher):
         else:
             self.queue = list(tracks)
             self.queue_index = self.queue.index(start_track) if (start_track and start_track in self.queue) else 0
+        self.queue_count = len(self.queue)
         if start_track and start_track in self.queue:
             self.active_track = start_track
             dur = float(getattr(start_track, "duration", 0) or 180.0)
@@ -127,6 +131,7 @@ class PlayerController(EventDispatcher):
         else:
             self.queue = list(tracks)
             self.queue_index = self.queue.index(self.active_track) if self.active_track in self.queue else 0
+        self.queue_count = len(self.queue)
 
     def toggle_shuffle(self):
         """Toggle playlist shuffle mode preserving non-repeating queue order."""
@@ -145,6 +150,7 @@ class PlayerController(EventDispatcher):
         else:
             self.queue = list(self.user_ordered_queue)
             self.queue_index = self.queue.index(self.active_track) if self.active_track in self.queue else 0
+        self.queue_count = len(self.queue)
 
         from kivymd.app import MDApp
         app = MDApp.get_running_app()

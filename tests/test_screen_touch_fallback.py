@@ -17,6 +17,7 @@ See docs/planning/P0_SCREEN_TOUCH_CRASH_2026-12-02.md.
 import inspect
 import os
 import sys
+import threading
 import time
 import unittest
 
@@ -33,7 +34,7 @@ from kivy.uix.widget import Widget
 from kivymd.app import MDApp
 
 import views.screens as screens_module
-from views.screens import dispatch_recycled_row_tap
+from views.screens import _hidden_in_tree, dispatch_recycled_row_tap
 
 PATCHED_SCREEN_NAMES = (
     "LibraryScreen",
@@ -372,6 +373,73 @@ class TestScreenTouchFallback(unittest.TestCase):
 
         self.assertEqual(len(releases), 1, "a row tap must play exactly once")
         manager.remove_widget(screen)
+
+    def test_search_lists_use_embedded_recycleview(self):
+        """SearchScreen lists inside MDScrollView must use EmbeddedRecycleView."""
+        kv_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "views", "screens", "search.kv",
+        )
+        with open(kv_path, encoding="utf-8") as fh:
+            kv = fh.read()
+        for list_id in ("search_history_list", "search_suggestions_list", "search_results_list"):
+            idx = kv.index(f"id: {list_id}")
+            block = kv[max(0, idx - 80):idx]
+            self.assertIn("EmbeddedRecycleView:", block, f"{list_id} must use EmbeddedRecycleView")
+
+    # ------------------------------------------------ parent-walk freeze guard
+    def test_hidden_in_tree_self_parent_chain_terminates(self):
+        """Kivy's Window.parent is Window: an off-root parent chain must not spin."""
+        class _Node:
+            disabled = False
+            opacity = 1.0
+            width = 100
+            height = 100
+
+            def __init__(self, parent=None):
+                self.parent = parent
+
+        window = _Node()
+        window.parent = window  # mirrors WindowSDL.parent is WindowSDL
+        view = _Node(parent=window)  # widget attached directly under Window
+        root = _Node()
+        result = []
+        worker = threading.Thread(
+            target=lambda: result.append(_hidden_in_tree(view, root)), daemon=True
+        )
+        worker.start()
+        worker.join(2.0)
+        self.assertFalse(
+            worker.is_alive(),
+            "_hidden_in_tree must terminate on a self-parent chain (Window.parent is Window)",
+        )
+        self.assertEqual(result, [False])
+        hidden = _Node(parent=window)
+        hidden.disabled = True
+        self.assertTrue(_hidden_in_tree(hidden, root))
+
+    def test_tap_fallback_ignores_widgets_outside_screen_subtree(self):
+        """screen.walk() must stay restricted to the screen, not root siblings."""
+        screen = _make_screen("LibraryScreen")
+        manager = ScreenManager()
+        manager.size = (400, 400)
+        manager.add_widget(screen)
+
+        root = Widget(size=(400, 400))
+        root.add_widget(manager)
+        sibling = Widget(pos=(0, 0), size=(400, 400))
+        outside_probe = ReleaseProbe(pos=(50, 50), size=(100, 100))
+        sibling.add_widget(outside_probe)
+        root.add_widget(sibling)  # root.children = [sibling, manager]
+
+        touch = DummyTouch(100, 100)
+        screen.dispatch("on_touch_down", touch)
+        screen.dispatch("on_touch_up", touch)
+
+        self.assertEqual(
+            outside_probe.release_count, 0,
+            "fallback must not walk into root siblings outside the screen subtree",
+        )
 
 
 if __name__ == "__main__":

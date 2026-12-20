@@ -31,8 +31,10 @@ from kivymd.uix.list import (
 from kivymd.uix.scrollview import MDScrollView
 
 from app_core.service_container import resolve_symbol
+from app_core.sheets import present_sheet
 from models import database as db_mod
 from models.track_model import TrackModel
+from services.activity_telemetry import get_activity_telemetry
 from services.logger import app_logger
 from utils import media_utils
 from views.components import ArtistAlbumCard
@@ -147,9 +149,9 @@ class CatalogCoordinator:
             for t in app.playlist_model.tracks:
                 if (vid and t.video_id == vid) or (path and t.local_path == path) or (title and t.title == title):
                     return t
-        from models.track_model import Track
+        from models.track_model import TrackModel
 
-        return Track(
+        return TrackModel(
             title=r.get("title") or "Unknown Title",
             artist=r.get("artist") or "Unknown Artist",
             url=r.get("url") or "",
@@ -989,6 +991,11 @@ class CatalogCoordinator:
             tracks = [d["track_obj"] for d in home.ids[shelf_id].data if d.get("track_obj")]
             if not tracks:
                 return
+            get_activity_telemetry().record(
+                "app_action", "shelf_play",
+                attrs={"shelf_id": shelf_id, "track_count": len(tracks)},
+                origin="app_core/catalog_coordinator.py:play_home_shelf",
+            )
             app.active_playlist_tracks = tracks
             app.play_selected_track(tracks[0], queue=tracks)
         except Exception as e:
@@ -1437,6 +1444,11 @@ class CatalogCoordinator:
         app.active_artist_info = f"{len(matching)} Tracks • Library" if matching else "Fetching real artist discography from YouTube..."
         app.active_artist_tracks = matching
 
+        get_activity_telemetry().record(
+            "app_action", "open_artist",
+            attrs={"artist": primary_artist},
+            origin="app_core/catalog_coordinator.py:open_artist",
+        )
         app.switch_screen("artist")
         if hasattr(app, "root") and app.root:
             try:
@@ -1677,6 +1689,11 @@ class CatalogCoordinator:
             app.show_toast("No podcast available to play yet.")
 
     def show_favorites(self) -> None:
+        get_activity_telemetry().record(
+            "app_action", "show_favorites",
+            attrs={},
+            origin="app_core/catalog_coordinator.py:show_favorites",
+        )
         self.app.sync_favorites_screen()
         self.app.switch_screen("favorites")
 
@@ -1737,6 +1754,11 @@ class CatalogCoordinator:
             app_logger.error("Error syncing favorites screen: %s", e)
 
     def show_downloaded(self) -> None:
+        get_activity_telemetry().record(
+            "app_action", "show_downloaded",
+            attrs={},
+            origin="app_core/catalog_coordinator.py:show_downloaded",
+        )
         tracks = db_mod.get_playlist_tracks("Offline Songs")
         if not tracks:
             self.app.scan_and_load_offline_songs(auto_play=False, show_screen=True)
@@ -1783,10 +1805,7 @@ class CatalogCoordinator:
         )
         scroll.add_widget(dlist)
         sheet.add_widget(scroll)
-        Window.add_widget(sheet)
-        sheet.width = Window.width
-        sheet.x = 0
-        sheet.set_state("open")
+        present_sheet(app, sheet)
 
     def ensure_storage_permissions(self, callback=None) -> None:
         from services.android_media_lifecycle import (

@@ -100,15 +100,43 @@ def clear_press_feedback(widget) -> None:
                 w.state_layer_color = [0, 0, 0, 0]
             if hasattr(w, "_state"):
                 w._state = 0
-            if hasattr(w, "anim_complete") and callable(w.anim_complete):
-                w.anim_complete()
         except Exception:
             pass
-        for canvas in (getattr(w, "canvas", None),):
+        # OI-069: KivyMD 2.0 M3CommonRipple schedules `_event` (_tick) and `_force_finish`,
+        # tracks `_anim_state` ("start"/"hold"/"exit"), `_force_exit`, and paints into
+        # `active_canvas` group "m3_ripple_behavior". Cancel timers and finalize cleanly.
+        try:
+            ev = getattr(w, "_event", None)
+            if ev is not None:
+                try:
+                    ev.cancel()
+                except Exception:
+                    pass
+                w._event = None
+            ff = getattr(w, "_force_finish", None)
+            if ff is not None:
+                try:
+                    from kivy.clock import Clock
+
+                    Clock.unschedule(ff)
+                except Exception:
+                    pass
+            if hasattr(w, "anim_complete") and callable(w.anim_complete):
+                w.anim_complete()
+            if hasattr(w, "_anim_state"):
+                w._anim_state = "off"
+            if hasattr(w, "_force_exit"):
+                w._force_exit = False
+            if hasattr(w, "_progress"):
+                w._progress = 1.0
+        except Exception:
+            pass
+        canvases = [getattr(w, "canvas", None), getattr(w, "active_canvas", None)]
+        for canvas in canvases:
             if canvas is None:
                 continue
             for group in _RIPPLE_GROUPS:
-                for layer in (getattr(canvas, "before", None), getattr(canvas, "after", None)):
+                for layer in (canvas, getattr(canvas, "before", None), getattr(canvas, "after", None)):
                     if layer is None:
                         continue
                     try:

@@ -25,13 +25,13 @@
 
 MDBoxLayout:
     orientation: "vertical"
-    md_bg_color: app.theme_cls.backgroundColor
+    md_bg_color: [0.07, 0.07, 0.09, 1] if screen_manager.current in ("player", "lyrics") else app.theme_cls.backgroundColor
     padding: 0, app.system_bar_top_px, 0, app.system_bar_bottom_px
 
     LazyScreenManager:
         id: screen_manager
         current: "home"
-        transition: __import__('kivy.uix.screenmanager').uix.screenmanager.SlideTransition(duration=0.18)
+        transition: __import__('kivy.uix.screenmanager').uix.screenmanager.NoTransition()
 
         HomeScreen:
 
@@ -146,12 +146,16 @@ MDBoxLayout:
         id: bottom_nav
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
-        # Stay hidden while the Home shimmer is up: the skeleton is a full-screen
-        # loading state, so revealing the nav underneath makes it look like the
-        # chrome is "loading in" at the bottom (2026-12-04 report).
-        opacity: 1 if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
-        height: dp(80) if (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"]) else 0
-        disabled: not (app.splash_completed and not app.home_loading and screen_manager.current in ["home", "search", "library"])
+        md_bg_color: app.theme_cls.surfaceContainerHighestColor
+        # OI-059: gated on `splash_completed` and the tab screens only. The
+        # snapshot path commits it as soon as the Home shell is ready, so the
+        # nav is tappable immediately instead of waiting behind `home_loading`
+        # and the deferred prewarm chain. The root padding lifts the nav above
+        # the system navigation bar, so its background no longer extends into
+        # the system nav region (user report).
+        opacity: 1 if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
+        height: dp(80) if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
+        disabled: not (app.splash_completed and screen_manager.current in ["home", "search", "library"])
 
         NavBarItem:
             icon: "home"

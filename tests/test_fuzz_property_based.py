@@ -377,7 +377,7 @@ def fuzz_recycled_row_tap(rng: random.Random) -> int:
             def to_window(self, sx, sy):
                 return sx, sy
 
-            def walk(self):
+            def walk(self, *args, **kwargs):
                 return self._rows
 
         p_visible = FakeParent(0.0, 0.0)

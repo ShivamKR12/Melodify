@@ -9,32 +9,47 @@ components matching GEMINI.md Sections 3 and 25:
 - NavigationCoordinator: ScreenManager stack, transitions, hardware back & nav bar
 - SettingsCoordinator, PlaybackUICoordinator, LyricsCoordinator,
   PlaylistOptionsCoordinator, CatalogCoordinator, SearchCoordinator
+
+Exports are resolved lazily (PEP 562). Eager imports here used to pull the whole
+KivyMD widget stack (and `models.database`, which constructs the DB worker) the
+moment *any* `app_core` submodule was imported. `main.py` needs
+`app_core.early_startup` before the first frame (OI-059), and that path must stay
+free of heavy imports, so each name is imported on first access instead.
 """
 
-from app_core.bootstrap import AppBootstrap, resolve_and_register_system_fonts
-from app_core.catalog_coordinator import CatalogCoordinator
-from app_core.lifecycle import ApplicationLifecycle
-from app_core.lyrics_coordinator import LyricsCoordinator
-from app_core.navigation_coordinator import NavigationCoordinator
-from app_core.playback_ui_coordinator import PlaybackUICoordinator
-from app_core.playlist_options_coordinator import PlaylistOptionsCoordinator
-from app_core.search_coordinator import SearchCoordinator
-from app_core.service_container import MusicRepository, ServiceContainer
-from app_core.settings_coordinator import SettingsCoordinator
-from app_core.state import AppState
+from __future__ import annotations
 
-__all__ = [
-    "AppState",
-    "ServiceContainer",
-    "MusicRepository",
-    "AppBootstrap",
-    "ApplicationLifecycle",
-    "NavigationCoordinator",
-    "SettingsCoordinator",
-    "PlaybackUICoordinator",
-    "LyricsCoordinator",
-    "PlaylistOptionsCoordinator",
-    "CatalogCoordinator",
-    "SearchCoordinator",
-    "resolve_and_register_system_fonts",
-]
+import importlib
+from typing import Any
+
+_LAZY_EXPORTS = {
+    "AppBootstrap": "app_core.bootstrap",
+    "resolve_and_register_system_fonts": "app_core.bootstrap",
+    "CatalogCoordinator": "app_core.catalog_coordinator",
+    "ApplicationLifecycle": "app_core.lifecycle",
+    "LyricsCoordinator": "app_core.lyrics_coordinator",
+    "NavigationCoordinator": "app_core.navigation_coordinator",
+    "PlaybackUICoordinator": "app_core.playback_ui_coordinator",
+    "PlaylistOptionsCoordinator": "app_core.playlist_options_coordinator",
+    "SearchCoordinator": "app_core.search_coordinator",
+    "MusicRepository": "app_core.service_container",
+    "ServiceContainer": "app_core.service_container",
+    "SettingsCoordinator": "app_core.settings_coordinator",
+    "AppState": "app_core.state",
+}
+
+__all__ = list(_LAZY_EXPORTS)
+
+
+def __getattr__(name: str) -> Any:
+    module_path = _LAZY_EXPORTS.get(name)
+    if module_path is None:
+        raise AttributeError(f"module 'app_core' has no attribute {name!r}")
+    module = importlib.import_module(module_path)
+    value = getattr(module, name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list:
+    return sorted(set(list(globals()) + __all__))

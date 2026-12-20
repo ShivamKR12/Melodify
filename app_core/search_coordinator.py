@@ -31,6 +31,40 @@ class SearchCoordinator:
         # Keystroke suggestions read this in-memory mirror, never SQLite.
         self._history_cache: list[str] = []
 
+    def _reassert_search_bars(self) -> None:
+        """Keep the top status bar light while the Search IME is up (OI-061).
+
+        Opening the keyboard makes Android re-theme the window: the status bar
+        used to follow the black IME backdrop and the whole top went dark. The
+        bar policy is screen-scoped, so re-applying "search" (light bar, dark
+        icons) after focus/blur wins that race.  On API 30+ the Samsung IME
+        resets the appearance, so reapply the cached policy via the Java bridge
+        so icons stay dark (OI-064).
+        """
+        app = self.app
+
+        def _apply(_dt=None):
+            try:
+                from services.android_system_ui import get_android_system_ui, refresh_system_bars
+
+                refresh_system_bars(app, force=True, screen_name="search")
+                # OI-064: reapply the cached light/dark policy via the Java
+                # bridge after refresh so the Samsung IME resetting APPEARANCE
+                # doesn't leave icons in the wrong polarity over the light bar.
+                try:
+                    get_android_system_ui().reapply_last_policy()
+                except Exception as exc:
+                    app_logger.debug(f"reapply_last_policy search: {exc}")
+            except Exception:
+                pass
+
+        for delay in (0.0, 0.25, 0.6):
+            try:
+                Clock.schedule_once(_apply, delay)
+            except Exception:
+                _apply()
+                return
+
     def on_search_focus_change(self, focused: bool) -> None:
         """Show Recent Searches only while the Search bar is focused/active."""
         app = self.app
@@ -41,6 +75,7 @@ class SearchCoordinator:
             if not self._history_cache:
                 self.load_search_history_from_db()
             app.search_history_visible = True
+            self._reassert_search_bars()
             return
 
         # Keep rows interactive for 220ms on blur so taps on SearchHistoryItem or
@@ -60,6 +95,7 @@ class SearchCoordinator:
             if not still_focused:
                 app.search_history_visible = False
                 self.reset_search_field_feedback()
+                self._reassert_search_bars()
 
         self._unfocus_event = Clock.schedule_once(_collapse, 0.22)
 

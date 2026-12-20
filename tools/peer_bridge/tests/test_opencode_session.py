@@ -94,6 +94,40 @@ class PinnedSessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             session_mod.prompt_pinned_session("  ", bridge_dir=self.bridge_dir)
 
+    def test_adopts_active_workspace_session_when_unpinned(self) -> None:
+        calls = []
+
+        def fake_request(base_url, method, path, payload=None, timeout_s=10.0):
+            calls.append((method, path))
+            if method == "GET" and path == "/api/session/ses_live_active":
+                return {"data": {"id": "ses_live_active"}}
+            raise AssertionError(f"Unexpected request {method} {path}")
+
+        with mock.patch.object(session_mod, "api_request", side_effect=fake_request), \
+             mock.patch.object(session_mod, "_discover_active_session_id", return_value="ses_live_active"):
+            res = session_mod.get_or_create_session(bridge_dir=self.bridge_dir, directory=r"C:\tmp\repo")
+
+        self.assertEqual(res["session_id"], "ses_live_active")
+        self.assertFalse(res["created"])
+        self.assertEqual(session_mod.load_pinned_session(self.bridge_dir)["session_id"], "ses_live_active")
+
+    def test_pin_session_switches_target_id(self) -> None:
+        with mock.patch.object(session_mod, "api_request", return_value={"data": {"id": "ses_fresh"}}):
+            res = session_mod.pin_session("ses_fresh", bridge_dir=self.bridge_dir)
+        self.assertTrue(res["pinned"])
+        self.assertEqual(session_mod.load_pinned_session(self.bridge_dir)["session_id"], "ses_fresh")
+
+    def test_resolve_opencode_bin_prefers_exe_over_cmd(self) -> None:
+        cmd_dir = Path(self._tmp.name)
+        cmd_path = cmd_dir / "opencode.CMD"
+        exe_path = cmd_dir / "node_modules" / "@opencode" / "cli" / "bin" / "opencode.exe"
+        exe_path.parent.mkdir(parents=True, exist_ok=True)
+        cmd_path.write_text("", encoding="utf-8")
+        exe_path.write_text("", encoding="utf-8")
+        with mock.patch.dict("os.environ", {"OPENCODE_BIN": ""}, clear=False), \
+             mock.patch("tools.peer_bridge.opencode_session.shutil.which", return_value=str(cmd_path)):
+            self.assertEqual(session_mod.resolve_opencode_bin(), str(exe_path))
+
 
 class AntigravityThreadTests(unittest.TestCase):
     def setUp(self) -> None:

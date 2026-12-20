@@ -439,6 +439,22 @@ public final class MediaSessionBridge {
         return sCachedToken;
     }
 
+    /**
+     * Get the current PlaybackState from the attached MediaSession controller,
+     * or null if no session is attached.
+     */
+    public static PlaybackState getCurrentPlaybackState() {
+        MediaSession session = sAttachedSession;
+        if (session == null || session.getController() == null) {
+            return null;
+        }
+        try {
+            return session.getController().getPlaybackState();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static int resolveDrawable(Context ctx, String name, int fallbackRes) {
         if (ctx != null && name != null) {
             try {

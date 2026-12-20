@@ -18,8 +18,11 @@ from kivy.utils import platform
 
 from app_core.service_container import resolve_symbol
 from app_core.state import SEARCH_PLACEHOLDERS
+from services.activity_telemetry import get_activity_telemetry
+from services.android_system_state import get_android_system_state
 from services.logger import app_logger
 from services.perfetto_trace import get_trace_service
+from services.platform_log_bridge import get_platform_log_bridge
 from services.telemetry_service import get_telemetry
 from utils import media_utils
 from utils.script_text import BASE_SCRIPTS, script_profile
@@ -498,6 +501,7 @@ class AppBootstrap:
         # frame never reads as a second, separate loading screen.
         try:
             Window.clearcolor = list(app.theme_cls.backgroundColor)
+            Window.softinput_mode = "below_target"
         except Exception:
             pass
 
@@ -522,6 +526,9 @@ class AppBootstrap:
         app._telemetry_metric_event = Clock.schedule_interval(
             lambda dt: telemetry.record_metric_snapshot(), 5.0
         )
+        if os.environ.get("KIVY_HEADLESS") != "1":
+            telemetry.heartbeat()
+            app._telemetry_heartbeat_event = Clock.schedule_interval(telemetry.heartbeat, 0.25)
         if telemetry.http_enabled and os.environ.get("KIVY_HEADLESS") != "1":
             app._telemetry_http = TelemetryHTTPServer(
                 telemetry,
@@ -536,9 +543,39 @@ class AppBootstrap:
                              "touch_hook": telemetry.touch_hook_active,
                              "touch_hook_error": telemetry.touch_hook_error,
                          })
+        
+        # Initialize platform log bridge (OI-064) - lazy init on first record() call
+        try:
+            get_platform_log_bridge()
+        except Exception:
+            pass
+        
+        # Initialize Android system state capture (OI-064)
+        if platform == "android":
+            try:
+                android_state = get_android_system_state()
+                android_state.capture_on_lifecycle("app_start")
+            except Exception:
+                pass
+        
         get_telemetry().sample_memory(min_interval_seconds=0.0)
         if os.environ.get("KIVY_HEADLESS") != "1" or os.environ.get("KYM_FORCE_TELEMETRY") == "1":
-            Clock.schedule_interval(app._telemetry_sample_frame, 0)
+            # OI-059/OI-063: Replace 60FPS spin (schedule_interval with 0) with
+            # on-demand frame hook via Window.on_flip measuring real inter-frame dt
+            # when frames render instead of keeping Clock spinning when idle.
+            import time as _time
+            from kivy.core.window import Window
+
+            _last_flip = [_time.monotonic()]
+
+            def _on_flip_sample(*_args):
+                now = _time.monotonic()
+                dt = max(0.0, min(now - _last_flip[0], 0.5))
+                _last_flip[0] = now
+                app._telemetry_sample_frame(dt)
+
+            app._telemetry_frame_hook = _on_flip_sample
+            Window.bind(on_flip=app._telemetry_frame_hook)
             Clock.schedule_interval(app._telemetry_sample_memory, 2.0)
         if os.environ.get("KIVY_HEADLESS") != "1":
             if platform in ("win", "macosx", "linux"):
@@ -584,9 +621,11 @@ class AppBootstrap:
             Clock.schedule_once(
                 lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player"], interval=0.0), 0
             )
-            # Start idle prewarming for all remaining screens (artist, playlist,
-            # recently_played, analytics, etc.) to eliminate cold builds on tap.
-            Clock.schedule_once(self.start_idle_prewarming, 0.1)
+            # OI-068: Only start idle prewarming when MELODIFY_EAGER_PREWARM=1 is set.
+            # This avoids eager screen instantiation (and its startup memory/GL bloat)
+            # during normal cold starts. Benchmark runs can opt-in with the env var.
+            if os.environ.get("MELODIFY_EAGER_PREWARM") == "1":
+                Clock.schedule_once(self.start_idle_prewarming, 0.1)
             return
 
         # Unified interactive startup (Desktop & Android):
@@ -611,6 +650,11 @@ class AppBootstrap:
             app._splash_completed = True
             app.splash_completed = True
             app.sync_nav_bar("home")
+            get_activity_telemetry().record(
+                "lifecycle", "splash_ready",
+                attrs={"snapshot_applied": True},
+                origin="app_core/bootstrap.py:start_warmup_pipeline",
+            )
             get_telemetry().record_startup_stage("splash_ready")
             get_telemetry().mark_cold_startup_complete()
             Clock.schedule_once(lambda _dt: self._reveal_snapshot_home(), 0)
@@ -672,6 +716,11 @@ class AppBootstrap:
             app._splash_completed = True
             app.splash_completed = True
         app.sync_nav_bar("home")
+        get_activity_telemetry().record(
+            "lifecycle", "splash_ready",
+            attrs={},
+            origin="app_core/bootstrap.py:_finish_home_loading",
+        )
         get_telemetry().record_startup_stage("splash_ready")
         get_telemetry().mark_cold_startup_complete()
         Clock.schedule_once(app._stage_4_background_tasks, 0.25)
@@ -680,9 +729,11 @@ class AppBootstrap:
         Clock.schedule_once(
             lambda dt: self.deferred_screen_prewarm(sm, names=["library", "search", "player", "lyrics"], interval=0.14), 0.10
         )
-        # Start idle prewarming for all remaining screens (artist, playlist,
-        # recently_played, analytics, etc.) to eliminate cold builds on tap.
-        Clock.schedule_once(self.start_idle_prewarming, 0.25)
+        # OI-068: Only start idle prewarming when MELODIFY_EAGER_PREWARM=1 is set.
+        # This avoids eager screen instantiation (and its startup memory/GL bloat)
+        # during normal cold starts. Benchmark runs can opt-in with the env var.
+        if os.environ.get("MELODIFY_EAGER_PREWARM") == "1":
+            Clock.schedule_once(self.start_idle_prewarming, 0.25)
 
     def deferred_screen_prewarm(self, sm, names=None, index: int = 0, interval: float = 0.25) -> None:
         """Instantiates only high-frequency screens during idle gaps after startup."""
@@ -695,12 +746,21 @@ class AppBootstrap:
             except Exception as e:
                 app_logger.debug(f"Queue sheet prewarm: {e}")
             return
+        if getattr(self.app, "transition_in_progress", False):
+            # Never build widgets while a screen transition is animating
+            # (DEC-031 step 2). Retry shortly instead of stalling the tap.
+            Clock.schedule_once(
+                lambda dt: self.deferred_screen_prewarm(sm, names, index, interval=max(interval, 0.1)), 0.2
+            )
+            return
         name = names[index]
         try:
             if not sm.has_screen(name):
                 sm.get_screen(name)
-            if name == "library":
-                self.app.refresh_library_data()
+            # OI-059: library *data* is refreshed by stage 2 and by
+            # NavigationCoordinator._prepare_screen() when the tab is opened.
+            # Refreshing it inside this prewarm chain blocked the main thread
+            # for the first seconds after Home appeared.
         except Exception as e:
             app_logger.debug(f"Deferred screen warmup {name}: {e}")
         Clock.schedule_once(
@@ -714,7 +774,8 @@ class AppBootstrap:
     def stage_2_populate_library_and_history(self, dt=None) -> None:
         self.app.load_search_history_from_db()
         self.app.refresh_library_data()
-        Clock.schedule_interval(self.cycle_search_placeholder, 3.0)
+        # OI-059/OI-063: cycle_search_placeholder is scheduled in start_warmup_pipeline;
+        # do NOT schedule again here to avoid duplicate 3s timers.
 
     def cycle_search_placeholder(self, *args) -> None:
         app = self.app
@@ -740,6 +801,11 @@ class AppBootstrap:
         if not getattr(self, "_prewarm_queue", None):
             return
         if hasattr(app, "root") and app.root and hasattr(app.root, "ids") and "screen_manager" in app.root.ids:
+            if getattr(app, "transition_in_progress", False):
+                # A tap is in flight: yield the main thread and retry, instead of
+                # building a screen underneath the transition (OI-059).
+                Clock.schedule_once(self.prewarm_next_screen, 0.25)
+                return
             sm = app.root.ids.screen_manager
             next_name = self._prewarm_queue.pop(0)
             if not sm.has_screen(next_name):

@@ -43,7 +43,6 @@ PROTECTED_PATTERNS: Tuple[str, ...] = (
     ".agents/skills/*/SKILL.md",
     ".opencode/*",
     ".github/workflows/*",
-    ".specify/*",
     "tools/*",
     "docs/kb/CAPABILITIES.md",
     "docs/kb/DECISIONS.md",
@@ -114,6 +113,9 @@ def is_alert_worthy(path: str) -> bool:
     if is_generated(clean):
         return False
     if any(clean.startswith(prefix) for prefix in ALERT_SKIP_PREFIXES):
+        return False
+    basename = clean.rsplit("/", 1)[-1]
+    if basename.startswith(("debug_", "tmp_")) or clean.endswith(".png"):
         return False
     return any(clean.endswith(suffix) for suffix in ALERT_WORTHY_SUFFIXES)
 

@@ -94,7 +94,7 @@ class BridgeConfig:
     allow_ide_actions: bool = False
     cli_access_mode: str = "full"  # "full" | "verify" | "read_only" | "disabled"
     allow_destructive_cli: bool = False
-    auto_sync_reminders: bool = True
+    auto_sync_reminders: bool = False
     sync_poll_interval_s: int = 45
     sync_dirty_cooldown_s: int = 300
     peers: Dict[str, PeerEntry] = field(default_factory=dict)
@@ -152,7 +152,7 @@ class BridgeConfig:
             allow_ide_actions=bool(data.get("allow_ide_actions", False)),
             cli_access_mode=str(data.get("cli_access_mode") or "full"),
             allow_destructive_cli=bool(data.get("allow_destructive_cli", False)),
-            auto_sync_reminders=bool(data.get("auto_sync_reminders", True)),
+            auto_sync_reminders=bool(data.get("auto_sync_reminders", False)),
             sync_poll_interval_s=int(data.get("sync_poll_interval_s") or 45),
             sync_dirty_cooldown_s=int(data.get("sync_dirty_cooldown_s") or 300),
             peers=peers,
@@ -297,13 +297,14 @@ def append_inbox_message(
     metadata: Optional[Dict[str, Any]] = None,
     bridge_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Append a persistent message to the local inbox."""
+    """Append a persistent message to the local inbox (deduping unread sync_reminders)."""
+    to_norm = (to or "all").strip().lower()
     entry = {
         "id": uuid.uuid4().hex[:12],
         "timestamp": time.time(),
         "iso_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sender": sender,
-        "to": (to or "all").strip().lower(),
+        "to": to_norm,
         "kind": kind,
         "subject": subject,
         "body": body,
@@ -313,6 +314,22 @@ def append_inbox_message(
     path = inbox_path(bridge_dir)
     with _IO_LOCK:
         path.parent.mkdir(parents=True, exist_ok=True)
+        if kind == "sync_reminder" and path.exists():
+            for line in reversed(path.read_text(encoding="utf-8").splitlines()):
+                if not line.strip():
+                    continue
+                try:
+                    existing = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (
+                    not existing.get("read")
+                    and existing.get("kind") == kind
+                    and existing.get("sender") == sender
+                    and existing.get("subject") == subject
+                    and str(existing.get("to") or "all").strip().lower() == to_norm
+                ):
+                    return existing
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry) + "\n")
         _chmod_private(path)
