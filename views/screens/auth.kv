@@ -6,6 +6,7 @@
         orientation: "vertical"
         
         MDTopAppBar:
+            padding: [0, str(app.system_bar_top_px) + "px", 0, 0] if app.system_bar_top_px > 0 else [0, 0, 0, 0]
             type: "small"
             MDTopAppBarLeadingButtonContainer:
                 MDActionTopAppBarButton:

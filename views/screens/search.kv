@@ -7,7 +7,7 @@
         # Floating rounded search bar (SimpMusic SearchBar: pill field + clear + filters)
         MDBoxLayout:
             adaptive_height: True
-            padding: ["12dp", "12dp", "8dp", "8dp"]
+            padding: ["12dp", str(app.system_bar_top_px + dp(12)) + "px", "8dp", "8dp"] if app.system_bar_top_px > 0 else ["12dp", "12dp", "8dp", "8dp"]
             spacing: "4dp"
             MDCard:
                 id: search_bar_card

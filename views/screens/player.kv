@@ -45,6 +45,7 @@
 
                     # 1. Top App Bar (SimpMusic CenterAlignedTopAppBar parity: transparent, clean white text)
                     MDTopAppBar:
+                        padding: [0, str(app.system_bar_top_px) + "px", 0, 0] if app.system_bar_top_px > 0 else [0, 0, 0, 0]
                         type: "small"
                         theme_bg_color: "Custom"
                         md_bg_color: [0, 0, 0, 0]
