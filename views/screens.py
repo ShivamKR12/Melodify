@@ -17,8 +17,14 @@ def _hidden_in_tree(view, root):
     real size and position. `Widget.on_touch_down` only checks the widget's own
     `disabled` flag, so those invisible rows used to win the screen fallback
     and play a track instead of opening a library sub-screen (2026-12-04).
+
+    The parent walk must be cycle-safe: Kivy's `Window.parent` points at itself
+    (`WindowSDL.parent is WindowSDL`), so a view whose chain does not pass
+    through `root` (e.g. a widget attached directly to Window) would otherwise
+    spin forever in `_hidden_in_tree` and freeze the SDLThread on tap.
     """
     node = view
+    seen = set()
     while node is not None and node is not root:
         if (
             getattr(node, "disabled", False)
@@ -27,7 +33,11 @@ def _hidden_in_tree(view, root):
             or node.height <= 0
         ):
             return True
-        node = getattr(node, "parent", None)
+        parent = getattr(node, "parent", None)
+        if parent is node or id(node) in seen:
+            return False
+        seen.add(id(node))
+        node = parent
     return False
 
 
@@ -59,8 +69,12 @@ def dispatch_recycled_row_tap(screen, touch, start):
     win_x, win_y = screen.to_window(*start)
     # Materialise the walk: dispatching `on_release` can add/remove widgets
     # (sheet close -> remove_widget), which mutates the tree mid-iteration.
+    # `restrict=True` is required: Kivy's default walk(restrict=False) also
+    # ascends into ScreenManager/root siblings (e.g. Window-attached overlays).
+    # Those candidates are outside this screen subtree and walking their
+    # parents hits Window.parent is Window -> infinite freeze on touch-up.
     try:
-        candidates = list(screen.walk())
+        candidates = list(screen.walk(restrict=True))
     except Exception:
         return False
     for view in candidates:

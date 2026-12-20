@@ -439,7 +439,7 @@ class HypothesisPropertyTests(unittest.TestCase):
         row._last_release_time = 100.0 if already_released else 0.0
         row.collide_point = lambda lx, ly: 0 <= lx <= 360 and 0 <= ly <= 64
         row.dispatch = lambda ev: dispatched.append(ev)
-        root.walk = lambda: [root, container, row]
+        root.walk = lambda *a, **kw: [root, container, row]
 
         hidden = _hidden_in_tree(row, root)
         self.assertEqual(hidden, bool(row_disabled or parent_opacity <= 0.0))
