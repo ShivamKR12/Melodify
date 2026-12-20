@@ -29,9 +29,20 @@ os.environ.setdefault("KIVY_LOG_MODE", "PYTHON")
 # argv into Kivy's config parser.
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, REPO_ROOT)
-os.chdir(REPO_ROOT)
+_TEST_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# Under mutmut the tests are copied to <repo>/mutants/tests and generated
+# source trampolines live in <repo>/mutants; structural/source-inspection
+# assertions must read the authoritative checkout one level up (the mutants
+# copy of playback_ui_coordinator.py, for example, contains 86 generated
+# `Window.add_widget` strings). Keep _TEST_ROOT on sys.path so imports still
+# resolve to the mutated modules.
+REPO_ROOT = (
+    os.path.abspath(os.path.join(_TEST_ROOT, os.pardir))
+    if os.path.basename(_TEST_ROOT) == "mutants"
+    else _TEST_ROOT
+)
+sys.path.insert(0, _TEST_ROOT)
+os.chdir(_TEST_ROOT)
 
 from kivy.clock import Clock  # noqa: E402
 

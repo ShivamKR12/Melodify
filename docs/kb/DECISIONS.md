@@ -578,3 +578,16 @@
   - **Device:** Physical testing not performed - no device was attached during implementation (`adb_devices` empty). Pending: CI-built APK on SM_A176B; expect white status icons on Player/Lyrics and dark icons on Home/Search.
 - **Rollback:** Standard git revert on this change; no schema, dependency, permission, or signing-key changes.
 | **DEC-054** | Rendered-backdrop bar polarity for dark screens (`OI-056`) | Derive status colour from `app.root.md_bg_color` and each bar's icon polarity from its own colour (`_luminance()`), with a next-frame re-apply in `refresh()`; theme/palette stay as the pre-KV fallback. | Implemented + Headless/CI Verified (wave-1 35/35, edge-to-edge 6/6; CI run 50646853448 PASS on PR #12); device verification pending. |
+### DEC-055: Authoritative source root for source-inspection tests under mutmut (`OI-072`)
+- **Date:** 2026-12-20
+- **Context:** The `appcore_core` mutation shard failed twice on main (`50628063992` @ `60fc70b`, `50647486252` @ `5f54e51`) at `test_sheet_call_sites_route_through_registry`: `AssertionError: only the prewarmed Up Next sheet may be added directly: 86 site(s)`. mutmut copies tests into `<repo>/mutants/tests` and generates source trampolines in `<repo>/mutants/`; deriving `REPO_ROOT` from `__file__` made the test read the generated `mutants/app_core/playback_ui_coordinator.py` (86 `Window.add_widget` strings) instead of the real source. The failure aborted the shard before any mutant was scored (`killed=0`).
+- **Decision:** In `tests/test_oi059_oi063_wave1.py`, keep `_TEST_ROOT = dirname(dirname(__file__))` on `sys.path` and as `cwd` (so imports still resolve to mutated modules), but set `REPO_ROOT` to its parent when its basename is `mutants`, so all source/KV/Java reads and the early-startup subprocess use the authoritative checkout. This extends the established pattern in `test_app_coordinators.py`, `test_naming.py`, `test_android_media_lifecycle_and_mediastore.py`, and `test_mutmut_shards.py`.
+- **Why:** Structural guards must assert against real repository contents, not mutmut's generated trampolines; a false failure in one guard otherwise discards the entire shard's mutation score.
+- **Files:** `tests/test_oi059_oi063_wave1.py`.
+- **Verification:**
+  - **Implemented:** root split applied; `ruff check` and `py_compile` PASS.
+  - **Headless:** 35/35 normal run; **35/35 simulated mutmut layout** (test copied to `<repo>/mutants/tests`, run with `PYTHONPATH=<repo>`) — the exact condition that failed in CI now passes. Reproduction of the red case is the CI run log itself.
+  - **CI:** Pending — merge to main, then the `Mutation: app_core` workflow must complete green with non-zero `killed`.
+  - **Device:** N/A (host-side test harness; no device involved).
+- **Rollback:** Revert the `REPO_ROOT` split; no app code, schema, dependency, or signing changes.
+| **DEC-055** | Authoritative source root for source-inspection tests under mutmut (`OI-072`) | Split `_TEST_ROOT` (sys.path/cwd, mutated modules) from `REPO_ROOT` (authoritative checkout when under `mutants/`) in `test_oi059_oi063_wave1.py`. | Implemented + Headless Verified locally (35/35 normal + 35/35 simulated-mutants layout); CI mutation shard green pending. |
