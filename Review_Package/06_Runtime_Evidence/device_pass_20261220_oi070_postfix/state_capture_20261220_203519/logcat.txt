@@ -1,0 +1,31 @@
+--------- beginning of main
+12-20 20:35:14.020  1289  1953 D InputDispatcher: Inject motion (15121/2000): action=0x0, time=114874880000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:35:14.023  1289  1456 I InputDispatcher: Delivering touch to (1922): action: 0x4, ab=0x0, f=0x0, d=0, 'ca2a419', t=1 
+12-20 20:35:14.024  1289  1456 I InputDispatcher: Delivering touch to (23738): action: 0x0, ab=0x0, f=0x0, d=0, '50847e4', t=1 
+12-20 20:35:14.027  1289  1953 D InputDispatcher: Inject motion (15121/2000): action=0x1, time=114874880000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:35:14.027   960   960 I SurfaceFlinger: SFWD update time=114874887860180
+12-20 20:35:14.028   960   960 I SurfaceFlinger: [VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151] setFrameRateCategory: HighHint
+12-20 20:35:14.028  1289  1456 I InputDispatcher: Delivering touch to (23738): action: 0x1, ab=0x0, f=0x0, d=0, '50847e4', t=1 
+12-20 20:35:14.029   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:35:14.063   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:35:17.046   960   960 I SurfaceFlinger: [VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151] setFrameRateCategory: NoPreference
+12-20 20:35:17.046   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:35:17.714   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151(preserveDisplayColors:0)
+12-20 20:35:17.714   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:17.714   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:18.180  1289  3407 D InputDispatcher: Inject motion (15156/2000): action=0x0, time=114879040000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:35:18.181  1289  1456 I InputDispatcher: Delivering touch to (1922): action: 0x4, ab=0x0, f=0x0, d=0, 'ca2a419', t=1 
+12-20 20:35:18.182  1289  1456 I InputDispatcher: Delivering touch to (23738): action: 0x0, ab=0x0, f=0x0, d=0, '50847e4', t=1 
+12-20 20:35:18.186  1289  3407 D InputDispatcher: Inject motion (15156/2000): action=0x1, time=114879040000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:35:18.187  1289  1456 I InputDispatcher: Delivering touch to (23738): action: 0x1, ab=0x0, f=0x0, d=0, '50847e4', t=1 
+12-20 20:35:18.196   960   960 I SurfaceFlinger: [VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151] setFrameRateCategory: HighHint
+12-20 20:35:18.196   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:35:19.417   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151(preserveDisplayColors:0)
+12-20 20:35:19.417   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:19.417   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:19.796   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:35:19.847   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:35:20.221   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151(preserveDisplayColors:0)
+12-20 20:35:20.221   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:20.221   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:20.379   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60

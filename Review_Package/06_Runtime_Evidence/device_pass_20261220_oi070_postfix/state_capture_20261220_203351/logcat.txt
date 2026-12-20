@@ -1,0 +1,45 @@
+--------- beginning of main
+12-20 20:33:46.094   960  1024 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:46.094   960  1024 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:46.094   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:46.094   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:46.094   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:33:46.453   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:33:46.703   960   960 I SurfaceFlinger: SFWD update time=114787563561473
+12-20 20:33:46.703   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:33:46.705   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:33:47.299   960  1024 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:47.299   960  1024 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:47.299   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:47.299   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:47.299   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:33:47.471   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:33:47.884   960  1024 I SurfaceFlinger: id=24086 Removed Surface(name=Task=1#37)/@0x97dbefe_transition-leash#24086 (134)
+12-20 20:33:47.884   960  1024 I SurfaceFlinger: id=24085 Removed Surface(name=Task=8#118)/@0x9049b14_transition-leash#24085 (134)
+12-20 20:33:47.886   960   960 I SurfaceFlinger: destroyed Surface(name=Task=8#118)/@0x9049b14_transition-leash#24085
+12-20 20:33:47.886   960   960 I SurfaceFlinger: destroyed Surface(name=Task=1#37)/@0x97dbefe_transition-leash#24086
+12-20 20:33:47.888   960   960 I SurfaceFlinger: id=24085 Destroyed Surface(name=Task=8#118)/@0x9049b14_transition-leash#24085
+12-20 20:33:47.888   960   960 I SurfaceFlinger: id=24086 Destroyed Surface(name=Task=1#37)/@0x97dbefe_transition-leash#24086
+12-20 20:33:47.888   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:33:47.888   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:33:48.304   960  1024 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:48.304   960  1024 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:48.304   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:48.304   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:48.304   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:33:49.483   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:49.483   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:49.483   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:49.483   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:49.483   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:33:49.636   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:33:50.676   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:50.676   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:50.676   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:50.676   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:50.676   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:33:52.138   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24129(preserveDisplayColors:0)
+12-20 20:33:52.138   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24128(preserveDisplayColors:0)
+12-20 20:33:52.138   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24121(preserveDisplayColors:0)
+12-20 20:33:52.138   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:33:52.138   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)

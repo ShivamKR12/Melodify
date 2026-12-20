@@ -1,0 +1,11 @@
+--------- beginning of main
+12-20 20:35:47.983   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:35:47.984   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:35:47.984   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:35:47.984   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:47.984   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:48.746   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:35:48.746   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:35:48.746   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:35:48.746   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:48.746   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)

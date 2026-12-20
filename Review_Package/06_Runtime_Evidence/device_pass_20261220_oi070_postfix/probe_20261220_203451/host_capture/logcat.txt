@@ -1,0 +1,11 @@
+--------- beginning of main
+12-20 20:34:50.182  1289  3640 D InputDispatcher: Inject key (14754/2000): action=0, f=0x0, d=-1, time=114851043000000
+12-20 20:34:50.185  1289  1456 I InputDispatcher: Delivering key to (2464): B action: 0x0 (0), f=0x0, m=0x0, d=0, 'd848055'
+12-20 20:34:50.194  1289  3640 D InputDispatcher: Inject key (14754/2000): action=1, f=0x0, d=-1, time=114851054000000
+12-20 20:34:50.197  1289  1456 I InputDispatcher: Delivering key to (2464): B action: 0x1 (0), f=0x0, m=0x0, d=0, 'd848055'
+12-20 20:34:51.895   960  1024 I SurfaceFlinger: Capture layer list: 	 Wallpaper BBQ wrapper 5_phone|system#66(preserveDisplayColors:0)
+12-20 20:34:51.895   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity$_2464#24130(preserveDisplayColors:0)
+12-20 20:34:51.895   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:34:51.895   960  1024 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:34:53.010   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:34:53.027   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
