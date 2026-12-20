@@ -25,7 +25,8 @@
 
 MDBoxLayout:
     orientation: "vertical"
-    md_bg_color: app.theme_cls.backgroundColor
+    md_bg_color: [0.07, 0.07, 0.09, 1] if screen_manager.current in ("player", "lyrics") else app.theme_cls.backgroundColor
+    padding: 0, app.system_bar_top_px, 0, app.system_bar_bottom_px
 
     LazyScreenManager:
         id: screen_manager
@@ -146,14 +147,15 @@ MDBoxLayout:
         on_switch_tabs: app.on_switch_tabs(*args)
         size_hint_y: None
         md_bg_color: app.theme_cls.surfaceContainerHighestColor
-        # Floating bottom nav sits above the screen content; system_bar_bottom_px
-        # protects the content under transparent nav bar, padding pushes nav up.
-        padding: 0, 0, 0, app.system_bar_bottom_px
-        # OI-059/DEC-021: gated on `splash_completed` only so taps land immediately
-        # once Home is ready instead of waiting behind `home_loading`.
-        opacity: 1 if app.splash_completed else 0
-        height: dp(80) if app.splash_completed else 0
-        disabled: not app.splash_completed
+        # OI-059: gated on `splash_completed` and the tab screens only. The
+        # snapshot path commits it as soon as the Home shell is ready, so the
+        # nav is tappable immediately instead of waiting behind `home_loading`
+        # and the deferred prewarm chain. The root padding lifts the nav above
+        # the system navigation bar, so its background no longer extends into
+        # the system nav region (user report).
+        opacity: 1 if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
+        height: dp(80) if (app.splash_completed and screen_manager.current in ["home", "search", "library"]) else 0
+        disabled: not (app.splash_completed and screen_manager.current in ["home", "search", "library"])
 
         NavBarItem:
             icon: "home"

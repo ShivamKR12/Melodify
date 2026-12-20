@@ -18,7 +18,7 @@
                     id: home_header
                     orientation: "vertical"
                     adaptive_height: True
-                    padding: ["16dp", str(app.system_bar_top_px + dp(24)) + "px", "16dp", "12dp"] if app.system_bar_top_px > 0 else ["16dp", "68dp", "16dp", "12dp"]
+                    padding: ["16dp", "68dp", "16dp", "12dp"]
                     spacing: "10dp"
                     canvas.before:
                         Color:
@@ -618,7 +618,7 @@
             orientation: "horizontal"
             adaptive_height: True
             pos_hint: {"top": 1, "x": 0}
-            padding: ["12dp", str(app.system_bar_top_px + dp(8)) + "px", "4dp", "4dp"] if app.system_bar_top_px > 0 else ["12dp", "8dp", "4dp", "4dp"]
+            padding: ["12dp", "8dp", "4dp", "4dp"]
             spacing: "4dp"
             canvas.before:
                 Color:

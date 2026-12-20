@@ -63,11 +63,10 @@ def _warning(message: str, *args) -> None:
 _INSET_RETRY_DELAYS = (0.15, 0.5, 1.2)
 
 # --- Live edge-to-edge bar policy (DEC-052) ------------------------------
-# Colors and insets are now derived from live edge tokens pushed by the Java
-# OnApplyWindowInsetsListener and marshalled via Clock.schedule_once().
-# Per-screen allowlists (_DARK_BARS_SCREENS, etc.) are no longer used; the
-# old sampled constants were removed in favor of palette-derived values.
-# See utils/theme_utils.py:get_active_palette() and Bootstrap.refresh_*.
+# Bar colors/polarity are derived from the theme (app.theme_cls wins; the
+# live palette is the fallback via _theme_policy_source()). Insets are
+# pushed by the Java OnApplyWindowInsetsListener and marshalled via
+# Clock.schedule_once(); see utils/theme_utils.py:get_active_palette().
 
 
 def _max_nav_inset() -> int:
@@ -92,6 +91,31 @@ def _current_screen_name(app) -> str:
     return ""
 
 
+def _theme_policy_source(app):
+    """Return a duck-typed ``theme_cls`` for the DEC-052 palette contract.
+
+    ``app.theme_cls`` wins (MusicApp, early-startup ``_ThemeHint``); the live
+    palette is the fallback when no app/theme is wired yet (headless).
+    """
+    theme_cls = getattr(app, "theme_cls", None) if app is not None else None
+    if theme_cls is not None:
+        return theme_cls
+    from types import SimpleNamespace
+
+    from utils.theme_utils import get_active_palette
+
+    palette = get_active_palette() or {}
+    if palette:
+        return SimpleNamespace(
+            theme_style=palette.get("theme_style", "Light"),
+            backgroundColor=palette.get("backgroundColor", (0.98, 0.98, 0.98, 1.0)),
+            surfaceContainerColor=palette.get(
+                "surfaceContainerColor", (0.95, 0.95, 0.95, 1.0)
+            ),
+        )
+    return None
+
+
 def resolve_screen_bars(app, screen_name: str | None = None):
     """Return ``(status_rgba, nav_rgba, light_status, light_nav)`` for a screen.
 
@@ -104,23 +128,35 @@ def resolve_screen_bars(app, screen_name: str | None = None):
         screen_name = _current_screen_name(app)
     screen_name = str(screen_name or "")
 
-    from utils.theme_utils import get_active_palette
+    theme_cls = _theme_policy_source(app)
+    if theme_cls is not None:
+        is_light = str(getattr(theme_cls, "theme_style", "Light")).lower() == "light"
+        # Status bar follows the top edge: the background surface color.
+        status_rgba = tuple(
+            getattr(theme_cls, "backgroundColor", (0.98, 0.98, 0.98, 1.0))
+        )
+        # Nav bar follows the bottom surface: the surface container color.
+        nav_rgba = tuple(
+            getattr(theme_cls, "surfaceContainerColor", status_rgba)
+        )
+    else:
+        from utils.theme_utils import get_active_palette
 
-    palette = get_active_palette() or {}
-    # Palette may be None until Bootstrap/theme setup completes (headless too).
-    # Never crash on a missing palette: fall back to dark theme-safe defaults.
-    is_light = palette.get("theme_style", "Light") == "Light"
+        palette = get_active_palette() or {}
+        # Palette may be None until Bootstrap/theme setup completes (headless too).
+        # Never crash on a missing palette: fall back to dark theme-safe defaults.
+        is_light = palette.get("theme_style", "Light") == "Light"
 
-    # Status bar follows the top edge (Home gradient or Player backdrop)
-    status_rgba = palette.get("status_bar_color", palette.get("backgroundColor"))
-    # Nav bar follows the bottom surface (MDNavigationBar background)
-    nav_rgba = palette.get("nav_bar_color", palette.get("surfaceContainerColor"))
+        # Status bar follows the top edge (Home gradient or Player backdrop)
+        status_rgba = palette.get("status_bar_color", palette.get("backgroundColor"))
+        # Nav bar follows the bottom surface (MDNavigationBar background)
+        nav_rgba = palette.get("nav_bar_color", palette.get("surfaceContainerColor"))
 
-    # Default to dark bar / dark icons if nothing in palette yet
-    if status_rgba is None:
-        status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_light else (0.98, 0.98, 0.98, 1.0)
-    if nav_rgba is None:
-        nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_light else (0.94, 0.94, 0.96, 1.0)
+        # Default to dark bar / dark icons if nothing in palette yet
+        if status_rgba is None:
+            status_rgba = (0.07, 0.07, 0.09, 1.0) if not is_light else (0.98, 0.98, 0.98, 1.0)
+        if nav_rgba is None:
+            nav_rgba = (0.11, 0.11, 0.13, 1.0) if not is_light else (0.94, 0.94, 0.96, 1.0)
 
     # Icon polarity: light background needs dark icons (light_icons=True in Java Bridge),
     # and vice versa. `light_status/nav` here means "is the bar background light?".

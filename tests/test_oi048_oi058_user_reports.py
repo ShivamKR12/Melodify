@@ -387,7 +387,7 @@ def test_android_system_ui_bridge():
 
     service = sui.AndroidSystemUi()
     assert service.apply((0.1, 0.1, 0.1, 1.0)) is False  # desktop no-op
-    assert service.read_insets() == (0, 0)
+    assert service.read_insets() == (0, 0, 0, 0, 0)
     service.refresh(None)
     assert sui._argb((1.0, 0.0, 0.0, 1.0)) == -0x10000
     assert -0x80000000 <= sui._argb((1.0, 1.0, 1.0, 1.0)) <= 0x7FFFFFFF
@@ -419,7 +419,7 @@ def test_android_system_ui_bridge():
         before = len(fake.calls)
         assert service.apply((1.0, 0.0, 0.0, 1.0), light_icons=True) is True
         assert len(fake.calls) == before
-        assert service.read_insets() == (24, 48)
+        assert service.read_insets() == (24, 48, 0, 0, 0)
 
         fake.insets = [24, 400]  # stale/absurd nav-bar resource
         assert service.read_insets()[1] == 0

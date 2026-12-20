@@ -14,8 +14,9 @@ class TestEdgeToEdgeSystemBars(unittest.TestCase):
     """Placeholder headless test suite for edge-to-edge system bar behavior.
 
     These tests verify the core APIs and invariants of the DEC-052 refactor:
-    - resolve_screen_bars derives from get_active_palette() instead of
-      hardcoded per-screen policies.
+    - resolve_screen_bars derives from the theme (app.theme_cls wins;
+      get_active_palette() is the fallback) instead of hardcoded
+      per-screen policies.
     - read_insets returns (top, bottom, left, right, ime) 5-tuple.
     - _argb converts Kivy rgba to Android jint safely.
     - Legacy APIs still exist and gracefully degrade on non-Android platforms.

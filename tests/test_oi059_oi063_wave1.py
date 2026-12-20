@@ -206,29 +206,30 @@ def _light_app():
 
 
 def test_resolve_screen_bars_policy():
+    """DEC-052: colors derive from the palette (app.theme_cls here), not
+    from hardcoded per-screen allowlists."""
     import services.android_system_ui as sui
 
     app = _light_app()
-    status, nav, light_status, light_nav = sui.resolve_screen_bars(app, "home")
-    assert status[:3] == (0.902, 0.902, 0.984), status  # #E6E6FB header top
-    assert nav[:3] == (0.95, 0.95, 0.95), nav
-    assert light_status is True and light_nav is True
+    for screen in ("home", "search", "player", "lyrics"):
+        status, nav, light_status, light_nav = sui.resolve_screen_bars(app, screen)
+        assert status[:3] == (0.98, 0.98, 0.98), (screen, status)
+        assert nav[:3] == (0.95, 0.95, 0.95), (screen, nav)
+        assert light_status is True and light_nav is True, (screen, light_status, light_nav)
 
-    status, nav, light_status, light_nav = sui.resolve_screen_bars(app, "search")
-    assert status[:3] == (0.98, 0.98, 0.98), status
-    assert light_status is True and light_nav is True
-
-    status, nav, light_status, light_nav = sui.resolve_screen_bars(app, "player")
-    assert status[:3] == (0.071, 0.071, 0.09), status
-    assert light_status is False and light_nav is False
-
-    status, nav, light_status, light_nav = sui.resolve_screen_bars(app, "lyrics")
-    assert light_status is False and light_nav is False
-
-    app.theme_cls.theme_style = "Dark"
-    status, nav, light_status, light_nav = sui.resolve_screen_bars(app, "home")
-    assert status[:3] == (0.110, 0.106, 0.271), status  # #1C1B45 header top
-    assert light_status is False and light_nav is False
+    dark_app = SimpleNamespace(
+        theme_cls=SimpleNamespace(
+            theme_style="Dark",
+            backgroundColor=(0.05, 0.05, 0.06, 1.0),
+            surfaceContainerColor=(0.11, 0.11, 0.13, 1.0),
+        ),
+        root=None,
+    )
+    for screen in ("home", "search", "player", "lyrics"):
+        status, nav, light_status, light_nav = sui.resolve_screen_bars(dark_app, screen)
+        assert status[:3] == (0.05, 0.05, 0.06), (screen, status)
+        assert nav[:3] == (0.11, 0.11, 0.13), (screen, nav)
+        assert light_status is False and light_nav is False, (screen, light_status, light_nav)
 
 
 def test_split_bridge_is_used_when_available():
@@ -323,9 +324,9 @@ def test_nav_inset_clamp_is_display_scaled():
     original = sui.platform
     sui.platform = "android"
     try:
-        assert service.read_insets() == (24, 0), service.read_insets()
+        assert service.read_insets() == (24, 0, 0, 0, 0), service.read_insets()
         service._bridge = Bridge([32, 48])
-        assert service.read_insets() == (32, 48), service.read_insets()
+        assert service.read_insets() == (32, 48, 0, 0, 0), service.read_insets()
         # The bound itself must scale with the display, not be a fixed 200 px.
         assert sui._max_nav_inset() >= 240, sui._max_nav_inset()
     finally:
@@ -897,14 +898,14 @@ def test_early_startup_android_branch_uses_persisted_theme():
 
     status, nav, light_status, light_nav, force = run_with_theme("Light")
     assert force is True, "startup must bypass the coalescing cache"
-    assert tuple(status) == tuple(sui._HOME_STATUS_LIGHT), status
+    assert tuple(status) == tuple(early._LIGHT_BG), status
     assert nav[:3] == (0.95, 0.95, 0.95), nav
     assert (light_status, light_nav) == (True, True), (light_status, light_nav)
 
     # Dark is the case that regressed: `resolve_screen_bars()` reads
     # `app.theme_cls`, so a bare hint object silently resolved as Light.
     status, nav, light_status, light_nav, force = run_with_theme("Dark")
-    assert tuple(status) == tuple(sui._HOME_STATUS_DARK), status
+    assert tuple(status) == tuple(early._DARK_BG), status
     assert nav[:3] == (0.11, 0.11, 0.13), nav
     assert (light_status, light_nav) == (False, False), (light_status, light_nav)
 
@@ -916,16 +917,18 @@ def test_java_bridge_exposes_split_entry_point():
     )
     with open(path, encoding="utf-8") as fh:
         src = fh.read()
-    assert "public static void applyEdgeToEdgeSplit(" in src, (
+    assert "public static void applyEdgeToEdgeSplit(final Activity activity" in src, (
         "the Python probe would silently fall back to the coupled 3-arg bridge"
     )
-    assert "public static void applyEdgeToEdge(" in src, "legacy entry point must stay"
-    assert "private static void applyInternal(" in src
+    assert "public static void applyEdgeToEdge(final Activity activity" in src, "legacy entry point must stay"
+    assert "private static void applyInternal(final Activity activity" in src
     # android.api is 33 (buildozer.spec:58), so every newer API must be guarded.
     assert "Build.VERSION.SDK_INT >= 30" in src
     assert "Build.VERSION.SDK_INT >= 29" in src
-    assert "setStatusBarColor(transparentBars ? Color.TRANSPARENT : statusArgb)" in src
-    assert "setNavigationBarColor(transparentBars ? Color.TRANSPARENT : navArgb)" in src
+    # DEC-052: bars are always transparent; icon polarity comes from the
+    # WindowInsetsController appearance mask only.
+    assert "window.setStatusBarColor(Color.TRANSPARENT);" in src
+    assert "window.setNavigationBarColor(Color.TRANSPARENT);" in src
 
 
 def test_cached_queue_sheet_survives_close():
