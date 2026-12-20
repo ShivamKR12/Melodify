@@ -1,0 +1,57 @@
+--------- beginning of main
+12-20 20:35:59.555   960  1023 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:35:59.555   960  1023 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:35:59.555   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:35:59.556   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:59.556   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:59.957  1289  4235 D InputDispatcher: Inject key (15651/2000): action=0, f=0x0, d=-1, time=114920817000000
+12-20 20:35:59.961  1289  1456 I InputDispatcher: Delivering key to (13241): B action: 0x0 (0), f=0x0, m=0x0, d=0, 'af5b378'
+12-20 20:35:59.966  1289  4235 D InputDispatcher: Inject key (15651/2000): action=1, f=0x0, d=-1, time=114920826000000
+12-20 20:35:59.969  1289  1456 I InputDispatcher: Delivering key to (13241): B action: 0x1 (0), f=0x0, m=0x0, d=0, 'af5b378'
+12-20 20:36:00.017   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:36:00.850   960  1023 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:36:00.851   960  1023 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:36:00.851   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:36:00.851   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:36:00.851   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:36:01.350   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:36:01.351   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:36:01.391  1289  3411 D InputDispatcher: Inject motion (15662/2000): action=0x0, time=114922251000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:01.393  1289  1456 I InputDispatcher: Delivering touch to (1922): action: 0x4, ab=0x0, f=0x0, d=0, 'ca2a419', t=1 
+12-20 20:36:01.393  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x0, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:01.396  1289  3411 D InputDispatcher: Inject motion (15662/2000): action=0x1, time=114922251000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:01.397  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x1, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:01.399   960   960 I SurfaceFlinger: [VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169] setFrameRateCategory: HighHint
+12-20 20:36:01.817   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:36:02.585  1289  3411 D InputDispatcher: Inject motion (15674/2000): action=0x0, time=114923445000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:02.586  1289  1456 I InputDispatcher: Delivering touch to (1922): action: 0x4, ab=0x0, f=0x0, d=0, 'ca2a419', t=1 
+12-20 20:36:02.586  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x0, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:02.600  1289  3411 D InputDispatcher: Inject motion (15674/2000): action=0x1, time=114923445000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:02.601  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x1, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:04.151   960   960 D SurfaceFlinger: GPIS:: requestGpisForClientComposition
+12-20 20:36:04.284   960  1023 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:36:04.284   960  1023 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:36:04.284   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:36:04.284   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:36:04.284   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:36:04.349   960  1150 I SurfaceFlinger: Current= 60, Period= 60, hwcPeriod= 60
+12-20 20:36:05.097  1289  3407 D InputDispatcher: Inject motion (15696/2000): action=0x0, time=114925957000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:05.098  1289  1456 I InputDispatcher: Delivering touch to (1922): action: 0x4, ab=0x0, f=0x0, d=0, 'ca2a419', t=1 
+12-20 20:36:05.098  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x0, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:05.101  1289  3407 D InputDispatcher: Inject motion (15696/2000): action=0x1, time=114925957000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+12-20 20:36:05.102  1289  1456 I InputDispatcher: Delivering touch to (13241): action: 0x1, ab=0x0, f=0x0, d=0, 'af5b378', t=1 
+12-20 20:36:06.539   960  1023 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:36:06.539   960  1023 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:36:06.540   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:36:06.540   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:36:06.540   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:36:06.929  1289  3411 D InputDispatcher: Inject key (15711/2000): action=0, f=0x0, d=-1, time=114927789000000
+12-20 20:36:06.932  1289  1456 I InputDispatcher: Delivering key to (13241): B action: 0x0 (0), f=0x0, m=0x0, d=0, 'af5b378'
+12-20 20:36:06.937  1289  3411 D InputDispatcher: Inject key (15711/2000): action=1, f=0x0, d=-1, time=114927797000000
+12-20 20:36:06.940  1289  1456 I InputDispatcher: Delivering key to (13241): B action: 0x1 (0), f=0x0, m=0x0, d=0, 'af5b378'
+12-20 20:36:07.948   960  2150 I SurfaceFlinger: Capture layer list: 	 Background for 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0#24173(preserveDisplayColors:0)
+12-20 20:36:07.949   960  2150 I SurfaceFlinger: Capture layer list: 	 6a1d399 SurfaceView[org.shivam.music.melodify/org.kivy.android.PythonActivity]@0(BLAST)#24172(preserveDisplayColors:0)
+12-20 20:36:07.949   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169(preserveDisplayColors:0)
+12-20 20:36:07.949   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:36:07.949   960  2150 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:36:08.117   960   960 I SurfaceFlinger: [VRI-org.shivam.music.melodify/org.kivy.android.PythonActivity$_13241#24169] setFrameRateCategory: NoPreference

@@ -1,0 +1,22 @@
+{
+  "serial": "RZCY91AQGKW",
+  "checks": {
+    "am_start_W": "Starting: Intent { cmp=org.shivam.music.melodify/org.kivy.android.PythonActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: org.shivam.music.melodify/org.kivy.android.PythonActivity\r\nTotalTime: 421\r\nWaitTime: 428\r\nComplete",
+    "home_visible_ms": 9604.6,
+    "card_favorites": [
+      "tap",
+      "screen_navigate",
+      "screen_switch_complete"
+    ],
+    "card_artists": [
+      "tap"
+    ],
+    "card_most_played": [
+      "tap"
+    ],
+    "card_downloaded": [],
+    "swipe_dismiss_events": [],
+    "sheet_back_touch_restored": true,
+    "library_favorites_after_sheet": true
+  }
+}

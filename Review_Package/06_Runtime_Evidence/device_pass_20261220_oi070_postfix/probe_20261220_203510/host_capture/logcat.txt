@@ -1,0 +1,7 @@
+--------- beginning of main
+12-20 20:35:10.063   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151(preserveDisplayColors:0)
+12-20 20:35:10.063   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:10.063   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
+12-20 20:35:10.921   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity$_23738#24151(preserveDisplayColors:0)
+12-20 20:35:10.921   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-StatusBar$_1922#82(preserveDisplayColors:0)
+12-20 20:35:10.921   960  1023 I SurfaceFlinger: Capture layer list: 	 VRI-NavigationBar0$_1922#81(preserveDisplayColors:0)
